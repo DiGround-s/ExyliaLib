@@ -55,13 +55,19 @@ backed by a real server entity that only its viewer sees (`setVisibleByDefault`
 plus `showEntity`). Use it for companions that walk among blocks: pets,
 helpers, anything that follows a player.
 
-- Vanilla AI is off (`setAware(false)`): no goals, no brain, no wandering.
-- `moveTo` asks the server's pathfinder for a path and walks it with gravity and
-  collisions, jumping up blocks. A walk that stalls for 1.5 s, or takes far
+- Its vanilla goals are removed and its AI sleeps (`setAware(false)`) while it
+  stands: no wandering, and a brain type's brain is idle.
+- `moveTo` (since 1.686.0) wakes the AI and hands the target to the type's own
+  vanilla navigation (`Pathfinder.moveTo`), so it walks, hops (rabbits, slimes),
+  climbs, swims or flies the way that mob does, legs and head animated by the
+  client. The speed modifier is worked out from the type's walking speed to land
+  near the asked blocks per second, capped at about 11. On arrival the AI sleeps
+  again. A walk that stalls for 1.5 s, ends far from its target, or takes far
   longer than its distance allows, ends with a teleport to the target, so it
   never stays behind.
-- Allays, bees, parrots, vexes, bats, blazes, ghasts and phantoms fly a
-  straight line with no gravity.
+- Vexes, bats, blazes, ghasts, phantoms, the dragon and shulkers, and any target
+  no path reaches, are steered in a straight line instead (fliers with no
+  gravity). Allays, bees and parrots fly by their own navigation, no gravity.
 - Invulnerable, silent, not collidable, never saved, does not burn in the sun,
   and cancels every block change (no trampled farmland).
 - Clicks, `clickThrough` and the outline colour go through packets as for

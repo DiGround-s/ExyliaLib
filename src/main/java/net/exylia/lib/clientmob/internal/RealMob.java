@@ -1,11 +1,13 @@
 package net.exylia.lib.clientmob.internal;
 
-import com.destroystokyo.paper.entity.Pathfinder;
 import net.exylia.lib.clientmob.ClientMob;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Breedable;
@@ -23,7 +25,6 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -31,9 +32,11 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
 
 /**
- * A mob that is a real server entity, shown to one player only. Its vanilla AI is off; it walks a path the server's
- * pathfinder finds, with gravity and collisions, so it climbs steps and goes round walls instead of through them.
- * A walk that gets stuck ends with a teleport to the target, so the mob never stays behind.
+ * A mob that is a real server entity, shown to one player only. Its vanilla goals are gone and its AI sleeps while
+ * it stands; a walk wakes it and hands the target to its own vanilla navigation, so it walks, hops, swims and flies
+ * the way its type does. Types that fly by their own rules (bat, vex, blaze, ghast, phantom...) and a target no
+ * path reaches are steered in a straight line instead. A walk that gets stuck ends with a teleport to the target,
+ * so the mob never stays behind.
  *
  * <p>Every call is queued and applied on the entity's own thread on its next tick, so any thread may call.
  */
@@ -48,11 +51,17 @@ final class RealMob implements ClientMob {
     private static final double JUMP = 0.42;
     /** Ticks without moving a tenth of a block before a walk gives up and teleports. */
     private static final int STUCK_TICKS = 30;
+    /** Fliers whose movement ignores vanilla navigation, or a bat that flies at random while its AI is awake. */
+    private static final Set<EntityType> STEERED = Set.of(EntityType.VEX, EntityType.BAT, EntityType.BLAZE,
+            EntityType.GHAST, EntityType.PHANTOM, EntityType.ENDER_DRAGON, EntityType.SHULKER);
+    /** A walker on the ground settles at about this times (speed attribute x modifier)^2 blocks a second. */
+    private static final double SETTLED = 44;
 
     final MobRuntime.Owner owner;
     final Player viewer;
     final EntityType type;
     private final boolean flies;
+    private final boolean navigates;
     private final TaskScheduler tasks;
     private final Queue<Consumer<Mob>> pending = new ConcurrentLinkedQueue<>();
 
@@ -66,8 +75,8 @@ final class RealMob implements ClientMob {
     // Walk state, entity thread only.
     private CompletableFuture<Void> walk;
     private Location target;
-    private List<Location> path;
-    private int next;
+    /** This walk is the vanilla navigation's; otherwise it is steered in a straight line. */
+    private boolean native_;
     private double perTick;
     private int still;
     private Location lastAt;
@@ -79,6 +88,7 @@ final class RealMob implements ClientMob {
         this.viewer = viewer;
         this.type = type;
         this.flies = FLYERS.contains(type) || Flying.class.isAssignableFrom(type.getEntityClass());
+        this.navigates = !STEERED.contains(type) && !Flying.class.isAssignableFrom(type.getEntityClass());
         this.location = at.clone();
         tasks.runAtLocation(at, () -> spawn(at));
     }
@@ -98,7 +108,11 @@ final class RealMob implements ClientMob {
                     spawned.setSilent(true);
                     spawned.setCollidable(false);
                     spawned.setCanPickupItems(false);
-                    spawned.setAware(false); // no vanilla AI, goals or brain: it only does what it is told
+                    // No vanilla goals; the AI (and a brain type's brain) sleeps unless a walk wakes it.
+                    Bukkit.getMobGoals().removeAllGoals(spawned);
+                    spawned.setAware(false);
+                    AttributeInstance range = spawned.getAttribute(Attribute.FOLLOW_RANGE);
+                    if (range != null) range.setBaseValue(Math.max(range.getBaseValue(), 48));
                     if (flies) spawned.setGravity(false);
                     if (spawned instanceof Breedable breedable) breedable.setAgeLock(true);
                     if (spawned instanceof Zombie zombie) zombie.setShouldBurnInDay(false);
@@ -142,16 +156,17 @@ final class RealMob implements ClientMob {
             arrive(mob, true);
             return;
         }
-        Location aim = path != null && next < path.size() ? path.get(next) : target;
-        double dx = aim.getX() - at.getX();
-        double dy = aim.getY() - at.getY();
-        double dz = aim.getZ() - at.getZ();
+        double dx = target.getX() - at.getX();
+        double dy = target.getY() - at.getY();
+        double dz = target.getZ() - at.getZ();
         double flat = Math.hypot(dx, dz);
-        if (aim != target && flat < 0.4 && Math.abs(dy) < 1.2) {
-            next++;
+        if (native_) {
+            // The navigation stops within about a block of its last node: that is there. Ended far off is stuck.
+            if (flat < 0.8 && Math.abs(dy) < 1.5) arrive(mob, false);
+            else if (!mob.getPathfinder().hasPath()) arrive(mob, flat > 2.5);
             return;
         }
-        if (aim == target && flat < Math.max(0.15, perTick) && (flies ? Math.abs(dy) < 0.3 : Math.abs(dy) < 1.2)) {
+        if (flat < Math.max(0.15, perTick) && (flies ? Math.abs(dy) < 0.3 : Math.abs(dy) < 1.2)) {
             arrive(mob, false);
             return;
         }
@@ -169,10 +184,10 @@ final class RealMob implements ClientMob {
         CompletableFuture<Void> done = walk;
         Location to = target;
         walk = null;
-        path = null;
         still = 0;
         lastAt = null;
-        mob.setVelocity(new Vector());
+        if (native_) sleep(mob);
+        else mob.setVelocity(new Vector());
         if (teleport && to != null) {
             mob.teleportAsync(to).whenComplete((moved, failed) -> {
                 if (done != null) done.complete(null);
@@ -185,8 +200,26 @@ final class RealMob implements ClientMob {
     private void stopWalk() {
         CompletableFuture<Void> done = walk;
         walk = null;
-        path = null;
         if (done != null) done.complete(null);
+    }
+
+    /** Ends a vanilla walk: the navigation lets go and the AI sleeps, so a brain type does not wander off. */
+    private void sleep(Mob mob) {
+        native_ = false;
+        mob.getPathfinder().stopPathfinding();
+        mob.setAware(false);
+    }
+
+    /**
+     * The navigation's speed modifier for about {@code blocksPerSecond}, from the type's own walking speed. Kept
+     * between a stroll and a run so a far target does not make it skate. ponytail: the ground formula, fliers and
+     * hoppers land near it, not on it; per-type tuning if one looks off.
+     */
+    private static double modifier(Mob mob, double blocksPerSecond) {
+        AttributeInstance attribute = mob.getAttribute(Attribute.MOVEMENT_SPEED);
+        double base = attribute == null || attribute.getValue() <= 0 ? 0.25 : attribute.getValue();
+        double speed = Math.min(0.5, Math.max(0.2, Math.sqrt(blocksPerSecond / SETTLED)));
+        return speed / base;
     }
 
     private void queue(Consumer<Mob> op) {
@@ -216,17 +249,16 @@ final class RealMob implements ClientMob {
             walk = future;
             target = goal;
             perTick = Math.max(0.01, blocksPerSecond) / 20.0;
-            next = 0; // the stall count carries over: a follower re-aimed every few ticks still gets unstuck
+            // The stall count carries over: a follower re-aimed every few ticks still gets unstuck.
             Location from = mob.getLocation();
             double distance = from.getWorld() == goal.getWorld() ? from.distance(goal) : 0;
             deadline = System.currentTimeMillis() + (long) (distance / Math.max(0.01, blocksPerSecond) * 2500) + 2000;
-            path = null;
-            if (!flies && distance > 1.5) {
-                Pathfinder.PathResult found = mob.getPathfinder().findPath(goal);
-                if (found != null && found.canReachFinalPoint()) {
-                    path = found.getPoints().stream().map(point -> point.add(0.5, 0, 0.5)).toList();
-                }
+            native_ = false;
+            if (navigates && distance > 0.8) {
+                mob.setAware(true);
+                native_ = mob.getPathfinder().moveTo(goal, modifier(mob, blocksPerSecond));
             }
+            if (!native_) sleep(mob);
         });
         return future;
     }
@@ -236,6 +268,7 @@ final class RealMob implements ClientMob {
         Location goal = to.clone();
         queue(mob -> {
             stopWalk();
+            if (native_) sleep(mob);
             mob.teleportAsync(goal);
         });
     }
@@ -286,7 +319,10 @@ final class RealMob implements ClientMob {
     @Override
     public void sitting(boolean sitting) {
         queue(mob -> {
-            if (sitting) stopWalk();
+            if (sitting) {
+                stopWalk();
+                if (native_) sleep(mob);
+            }
             if (mob instanceof Sittable sittable) sittable.setSitting(sitting);
             else if (sitting) mob.setPose(Pose.SNEAKING, true);
             else mob.setPose(Pose.STANDING, false);

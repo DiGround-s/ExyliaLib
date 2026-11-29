@@ -78,9 +78,10 @@ public final class ClientMobs {
 
     /**
      * A real server entity that only {@code viewer} sees, driven through the same {@link ClientMob} calls. Its
-     * vanilla AI is off; {@link ClientMob#moveTo} walks a path the server finds, with gravity and collisions, so it
-     * steps up blocks and goes round walls, and a walk that gets stuck ends with a teleport to its target. Flying
-     * types (allay, bee, parrot, vex, bat, blaze, ghast, phantom) fly a straight line with no gravity. It is
+     * vanilla goals are gone and it stands still until told; {@link ClientMob#moveTo} hands the target to the type's
+     * own vanilla navigation (since 1.686.0), so it walks, hops, steps up blocks and goes round walls as that mob
+     * does, and a walk that gets stuck ends with a teleport to its target. Vex, bat, blaze, ghast and phantom, and a
+     * target no path reaches, go in a straight line instead; fliers have no gravity. It is
      * invulnerable, silent, never saved, and tramples nothing. Clicks and the outline colour still go through
      * packets, so {@link #onClick} and {@link ClientMob#clickThrough} work the same.
      *
