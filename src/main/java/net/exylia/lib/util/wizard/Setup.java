@@ -127,6 +127,27 @@ public final class Setup {
     }
 
     /**
+     * Several blocks that each do the same thing: the blocks of a launch pad, of a
+     * trigger, of a door.
+     *
+     * <p>Every block clicked goes to {@code each}, which adds it, removes it or refuses it
+     * and says so; the admin finishes with a sneak-click, which reopens the screen they
+     * came from, or types the cancel word.
+     *
+     * @param name    what is being set, such as {@code "PAD BLOCKS"}
+     * @param context what it belongs to, or {@code null}
+     * @param each    told of every block clicked, on the player's thread
+     * @return the running flow
+     * @throws WizardException when the name is blank or carries formatting
+     * @since 1.684.0
+     */
+    public @NotNull WizardRun blocks(@NotNull String name, @Nullable String context,
+                                     @NotNull Consumer<Location> each) {
+        Runnable back = backTo == null ? () -> { } : backTo;
+        return wizards.askBlocks(player, title(name, context), each, back, backTo);
+    }
+
+    /**
      * A volume, selected with the shared block selector.
      *
      * @param name     what is being set, such as {@code "ARENA BOUNDS"}

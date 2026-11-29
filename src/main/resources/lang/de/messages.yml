@@ -3,6 +3,8 @@ wizard:
   point: '{warning}➥ {letters}Linksklick auf den gewünschten Block.'
   region: '{warning}➥ {letters}Linksklick auf eine Ecke und Rechtsklick auf die andere, dann {highlight}Shift + Linksklick {letters}zum Bestätigen.'
   item: '{warning}➥ {letters}Halte das gewünschte Item in der Hand und bestätige dann.'
+  blocks: '{warning}➥ {letters}Klicke Blöcke an, um sie hinzuzufügen oder zu entfernen, dann {highlight}Schleichen + Klick {letters}zum Beenden.'
+  cancel: '{letters_black}Schreibe {highlight}%cancel% {letters_black}in den Chat, um aufzuhören.'
 selection:
   first-corner: '{success}● {letters}Erste Ecke {letters_black}» {info}%x%, %y%, %z%'
   second-corner: '{error}● {letters}Zweite Ecke {letters_black}» {info}%x%, %y%, %z%'

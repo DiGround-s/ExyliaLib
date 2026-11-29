@@ -147,6 +147,27 @@ public final class WizardBuilder {
     }
 
     /**
+     * Asks the player to click several blocks, one after another, and finish with a
+     * sneak-click.
+     *
+     * <p>Every block clicked goes to {@code each} on the player's thread while the step
+     * stays open, so the caller adds it, removes it or refuses it and says so. The prompt
+     * is shown once, not after every click. The answer stored under {@code key} is where
+     * the player stood when they finished.
+     *
+     * @param key    where to store the answer
+     * @param prompt what the player is told to do
+     * @param each   told of every block clicked
+     * @return this builder
+     * @since 1.684.0
+     */
+    public @NotNull WizardBuilder picks(@NotNull WizardKey<Location> key, @NotNull String prompt,
+                                        @NotNull java.util.function.Consumer<Location> each) {
+        collector.picks(key, prompt, each);
+        return this;
+    }
+
+    /**
      * Asks the player to select a volume, with the default selector.
      *
      * @param key    where to store the answer
@@ -490,6 +511,11 @@ public final class WizardBuilder {
         void pick(WizardKey<Location> key, String prompt, boolean standing) {
             claim(Objects.requireNonNull(key, "key"));
             steps.add(new WizardStep.Pick(key, prompt, standing));
+        }
+
+        void picks(WizardKey<Location> key, String prompt, java.util.function.Consumer<Location> each) {
+            claim(Objects.requireNonNull(key, "key"));
+            steps.add(new WizardStep.Pick(key, prompt, false, Objects.requireNonNull(each, "each")));
         }
 
         void region(WizardKey<SelectionResult> key, String prompt, SelectionOptions options) {

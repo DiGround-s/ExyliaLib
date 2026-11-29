@@ -125,4 +125,37 @@ class WizardAskTest {
                 "a plugin replacing its own question is not the player backing out, "
                         + "and reopening a menu here is how two screens end up fighting");
     }
+
+    @Test
+    @DisplayName("askBlocks hears every block and stays open until a sneak-click")
+    void blocksCollectUntilSneakClick() throws InterruptedException {
+        java.util.List<Location> clicked = new java.util.ArrayList<>();
+        AtomicBoolean finished = new AtomicBoolean();
+        AtomicBoolean abandoned = new AtomicBoolean();
+        harness.fake().at(new Location(world, 0.5, 64, 0.5));
+
+        WizardRun run = harness.wizards().askBlocks(harness.player(), "{primary}&lPAD BLOCKS",
+                clicked::add, () -> finished.set(true), () -> abandoned.set(true));
+        harness.settle();
+
+        assertTrue(WizardPeek.interact(harness.player().getUniqueId(), world.getBlockAt(1, 64, 1), false));
+        harness.settle(2);
+        pastEcho();
+        assertTrue(WizardPeek.interact(harness.player().getUniqueId(), world.getBlockAt(2, 64, 1), false));
+        harness.settle(2);
+        pastEcho();
+        assertEquals(2, clicked.size(), "every block clicked is handed over");
+        assertFalse(run.isFinished(), "a plain click keeps the step open");
+
+        assertTrue(WizardPeek.interact(harness.player().getUniqueId(), null, true),
+                "a sneak-click finishes, even at air");
+        harness.settle();
+        assertTrue(finished.get());
+        assertFalse(abandoned.get());
+    }
+
+    /** One click arrives as several events; the session swallows its echoes for 150 ms. */
+    private static void pastEcho() throws InterruptedException {
+        Thread.sleep(170);
+    }
 }

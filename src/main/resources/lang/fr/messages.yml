@@ -3,6 +3,8 @@ wizard:
   point: '{warning}➥ {letters}Fais un clic gauche sur le bloc voulu.'
   region: '{warning}➥ {letters}Clic gauche sur un coin et clic droit sur l''autre, puis {highlight}Shift + clic gauche {letters}pour confirmer.'
   item: '{warning}➥ {letters}Tiens l''objet voulu dans ta main, puis confirme.'
+  blocks: '{warning}➥ {letters}Clique sur des blocs pour les ajouter ou les retirer, puis {highlight}accroupi + clic {letters}pour terminer.'
+  cancel: '{letters_black}Écris {highlight}%cancel% {letters_black}dans le chat pour arrêter.'
 selection:
   first-corner: '{success}● {letters}Premier coin {letters_black}» {info}%x%, %y%, %z%'
   second-corner: '{error}● {letters}Second coin {letters_black}» {info}%x%, %y%, %z%'

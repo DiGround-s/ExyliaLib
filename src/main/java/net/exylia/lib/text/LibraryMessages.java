@@ -133,6 +133,8 @@ public record LibraryMessages(
      * @param point  asked to click a block
      * @param region asked to select a box
      * @param item   asked to hold an item
+     * @param blocks asked to click several blocks, then sneak-click (1.684.0+)
+     * @param cancel how to stop a click prompt, with {@code %cancel%} (1.684.0+)
      */
     public record Wizard(
 
@@ -146,7 +148,14 @@ public record LibraryMessages(
             @NotNull String region,
 
             @Comment("Asked to hold the item they mean.")
-            @NotNull String item
+            @NotNull String item,
+
+            @Comment("Asked to click several blocks, adding or removing each, until they")
+            @Comment("finish with a sneak-click.")
+            @NotNull String blocks,
+
+            @Comment("Shown under every click prompt: how to stop. %cancel% is the cancel word.")
+            @NotNull String cancel
     ) {
 
         /** Asked to stand where they mean. */
@@ -166,9 +175,23 @@ public record LibraryMessages(
         public static final String DEFAULT_ITEM =
                 "{warning}➥ {letters}Hold the item you want, then confirm.";
 
+        /** Asked to click several blocks. */
+        public static final String DEFAULT_BLOCKS =
+                "{warning}➥ {letters}Click blocks to add or remove them, then "
+                        + "{highlight}sneak + click {letters}to finish.";
+
+        /** How to stop a click prompt. */
+        public static final String DEFAULT_CANCEL =
+                "{letters_black}Type {highlight}%cancel% {letters_black}in chat to stop.";
+
         /** The Exylia defaults. */
         public Wizard() {
-            this(DEFAULT_STAND, DEFAULT_POINT, DEFAULT_REGION, DEFAULT_ITEM);
+            this(DEFAULT_STAND, DEFAULT_POINT, DEFAULT_REGION, DEFAULT_ITEM, DEFAULT_BLOCKS, DEFAULT_CANCEL);
+        }
+
+        /** The four prompts of files written before the multi-block step. */
+        public Wizard(String stand, String point, String region, String item) {
+            this(stand, point, region, item, DEFAULT_BLOCKS, DEFAULT_CANCEL);
         }
 
         public Wizard {
@@ -179,6 +202,8 @@ public record LibraryMessages(
             point = orDefault(point, DEFAULT_POINT);
             region = orDefault(region, DEFAULT_REGION);
             item = orDefault(item, DEFAULT_ITEM);
+            blocks = orDefault(blocks, DEFAULT_BLOCKS);
+            cancel = orDefault(cancel, DEFAULT_CANCEL);
         }
     }
 

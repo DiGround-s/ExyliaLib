@@ -46,6 +46,7 @@ public final class ConfigEdits {
     private final Plugin plugin;
     private final Supplier<? extends ConfigFile<?>> file;
     private volatile Lore.Tone tone = Lore.Tone.PRIMARY;
+    private volatile boolean brief;
 
     private ConfigEdits(Plugin plugin, Supplier<? extends ConfigFile<?>> file) {
         this.plugin = plugin;
@@ -59,6 +60,18 @@ public final class ConfigEdits {
      */
     public @NotNull ConfigEdits tone(@NotNull Lore.Tone tone) {
         this.tone = Objects.requireNonNull(tone, "tone");
+        return this;
+    }
+
+    /**
+     * Click lines without the dark line under each one: only {@code Click to change} and the
+     * reset click, for screens where every card has one click and the next step is obvious
+     * from the window it opens.
+     *
+     * @since 1.684.0
+     */
+    public @NotNull ConfigEdits brief() {
+        this.brief = true;
         return this;
     }
 
@@ -109,7 +122,10 @@ public final class ConfigEdits {
     public @NotNull String hint(@NotNull String key) {
         ConfigFile<?> loaded = file.get();
         String shown = loaded == null ? null : ConfigMenu.cardHint(loaded, key, tone.colour().replaceAll("[{}]", ""));
-        return shown == null ? "" : shown;
+        if (shown == null) return "";
+        if (!brief) return shown;
+        return net.exylia.lib.text.Lines.join(net.exylia.lib.text.Lines.split(shown).stream()
+                .filter(line -> !line.startsWith("{letters_black}")).toList());
     }
 
     /** {@link #value} as a lambda for a menu context, so an open screen follows every change. */

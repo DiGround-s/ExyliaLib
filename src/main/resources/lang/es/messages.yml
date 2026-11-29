@@ -3,6 +3,8 @@ wizard:
   point: '{warning}➥ {letters}Haz clic izq. en el bloque que quieres.'
   region: '{warning}➥ {letters}Clic izq. en una esquina y clic der. en la otra, luego {highlight}Shift + clic izq. {letters}para confirmar.'
   item: '{warning}➥ {letters}Sostén el ítem que quieres y luego confirma.'
+  blocks: '{warning}➥ {letters}Haz clic en bloques para añadirlos o quitarlos y luego {highlight}agáchate + clic {letters}para terminar.'
+  cancel: '{letters_black}Escribe {highlight}%cancel% {letters_black}en el chat para salir.'
 selection:
   first-corner: '{success}● {letters}Primera esquina {letters_black}» {info}%x%, %y%, %z%'
   second-corner: '{error}● {letters}Segunda esquina {letters_black}» {info}%x%, %y%, %z%'

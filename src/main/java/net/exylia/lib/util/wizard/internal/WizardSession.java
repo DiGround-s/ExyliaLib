@@ -457,6 +457,7 @@ final class WizardSession implements WizardRun {
         waiting = Waiting.PICK;
         announce(step.prompt());
         Text.from(plugin, step.prompt()).forPlayer(player).send(player);
+        sendCancelHint();
     }
 
     /**
@@ -484,6 +485,9 @@ final class WizardSession implements WizardRun {
         if (waiting != Waiting.PICK || !(current instanceof WizardStep.Pick pick)) {
             return false;
         }
+        if (pick.each() != null) {
+            return collected(pick, block, sneaking);
+        }
         boolean answered = pick.standing()
                 // Sneak, because this gesture also answers at air: without a
                 // modifier the first swing of the arm would end the step.
@@ -493,6 +497,40 @@ final class WizardSession implements WizardRun {
             answeredAt = System.nanoTime();
         }
         return answered;
+    }
+
+    /**
+     * A click on a pick of several blocks: a sneak-click finishes it, any other click on a
+     * block goes to the caller and leaves the step open.
+     */
+    private boolean collected(WizardStep.Pick pick, @Nullable Block block, boolean sneaking) {
+        if (sneaking) {
+            answeredAt = System.nanoTime();
+            return locationPicked(player.getLocation());
+        }
+        if (block == null) {
+            return false;
+        }
+        answeredAt = System.nanoTime();
+        try {
+            pick.each().accept(block.getLocation());
+        } catch (RuntimeException broken) {
+            debug.error("Wizard '" + wizard.id() + "' failed on a block clicked by " + player.getName() + '.', broken);
+            end(WizardOutcome.FAILED);
+        }
+        return true;
+    }
+
+    /** Whether the run waits for a click or a selection, which the cancel word typed in chat ends. */
+    boolean waitingForGesture() {
+        return terminal.get() == null && (waiting == Waiting.PICK || waiting == Waiting.REGION);
+    }
+
+    /** The line under a click prompt saying how to stop. */
+    private void sendCancelHint() {
+        String hint = net.exylia.lib.text.LibraryMessages.get().wizard().cancel()
+                .replace("%cancel%", net.exylia.lib.input.internal.ChatTransport.cancelWord());
+        Text.from(plugin, hint).forPlayer(player).send(player);
     }
 
     /**
@@ -521,6 +559,7 @@ final class WizardSession implements WizardRun {
         waiting = Waiting.REGION;
         announce(step.prompt());
         Text.from(plugin, step.prompt()).forPlayer(player).send(player);
+        sendCancelHint();
 
         SelectionSession session;
         try {

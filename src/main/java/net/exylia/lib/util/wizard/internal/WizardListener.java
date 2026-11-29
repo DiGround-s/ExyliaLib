@@ -89,6 +89,26 @@ final class WizardListener implements Listener {
     }
 
     /**
+     * Ends a run waiting for a click or a selection when the player types the cancel word,
+     * the same word every question of the library answers to. Without it a click step had no
+     * way out but its timeout.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onChat(io.papermc.paper.event.player.AsyncChatEvent event) {
+        WizardSession session = WizardRuntime.sessionOf(event.getPlayer().getUniqueId());
+        if (session == null || !session.waitingForGesture()) {
+            return;
+        }
+        String typed = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(event.originalMessage()).trim();
+        if (!typed.equalsIgnoreCase(net.exylia.lib.input.internal.ChatTransport.cancelWord())) {
+            return;
+        }
+        event.setCancelled(true);
+        session.cancel();
+    }
+
+    /**
      * Ends a leaving player's run.
      *
      * <p>The library's own quit handler calls {@link WizardRuntime#forget} too;

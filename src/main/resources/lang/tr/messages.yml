@@ -3,6 +3,8 @@ wizard:
   point: '{warning}➥ {letters}İstediğin bloğa sol tıkla.'
   region: '{warning}➥ {letters}Bir köşeye sol tık, diğerine sağ tık yap, ardından onaylamak için {highlight}Shift + sol tık {letters}yap.'
   item: '{warning}➥ {letters}İstediğin eşyayı eline al ve onayla.'
+  blocks: '{warning}➥ {letters}Eklemek ya da çıkarmak için bloklara tıkla, bitirmek için {highlight}eğil + tıkla{letters}.'
+  cancel: '{letters_black}Çıkmak için sohbete {highlight}%cancel% {letters_black}yaz.'
 selection:
   first-corner: '{success}● {letters}Birinci köşe {letters_black}» {info}%x%, %y%, %z%'
   second-corner: '{error}● {letters}İkinci köşe {letters_black}» {info}%x%, %y%, %z%'

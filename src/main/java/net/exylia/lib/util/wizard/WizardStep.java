@@ -113,13 +113,20 @@ public sealed interface WizardStep {
      * @param prompt   what the player is told to do
      * @param standing whether the answer is where the player stands rather than
      *                 the block they clicked
+     * @param each     for a pick of several blocks: told of every block clicked, and the
+     *                 step stays open until a sneak-click; {@code null} for one block (1.684.0+)
      */
     record Pick(@NotNull WizardKey<Location> key, @NotNull String prompt,
-                boolean standing) implements WizardStep {
+                boolean standing, @Nullable java.util.function.Consumer<Location> each) implements WizardStep {
 
         /** An aimed pick: the block they click. */
         public Pick(@NotNull WizardKey<Location> key, @NotNull String prompt) {
             this(key, prompt, false);
+        }
+
+        /** One block, aimed or standing. */
+        public Pick(@NotNull WizardKey<Location> key, @NotNull String prompt, boolean standing) {
+            this(key, prompt, standing, null);
         }
 
         /** Validates the step. */

@@ -3,6 +3,8 @@ wizard:
   point: '{warning}➥ {letters}ЛКМ по нужному блоку.'
   region: '{warning}➥ {letters}ЛКМ по одному углу и ПКМ по другому, затем {highlight}Shift+ЛКМ {letters}для подтверждения.'
   item: '{warning}➥ {letters}Возьми нужный предмет в руку и подтверди.'
+  blocks: '{warning}➥ {letters}Кликай по блокам, чтобы добавить или убрать их, затем {highlight}присядь + клик{letters}, чтобы закончить.'
+  cancel: '{letters_black}Напиши {highlight}%cancel% {letters_black}в чат, чтобы выйти.'
 selection:
   first-corner: '{success}● {letters}Первый угол {letters_black}» {info}%x%, %y%, %z%'
   second-corner: '{error}● {letters}Второй угол {letters_black}» {info}%x%, %y%, %z%'

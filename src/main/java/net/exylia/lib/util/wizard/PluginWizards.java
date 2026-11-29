@@ -310,6 +310,31 @@ public final class PluginWizards {
         return askPoint(player, title, LibraryMessages.get().wizard().point(), accepted, abandoned);
     }
 
+    /**
+     * Asks a player to click several blocks, adding or removing each, and finish with a
+     * sneak-click; worded by the library, with the cancel word shown under it.
+     *
+     * <p>{@code each} hears every block clicked while the step stays open, so a caller says
+     * what changed in one short line instead of asking again after every click.
+     *
+     * @param player    who is asked
+     * @param title     what the progress bar names
+     * @param each      told of every block clicked, on the player's thread
+     * @param finished  run when they finish with a sneak-click
+     * @param abandoned run when they backed out instead, or {@code null}
+     * @return the running flow
+     * @since 1.684.0
+     */
+    public @NotNull WizardRun askBlocks(@NotNull Player player, @NotNull String title,
+                                        @NotNull Consumer<Location> each,
+                                        @NotNull Runnable finished,
+                                        @Nullable Runnable abandoned) {
+        Objects.requireNonNull(finished, "finished");
+        return one(player, title, abandoned,
+                builder -> builder.picks(POINT, LibraryMessages.get().wizard().blocks(), each),
+                values -> finished.run());
+    }
+
     public @NotNull WizardRun askPoint(@NotNull Player player, @NotNull String title,
                                        @NotNull String prompt,
                                        @NotNull Consumer<Location> accepted,

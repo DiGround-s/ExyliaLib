@@ -76,6 +76,15 @@ wizards.setup(player, () -> ArenaSetupMenu.open(player))
 | `spawn(name[, context], accepted)` | Anywhere a player is later put: a spawn, a lobby, a warp, a return point | Stand there and sneak-click, so the answer carries a facing |
 | `block(name[, context], accepted)` | A block that stays a block: a spawner, a core, a pedestal, a trigger | Click it |
 | `area(name[, context], accepted)` | A volume | The shared selector |
+| `blocks(name, context, each)` (1.684.0+) | Several blocks doing one thing: a launch pad, a trigger | Click each block; sneak-click to finish |
+
+Every click step and selection says under its prompt how to stop: typing the
+cancel word (`cancel` by default, the same word every question answers to) ends
+the run as `CANCELLED`, which reopens the screen it came from. `blocks` keeps
+one run open: each block clicked goes to `each`, which adds it, removes it or
+refuses it and says so in one line, and the prompt is not repeated. Never
+restart a one-block step after every click to collect several: the prompt and
+title come back each time and the timeout never runs out.
 
 Three things are decided here rather than at the call site, because each of them
 was decided differently in four plugins before this existed.

@@ -3,6 +3,8 @@ wizard:
   point: '{warning}➥ {letters}Clique esq. no bloco que você quer.'
   region: '{warning}➥ {letters}Clique esq. em um canto e dir. no outro, depois {highlight}Shift + Clique esq. {letters}para confirmar.'
   item: '{warning}➥ {letters}Segure o item que você quer, depois confirme.'
+  blocks: '{warning}➥ {letters}Clique em blocos para adicioná-los ou removê-los, depois {highlight}agache + clique {letters}para terminar.'
+  cancel: '{letters_black}Digite {highlight}%cancel% {letters_black}no chat para sair.'
 selection:
   first-corner: '{success}● {letters}Primeiro canto {letters_black}» {info}%x%, %y%, %z%'
   second-corner: '{error}● {letters}Segundo canto {letters_black}» {info}%x%, %y%, %z%'
