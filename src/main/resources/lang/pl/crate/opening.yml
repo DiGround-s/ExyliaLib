@@ -1,0 +1,11 @@
+# Tekst ekranu otwierania skrzynek (crate/opening.html), po jednym dla każdego t="key" tam. Tokeny kolorów, takie jak {success},
+# działają tutaj; zachowaj %placeholders%. Zmiany pojawiają się na otwartych ekranach w ciągu kilku sekund.
+title: 'Otwieranie skrzynki'
+hint: '{letters_black}Shift, aby pominąć · kliknij, aby przyspieszyć'
+counter: '{letters_black}Skrzynka'
+refund: '{warning}Już posiadasz {letters_black}» {highlight}+%crate_refund% {letters}zwrotu'
+duplicate: '{warning}Już posiadasz'
+new: '{success}✔ Nowość w twojej kolekcji'
+rolling: '{letters_black}Losowanie…'
+again: '{success}&lOTWÓRZ KOLEJNĄ'
+done: '{highlight}&lGOTOWE'

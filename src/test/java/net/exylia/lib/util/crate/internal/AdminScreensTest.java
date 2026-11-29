@@ -49,7 +49,7 @@ class AdminScreensTest {
     @Test
     @DisplayName("every language ships every screen with the same slots and actions as English")
     void translationsMatch() throws Exception {
-        for (String code : List.of("es", "fr", "pt", "ru", "tr")) {
+        for (String code : List.of("es", "fr", "pt", "ru", "tr", "pl")) {
             for (String id : AdminScreens.SCREENS) {
                 YamlConfiguration english = packaged("en", id);
                 YamlConfiguration translated = packaged(code, id);

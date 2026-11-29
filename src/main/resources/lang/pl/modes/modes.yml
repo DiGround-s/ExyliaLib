@@ -1,0 +1,12 @@
+# Słowa ekranu trybów (modes/modes.html), po jednym dla każdego t="key" tam. Tokeny kolorów, takie jak {info}, działają
+# tutaj; zachowaj %placeholders%. Zmiany widać na otwartych ekranach w ciągu kilku sekund.
+subtitle: '{letters_black}Wybierz jeden, aby zagrać · najedź na kartę, aby ją przeczytać'
+count: '{info}%entry_count% {letters_black}trybów'
+open: '{success}● Otwarte'
+closed: '{error}● Zamknięte'
+locked: '{error}✘ {letters_black}Nie w twojej randze'
+playing: '{letters_black}· {info}%entry_players% {letters_black}gra'
+empty:
+  title: 'Brak trybów'
+  hint: 'Pluginy na tym serwerze dodają tu swoje'
+back: '‹ %modes_parent%'

@@ -1,0 +1,42 @@
+# Tryby gry: każdy sposób gry we wtyczki oferowane przez ten serwer.
+# Możesz je dowolnie stylizować: biblioteka dodaje tylko klucze, których brakuje w tym pliku.
+# Hub: do siedmiu kart kategorii. pagination.slots jest ustawiane przez
+# bibliotekę, która centruje karty w trzecim rzędzie (sloty 18-26).
+menu-version: 1
+
+title: '{primary}&lTRYBY'
+size: 45
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+pagination:
+  item_template:
+    material: '%icon%'
+    name: '%name%'
+    glow: '%glow%'
+    lore:
+      - '%lore%'
+    actions:
+      - 'exylialib:modes_click'
+items:
+  header:
+    slot: 4
+    material: NETHER_STAR
+    name: "<gradient:{info}:{info_light}>Tryby</gradient>"
+    lore:
+      - "{letters_black}Tryby serwera"
+      - ""
+      - "{info}✎ Informacje"
+      - " {letters}Każdy sposób gry na tym"
+      - " {letters}serwerze, pogrupowany według {highlight}rodzaju{letters}."
+      - ""
+      - "{info}✦ Statystyki"
+      - "  {letters_black}· {info}{icon:eye} {letters}Grają{letters_black}: {info}%modes_playing%"

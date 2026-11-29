@@ -1,0 +1,28 @@
+# Słowa ekranu ustawień (settings/settings.html), po jednym dla każdego t="key" tam. Tokeny kolorów, takie jak {info}, działają
+# tutaj; zachowaj %placeholders%. Zmiany pojawiają się na otwartych ekranach w ciągu kilku sekund.
+title: '{highlight}Ustawienia'
+subtitle:
+  root: '{letters_black}Jak serwer cię traktuje, w jednym miejscu'
+  list: '{letters_black}Kliknij kartę, aby ją zmienić · najedź, aby przeczytać, co robi'
+root:
+  settings: 'Ustawienia'
+  settings_about: 'Jak inni gracze się z tobą kontaktują i jak traktuje cię każda funkcja'
+  announcements: 'Ogłoszenia'
+  announcements_about: 'Które wiadomości całego serwera trafiają na twój czat'
+open: 'Otwórz'
+count: '{info}%entry_count% {letters_black}ustawień'
+channels: '{info}%entry_count% {letters_black}kanałów · {error}%entry_muted% {letters_black}wyciszonych'
+'on': '{success}● Włączone'
+'off': '{error}● Wyłączone'
+locked: '{error}✘ {letters_black}Niedostępne dla twojej rangi'
+unavailable: '{letters_black}Wyłączone na tym serwerze'
+this_server: '{letters_black}Tylko na tym serwerze'
+hint:
+  toggle: '{letters_black}Klik · przełącz'
+  step: '{letters_black}Klik · dalej   PPM · wstecz'
+  open: '{letters_black}Klik · otwórz'
+empty:
+  title: 'Nic do ustawienia'
+  hint: 'Wtyczki na tym serwerze dodają tu swoje'
+back: '‹ %settings_parent%'
+close: 'Zamknij'

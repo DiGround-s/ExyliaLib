@@ -1,0 +1,92 @@
+# Wpisy bloku w pliku zawartości: jeden przycisk na wpis.
+# Wartości: %cfg_plugin% %cfg_where% %cfg_back_to%
+# Na wiersz: %cfg_key% %cfg_name% %cfg_icon% %cfg_value% %cfg_hint%
+# NIE EDYTUJ — GENEROWANE PONOWNIE PRZY KAŻDYM STARCIE.
+title: '{primary}&lZAWARTOŚĆ {letters_black}» {highlight}%cfg_where% {muted}%current_page%/%total_pages%'
+size: 54
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    hide_tooltip: false
+    name: '{muted}Brak kolejnych wpisów'
+    lore:
+      - "{letters_black}Utwórz wpis, aby pojawił się tutaj."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Pierwsza strona"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Ostatnia strona →"
+
+pagination:
+  slots: '0-35'
+  item_template:
+    material: '%cfg_icon%'
+    name: "{letters}Wpis {letters_black}▸ <gradient:{primary}:{secondary_light}>%cfg_name%</gradient>"
+    lore:
+      - "{letters_black}Wpis listy"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {letters}Zawiera{letters_black}: %cfg_value%"
+      - ""
+      - "%cfg_hint%"
+      - "{primary}{icon:click} Shift + LPM {letters_black}· {letters}duplikuj"
+      - "{error}{icon:right_click} Shift + PPM {letters_black}· {letters}usuń"
+      - "{letters_black}Poprosimy o potwierdzenie."
+    actions:
+      - 'left: exylialib:config_entry open %cfg_key%'
+      - 'right: exylialib:config_entry open %cfg_key%'
+      - 'shift_left: exylialib:config_entry duplicate %cfg_key%'
+      - 'shift_right: exylialib:config_entry delete %cfg_key%'
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Strona {letters_black}▸ <gradient:{error}:{error_light}>← Poprzednia</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Strona{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Strona {letters_black}▸ <gradient:{success}:{success_light}>Następna →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Strona{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+items:
+  create:
+    slot: 45
+    material: LIME_DYE
+    name: "{letters}Utwórz {letters_black}▸ <gradient:{success}:{success_light}>Nowy wpis</gradient>"
+    lore:
+      - "{letters_black}Nowy wpis"
+      - ""
+      - "{success}✎ Informacje"
+      - " {letters}Dodaje nowy wpis, który od razu"
+      - " {letters}się wczytuje i jest gotowy do {highlight}edycji{letters} tutaj."
+      - ""
+      - "{success}{icon:click} Kliknij {letters_black}· {letters}Utwórz"
+    actions:
+      - 'exylialib:config_entry create'
+  back:
+    slot: 49
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Wstecz {letters_black}▸ <gradient:{error}:{error_light}>%cfg_back_to%</gradient>"
+    lore:
+      - "{error}{icon:click} Kliknij, aby wrócić"
+    actions:
+      - 'exylialib:config_back'

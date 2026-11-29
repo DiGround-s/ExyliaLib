@@ -1,0 +1,125 @@
+# NIE EDYTUJ — GENEROWANE PONOWNIE PRZY KAŻDYM STARCIE.
+#
+# Panel administracyjny wtyczki kosmetycznej, otwierany jej komendą admina bez argumentów.
+# Każda wtyczka kosmetyczna oparta na skrzynkach z biblioteki współdzieli te ekrany.
+#
+# Wartości: %admin_title% %admin_catalogue% %admin_online% %admin_showcases% %admin_blocks%
+# %admin_in_use% %admin_wearing% (gracze, którzy mają jeden założony), %admin_activity_label% %admin_activity%
+# (własna wartość na żywo danej wtyczki); linia z wartością, której wtyczka nie podaje, nie jest rysowana.
+title: '{primary}&lADMIN {letters_black}» {highlight}%admin_title%'
+size: 27
+type: SIMPLE
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+groups:
+  cards:
+    slots: "10-16"
+    spacing: split
+items:
+  header:
+    slot: 4
+    material: NETHER_STAR
+    name: "<gradient:{primary}:{secondary_light}>%admin_title%</gradient>"
+    lore:
+      - "{letters_black}Admin kosmetyków"
+      - ""
+      - "{primary}✎ Informacje"
+      - " {letters}Katalog, gracze,"
+      - " {letters}pokazy i bloki skrzynek."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Kosmetyki{letters_black}: {info}%admin_catalogue%"
+      - "  {letters_black}· {info}{icon:eye} {letters}W użyciu{letters_black}: {info}%admin_in_use% {letters}z {info}%admin_online%"
+      - "  {letters_black}· {info}{icon:spark} {letters}%admin_activity_label%{letters_black}: {info}%admin_activity%"
+  catalogue:
+    group: cards
+    material: BOOKSHELF
+    name: "{letters}Kosmetyki {letters_black}▸ <gradient:{primary}:{secondary_light}>Katalog</gradient>"
+    lore:
+      - "{letters_black}Sekcja konfiguracji"
+      - ""
+      - "{primary}✎ Informacje"
+      - " {letters}Każdy kosmetyk: wydaj jego przedmiot,"
+      - " {letters}klucze do skrzynki lub zobacz {highlight}podgląd{letters}."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Kosmetyki{letters_black}: {info}%admin_catalogue%"
+      - ""
+      - "{primary}{icon:click} Kliknij, aby przeglądać"
+    actions:
+      - 'exylialib:cosmetics catalogue'
+  players:
+    group: cards
+    material: PLAYER_HEAD
+    name: "{letters}Kosmetyki {letters_black}▸ <gradient:{primary}:{secondary_light}>Gracze</gradient>"
+    lore:
+      - "{letters_black}Sekcja konfiguracji"
+      - ""
+      - "{primary}✎ Informacje"
+      - " {letters}Klucze, odblokowania i to, co każdy"
+      - " {letters}gracz online ma {highlight}założone{letters}."
+      - "%admin_players_status%"
+      - "%admin_players_status%{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:eye} {letters}Ma założony teraz{letters_black}: {info}%admin_wearing% {letters}z {info}%admin_online%"
+      - "  {letters_black}· {info}{icon:spark} {letters}%admin_activity_label%{letters_black}: {info}%admin_activity%"
+      - ""
+      - "{primary}{icon:click} Kliknij, aby przeglądać"
+    actions:
+      - 'exylialib:cosmetics players'
+  showcases:
+    group: cards
+    condition: '%admin_has_showcases% == true'
+    material: ARMOR_STAND
+    name: "{letters}Kosmetyki {letters_black}▸ <gradient:{primary}:{secondary_light}>Pokazy</gradient>"
+    lore:
+      - "{letters_black}Sekcja konfiguracji"
+      - ""
+      - "{primary}✎ Informacje"
+      - " {letters}Miejsca, które prezentują kosmetyki"
+      - " {letters}w {highlight}pętli {letters}każdemu w pobliżu."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Ustawione{letters_black}: {info}%admin_showcases%"
+      - ""
+      - "{primary}{icon:click} Kliknij, aby zarządzać"
+    actions:
+      - 'exylialib:cosmetics showcases'
+  blocks:
+    group: cards
+    material: ENDER_CHEST
+    name: "{letters}Kosmetyki {letters_black}▸ <gradient:{primary}:{secondary_light}>Bloki skrzynek</gradient>"
+    lore:
+      - "{letters_black}Sekcja konfiguracji"
+      - ""
+      - "{primary}✎ Informacje"
+      - " {letters}Bloki, które otwierają skrzynkę,"
+      - " {letters}gdy gracz je {highlight}kliknie{letters}."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Powiązane{letters_black}: {info}%admin_blocks%"
+      - ""
+      - "{primary}{icon:click} Kliknij, aby zarządzać"
+    actions:
+      - 'exylialib:cosmetics blocks'
+  settings:
+    slot: 18
+    material: COMPARATOR
+    name: "{letters}Wtyczka {letters_black}▸ <gradient:{primary}:{secondary_light}>Ustawienia</gradient>"
+    lore:
+      - "{letters_black}Konfiguracja"
+      - ""
+      - "{primary}✎ Informacje"
+      - " {letters}Zmień ustawienia tej wtyczki"
+      - " {letters}bez edytowania jej {highlight}plików{letters}."
+      - ""
+      - "{primary}{icon:click} Kliknij {letters_black}· {letters}Otwórz ustawienia"
+    actions:
+      - 'exylialib:cosmetics settings'

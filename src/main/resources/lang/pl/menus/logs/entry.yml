@@ -1,0 +1,105 @@
+# Jeden wpis logu Administracji w całości: pełne szczegóły u góry, a pod nim każdy
+# przedmiot, który zachował, narysowany jako sam przedmiot. Każda grupa zaczyna rząd z etykietą.
+# Możesz go dowolnie przestylizować: biblioteka dodaje tylko klucze brakujące w tym pliku.
+#
+# Wartości: %log_icon% %log_plugin% %log_action% %log_actor% %log_target% %log_detail%
+#           %log_server% %log_location% %log_when% %log_date%
+# Rząd grupy: %group_label% %group_count%
+title: '{primary}&lWPIS LOGU {letters_black}» {highlight}%log_action% {muted}%current_page%/%total_pages%'
+size: 54
+type: PAGINATION
+open_sounds:
+  - "minecraft:item.book.page_turn|1.0|1.2"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Pierwsza strona"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Ostatnia strona →"
+
+pagination:
+  slots: '9-44'
+  # Zaczyna każdą grupę: czyje to były przedmioty lub co się z nimi stało.
+  group_template:
+    material: NAME_TAG
+    name: "{letters}Grupa {letters_black}▸ <gradient:{info}:{info_light}>%group_label%</gradient>"
+    lore:
+      - "{letters_black}Grupa przedmiotów"
+      - ""
+      - "{info}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Stosy{letters_black}: {info}%group_count%"
+      - ""
+      - "{info}{icon:click} Najedź na przedmioty obok"
+  # Grupa, która niczego nie przeniosła, np. pusta strona prezentu.
+  nothing_template:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    name: '{muted}Brak przedmiotów w tej grupie'
+    lore:
+      - "{letters_black}Po tej stronie nie przeniesiono żadnych przedmiotów."
+  # Wpis, który nie zachował żadnych przedmiotów.
+  empty_template:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    name: '{muted}Brak zachowanych przedmiotów'
+    lore:
+      - "{letters_black}Wszystko, co zapisał ten wpis, jest powyżej."
+  # Puste miejsce w reszcie rzędu grupy.
+  spacer_template:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Strona {letters_black}▸ <gradient:{error}:{error_light}>← Poprzednia</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Strona{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Strona {letters_black}▸ <gradient:{success}:{success_light}>Następna →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Strona{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+items:
+  entry:
+    slot: 4
+    material: '%log_icon%'
+    name: "{letters}Log {letters_black}▸ <gradient:{info}:{info_light}>%log_action%</gradient>"
+    lore:
+      - "{letters_black}Log Administracji"
+      - ""
+      - "{info}✦ Status"
+      - "  {letters_black}· {info}{icon:book} {letters}Plugin{letters_black}: {info}%log_plugin%"
+      - "  {letters_black}· {highlight}{icon:tag} {letters}Wykonawca{letters_black}: {highlight}%log_actor%"
+      - "  {letters_black}· {highlight}{icon:tag} {letters}Cel{letters_black}: {highlight}%log_target%"
+      - ""
+      - "{info}✎ Szczegóły"
+      - "%log_detail%"
+      - ""
+      - "{info}✦ Gdzie"
+      - "  {letters_black}· {info}{icon:ping} {letters}Serwer{letters_black}: {info}%log_server%"
+      - "  {letters_black}· {info}{icon:map} {letters}Lokalizacja{letters_black}: {info}%log_location%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Kiedy{letters_black}: {info}%log_when%"
+      - "    {letters_black}%log_date%"
+  back:
+    slot: 49
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Wstecz {letters_black}▸ <gradient:{error}:{error_light}>Logi</gradient>"
+    lore:
+      - "{error}{icon:click} Kliknij, aby wrócić"
+    actions:
+      - 'exylialib:logs_back'

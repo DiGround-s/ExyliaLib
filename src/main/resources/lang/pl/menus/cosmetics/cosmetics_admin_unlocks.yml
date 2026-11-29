@@ -1,0 +1,107 @@
+# NIE EDYTUJ — GENEROWANE PONOWNIE PRZY KAŻDYM STARCIE.
+#
+# Co posiada jeden gracz, kosmetyk po kosmetyku. Kliknięcie przyznaje lub odbiera kosmetyk.
+#
+# Wartości: %admin_title% %player_name%
+# Dla każdego wiersza: %reward_id% %reward_name% %reward_material% %reward_description%
+#          %reward_tier% %reward_tier_id% %reward_tier_color%
+# Szablony: item (zablokowany), unlocked, permission (posiadany tylko przez uprawnienie)
+title: '{primary}&lODBLOKOWANE {letters_black}» {highlight}%player_name% {muted}%current_page%/%total_pages%'
+size: 54
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    hide_tooltip: false
+    name: '{muted}Brak kolejnych kosmetyków'
+    lore:
+      - "{letters_black}Dodaj kosmetyk w pluginie, aby go tu zobaczyć."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Pierwsza strona"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Ostatnia strona →"
+
+pagination:
+  slots: '0-35'
+  item_template:
+    material: '%reward_material%'
+    hide-attributes: true
+    name: "{letters}Kosmetyk {letters_black}▸ %reward_name%"
+    lore:
+      - "{letters_black}Zablokowany kosmetyk"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Rzadkość{letters_black}: %reward_tier%"
+      - "  {letters_black}· {error}{icon:redstone} {letters}Stan{letters_black}: {error}✘ Zablokowany"
+      - ""
+      - "{primary}{icon:click} Kliknij, aby przyznać"
+    actions:
+      - 'exylialib:cosmetics toggle %reward_id%'
+  unlocked_template:
+    material: '%reward_material%'
+    hide-attributes: true
+    glowing: true
+    name: "{letters}Kosmetyk {letters_black}▸ %reward_name%"
+    lore:
+      - "{letters_black}Odblokowany kosmetyk"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Rzadkość{letters_black}: %reward_tier%"
+      - "  {letters_black}· {success}{icon:redstone} {letters}Stan{letters_black}: {success}✔ Odblokowany"
+      - ""
+      - "{error}{icon:click} Kliknij, aby odebrać"
+    actions:
+      - 'exylialib:cosmetics toggle %reward_id%'
+  permission_template:
+    material: '%reward_material%'
+    hide-attributes: true
+    name: "{letters}Kosmetyk {letters_black}▸ %reward_name%"
+    lore:
+      - "{letters_black}Kosmetyk z uprawnienia"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Rzadkość{letters_black}: %reward_tier%"
+      - "  {letters_black}· {info}{icon:redstone} {letters}Stan{letters_black}: {info}Z uprawnienia"
+      - ""
+      - "{primary}{icon:click} Kliknij, aby przyznać na stałe"
+    actions:
+      - 'exylialib:cosmetics toggle %reward_id%'
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Strona {letters_black}▸ <gradient:{error}:{error_light}>← Poprzednia</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Strona{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Strona {letters_black}▸ <gradient:{success}:{success_light}>Następna →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Strona{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+items:
+  back:
+    slot: 49
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Wstecz {letters_black}▸ <gradient:{error}:{error_light}>Gracz</gradient>"
+    lore:
+      - "{error}{icon:click} Kliknij, aby wrócić"
+    actions:
+      - 'exylialib:cosmetics player'
