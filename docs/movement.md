@@ -64,7 +64,9 @@ pads.padAt(player.getLocation());                 // "which pad is this?"
 speed, `vertical` the upward one, `yaw` the fixed direction in Minecraft degrees
 (0 south, 90 west, 180 north, -90 east) or `null` to throw the player the way they
 look (`JumpPad.of(...)`; `towards(yaw)` fixes it). `effect` plays to the player
-launched. A block pad wins over a material rule at the same spot.
+launched. `withGlide(true)` (1.685.0+) glides the player, as with an elytra, from the
+moment they leave the ground until they land. A block pad wins over a material rule
+at the same spot.
 
 - **The pads are the plugin's data.** Nothing here is saved: the plugin hands its
   list in at start and after every edit it stores. Edits replace one immutable

@@ -73,6 +73,8 @@ public final class JumpPads {
     private final PluginCooldowns cooldowns;
     private final FallGuard falls;
     private final Events events = new Events();
+    /** Players gliding because a pad launched them; ended on landing, on quit and on stop. */
+    private final java.util.Set<java.util.UUID> gliding = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Replaced whole on every edit, so a move reads one consistent snapshot. */
     private volatile Snapshot pads = Snapshot.EMPTY;
     private volatile boolean stopped;
@@ -163,6 +165,7 @@ public final class JumpPads {
         RUNNING.remove(this);
         HandlerList.unregisterAll(events);
         falls.clear();
+        gliding.clear();
     }
 
     /** Ends every set of pads of a plugin that is disabling; called by the library. */
@@ -218,6 +221,32 @@ public final class JumpPads {
         player.setFallDistance(0f);
         falls.launched(player);
         Effects.play(pad.effect(), player);
+        if (pad.glide()) glideOnceAirborne(player);
+    }
+
+    /** How long a launch waits for the client to report leaving the ground before giving up on the glide. */
+    private static final int GLIDE_WAIT_TICKS = 20;
+
+    /**
+     * Starts the glide on the first tick the player is in the air: the ground flag is whatever the client
+     * last reported, so it clears only once the launch reached them, which a fixed delay misses on a slow link.
+     */
+    private void glideOnceAirborne(Player player) {
+        int[] left = {GLIDE_WAIT_TICKS};
+        net.exylia.lib.task.Tasks.of(plugin).runAtEntityTimer(player, 1L, 1L, task -> {
+            if (stopped || !player.isOnline() || --left[0] < 0) {
+                task.cancel();
+                return;
+            }
+            if (player.isOnGround()) return;
+            task.cancel();
+            gliding.add(player.getUniqueId());
+            player.setGliding(true);
+        });
+    }
+
+    private void endGlide(Player player) {
+        if (gliding.remove(player.getUniqueId()) && player.isGliding()) player.setGliding(false);
     }
 
     private final class Events implements Listener {
@@ -226,6 +255,7 @@ public final class JumpPads {
         public void onMove(PlayerMoveEvent event) {
             Player player = event.getPlayer();
             falls.moved(player);
+            if (!gliding.isEmpty() && gliding.contains(player.getUniqueId()) && player.isOnGround()) endGlide(player);
             Snapshot current = pads;
             if (current.isEmpty() || !DoubleJump.changedBlock(event)) return;
             Location to = event.getTo();
@@ -246,9 +276,19 @@ public final class JumpPads {
             }
         }
 
+        /** The client drops a glide without an elytra on its next tick; it holds until the player lands. */
+        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+        public void onGlide(org.bukkit.event.entity.EntityToggleGlideEvent event) {
+            if (event.getEntity() instanceof Player player && gliding.contains(player.getUniqueId())
+                    && !event.isGliding() && !player.isOnGround()) {
+                event.setCancelled(true);
+            }
+        }
+
         @EventHandler(priority = EventPriority.MONITOR)
         public void onQuit(PlayerQuitEvent event) {
             falls.forget(event.getPlayer().getUniqueId());
+            gliding.remove(event.getPlayer().getUniqueId());
         }
     }
 
