@@ -63,6 +63,14 @@ class ConfigFieldsTest {
     }
 
     @Test
+    void bigPlainNumbersAreGrouped() {
+        org.junit.jupiter.api.Assertions.assertEquals("2,000,000", ConfigFields.grouped(new java.math.BigDecimal("2000000")));
+        org.junit.jupiter.api.Assertions.assertEquals("-12,345.5", ConfigFields.grouped(new java.math.BigDecimal("-12345.5")));
+        org.junit.jupiter.api.Assertions.assertEquals("9999", ConfigFields.grouped(new java.math.BigDecimal("9999")));
+        org.junit.jupiter.api.Assertions.assertEquals("10000000000000000", ConfigFields.grouped(new java.math.BigDecimal("1E16")));
+    }
+
+    @Test
     void theScreensCompileInEveryLanguage() {
         List<String> messages = net.exylia.lib.debug.DebugCapture.start();
         try {

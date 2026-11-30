@@ -164,12 +164,21 @@ public final class DisplayBursts {
         burst(viewer, at.clone().add(0, 0.3, 0), List.of(SPARK, FLASH), 6, 0.8, 0.1f);
     }
 
-    /** A flat ring of {@code block} that grows out from {@code at} along the floor to {@code radius} and thins away. */
+    /**
+     * A ring of {@code block} that sweeps out from {@code at} along the floor to {@code radius} and breaks up: small flat
+     * tiles on a circle, so it reads as a ring at every moment (one block stretched flat read as a slab). Since 1.691.0.
+     */
     public void ring(@NotNull Player viewer, @NotNull Location at, @NotNull BlockData block, double radius) {
-        float w = (float) (radius * 2);
-        displays.show(DisplayModel.block(block).light(15), DisplayMotion.of(List.of(
-                new DisplayKeyframe(0, 0, 0.05f, 0, Rotation.NONE, 0.2f, 0.1f, 0.2f),
-                new DisplayKeyframe(350, 0, 0.05f, 0, Rotation.NONE, w, 0.06f, w),
-                new DisplayKeyframe(600, 0, 0.05f, 0, Rotation.NONE, w * 1.15f, 0.01f, w * 1.15f)), 650), at, List.of(viewer));
+        int tiles = (int) Math.max(10, Math.min(22, Math.round(2 * Math.PI * radius / 0.55)));
+        float tile = (float) Math.max(0.16, Math.min(0.3, radius * 0.16)), thin = 0.06f;
+        for (int i = 0; i < tiles; i++) {
+            double a = 2 * Math.PI * i / tiles, cx = Math.cos(a), cz = Math.sin(a);
+            float x0 = (float) (cx * 0.2), z0 = (float) (cz * 0.2), x1 = (float) (cx * radius), z1 = (float) (cz * radius);
+            float x2 = (float) (cx * radius * 1.12), z2 = (float) (cz * radius * 1.12);
+            displays.show(DisplayModel.block(block).light(15), DisplayMotion.of(List.of(
+                    new DisplayKeyframe(0, x0, 0.05f, z0, Rotation.NONE, 0.05f, thin, 0.05f),
+                    new DisplayKeyframe(350, x1, 0.05f, z1, Rotation.NONE, tile, thin, tile),
+                    new DisplayKeyframe(600, x2, 0.05f, z2, Rotation.NONE, 0.01f, 0.01f, 0.01f)), 650), at, List.of(viewer));
+        }
     }
 }

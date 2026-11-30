@@ -654,9 +654,22 @@ final class ConfigFields {
             case PERCENT -> "{info}" + amount.toPlainString() + "%";
             case FRACTION -> "{info}" + amount.movePointRight(2).stripTrailingZeros().toPlainString() + "%";
             case MULTIPLIER -> "{info}×" + amount.toPlainString();
-            case NUMBER -> "{info}" + amount.toPlainString();
+            case NUMBER -> "{info}" + grouped(amount);
         };
         return unit == null || unit.value().isBlank() ? shown : shown + " {letters}" + Values.inert(unit.value());
+    }
+
+    /**
+     * A plain number as people read it: thousands grouped from 10 000 ({@code 2000000} reads {@code 2,000,000}),
+     * decimals kept; under 10 000 or past 10^15 as written.
+     */
+    static String grouped(BigDecimal amount) {
+        BigDecimal abs = amount.abs();
+        if (abs.compareTo(BigDecimal.valueOf(10_000)) < 0 || abs.compareTo(new BigDecimal("1e15")) >= 0) return amount.toPlainString();
+        String plain = amount.toPlainString();
+        int dot = plain.indexOf('.');
+        String whole = net.exylia.lib.format.Numbers.grouped(Long.parseLong(dot < 0 ? plain : plain.substring(0, dot)));
+        return dot < 0 ? whole : whole + plain.substring(dot);
     }
 
     /** How long one of a {@link Menu.Unit} of time is, or {@code null} for a unit that is not time. */

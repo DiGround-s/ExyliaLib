@@ -41,6 +41,8 @@ final class MobImpl implements ClientMob {
     private boolean baby;
     private Integer variant;
     private boolean shown;
+    /** Passes left until a freshly sent mob is told its facing again (0 = settled). */
+    private int settle;
     private boolean removed;
     volatile boolean clickThrough;
 
@@ -95,10 +97,35 @@ final class MobImpl implements ClientMob {
         shown = show;
         if (show) {
             MobRuntime.sink().spawn(this);
+            settle = 3;
         } else {
             MobRuntime.sink().despawn(this);
         }
     }
+
+    /**
+     * Just after it was sent, a mob is nudged a hair to the side and back (two passes, a hundredth of a block, its yaw
+     * in each packet). The client turns a standing mob's body on its own and keeps it there whatever head and rotation
+     * packets say; while it moves, the client sets the body to the packets' yaw. Without this a mob that never walks
+     * (a showcase) could stand sideways.
+     */
+    synchronized void settle() {
+        if (settle <= 0) {
+            return;
+        }
+        settle--;
+        if (!shown || removed || walk != null) {
+            settle = 0;
+            return;
+        }
+        if (settle == 1) {
+            MobRuntime.sink().move(this, NUDGE, 0, 0);
+        } else if (settle == 0) {
+            MobRuntime.sink().move(this, -NUDGE, 0, 0);
+        }
+    }
+
+    private static final double NUDGE = 0.01;
 
     /** The client dropped it on its own (respawn, world change): sent again on the next pass. */
     synchronized void dropped() {

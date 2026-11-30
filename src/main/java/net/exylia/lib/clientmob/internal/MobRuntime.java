@@ -442,6 +442,7 @@ public final class MobRuntime {
             if (near != shown) {
                 mob.show(near);
             }
+            mob.settle();
         }
     }
 
