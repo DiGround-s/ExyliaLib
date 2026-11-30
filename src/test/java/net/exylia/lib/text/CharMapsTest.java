@@ -75,4 +75,13 @@ class CharMapsTest {
         String raw = "123 <bold>%x%</bold>";
         assertSame(raw, CharMaps.transform(raw, LETTERS_TO_X));
     }
+
+    @Test
+    @DisplayName("text between two percents is converted unless it is a placeholder name")
+    void percentsAroundSentenceAreText() {
+        assertEquals("XXXXX: XXXX 60% · XXXXXX 30% · XXXXXX 10%",
+                CharMaps.transform("Crate: cash 60% · animal 30% · better 10%", LETTERS_TO_X));
+        assertEquals("XXXX %player_name% XXXXX %ranch_cash% %eco_balance:comma%",
+                CharMaps.transform("Hola %player_name% mundo %ranch_cash% %eco_balance:comma%", LETTERS_TO_X));
+    }
 }

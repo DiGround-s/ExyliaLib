@@ -110,11 +110,14 @@ public final class CharMaps {
                 return close == -1 ? index : close;
             }
             case '%' -> {
-                // Only a well-formed %name% is a placeholder. A lone percent
-                // is a character in a sentence, and the rest of the line must
-                // not be swallowed by it.
-                int close = text.indexOf('%', index + 1);
-                return close == -1 || close == index + 1 ? index : close;
+                // Only a well-formed %name% is a placeholder: letters, digits,
+                // _ : - . and no space. Two percents around a sentence
+                // ("cash 60% · animal 30%") are text, not a placeholder.
+                int close = index + 1;
+                while (close < text.length() && isPlaceholderChar(text.charAt(close))) {
+                    close++;
+                }
+                return close > index + 1 && close < text.length() && text.charAt(close) == '%' ? close : index;
             }
             case ':' -> {
                 int close = index + 1;
@@ -137,6 +140,10 @@ public final class CharMaps {
                 return index;
             }
         }
+    }
+
+    private static boolean isPlaceholderChar(char character) {
+        return isShortcode(character) || character == ':' || character == '.';
     }
 
     private static boolean isShortcode(char character) {
