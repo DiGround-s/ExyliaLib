@@ -6,6 +6,7 @@ import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.MultipleFacing;
+import org.bukkit.block.data.type.Wall;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -104,7 +105,10 @@ public final class AreaWalls {
         return out;
     }
 
-    /** A fence of {@code material} at {@code y} along the border of a box, each post joined to its neighbours. */
+    /**
+     * A fence of {@code material} at {@code y} along the border of a box, each post joined to its neighbours: fences,
+     * panes and bars by their faces, walls (since 1.688.0) by low sides.
+     */
     public static @NotNull Map<Location, BlockData> fence(@Nullable World world, int minX, int minZ, int maxX, int maxZ,
                                                            int y, @NotNull Material material) {
         Map<Location, BlockData> out = new HashMap<>();
@@ -112,11 +116,19 @@ public final class AreaWalls {
             for (int z = minZ; z <= maxZ; z++) {
                 if (!onBorder(minX, minZ, maxX, maxZ, x, z)) continue;
                 BlockData data = material.createBlockData();
+                boolean north = z > minZ && (x == minX || x == maxX), south = z < maxZ && (x == minX || x == maxX);
+                boolean west = x > minX && (z == minZ || z == maxZ), east = x < maxX && (z == minZ || z == maxZ);
                 if (data instanceof MultipleFacing fence) {
-                    fence.setFace(BlockFace.NORTH, z > minZ && (x == minX || x == maxX));
-                    fence.setFace(BlockFace.SOUTH, z < maxZ && (x == minX || x == maxX));
-                    fence.setFace(BlockFace.WEST, x > minX && (z == minZ || z == maxZ));
-                    fence.setFace(BlockFace.EAST, x < maxX && (z == minZ || z == maxZ));
+                    fence.setFace(BlockFace.NORTH, north);
+                    fence.setFace(BlockFace.SOUTH, south);
+                    fence.setFace(BlockFace.WEST, west);
+                    fence.setFace(BlockFace.EAST, east);
+                } else if (data instanceof Wall wall) {
+                    // Walls are not MultipleFacing: sent as packets they would stand as lone posts (since 1.688.0).
+                    wall.setHeight(BlockFace.NORTH, north ? Wall.Height.LOW : Wall.Height.NONE);
+                    wall.setHeight(BlockFace.SOUTH, south ? Wall.Height.LOW : Wall.Height.NONE);
+                    wall.setHeight(BlockFace.WEST, west ? Wall.Height.LOW : Wall.Height.NONE);
+                    wall.setHeight(BlockFace.EAST, east ? Wall.Height.LOW : Wall.Height.NONE);
                 }
                 out.put(new Location(world, x, y, z), data);
             }

@@ -56,6 +56,7 @@ static Entrance alongRoad(int minX, int minZ, int maxX, int maxZ, double x, doub
 static Map<Location, BlockData> border(World world, int minX, int minZ, int maxX, int maxZ,
                                        int baseY, int height, BlockData block);
 static Map<Location, BlockData> fence(World world, int minX, int minZ, int maxX, int maxZ, int y, Material fence);
+// fences, panes and bars join by faces; walls (1.688.0+) by low sides, so packet-sent walls are not lone posts
 
 // PrivateAreas: the plugin's visibility rule
 static PrivateAreas of(Plugin plugin);
