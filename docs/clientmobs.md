@@ -108,7 +108,9 @@ helpers, anything that follows a player.
   | tropical fish | `pattern[/body colour[/pattern colour]]`, colours are the sheep's, white and gray by default: pattern `kob sunstreak snooper dasher brinely spotty` (small) `flopper stripey glitter blockfish betty clayfish` (large) (`clayfish/red/white`) | 1.692.0 |
 
   Cats, wolves and villagers are registry entries: their names and network ids are read from the running server's
-  registries (data-driven ones included, so a datapack's wolf works), never from a table in the library. Packet mobs
+  registries (data-driven ones included, so a datapack's wolf works), never from a table in the library. A cat
+or wolf goes on the wire as the server's own serializer encodes it (a plain id since 1.21.5, a holder, id + 1, for
+wolves up to 1.21.4), read back from a buffer once per entry. Packet mobs
   read the metadata slot (index and serializer) from the server's own entity class, so a version that moved or
   retyped it is followed (the mooshroom's type was a string up to 1.21.4 and an int since). When the field is
   missing, has a serializer this does not send, a registry cannot be read or PacketEvents does not know a villager
