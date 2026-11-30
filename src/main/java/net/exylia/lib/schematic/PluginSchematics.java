@@ -303,6 +303,28 @@ public final class PluginSchematics {
     }
 
     /**
+     * Puts a schematic file the plugin ships (a theme's shell, say) where this module reads it as {@code name}, and
+     * makes it known. Nothing is written when the file there already has the same bytes.
+     *
+     * <p><strong>Reads and writes the disk</strong>: call it off the server threads.
+     *
+     * @param name the schematic name
+     * @param from the file to install, a Sponge {@code .schem}
+     * @return whether the file was copied (it was new or had changed)
+     * @throws java.io.IOException when {@code from} cannot be read or the copy cannot be written
+     * @since 1.688.0
+     */
+    public boolean install(@NotNull String name, @NotNull java.nio.file.Path from) throws java.io.IOException {
+        java.nio.file.Path to = folder().toPath().resolve(name + ".schem");
+        byte[] bytes = java.nio.file.Files.readAllBytes(from);
+        if (java.nio.file.Files.isRegularFile(to) && java.util.Arrays.equals(bytes, java.nio.file.Files.readAllBytes(to))) return false;
+        java.nio.file.Files.createDirectories(to.getParent());
+        java.nio.file.Files.write(to, bytes);
+        refresh(name);
+        return true;
+    }
+
+    /**
      * Returns whether the first listing has finished.
      *
      * @return {@code true} once {@link #exists} and {@link #names} are
