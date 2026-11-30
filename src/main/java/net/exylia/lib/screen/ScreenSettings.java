@@ -186,7 +186,14 @@ public record ScreenSettings(
         @Menu.Label("Instant hover") @Menu.Icon("GLOWSTONE_DUST")
         @Menu.About({"Buttons light up the frame", "the frame cursor reaches them."})
         @Menu.Choices(value = {"AUTO", "OFF"}, labels = {"Auto", "Off"})
-        String hoverHighlight
+        String hoverHighlight,
+
+        @Comment("Whether a tap of Shift closes a screen. Off, Shift is held for")
+        @Comment("a moment to close it (a bar fills along the bottom), so a sneak")
+        @Comment("by reflex keeps it open, and sneak and click is a shift-click.")
+        @Menu.Label("Close with a Shift tap") @Menu.Icon("LEATHER_BOOTS")
+        @Menu.About({"A tap of Shift closes screens.", "Off, Shift is held to close."})
+        boolean closeWithShift
 ) {
 
     /**
@@ -205,6 +212,16 @@ public record ScreenSettings(
             case "true", "yes", "on", "" -> "AUTO";
             default -> value;
         };
+    }
+
+    /** The settings as they were before 1.693.0, with Shift held to close a screen. */
+    public ScreenSettings(String defaultStyle, boolean playerChoice, Map<String, String> plugins, boolean chestSkin,
+                          String motion, int motionCeiling, double cursorAcceleration, boolean spriteObjects, int screenSize,
+                          boolean hideSidebar, boolean quietChat, String cursorMode, boolean cursorAssist,
+                          boolean firstScreenSetup, String adminStyle, Board board, String cursorPoll, String hoverHighlight) {
+        this(defaultStyle, playerChoice, plugins, chestSkin, motion, motionCeiling, cursorAcceleration, spriteObjects,
+                screenSize, hideSidebar, quietChat, cursorMode, cursorAssist, firstScreenSetup, adminStyle, board, cursorPoll,
+                hoverHighlight, false);
     }
 
     /** The settings as they were before 1.665.0, with the instant hover where the frame cursor runs. */

@@ -353,7 +353,20 @@ public final class ScreenRuntime {
             close(event.getPlayer().getUniqueId());
         }
 
-        /** The screen stands where the eyes were: a real move (a match found, a warp) leaves it behind. */
+        /**
+         * A viewer on a real vehicle (a horse, a boat) keeps it while Shift is held to close the screen: the sneak
+         * that would get them off is the screen's. Other dismounts (the vehicle gone, a plugin's) go ahead.
+         */
+        @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+        public void onDismount(org.bukkit.event.entity.EntityDismountEvent event) {
+            if (!(event.getEntity() instanceof Player player) || !player.isSneaking() || !event.isCancellable()) return;
+            if (OPEN.containsKey(player.getUniqueId()) && !net.exylia.lib.screen.ScreenSettings.get().closeWithShift()
+                    && event.getDismounted().isValid()) {
+                event.setCancelled(true);
+            }
+        }
+
+                /** The screen stands where the eyes were: a real move (a match found, a warp) leaves it behind. */
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onTeleport(PlayerTeleportEvent event) {
             LiveScreen live = OPEN.get(event.getPlayer().getUniqueId());

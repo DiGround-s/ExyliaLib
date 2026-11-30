@@ -136,7 +136,7 @@ public final class ScreenTestCommand {
 
             Node body = Node.row(Node.column(list, arrows).gap(4).grow(1), side).gap(10).padding(10).grow(1);
             Node panel = Node.column(bar, body).width(300).height(180).background(PANEL);
-            return Node.column(panel, Node.text("{letters_black}Shift closes")).gap(6)
+            return Node.column(panel, Node.text("{letters_black}Hold Shift to close")).gap(6)
                     .align(Node.Align.CENTER).justify(Node.Justify.CENTER);
         });
     }

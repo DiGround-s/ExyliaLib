@@ -252,8 +252,10 @@ final class LiveScreen implements ScreenSession {
     private static final long SCENE_NANOS = 50_000_000L;
     /** A polled yaw past this many degrees is put back too, so the float keeps its precision. */
     private static final float POLL_YAW_LIMIT = 3600f;
-    /** How long a clicked box shows pressed, and how long Shift is held to close from anywhere. */
+    /** How long a clicked box shows pressed. */
     private static final int ACTIVE_TICKS = 3;
+    /** How long Shift is held to close a screen, unless a tap closes it ({@code close-with-shift}). */
+    private static final int CLOSE_HOLD_TICKS = 12;
     private static final int MAX_TOASTS = 1;
     /** How large a toast's words are, and how far it sits from the bottom edge. */
     private static final double TOAST_SCALE = 0.7;
@@ -391,6 +393,9 @@ final class LiveScreen implements ScreenSession {
     private volatile boolean cone;
     private int heldSlot;
     private boolean shifting;
+    /** The Shift hold closing the screen now, 0 for none; a click or letting go ends it. Guarded by {@link #input}. */
+    private long closing;
+    private long closingGen;
     private boolean sprinting;
     private String hovered;
     /** What the netty thread last saw under the pointer. Guarded by {@link #input}. */
@@ -926,6 +931,11 @@ final class LiveScreen implements ScreenSession {
             if (overlayFrom < 0) {
                 laid.add(new Layout.Placed(closer(), "~close", screen.width() + 3, 0, GEAR, GEAR, 0));
                 laid.add(new Layout.Placed(gear(), "~gear", screen.width() + 3, screen.height() - GEAR, GEAR, GEAR, 0));
+            }
+            if (closingHeld()) {
+                Node bar = Node.box().background("{error}").enter(Motion.Tween.NONE)
+                        .animation(holdGrowth(screen.width(), CLOSE_HOLD_TICKS));
+                laid.add(new Layout.Placed(bar, "~closing", 0, screen.height() - 2, screen.width(), 2, Layout.OVERLAY + 1));
             }
             placed = laid;
             view = new View(laid, overlayFrom, instant);
@@ -3432,11 +3442,16 @@ final class LiveScreen implements ScreenSession {
         List<Layout.Placed> targets = view.targets();
         double[] at = pointer();
         boolean shift;
+        boolean stayed;
         Layout.Placed lit;
         synchronized (input) {
-            shift = sprinting;
+            // With Shift held to close, a click while it is down is a shift-click, and the screen stays.
+            stayed = closing != 0;
+            shift = sprinting || shifting && stayed;
+            closing = 0;
             lit = pointedBox;
         }
+        if (stayed) closingChanged();
         // What is lit is what gets clicked, near the edge it stays lit past as well.
         Layout.Placed shown = pick(targets, at[0], at[1], lit);
         Layout.Placed box = shown != null && (shown.node().onClick() != null || shift && shown.node().onShiftClick() != null)
@@ -3749,15 +3764,51 @@ final class LiveScreen implements ScreenSession {
 
     void shift(boolean down) {
         boolean pressed;
+        boolean tap = ScreenSettings.get().closeWithShift();
+        long gen = 0;
+        boolean ended;
         synchronized (input) {
             pressed = down && !shifting;
             shifting = down;
+            ended = !down && closing != 0;
+            if (ended) closing = 0;
+            if (pressed && !tap && open && !away) closing = gen = ++closingGen;
         }
+        if (ended) closingChanged();
         if (!pressed || !open || away) return;
         // Shift closes the screen, from anywhere: going back is the Back button's (or the back action's) job.
-        tasks.runAtEntity(player, () -> {
-            if (open()) close();
+        if (tap) {
+            tasks.runAtEntity(player, () -> {
+                if (open()) close();
+            });
+            return;
+        }
+        // Held: a bar fills along the bottom, and the screen closes only if Shift is still down when it is full.
+        closingChanged();
+        long held = gen;
+        tasks.runAtEntityLater(player, CLOSE_HOLD_TICKS + 1, () -> {
+            boolean still;
+            synchronized (input) {
+                still = closing == held;
+                if (still) closing = 0;
+            }
+            if (still && open()) close();
         });
+    }
+
+    /** Draws or takes away the Shift hold's bar. */
+    private void closingChanged() {
+        synchronized (this) {
+            resync = true;
+        }
+        redraw();
+    }
+
+    /** Whether a Shift hold is closing the screen now. */
+    private boolean closingHeld() {
+        synchronized (input) {
+            return closing != 0;
+        }
     }
 
     /** On the viewer's thread: closes the confirm or the dialog, then asks the screen to go back. */

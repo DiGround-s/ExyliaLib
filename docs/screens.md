@@ -212,10 +212,14 @@ on close. From code: `net.exylia.lib.input.Links.open(player, url, title)` and `
 - **Wheel:** off by default. The client is then shown as a spectator: no hand, no crosshair, no hotbar, but a
   spectator's wheel sends nothing. `Screen#wheel(true)` keeps the real mode so the wheel scrolls, at the cost
   of the hand and crosshair. Page lists with buttons when the wheel is off.
-- **Shift** closes the screen, from anywhere, a dialog included (1.514.0). Going back is the Back button's job
-  (the `back` action, `ScreenSession#back()`). From 1.496.0 to 1.513.0 Shift stepped back instead.
-- **Shift-click** (1.496.0): Shift itself closes the screen, so a click with **sprint held** (Ctrl, or the sprint key)
-  is the shift-click: `action-shift` in markup, `Node#onShiftClick` in Java, and `ScreenEvent#shift()` on any
+- **Shift** closes the screen, from anywhere, a dialog included (1.514.0). Since 1.693.0 it is **held** for about
+  0.6 s, with a red bar filling along the screen's bottom, so a sneak by reflex keeps the screen open; letting go or
+  clicking before the bar is full keeps it. `close-with-shift: true` in `screens.yml` brings back the tap. The ✕
+  at the top right closes at once either way. Going back is the Back button's job (the `back` action,
+  `ScreenSession#back()`). From 1.496.0 to 1.513.0 Shift stepped back instead. A viewer on a real vehicle keeps it
+  while they hold Shift on a screen.
+- **Shift-click** (1.496.0): a click with **sprint held** (Ctrl, or the sprint key) is the shift-click, and since
+  1.693.0 so is a click with Shift held (unless `close-with-shift` is on): `action-shift` in markup, `Node#onShiftClick` in Java, and `ScreenEvent#shift()` on any
   click; a chest menu drawn as a screen gets `SHIFT_LEFT`/`SHIFT_RIGHT`. Tell players in a key hint
   (`<key-hint key="Ctrl">Shift-click</key-hint>`).
 - **Focus navigation** (1.496.0): `<screen keys="navigate">` (`Screen#navigate(true)`) makes W, A, S, D move the
