@@ -273,6 +273,8 @@ final class LiveScreen implements ScreenSession {
     private volatile boolean settingsOpen;
     /** The step of fitting the view shown, 1 height and 2 width, or 0. */
     private volatile int fitStep;
+    /** The FOV and shape from before this fitting's measure, until it is kept with Done; null with none measured. */
+    private volatile double[] fitBefore;
     /** The size changed: the next frame sends every look again, though each may compare equal. Guarded by {@code this}. */
     private boolean rescaled;
     /** The in-screen confirm waiting for an answer, or {@code null}. */
@@ -664,6 +666,7 @@ final class LiveScreen implements ScreenSession {
             animator = null;
         }
         ScreenRuntime.closed(this);
+        unfit();
         if (!standing) {
             // Closed while the viewer was still being brought down: nothing was sent, nothing to take back.
             runOnClose();
@@ -998,7 +1001,10 @@ final class LiveScreen implements ScreenSession {
             return;
         }
         sound("entity.experience_orb.pickup", 0.35f, 1.4f);
-        ScreenPreferences.view(player, view[0], view[1], true);
+        UUID id = player.getUniqueId();
+        // Shown at once, kept only on Done: what was there before comes back on any other way out.
+        if (fitBefore == null) fitBefore = new double[]{ScreenPreferences.fov(id), ScreenPreferences.aspect(id)};
+        ScreenPreferences.view(player, view[0], view[1], false);
         List<PacketWrapper<?>> out = new ArrayList<>();
         synchronized (input) {
             // Back by the result's buttons, inside every window.
@@ -1016,6 +1022,7 @@ final class LiveScreen implements ScreenSession {
      */
     void fit(int step) {
         if (step > 0 && screen.wheel()) return;
+        if (step == 0) unfit();
         fitStep = step;
         if (step == 0 && FitPanel.SCREEN.equals(screen.name())) {
             close();
@@ -1023,6 +1030,23 @@ final class LiveScreen implements ScreenSession {
         }
         rescale();
         renderNow();
+    }
+
+    /** On the viewer's thread: keeps the measured view, marks the player fitted, and ends fitting. */
+    void fitDone() {
+        if (fitBefore != null) {
+            UUID id = player.getUniqueId();
+            ScreenPreferences.view(player, ScreenPreferences.fov(id), ScreenPreferences.aspect(id), true);
+            fitBefore = null;
+        }
+        fit(0);
+    }
+
+    /** Puts back the view from before a measure that was never kept with Done. */
+    private void unfit() {
+        double[] before = fitBefore;
+        fitBefore = null;
+        if (before != null) ScreenPreferences.view(player, before[0], before[1], false);
     }
 
     int fitStep() {

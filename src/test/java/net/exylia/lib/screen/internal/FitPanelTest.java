@@ -33,6 +33,15 @@ class FitPanelTest {
     }
 
     @Test
+    void anArrowHeldAgainstItsReachIsRefused() {
+        // A turn flings the arrow off the window into the reach's corner: FOV 110 at 1.28 was kept from such a click.
+        assertNull(FitPanel.measured(-FitPanel.REACH * 1.28, FitPanel.REACH), "pinned at the top");
+        assertNull(FitPanel.measured(-FitPanel.REACH * FitPanel.REACH_ASPECT, 0.7), "pinned at the side");
+        double[] at = corner(110, 16.0 / 9);
+        assertArrayEquals(new double[]{110, 1.78}, FitPanel.measured(at[0], at[1]), 1e-9, "a real FOV 110 is in reach");
+    }
+
+    @Test
     void shapesReadAsPeopleNameThem() {
         assertEquals("16:9", FitPanel.shape(1.77));
         assertEquals("21:9", FitPanel.shape(2.37));

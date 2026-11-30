@@ -19,7 +19,9 @@ import java.util.function.Consumer;
  * so the player shows it with one click: they point the arrow at their window's top-left corner, whose direction from
  * the camera gives both (see {@link #measured}). The result is one network-wide pair of preferences
  * ({@link ScreenPreferences#fov}, {@link ScreenPreferences#aspect}) that sizes every screen and places the HUD; a
- * second step draws the window's corners where they were measured, so a wrong click shows at once.
+ * second step draws the window's corners where they were measured, so a wrong click shows at once. Only its Done
+ * keeps the measure: leaving the screen any other way puts back what was there, so a stray click never leaves the HUD
+ * drawn for a window the player does not have.
  *
  * <p>The FOV Effects slider ({@link ScreenPreferences#fovEffects}) is not asked: few players know it, and the vanilla
  * default is kept until they change it in their settings.
@@ -33,10 +35,14 @@ public final class FitPanel {
 
     /** The name of the screen opened just to fit, when the HUD asks first. */
     static final String SCREEN = "~fit";
-    /** How far the arrow may go while pointing, as tangents: half the height of FOV 110, and 21:9 at that. */
-    static final double REACH = Math.tan(Math.toRadians(ScreenPreferences.MAX_FOV / 2.0)), REACH_ASPECT = 2.4;
+    private static final double SLACK = 4;
+    /**
+     * How far the arrow may go while pointing, as tangents: half the height of FOV 110 and its slack, and 21:9 at that.
+     * Past the slider's end, so an arrow held against the reach is never a real corner (see {@link #measured}).
+     */
+    static final double REACH = Math.tan(Math.toRadians((ScreenPreferences.MAX_FOV + SLACK) / 2.0)), REACH_ASPECT = 2.4;
     private static final int TRAIL = 6;
-    private static final double LABEL = 0.8, CORNER = 18, LINE = 2, SLACK = 4;
+    private static final double LABEL = 0.8, CORNER = 18, LINE = 2;
     private static final String[][] SHAPES = {{"16:9", "1.78"}, {"16:10", "1.6"}, {"21:9", "2.37"}, {"4:3", "1.33"},
             {"32:9", "3.56"}, {"5:4", "1.25"}};
 
@@ -59,9 +65,11 @@ public final class FitPanel {
      * The FOV and shape of a window whose corner lies {@code tanX}, {@code tanY} from the middle of the view, as
      * tangents of the angles to it: Minecraft's FOV is the vertical one, so its half is {@code atan(|tanY|)}, and the
      * shape is the width over the height. {@code null} for a point no window has a corner at (too near the middle,
-     * or beside it rather than in a corner); a FOV a few degrees past the slider's ends is taken as its end.
+     * or beside it rather than in a corner, or held against the arrow's reach: flung there by a turn, off any window,
+     * never aimed); a FOV a few degrees past the slider's ends is taken as its end.
      */
     static double[] measured(double tanX, double tanY) {
+        if (Math.abs(tanY) >= REACH * 0.999 || Math.abs(tanX) >= REACH * REACH_ASPECT * 0.999) return null;
         double fov = 2 * Math.toDegrees(Math.atan(Math.abs(tanY)));
         if (fov < ScreenPreferences.MIN_FOV - SLACK || fov > ScreenPreferences.MAX_FOV + SLACK) return null;
         double aspect = Math.abs(tanX) / Math.abs(tanY);
@@ -114,7 +122,7 @@ public final class FitPanel {
                     .scale(0.7).wrap(190).textAlign(Node.Align.CENTER));
             card.add(Node.row(
                     button("again", "{letters}" + Phrases.tr("Measure again"), event -> live.fit(1)).grow(1),
-                    button("done", "{letters}" + Phrases.tr("Done"), event -> live.fit(0)).background("{primary}").grow(1))
+                    button("done", "{letters}" + Phrases.tr("Done"), event -> live.fitDone()).background("{primary}").grow(1))
                     .gap(4).align(Node.Align.STRETCH).width(190));
         }
         card.add(words("{letters_black}" + Phrases.tr("Screens and the HUD both use this. Changed your FOV or window? Fit again from the screen settings."))
