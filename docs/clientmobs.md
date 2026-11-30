@@ -108,6 +108,12 @@ One shared async ticker moves walking mobs every 2 ticks with relative-move
 packets (the client interpolates between them), the last step a teleport so
 rounding never piles up, and stops when nobody walks. Idle mobs cost nothing.
 
+Just after a mob is sent, it is nudged a hundredth of a block aside and back
+(two passes, its yaw in each packet): the client turns a standing mob's body
+on its own and ignores rotation packets for it, but sets it to the packets'
+yaw while the mob moves. Without the nudge a mob that never walks (a showcase
+on a pedestal) can stand sideways (1.691.0).
+
 A respawn or world change drops every entity on the client, so mobs are sent
 again on the next pass. A player who leaves loses their mobs, and a plugin's
 mobs go away when it is disabled.
