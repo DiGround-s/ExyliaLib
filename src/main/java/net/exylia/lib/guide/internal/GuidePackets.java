@@ -1,5 +1,6 @@
 package net.exylia.lib.guide.internal;
 
+import net.exylia.lib.packet.internal.IconDowngrade;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
@@ -159,7 +160,7 @@ final class GuidePackets extends PacketListenerAbstract {
         // a cave is guidance players report as missing.
         data.add(new EntityData<>(BRIGHTNESS, EntityDataTypes.INT, FULL_BRIGHT));
         data.add(new EntityData<>(VIEW_RANGE, EntityDataTypes.FLOAT, viewRange));
-        data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, text));
+        data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, IconDowngrade.forViewer(viewer, text)));
         data.add(new EntityData<>(LINE_WIDTH, EntityDataTypes.INT, style.lineWidth()));
         data.add(new EntityData<>(BACKGROUND, EntityDataTypes.INT, style.background()));
         data.add(new EntityData<>(TEXT_OPACITY, EntityDataTypes.BYTE, (byte) style.opacity()));
@@ -231,7 +232,7 @@ final class GuidePackets extends PacketListenerAbstract {
     /** Replaces a text display's text. */
     static void text(Player viewer, int id, Component text) {
         send(viewer, new WrapperPlayServerEntityMetadata(id, List.of(
-                new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, text))));
+                new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, IconDowngrade.forViewer(viewer, text)))));
     }
 
     /**
@@ -280,7 +281,7 @@ final class GuidePackets extends PacketListenerAbstract {
         data.add(new EntityData<>(SCALE, EntityDataTypes.VECTOR3F, new Vector3f(sx, sy, 1)));
         data.add(new EntityData<>(BILLBOARD, EntityDataTypes.BYTE, BILLBOARD_CENTER));
         data.add(new EntityData<>(BRIGHTNESS, EntityDataTypes.INT, FULL_BRIGHT));
-        data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, text));
+        data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, IconDowngrade.forViewer(viewer, text)));
         data.add(new EntityData<>(LINE_WIDTH, EntityDataTypes.INT, lineWidth));
         data.add(new EntityData<>(BACKGROUND, EntityDataTypes.INT, background));
         data.add(new EntityData<>(TEXT_OPACITY, EntityDataTypes.BYTE, (byte) opacity));
@@ -329,7 +330,7 @@ final class GuidePackets extends PacketListenerAbstract {
         data.add(new EntityData<>(TRANSLATION, EntityDataTypes.VECTOR3F,
                 new Vector3f(translation[0], translation[1], translation[2])));
         data.add(new EntityData<>(SCALE, EntityDataTypes.VECTOR3F, new Vector3f(sx, sy, 1)));
-        if (text != null) data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, text));
+        if (text != null) data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, IconDowngrade.forViewer(viewer, text)));
         if (opacity >= 0) data.add(new EntityData<>(TEXT_OPACITY, EntityDataTypes.BYTE, (byte) opacity));
         if (flags >= 0) data.add(new EntityData<>(TEXT_FLAGS, EntityDataTypes.BYTE, (byte) flags));
         send(viewer, new WrapperPlayServerEntityMetadata(id, data));

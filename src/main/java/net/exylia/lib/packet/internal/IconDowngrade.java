@@ -99,6 +99,12 @@ public final class IconDowngrade {
         return changed ? copy : null;
     }
 
+    /** The component as this viewer can draw it; the same instance when it can draw every icon. */
+    public static Component forViewer(Player viewer, Component component) {
+        Limits limits = limitsOf(viewer);
+        return limits == null || component == null ? component : swap(component, limits);
+    }
+
     /** The component with every sprite this client cannot draw replaced by its glyph; the same instance when none. */
     public static Component swap(Component component, Limits limits) {
         Component self = component;

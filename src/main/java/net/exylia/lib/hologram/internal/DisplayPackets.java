@@ -101,7 +101,7 @@ final class DisplayPackets implements DisplaySink {
                 // billboards keep for the axes they do not turn.
                 at.getPitch(), at.getYaw(), at.getYaw(), 0, Optional.empty()));
         send(viewer, new WrapperPlayServerEntityMetadata(display.entityId(),
-                fullState(display, text, transform)));
+                fullState(display, net.exylia.lib.packet.internal.IconDowngrade.forViewer(viewer, text), transform)));
     }
 
     @Override
@@ -243,7 +243,8 @@ final class DisplayPackets implements DisplaySink {
     public void text(Player viewer, DisplayState display, Component text) {
         send(viewer, new WrapperPlayServerEntityMetadata(display.entityId(),
                 List.of(new EntityData<>(DisplayState.TEXT,
-                        EntityDataTypes.ADV_COMPONENT, text))));
+                        EntityDataTypes.ADV_COMPONENT,
+                                net.exylia.lib.packet.internal.IconDowngrade.forViewer(viewer, text)))));
     }
 
     @Override

@@ -269,7 +269,8 @@ final class DisplayPackets implements DisplaySink {
             case BLOCK -> data.add(new EntityData<>(BLOCK_STATE, EntityDataTypes.BLOCK_STATE,
                     SpigotConversionUtil.fromBukkitBlockData(model.block()).getGlobalId()));
             case TEXT -> {
-                data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, model.textFor(viewer)));
+                data.add(new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT,
+                        net.exylia.lib.packet.internal.IconDowngrade.forViewer(viewer, model.textFor(viewer))));
                 if (model.lineWidth() >= 0 || explicit) {
                     data.add(new EntityData<>(LINE_WIDTH, EntityDataTypes.INT,
                             model.lineWidth() >= 0 ? model.lineWidth() : 200));
