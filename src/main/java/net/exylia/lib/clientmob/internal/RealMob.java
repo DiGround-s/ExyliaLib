@@ -342,7 +342,7 @@ final class RealMob implements ClientMob {
     public boolean variant(@Nullable String name) {
         Integer id = name == null ? null : MobVariants.id(type, name);
         if (name != null && id == null) return false;
-        if (MobVariants.has(type)) queue(mob -> MobVariants.apply(mob, type, id == null ? MobVariants.plain() : id));
+        if (MobVariants.has(type)) queue(mob -> MobVariants.apply(mob, type, id == null ? MobVariants.plain(type) : id));
         return true;
     }
 

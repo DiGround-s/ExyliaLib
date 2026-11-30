@@ -82,6 +82,11 @@ public interface ClientMob {
      * ({@code pink}), an axolotl ({@code lucy wild gold cyan blue}), a frog ({@code temperate warm cold}), a llama or
      * trader llama ({@code creamy white brown gray}), a parrot ({@code red blue green cyan gray}), a fox
      * ({@code red snow}) or a rabbit ({@code brown white black black_and_white gold salt_and_pepper the_killer_bunny}).
+     * Since 1.692.0 also a mooshroom ({@code red brown}), a cat or a wolf (any entry of the server's registry:
+     * {@code tabby}, {@code calico}, {@code snowy}...), and compound ones whose parts are split by {@code /}: a horse
+     * ({@code colour[/markings]}, {@code chestnut/white_dots}), a villager or zombie villager ({@code type},
+     * {@code profession} and level 1-5 in any order, {@code desert/librarian/3}) and a tropical fish
+     * ({@code pattern[/body colour[/pattern colour]]}, {@code clayfish/red/white}). See {@code docs/clientmobs.md}.
      *
      * <p>A server whose entity layout the library cannot read safely draws the plain mob instead of risking a packet
      * the client refuses.

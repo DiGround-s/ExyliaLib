@@ -203,42 +203,136 @@ final class MobPackets implements MobSink {
         return data;
     }
 
-    /** Where each type's variant sits in its metadata on this server, -1 where it cannot be sent safely. */
-    private static final java.util.Map<EntityType, Integer> VARIANT_INDEX = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Where each type's variant sits in its metadata on this server, and in which form; index -1 when unsafe. */
+    private static final java.util.Map<EntityType, Slot> VARIANT_SLOT = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** A variant as metadata, or null when this server's index for it is unknown (the mob stays plain). */
-    static EntityData<?> variantData(EntityType type, int id) {
-        int index = VARIANT_INDEX.computeIfAbsent(type, MobPackets::variantIndex);
-        if (index < 0) return null;
-        return switch (type) {
-            case SHEEP -> new EntityData<>(index, EntityDataTypes.BYTE, (byte) (id & 0x0F));
-            case FROG -> new EntityData<>(index, EntityDataTypes.TYPED_FROG_VARIANT,
-                    id == 1 ? com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.WARM
-                            : id == 2 ? com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.COLD
-                            : com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.TEMPERATE);
-            default -> new EntityData<>(index, EntityDataTypes.INT, id);
-        };
+    /** A metadata index and the name of the server serializer it was declared with. */
+    record Slot(int index, String serializer, Object handle) {
+        static final Slot NONE = new Slot(-1, "", null);
     }
 
     /**
-     * The variant's metadata index, read from the server's own entity class (its {@code EntityDataAccessor}), so a
-     * version that moved it is followed; a field whose type is not the one sent is refused, since a wrong type
+     * A variant as metadata, or null when this server's slot for it is unknown or the value cannot be written (the
+     * mob stays plain). Never throws: it runs on the ticker.
+     */
+    static EntityData<?> variantData(EntityType type, int id) {
+        Slot slot = VARIANT_SLOT.computeIfAbsent(type, MobPackets::slot);
+        int index = slot.index();
+        if (index < 0) return null;
+        try {
+            return switch (slot.serializer()) {
+                case "BYTE" -> new EntityData<>(index, EntityDataTypes.BYTE, (byte) (id & 0x0F));
+                case "FROG_VARIANT" -> new EntityData<>(index, EntityDataTypes.TYPED_FROG_VARIANT,
+                        id == 1 ? com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.WARM
+                                : id == 2 ? com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.COLD
+                                : com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.TEMPERATE);
+                // Mooshrooms carried their type as a string up to 1.21.4.
+                case "STRING" -> new EntityData<>(index, EntityDataTypes.STRING, id == 1 ? "brown" : "red");
+                // Registry entries go as the server's own serializer writes them: a plain network id, or (wolves up
+                // to 1.21.4) a holder, id + 1, where 0 would mean an inline value the client then fails to read.
+                case "CAT_VARIANT" -> wired(index, EntityDataTypes.CAT_VARIANT, slot, MobVariants.CAT, id);
+                case "WOLF_VARIANT" -> wired(index, EntityDataTypes.WOLF_VARIANT, slot, MobVariants.WOLF, id);
+                case "VILLAGER_DATA" -> villagerData(index, id);
+                default -> new EntityData<>(index, EntityDataTypes.INT, id);
+            };
+        } catch (Throwable unwritable) {
+            return null;
+        }
+    }
+
+    /** Each registry entry's number on the wire, by serializer and id; -1 when it could not be worked out. */
+    private static final java.util.Map<String, Integer> WIRE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static EntityData<?> wired(int index, com.github.retrooper.packetevents.protocol.entity.data.EntityDataType<Integer> kind,
+                                       Slot slot, String registry, int id) {
+        int wire = WIRE.computeIfAbsent(slot.serializer() + ':' + id, k -> wireId(slot.handle(), registry, id));
+        return wire < 0 ? null : new EntityData<>(index, kind, wire);
+    }
+
+    /**
+     * The varint the server's own serializer writes for a registry entry, read back from a buffer it encoded into,
+     * so whatever form a version uses (plain id, holder id + 1) is what the client gets. -1 when anything is missing
+     * or the encoding is not a single varint reference.
+     */
+    static int wireId(Object serializer, String registryField, int id) {
+        try {
+            Object registry = MobVariants.registryObject(registryField);
+            Object access = MobVariants.registryAccess();
+            if (serializer == null || registry == null || access == null) return -1;
+            ClassLoader loader = registry.getClass().getClassLoader();
+            Class<?> registryClass = MobVariants.registry(registry);
+            Object value = registryClass.getMethod("byId", int.class).invoke(registry, id);
+            if (value == null) return -1;
+            Object holder = registryClass.getMethod("wrapAsHolder", Object.class).invoke(registry, value);
+            Class<?> byteBuf = Class.forName("io.netty.buffer.ByteBuf", false, loader);
+            Object raw = Class.forName("io.netty.buffer.Unpooled", true, loader).getMethod("buffer").invoke(null);
+            Class<?> friendly = Class.forName("net.minecraft.network.RegistryFriendlyByteBuf", true, loader);
+            Object buf = friendly.getConstructor(byteBuf, Class.forName("net.minecraft.core.RegistryAccess", false, loader))
+                    .newInstance(raw, access);
+            Object codec = Class.forName("net.minecraft.network.syncher.EntityDataSerializer", false, loader)
+                    .getMethod("codec").invoke(serializer);
+            Class.forName("net.minecraft.network.codec.StreamCodec", false, loader)
+                    .getMethod("encode", Object.class, Object.class).invoke(codec, buf, holder);
+            int wire = (int) friendly.getMethod("readVarInt").invoke(buf);
+            boolean whole = !(boolean) byteBuf.getMethod("isReadable").invoke(buf);
+            byteBuf.getMethod("release").invoke(buf);
+            return whole && wire >= 0 ? wire : -1;
+        } catch (Throwable unreadable) {
+            return -1;
+        }
+    }
+
+    /** Villager data through PacketEvents' own villager registries, by name; null when it lacks either one. */
+    private static EntityData<?> villagerData(int index, int id) {
+        String type = MobVariants.registryName(MobVariants.VILLAGER_TYPE, MobVariants.villagerType(id));
+        String job = MobVariants.registryName(MobVariants.PROFESSION, MobVariants.villagerProfession(id));
+        if (type == null || job == null) return null;
+        var peType = com.github.retrooper.packetevents.protocol.entity.villager.type.VillagerTypes.getByName(
+                type.contains(":") ? type : "minecraft:" + type);
+        var peJob = com.github.retrooper.packetevents.protocol.entity.villager.profession.VillagerProfessions.getByName(
+                job.contains(":") ? job : "minecraft:" + job);
+        if (peType == null || peJob == null) return null;
+        return new EntityData<>(index, EntityDataTypes.VILLAGER_DATA,
+                new com.github.retrooper.packetevents.protocol.entity.villager.VillagerData(peType, peJob,
+                        MobVariants.villagerLevel(id)));
+    }
+
+    /** The variant's metadata index on this server, -1 when unknown or unsafe. */
+    static int variantIndex(EntityType type) {
+        return slot(type).index();
+    }
+
+    /**
+     * The variant's slot, read from the server's own entity class (its {@code EntityDataAccessor}), so a version
+     * that moved it is followed; a field whose serializer is not one this sends is refused, since a wrong type
      * disconnects the client. Without the server classes (tests, an unknown fork), the 1.21.1-1.21.4 layout.
      */
-    static int variantIndex(EntityType type) {
+    static Slot slot(EntityType type) {
         String field = switch (type) {
             case SHEEP -> "DATA_WOOL_ID";
             case AXOLOTL -> "DATA_VARIANT";
             case FOX, RABBIT -> "DATA_TYPE_ID";
-            case PARROT, LLAMA, TRADER_LLAMA, FROG -> "DATA_VARIANT_ID";
+            case PARROT, LLAMA, TRADER_LLAMA, FROG, CAT, WOLF -> "DATA_VARIANT_ID";
+            case MOOSHROOM -> "DATA_TYPE";
+            case HORSE, TROPICAL_FISH -> "DATA_ID_TYPE_VARIANT";
+            case VILLAGER, ZOMBIE_VILLAGER -> "DATA_VILLAGER_DATA";
             default -> null;
         };
-        if (field == null) return -1;
-        String serializer = type == EntityType.SHEEP ? "BYTE" : type == EntityType.FROG ? "FROG_VARIANT" : "INT";
+        if (field == null) return Slot.NONE;
+        List<String> serializers = switch (type) {
+            case SHEEP -> List.of("BYTE");
+            case FROG -> List.of("FROG_VARIANT");
+            case CAT -> List.of("CAT_VARIANT");
+            case WOLF -> List.of("WOLF_VARIANT");
+            case MOOSHROOM -> List.of("INT", "STRING");
+            case VILLAGER, ZOMBIE_VILLAGER -> List.of("VILLAGER_DATA");
+            default -> List.of("INT");
+        };
         Object accessor;
         try {
+            String craftName = type == EntityType.ZOMBIE_VILLAGER ? "VillagerZombie" : type.getEntityClass().getSimpleName();
             Class<?> craft = Class.forName(org.bukkit.Bukkit.getServer().getClass().getPackageName() + ".entity.Craft"
-                    + type.getEntityClass().getSimpleName());
+                    + craftName);
             accessor = null;
             for (Class<?> c = craft.getMethod("getHandle").getReturnType(); c != null && accessor == null; c = c.getSuperclass()) {
                 try {
@@ -250,17 +344,20 @@ final class MobPackets implements MobSink {
                 }
             }
         } catch (Throwable noServer) {
-            return fallbackIndex(type);
+            int index = fallbackIndex(type);
+            return index < 0 ? Slot.NONE : new Slot(index, serializers.get(0), null);
         }
-        if (accessor == null) return -1;
+        if (accessor == null) return Slot.NONE;
         try {
             int index = (int) accessor.getClass().getMethod("id").invoke(accessor);
             Object kind = accessor.getClass().getMethod("serializer").invoke(accessor);
-            Class<?> serializers = Class.forName(accessor.getClass().getPackageName() + ".EntityDataSerializers");
-            java.lang.reflect.Field expected = serializers.getField(serializer);
-            return expected.get(null) == kind ? index : -1;
+            Class<?> declared = Class.forName(accessor.getClass().getPackageName() + ".EntityDataSerializers");
+            for (String serializer : serializers) {
+                if (declared.getField(serializer).get(null) == kind) return new Slot(index, serializer, kind);
+            }
+            return Slot.NONE;
         } catch (Throwable unreadable) {
-            return -1;
+            return Slot.NONE;
         }
     }
 

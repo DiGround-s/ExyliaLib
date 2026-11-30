@@ -87,14 +87,33 @@ helpers, anything that follows a player.
 - `name`: the vanilla custom name above the head, which every type shows.
 - `glow`: the nearest of the sixteen chat colours, through a per-viewer team.
 - `status(byte)`: the raw status; what each number does depends on the type.
-- `variant(name)` (1.688.0+): Minecraft's own variant names, any case. Sheep wool colours (`pink`), axolotl
-  (`lucy wild gold cyan blue`), frog (`temperate warm cold`), llama and trader llama (`creamy white brown gray`),
-  parrot (`red blue green cyan gray`), fox (`red snow`), rabbit (`brown white black black_and_white gold
-  salt_and_pepper the_killer_bunny`). Returns `false` for a name the type does not have and leaves the mob as it
-  was; `null` puts the plain look back. Packet mobs read the metadata index from the server's own entity class, so a
-  version that moved it is followed; when the field is missing or has another type, the plain mob is drawn rather
-  than a packet the client would refuse (ViaVersion translates the rest for older clients). Real mobs use the
-  server's API.
+- `variant(name)` (1.688.0+): Minecraft's own variant names, any case, spaces or underscores. Returns `false` for
+  a name the type does not have and leaves the mob as it was; `null` puts the type's plain look back. Compound
+  variants are parts split by `/`. Every name per type:
+
+  | Type | Names | Since |
+  | --- | --- | --- |
+  | sheep | wool colour: `white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black` | 1.688.0 |
+  | axolotl | `lucy wild gold cyan blue` | 1.688.0 |
+  | frog | `temperate warm cold` | 1.688.0 |
+  | llama, trader llama | `creamy white brown gray` | 1.688.0 |
+  | parrot | `red blue green cyan gray` | 1.688.0 |
+  | fox | `red snow` | 1.688.0 |
+  | rabbit | `brown white black black_and_white gold salt_and_pepper the_killer_bunny` | 1.688.0 |
+  | mooshroom | `red brown` | 1.692.0 |
+  | cat | any entry of the server's `cat_variant` registry; vanilla: `tabby black red siamese british_shorthair calico persian ragdoll white jellie all_black` | 1.692.0 |
+  | wolf | any entry of the server's `wolf_variant` registry; vanilla: `pale ashen black chestnut rusty snowy spotted striped woods` | 1.692.0 |
+  | horse | `colour[/markings]`: colour `white creamy chestnut brown black gray dark_brown`, markings `none white white_field white_dots black_dots` (`chestnut/white_dots`) | 1.692.0 |
+  | villager, zombie villager | type, profession and level `1`-`5`, any order, each optional (plains, no profession, level 1): type `desert jungle plains savanna snow swamp taiga`, profession `none armorer butcher cartographer cleric farmer fisherman fletcher leatherworker librarian mason nitwit shepherd toolsmith weaponsmith` (`desert/librarian/3`); a zombie villager shows no level | 1.692.0 |
+  | tropical fish | `pattern[/body colour[/pattern colour]]`, colours are the sheep's, white and gray by default: pattern `kob sunstreak snooper dasher brinely spotty` (small) `flopper stripey glitter blockfish betty clayfish` (large) (`clayfish/red/white`) | 1.692.0 |
+
+  Cats, wolves and villagers are registry entries: their names and network ids are read from the running server's
+  registries (data-driven ones included, so a datapack's wolf works), never from a table in the library. Packet mobs
+  read the metadata slot (index and serializer) from the server's own entity class, so a version that moved or
+  retyped it is followed (the mooshroom's type was a string up to 1.21.4 and an int since). When the field is
+  missing, has a serializer this does not send, a registry cannot be read or PacketEvents does not know a villager
+  entry, the plain mob is drawn rather than a packet the client would refuse; nothing throws on the ticker.
+  ViaVersion translates the rest for older clients. Real mobs use the server's API.
 
 ## How it works
 

@@ -318,7 +318,7 @@ final class MobImpl implements ClientMob {
         }
         // Taken off after being set: the plain look is sent, since the client keeps the last one.
         if (next == null) {
-            next = variant == null ? null : MobVariants.plain();
+            next = variant == null ? null : MobVariants.plain(type);
         }
         if (Objects.equals(next, variant)) {
             return true;
