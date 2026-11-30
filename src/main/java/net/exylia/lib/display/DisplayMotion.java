@@ -736,6 +736,87 @@ public final class DisplayMotion {
                 maxSpeed, startSpeed);
     }
 
+    /** Where a conveyor item is at one moment of its loop. */
+    @FunctionalInterface
+    public interface ConveyorPose {
+
+        /**
+         * @param atMillis the pose's time
+         * @param along    how far along the straight, in blocks from its start
+         * @param size     0 while hidden, 1 at full size (it grows in at the start and shrinks away at the end)
+         */
+        @NotNull DisplayKeyframe at(long atMillis, double along, double size);
+    }
+
+    /**
+     * Items riding a straight for good, evenly spaced, at {@code speed}: a conveyor's cleats, a chain lift, a stream of
+     * bubbles. One motion per item, each drawn at the straight's start.
+     *
+     * <p>Every time in every motion is a whole number of server ticks, and every item runs the same timeline started a
+     * whole step after the one ahead of it. A motion cut at odd milliseconds is rounded differently for each item and
+     * they drift into clumps; this keeps the gaps even for hours. Of the item counts near {@code spacing}, the one whose
+     * step lands closest to a whole tick is taken, so they ride as fast as {@code speed} within a hair. A pose every
+     * sixteen steps puts an item back on its beat if a late tick held it back.
+     *
+     * @param length     how long the straight is, in blocks
+     * @param speed      how fast the items ride, in blocks a second, above 0
+     * @param spacing    the gap wanted between items, in blocks; the real gap is within about a third of it
+     * @param lifeMillis how long the items stay (they loop until then)
+     * @param pose       turns a point of the timeline into a pose (offset along the straight, rotation, size)
+     * @return one looping motion per item
+     * @since 1.688.0
+     */
+    public static @NotNull List<DisplayMotion> conveyor(double length, double speed, double spacing, long lifeMillis,
+                                                        @NotNull ConveyorPose pose) {
+        final long tick = 50;
+        final int resync = 16;
+        int n = Math.max(1, (int) Math.round(length / spacing));
+        double miss = Double.MAX_VALUE;
+        for (int c = Math.max(1, (int) (length / (spacing * 1.3))); c <= Math.max(1, (int) (length / (spacing * 0.75))); c++) {
+            double ms = length / c / speed * 1000, off = Math.abs(ms - Math.round(ms / tick) * tick) / ms;
+            if (ms >= tick && off < miss - 1e-9) {
+                miss = off;
+                n = c;
+            }
+        }
+        double gap = length / n;
+        long step = Math.max(tick, Math.round(gap / speed * 1000 / tick) * tick);
+        double perMs = gap / step;
+        long run = n * step, grow = Math.min(2 * tick, step / 2);
+        List<double[]> line = new ArrayList<>();
+        line.add(new double[]{0, 0, 0});
+        line.add(new double[]{grow, perMs * grow, 1});
+        for (int j = resync; j < n; j += resync) line.add(new double[]{j * step, j * gap, 1});
+        line.add(new double[]{run - grow, length - perMs * grow, 1});
+        line.add(new double[]{run, length, 0});
+        line.add(new double[]{run + tick, 0, 0});
+        double[][] keys = line.toArray(new double[0][]);
+        long cycle = run + tick;
+        List<DisplayMotion> out = new ArrayList<>(n);
+        for (int k = 0; k < n; k++) {
+            long from = k * step;
+            List<DisplayKeyframe> poses = new ArrayList<>();
+            double[] now = keyAt(keys, from);
+            poses.add(pose.at(0, now[1], now[2]));
+            for (double[] key : keys) if (key[0] > from) poses.add(pose.at(Math.round(key[0] - from), key[1], key[2]));
+            long back = cycle - from;
+            for (int key = 1; key < keys.length; key++) poses.add(pose.at(back + Math.round(keys[key][0]), keys[key][1], keys[key][2]));
+            out.add(of(poses, lifeMillis).looping(back, back + cycle, 1, 1));
+        }
+        return out;
+    }
+
+    /** The timeline point at time {@code t}, interpolated: {t, along, size}. */
+    private static double[] keyAt(double[][] keys, double t) {
+        for (int i = 1; i < keys.length; i++) {
+            if (t <= keys[i][0]) {
+                double f = (t - keys[i - 1][0]) / Math.max(1e-9, keys[i][0] - keys[i - 1][0]);
+                return new double[]{t, keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * f, keys[i - 1][2] + (keys[i][2] - keys[i - 1][2]) * f};
+            }
+        }
+        return keys[keys.length - 1];
+    }
+
     /**
      * The same motion through a magnifier: every pose's offsets and sizes {@code factor} times larger
      * (see {@link DisplayKeyframe#magnified}), its timing and any loop kept.
