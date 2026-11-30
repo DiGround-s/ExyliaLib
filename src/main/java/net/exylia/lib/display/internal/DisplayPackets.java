@@ -147,7 +147,7 @@ final class DisplayPackets implements DisplaySink {
                 new Vector3d(at.getX(), at.getY(), at.getZ()),
                 0f, 0f, 0f, 0, Optional.empty());
         send(viewers, spawn);
-        if (!model.isPerViewer()) {
+        if (!perViewer(model)) {
             send(viewers, new WrapperPlayServerEntityMetadata(entityId, fullState(model, pose, null)));
             return;
         }
@@ -178,7 +178,7 @@ final class DisplayPackets implements DisplaySink {
 
     @Override
     public void restyle(List<Player> viewers, int entityId, DisplayModel model) {
-        if (!model.isPerViewer()) {
+        if (!perViewer(model)) {
             send(viewers, new WrapperPlayServerEntityMetadata(entityId, style(model, null, true)));
             return;
         }
@@ -211,6 +211,11 @@ final class DisplayPackets implements DisplaySink {
         WrapperPlayServerDestroyEntities packet =
                 new WrapperPlayServerDestroyEntities(entityId);
         send(viewers, packet);
+    }
+
+    /** Text is always built per viewer: its icons are drawn as glyphs for clients that lack the sprites. */
+    static boolean perViewer(DisplayModel model) {
+        return model.isPerViewer() || model.kind() == DisplayModel.Kind.TEXT;
     }
 
     /**

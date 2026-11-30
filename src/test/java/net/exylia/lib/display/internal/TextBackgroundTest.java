@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A text display's panel is always sent explicitly, never left to the client's default grey one. */
 class TextBackgroundTest {
@@ -23,5 +24,11 @@ class TextBackgroundTest {
         DisplayModel model = DisplayModel.text(Component.text("label")).background(0xFFFFFFFF);
         assertEquals(0xFFFFFFFF, model.background());
         assertEquals(0, DisplayPackets.textFlags(model) & DEFAULT_BACKGROUND);
+    }
+
+    /** A shared text built once with no viewer threw in the icon downgrade (1.694.0): text always goes per viewer. */
+    @Test
+    void sharedTextIsSentPerViewer() {
+        assertTrue(DisplayPackets.perViewer(DisplayModel.text(Component.text("label"))));
     }
 }
