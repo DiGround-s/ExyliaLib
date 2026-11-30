@@ -463,3 +463,11 @@ to what the server holds a hit on any entity to:
   run with hysteresis, fades, actions keeping the bones they don't key, one-shot
   hand-back, events once per pass, and death. `ModelBudgetTest` covers the
   ceiling's pressure. `MobCodecTest.modelRoundTrip` covers storage.
+
+## Shape checks for display models (1.688.0+)
+
+`net.exylia.lib.model.ShapeCheck` is for a plugin's tests over models it builds from block displays (not Blockbench
+models): `stretched(box, 2.4)` (a part far out of proportion; thin plates pass), `floating(parts, floorY)` (parts that
+reach the floor through no chain of touching parts; check at rest and at both ends of every animation), and
+`overlaps(things, box, allowed)` / `Box.outsideFlat(bounds)` for footprints of placed things. Pure arithmetic, no
+server. Reference: ExyliaTycoon `ModelShapeTest` and `base/Footprints`.

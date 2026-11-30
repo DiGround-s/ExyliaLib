@@ -195,7 +195,83 @@ final class MobPackets implements MobSink {
         } else if (fox) {
             data.add(new EntityData<>(FOX_FLAGS, EntityDataTypes.BYTE, (byte) (sitting ? 1 : 0)));
         }
+        Integer variant = mob.variantId();
+        if (variant != null) {
+            EntityData<?> look = variantData(mob.type, variant);
+            if (look != null) data.add(look);
+        }
         return data;
+    }
+
+    /** Where each type's variant sits in its metadata on this server, -1 where it cannot be sent safely. */
+    private static final java.util.Map<EntityType, Integer> VARIANT_INDEX = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A variant as metadata, or null when this server's index for it is unknown (the mob stays plain). */
+    static EntityData<?> variantData(EntityType type, int id) {
+        int index = VARIANT_INDEX.computeIfAbsent(type, MobPackets::variantIndex);
+        if (index < 0) return null;
+        return switch (type) {
+            case SHEEP -> new EntityData<>(index, EntityDataTypes.BYTE, (byte) (id & 0x0F));
+            case FROG -> new EntityData<>(index, EntityDataTypes.TYPED_FROG_VARIANT,
+                    id == 1 ? com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.WARM
+                            : id == 2 ? com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.COLD
+                            : com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants.TEMPERATE);
+            default -> new EntityData<>(index, EntityDataTypes.INT, id);
+        };
+    }
+
+    /**
+     * The variant's metadata index, read from the server's own entity class (its {@code EntityDataAccessor}), so a
+     * version that moved it is followed; a field whose type is not the one sent is refused, since a wrong type
+     * disconnects the client. Without the server classes (tests, an unknown fork), the 1.21.1-1.21.4 layout.
+     */
+    static int variantIndex(EntityType type) {
+        String field = switch (type) {
+            case SHEEP -> "DATA_WOOL_ID";
+            case AXOLOTL -> "DATA_VARIANT";
+            case FOX, RABBIT -> "DATA_TYPE_ID";
+            case PARROT, LLAMA, TRADER_LLAMA, FROG -> "DATA_VARIANT_ID";
+            default -> null;
+        };
+        if (field == null) return -1;
+        String serializer = type == EntityType.SHEEP ? "BYTE" : type == EntityType.FROG ? "FROG_VARIANT" : "INT";
+        Object accessor;
+        try {
+            Class<?> craft = Class.forName(org.bukkit.Bukkit.getServer().getClass().getPackageName() + ".entity.Craft"
+                    + type.getEntityClass().getSimpleName());
+            accessor = null;
+            for (Class<?> c = craft.getMethod("getHandle").getReturnType(); c != null && accessor == null; c = c.getSuperclass()) {
+                try {
+                    java.lang.reflect.Field f = c.getDeclaredField(field);
+                    f.setAccessible(true);
+                    accessor = f.get(null);
+                } catch (NoSuchFieldException next) {
+                    // Declared higher up.
+                }
+            }
+        } catch (Throwable noServer) {
+            return fallbackIndex(type);
+        }
+        if (accessor == null) return -1;
+        try {
+            int index = (int) accessor.getClass().getMethod("id").invoke(accessor);
+            Object kind = accessor.getClass().getMethod("serializer").invoke(accessor);
+            Class<?> serializers = Class.forName(accessor.getClass().getPackageName() + ".EntityDataSerializers");
+            java.lang.reflect.Field expected = serializers.getField(serializer);
+            return expected.get(null) == kind ? index : -1;
+        } catch (Throwable unreadable) {
+            return -1;
+        }
+    }
+
+    /** 1.21.1 to 1.21.4, moved one up past the age lock of 26.1. */
+    static int fallbackIndex(EntityType type) {
+        return switch (type) {
+            case SHEEP, AXOLOTL, FOX, RABBIT, FROG -> 17 + AGEABLE_SHIFT;
+            case PARROT -> 19 + AGEABLE_SHIFT;
+            case LLAMA, TRADER_LLAMA -> 21 + AGEABLE_SHIFT;
+            default -> -1;
+        };
     }
 
     /** Animals and villagers share the baby flag at index 16, and so do zombies. */

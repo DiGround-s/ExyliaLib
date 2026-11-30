@@ -32,7 +32,7 @@ mobs.clear(player);                                     // this plugin's mobs fo
 
 `ClientMob`: `viewer()`, `location()`, `moveTo(target, blocksPerSecond)`,
 `teleport(Location)`, `lookAt(Location)`, `swing()`, `status(byte)`,
-`name(miniMessage)`, `glow(Color)`, `sitting(boolean)`, `baby(boolean)`,
+`name(miniMessage)`, `glow(Color)`, `sitting(boolean)`, `baby(boolean)`, `variant(name)`,
 `clickThrough(boolean)`, `remove()`, `isRemoved()`. Every method may be called
 from any thread.
 
@@ -87,6 +87,14 @@ helpers, anything that follows a player.
 - `name`: the vanilla custom name above the head, which every type shows.
 - `glow`: the nearest of the sixteen chat colours, through a per-viewer team.
 - `status(byte)`: the raw status; what each number does depends on the type.
+- `variant(name)` (1.688.0+): Minecraft's own variant names, any case. Sheep wool colours (`pink`), axolotl
+  (`lucy wild gold cyan blue`), frog (`temperate warm cold`), llama and trader llama (`creamy white brown gray`),
+  parrot (`red blue green cyan gray`), fox (`red snow`), rabbit (`brown white black black_and_white gold
+  salt_and_pepper the_killer_bunny`). Returns `false` for a name the type does not have and leaves the mob as it
+  was; `null` puts the plain look back. Packet mobs read the metadata index from the server's own entity class, so a
+  version that moved it is followed; when the field is missing or has another type, the plain mob is drawn rather
+  than a packet the client would refuse (ViaVersion translates the rest for older clients). Real mobs use the
+  server's API.
 
 ## How it works
 

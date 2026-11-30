@@ -208,3 +208,28 @@ in neutral grey. Build one per kind of body and keep it.
   - `RagdollSkinFlatTest` checks the flat skin.
   - `SequenceCompileTest` and `SequenceLineTest` cover `[SHAKE]` and the
     picker offering it.
+
+## Display bursts
+
+`net.exylia.lib.display.DisplayBursts` (1.688.0+) is the per-viewer particle kit of tycoon-like games, built from
+short-lived displays the client animates (players turn vanilla particles off; nobody turns displays off). Each call is
+a handful of displays that remove themselves.
+
+```java
+DisplayBursts fx = DisplayBursts.of(Displays.of(plugin));
+fx.burst(viewer, at, List.of(gold, iron), 14, 2.4, 0.3f);    // bits thrown out, falling back, shrinking
+fx.spark(viewer, beltTop, glow, pressLandsMs);                // a flat ring of chips and a few sparks
+fx.ring(viewer, floor, glass, 2.5);                           // a ring sweeping out along the floor
+fx.rise(viewer, over, Component.text("+120"), 1.6f);          // a line floating up, 1.4 s
+fx.coins(viewer, from, to, 3);                                // gold nuggets arcing, one every 120 ms
+fx.kick(viewer, spout, item);                                 // a swell and squash where something leaves
+fx.ready(viewer, pad);                                        // something became payable: ring + sparks
+```
+
+## Conveyor motions
+
+`DisplayMotion.conveyor(length, speed, spacing, life, pose)` (1.688.0+) gives one looping motion per item riding a
+straight for good (belt cleats, a chain lift). Every time is a whole server tick and every item runs the same timeline
+a whole step after the one ahead, so the gaps stay even for hours; the count is the one near `spacing` whose step lands
+closest to a whole tick. `pose.at(ms, along, size)` turns a point of the timeline into a pose (`size` is 0 while it is
+hidden and 1 at full size). Reference: ExyliaTycoon `base/Models` belt cleats.

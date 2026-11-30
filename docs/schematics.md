@@ -330,3 +330,11 @@ never mentions it outside one guarded call, not even in an `instanceof` — so a
 server without it never loads that one — verified in bytecode, the same way PacketEvents
 and Folia are. `SchematicEngine` is the seam a test installs to exercise every
 decision the module makes with no FAWE and no server.
+
+## Shared shells (1.688.0+)
+
+A tycoon-like game pastes one shell everybody walks on. `schematics.install(name, file)` puts the file the plugin
+ships where the module reads it (no write when the bytes are the same; off the server threads),
+`Shells.fingerprint(file)` tells whether the shell standing is the one shipped now, and
+`Shells.protect(plugin, block -> inShell(block), "game.admin")` cancels every break and place there except by a
+player in creative with the permission. Reference: ExyliaTycoon `base/Shell`.

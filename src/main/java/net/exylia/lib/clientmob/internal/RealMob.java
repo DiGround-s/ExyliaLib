@@ -339,6 +339,14 @@ final class RealMob implements ClientMob {
     }
 
     @Override
+    public boolean variant(@Nullable String name) {
+        Integer id = name == null ? null : MobVariants.id(type, name);
+        if (name != null && id == null) return false;
+        if (MobVariants.has(type)) queue(mob -> MobVariants.apply(mob, type, id == null ? MobVariants.plain() : id));
+        return true;
+    }
+
+    @Override
     public void clickThrough(boolean through) {
         this.clickThrough = through;
     }

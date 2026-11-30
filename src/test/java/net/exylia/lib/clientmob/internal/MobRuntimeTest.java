@@ -178,4 +178,28 @@ class MobRuntimeTest {
         pass();
         assertEquals(List.of("spawn " + mob.id, "spawn " + mob.id), sent);
     }
+
+    @Test
+    void variantsByNameUnknownLeavesItPlain() {
+        MobImpl sheep = (MobImpl) mobs.spawn(owner.player(), EntityType.SHEEP, new Location(world, 5, 64, 0));
+        pass();
+        sent.clear();
+        assertTrue(sheep.variant("PINK"));
+        assertEquals(6, sheep.variantId());
+        assertEquals(List.of("state"), sent);
+        assertFalse(sheep.variant("blue_axolotl"));
+        assertEquals(6, sheep.variantId());
+        assertTrue(sheep.variant(null));
+        assertEquals(0, sheep.variantId(), "the plain look is sent once a variant was set");
+        MobImpl cow = (MobImpl) mobs.spawn(owner.player(), EntityType.COW, new Location(world, 6, 64, 0));
+        assertFalse(cow.variant("red"));
+        assertNull(cow.variantId());
+        assertEquals(99, MobVariants.id(EntityType.RABBIT, "the_killer_bunny"));
+        assertEquals(4, MobVariants.id(EntityType.AXOLOTL, "blue"));
+        assertEquals(1, MobVariants.id(EntityType.FROG, "warm"));
+        // Without the server's classes, the 1.21.1-1.21.4 layout (one up past 26.1's age lock).
+        assertEquals(MobPackets.fallbackIndex(EntityType.SHEEP), MobPackets.variantIndex(EntityType.SHEEP));
+        assertTrue(MobPackets.fallbackIndex(EntityType.LLAMA) >= 21);
+        assertEquals(-1, MobPackets.variantIndex(EntityType.COW));
+    }
 }

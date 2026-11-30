@@ -78,6 +78,21 @@ public interface ClientMob {
     void baby(boolean baby);
 
     /**
+     * Draws it as one of its type's variants, by Minecraft's own name in any case: a sheep's wool colour
+     * ({@code pink}), an axolotl ({@code lucy wild gold cyan blue}), a frog ({@code temperate warm cold}), a llama or
+     * trader llama ({@code creamy white brown gray}), a parrot ({@code red blue green cyan gray}), a fox
+     * ({@code red snow}) or a rabbit ({@code brown white black black_and_white gold salt_and_pepper the_killer_bunny}).
+     *
+     * <p>A server whose entity layout the library cannot read safely draws the plain mob instead of risking a packet
+     * the client refuses.
+     *
+     * @param variant the variant, or {@code null} for the type's plain look
+     * @return whether the type has that variant; {@code false} leaves the mob as it was
+     * @since 1.688.0
+     */
+    boolean variant(@Nullable String variant);
+
+    /**
      * Lets clicks pass through it: a click on it lands on the viewer's
      * {@link net.exylia.lib.node.ClientNode} behind it, if any, and the mob
      * click handler is not told. For companions that wander in front of what

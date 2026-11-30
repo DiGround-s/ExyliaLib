@@ -39,6 +39,7 @@ final class MobImpl implements ClientMob {
     private Integer glow;
     private boolean sitting;
     private boolean baby;
+    private Integer variant;
     private boolean shown;
     private boolean removed;
     volatile boolean clickThrough;
@@ -73,6 +74,7 @@ final class MobImpl implements ClientMob {
     synchronized Integer glowColor() { return glow; }
     synchronized boolean isSitting() { return sitting; }
     synchronized boolean isBaby() { return baby; }
+    synchronized @Nullable Integer variantId() { return variant; }
     synchronized @Nullable Object nameComponent() { return nameComponent; }
     synchronized boolean walking() { return walk != null; }
 
@@ -279,6 +281,26 @@ final class MobImpl implements ClientMob {
         if (shown && !removed) {
             MobRuntime.sink().state(this);
         }
+    }
+
+    @Override
+    public synchronized boolean variant(@Nullable String name) {
+        Integer next = name == null ? null : MobVariants.id(type, name);
+        if (name != null && next == null) {
+            return false;
+        }
+        // Taken off after being set: the plain look is sent, since the client keeps the last one.
+        if (next == null) {
+            next = variant == null ? null : MobVariants.plain();
+        }
+        if (Objects.equals(next, variant)) {
+            return true;
+        }
+        variant = next;
+        if (shown && !removed) {
+            MobRuntime.sink().state(this);
+        }
+        return true;
     }
 
     @Override
