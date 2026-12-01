@@ -6,6 +6,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The ground under a point: where something placed near a player stands, instead of at the player's own height
@@ -37,9 +38,21 @@ public final class Ground {
      * height); {@code at} itself when there is none in that range.
      */
     public static @NotNull Location below(@NotNull Location at, int up, int down) {
+        Location found = find(at, up, down);
+        return found == null ? at.clone() : found;
+    }
+
+    /**
+     * Like {@link #below(Location, int, int)}, but {@code null} when there is no ground in that range (over the void,
+     * a player flying high), or the point is off this thread or in an unloaded chunk: for an effect that should not
+     * be drawn at all rather than hang in the air.
+     *
+     * @since 1.701.0
+     */
+    public static @Nullable Location find(@NotNull Location at, int up, int down) {
         World world = at.getWorld();
         if (world == null || !Bukkit.isOwnedByCurrentRegion(at)
-                || !world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return at.clone();
+                || !world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return null;
         int x = at.getBlockX(), z = at.getBlockZ(), top = at.getBlockY() + Math.max(0, up);
         int bottom = Math.max(world.getMinHeight(), at.getBlockY() - Math.max(0, down));
         for (int y = Math.min(top, world.getMaxHeight() - 2); y >= bottom; y--) {
@@ -49,6 +62,6 @@ public final class Ground {
             out.setY(y + block.getBoundingBox().getHeight());
             return out;
         }
-        return at.clone();
+        return null;
     }
 }
