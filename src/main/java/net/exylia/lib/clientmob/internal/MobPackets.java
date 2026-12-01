@@ -5,6 +5,8 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.entity.EntityPositionData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.protocol.entity.pose.EntityPose;
@@ -15,6 +17,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityAnimation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityHeadLook;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityPositionSync;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityStatus;
@@ -132,6 +135,12 @@ final class MobPackets implements MobSink {
     public void teleport(MobImpl mob) {
         send(mob, new WrapperPlayServerEntityTeleport(mob.id, new Vector3d(mob.x(), mob.y(), mob.z()),
                 mob.yaw(), mob.pitch(), true));
+        // 1.21.2+ clients count relative moves from the last position sync, not from a teleport: without this the
+        // next step (the settle nudge, a walk) puts the mob back where it was before the teleport.
+        if (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+            send(mob, new WrapperPlayServerEntityPositionSync(mob.id, new EntityPositionData(
+                    new Vector3d(mob.x(), mob.y(), mob.z()), Vector3d.zero(), mob.yaw(), mob.pitch()), true));
+        }
         // The head is its own field and a teleport does not carry it.
         send(mob, new WrapperPlayServerEntityHeadLook(mob.id, mob.yaw()));
     }
