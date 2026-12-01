@@ -100,6 +100,16 @@ final class MobPackets implements MobSink {
         if (mob.glowColor() != null) {
             createTeam(mob);
         }
+        if (mob.scaleFactor() != 1) {
+            scale(mob);
+        }
+    }
+
+    @Override
+    public void scale(MobImpl mob) {
+        send(mob, new com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes(mob.id, List.of(
+                new com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes.Property(
+                        com.github.retrooper.packetevents.protocol.attribute.Attributes.SCALE, mob.scaleFactor(), List.of()))));
     }
 
     @Override

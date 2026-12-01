@@ -39,6 +39,7 @@ final class MobImpl implements ClientMob {
     private Integer glow;
     private boolean sitting;
     private boolean baby;
+    private double scale = 1;
     private Integer variant;
     private boolean shown;
     /** Passes left until a freshly sent mob is told its facing again (0 = settled). */
@@ -76,6 +77,8 @@ final class MobImpl implements ClientMob {
     synchronized Integer glowColor() { return glow; }
     synchronized boolean isSitting() { return sitting; }
     synchronized boolean isBaby() { return baby; }
+
+    synchronized double scaleFactor() { return scale; }
     synchronized @Nullable Integer variantId() { return variant; }
     synchronized @Nullable Object nameComponent() { return nameComponent; }
     synchronized boolean walking() { return walk != null; }
@@ -296,6 +299,18 @@ final class MobImpl implements ClientMob {
         this.sitting = sitting;
         if (shown && !removed) {
             MobRuntime.sink().state(this);
+        }
+    }
+
+    @Override
+    public synchronized void scale(double scale) {
+        double next = Math.max(0.0625, Math.min(16, scale));
+        if (next == this.scale) {
+            return;
+        }
+        this.scale = next;
+        if (shown && !removed) {
+            MobRuntime.sink().scale(this);
         }
     }
 

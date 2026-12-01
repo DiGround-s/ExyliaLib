@@ -339,6 +339,16 @@ final class RealMob implements ClientMob {
     }
 
     @Override
+    public void scale(double scale) {
+        double next = Math.max(0.0625, Math.min(16, scale));
+        queue(mob -> {
+            if (!(mob instanceof org.bukkit.entity.LivingEntity living)) return;
+            AttributeInstance size = living.getAttribute(Attribute.SCALE);
+            if (size != null) size.setBaseValue(next);
+        });
+    }
+
+    @Override
     public boolean variant(@Nullable String name) {
         Integer id = name == null ? null : MobVariants.id(type, name);
         if (name != null && id == null) return false;

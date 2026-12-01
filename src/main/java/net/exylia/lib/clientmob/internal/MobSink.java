@@ -25,4 +25,8 @@ interface MobSink {
     void state(MobImpl mob);
 
     void glow(MobImpl mob);
+
+    /** Sends its size factor. */
+    default void scale(MobImpl mob) {
+    }
 }

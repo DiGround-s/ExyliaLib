@@ -78,6 +78,15 @@ public interface ClientMob {
     void baby(boolean baby);
 
     /**
+     * Draws it this many times its normal size (the {@code scale} attribute, 1.20.5+ clients; older ones through
+     * ViaBackwards may draw it at its normal size).
+     *
+     * @param scale the size factor, 0.0625 to 16
+     * @since 1.698.0
+     */
+    void scale(double scale);
+
+    /**
      * Draws it as one of its type's variants, by Minecraft's own name in any case: a sheep's wool colour
      * ({@code pink}), an axolotl ({@code lucy wild gold cyan blue}), a frog ({@code temperate warm cold}), a llama or
      * trader llama ({@code creamy white brown gray}), a parrot ({@code red blue green cyan gray}), a fox
