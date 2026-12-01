@@ -39,6 +39,21 @@ public interface ClientMob {
      */
     @NotNull CompletableFuture<Void> moveTo(@NotNull Location target, double blocksPerSecond);
 
+    /**
+     * Keeps it near a leader, like a tamed wolf: once the leader is about 5 blocks away it walks after them and stops a
+     * couple of blocks short. A {@link ClientMobs#spawnReal real mob} walks on its own vanilla navigation, strolls
+     * around its leader now and then and watches them while they stand, and is teleported to them only when it falls
+     * 12 blocks behind, changes world or stays walled off for 3 seconds. A packet mob walks a straight line after its
+     * leader and jumps to them past 12 blocks.
+     *
+     * <p>Call it again as the leader moves (every few ticks is plenty). A {@link #moveTo} takes over until it ends,
+     * then the mob follows again. Following is off by default.
+     *
+     * @param leader where the leader stands now, or {@code null} to stop following
+     * @since 1.700.0
+     */
+    void follow(@Nullable Location leader);
+
     /** Puts it at {@code to} at once, cancelling a walk in progress. */
     void teleport(@NotNull Location to);
 

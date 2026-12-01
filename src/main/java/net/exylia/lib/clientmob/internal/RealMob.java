@@ -29,6 +29,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
 /**
@@ -36,7 +37,8 @@ import java.util.function.Consumer;
  * it stands; a walk wakes it and hands the target to its own vanilla navigation, so it walks, hops, swims and flies
  * the way its type does. Types that fly by their own rules (bat, vex, blaze, ghast, phantom...) and a target no
  * path reaches are steered in a straight line instead. A walk that gets stuck ends with a teleport to the target,
- * so the mob never stays behind.
+ * so the mob never stays behind. A follower ({@link #follow}) walks after its leader on the same navigation, strolls
+ * near them and watches them while they stand, and is only teleported when it is too far behind or walled off.
  *
  * <p>Every call is queued and applied on the entity's own thread on its next tick, so any thread may call.
  */
@@ -56,6 +58,13 @@ final class RealMob implements ClientMob {
             EntityType.GHAST, EntityType.PHANTOM, EntityType.ENDER_DRAGON, EntityType.SHULKER);
     /** A walker on the ground settles at about this times (speed attribute x modifier)^2 blocks a second. */
     private static final double SETTLED = 44;
+    /** A follower further than this from its leader walks after them. */
+    private static final double FOLLOW_START = 5;
+    /** Further than this, or in another world, a follower joins its leader at once, as a tamed wolf does. */
+    private static final double FOLLOW_TELEPORT = 12;
+    /** Ticks a follower that should be walking stays in place (walled off, no path) before it joins its leader. */
+    private static final int FOLLOW_STUCK = 60;
+    private static final double STROLL_SPEED = 2.2;
 
     final MobRuntime.Owner owner;
     final Player viewer;
@@ -81,6 +90,18 @@ final class RealMob implements ClientMob {
     private int still;
     private Location lastAt;
     private long deadline;
+    /** This walk is the follower's own: it ends where it stops instead of teleporting to its target. */
+    private boolean soft;
+
+    // Follow state: the leader is set from any thread, the rest is the entity thread's.
+    private volatile Location leader;
+    private boolean chasing;
+    private int repath;
+    private int idle = 20 + ThreadLocalRandom.current().nextInt(60);
+    private int stuck;
+    private Location seen;
+    /** Where it stops behind its leader, a little different for each so a pack does not stack up. */
+    private final double stop = 2 + ThreadLocalRandom.current().nextDouble(1.2);
 
     RealMob(MobRuntime.Owner owner, TaskScheduler tasks, Player viewer, EntityType type, Location at) {
         this.owner = owner;
@@ -140,20 +161,23 @@ final class RealMob implements ClientMob {
         }
         Consumer<Mob> op;
         while ((op = pending.poll()) != null) op.accept(mob);
-        if (walk != null) step(mob);
+        Location lead = leader;
+        if (walk != null && !soft) step(mob);
+        else if (lead != null) follow(mob, lead);
+        else if (walk != null) step(mob);
         location = mob.getLocation();
     }
 
     private void step(Mob mob) {
         Location at = mob.getLocation();
         if (at.getWorld() != target.getWorld() || System.currentTimeMillis() > deadline) {
-            arrive(mob, true);
+            arrive(mob, !soft);
             return;
         }
         still = lastAt != null && lastAt.distanceSquared(at) < 0.01 ? still + 1 : 0;
         lastAt = at;
         if (still > STUCK_TICKS) {
-            arrive(mob, true);
+            arrive(mob, !soft);
             return;
         }
         double dx = target.getX() - at.getX();
@@ -163,7 +187,7 @@ final class RealMob implements ClientMob {
         if (native_) {
             // The navigation stops within about a block of its last node: that is there. Ended far off is stuck.
             if (flat < 0.8 && Math.abs(dy) < 1.5) arrive(mob, false);
-            else if (!mob.getPathfinder().hasPath()) arrive(mob, flat > 2.5);
+            else if (!mob.getPathfinder().hasPath()) arrive(mob, !soft && flat > 2.5);
             return;
         }
         if (flat < Math.max(0.15, perTick) && (flies ? Math.abs(dy) < 0.3 : Math.abs(dy) < 1.2)) {
@@ -195,6 +219,90 @@ final class RealMob implements ClientMob {
         } else if (done != null) {
             done.complete(null);
         }
+    }
+
+    /**
+     * One tick of following, like a tamed wolf: it walks after its leader once they are {@link #FOLLOW_START} away and
+     * stops a couple of blocks short, strolls around them now and then and watches them while they stand. It is
+     * teleported only when it falls {@link #FOLLOW_TELEPORT} behind, changes world or stays walled off.
+     */
+    private void follow(Mob mob, Location lead) {
+        Location at = mob.getLocation();
+        boolean away = at.getWorld() != lead.getWorld();
+        double gap = away ? Double.MAX_VALUE : at.distance(lead);
+        stuck = gap > FOLLOW_START && seen != null && seen.getWorld() == at.getWorld()
+                && seen.distanceSquared(at) < 0.0025 ? stuck + 1 : 0;
+        seen = at;
+        if (gap > FOLLOW_TELEPORT || stuck > FOLLOW_STUCK) {
+            if (walk != null) arrive(mob, false);
+            chasing = false;
+            stuck = 0;
+            seen = null;
+            Location to = lead.clone();
+            to.setYaw(at.getYaw());
+            to.setPitch(0);
+            mob.teleportAsync(to);
+            idle = 20 + ThreadLocalRandom.current().nextInt(40);
+            return;
+        }
+        if (walk != null) {
+            if (chasing && gap < stop) {
+                arrive(mob, false);
+                chasing = false;
+                idle = 40 + ThreadLocalRandom.current().nextInt(80);
+                return;
+            }
+            // Re-aimed twice a second at where the leader is now, as vanilla's follow goal does; a stroll the leader
+            // walked away from turns into a chase.
+            if (chasing ? --repath <= 0 : gap > FOLLOW_START) chase(mob, lead, gap);
+            step(mob);
+            return;
+        }
+        if (gap > FOLLOW_START || (chasing && gap > stop)) {
+            chase(mob, lead, gap);
+            return;
+        }
+        chasing = false;
+        if (--idle <= 0) {
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            double angle = random.nextDouble(Math.PI * 2);
+            double radius = 1.5 + random.nextDouble(2.5);
+            Location spot = lead.clone().add(Math.cos(angle) * radius, flies ? random.nextDouble(1.5) : 0,
+                    Math.sin(angle) * radius);
+            start(mob, spot, STROLL_SPEED, new CompletableFuture<>(), true);
+            idle = 60 + random.nextInt(140);
+            return;
+        }
+        watch(mob, lead);
+    }
+
+    private void chase(Mob mob, Location lead, double gap) {
+        chasing = true;
+        repath = 10;
+        // Further behind, a little faster: it catches up with a walking leader and keeps pace with a running one.
+        start(mob, lead, Math.max(4.5, Math.min(10, gap * 1.1)), new CompletableFuture<>(), true);
+    }
+
+    /** Turns its head and body towards the leader's face, a few degrees a tick, when it is not looking that way. */
+    private static void watch(Mob mob, Location lead) {
+        Location eye = mob.getEyeLocation();
+        double dx = lead.getX() - eye.getX();
+        double dz = lead.getZ() - eye.getZ();
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float turn = wrap(yaw - mob.getYaw());
+        if (Math.abs(turn) < 15) return;
+        float next = mob.getYaw() + Math.max(-12, Math.min(12, turn));
+        double dy = lead.getY() + 1.5 - eye.getY();
+        float pitch = (float) Math.max(-40, Math.min(40, -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+        mob.setRotation(next, pitch);
+        mob.setBodyYaw(next);
+    }
+
+    private static float wrap(float degrees) {
+        float wrapped = degrees % 360;
+        if (wrapped >= 180) wrapped -= 360;
+        if (wrapped < -180) wrapped += 360;
+        return wrapped;
     }
 
     private void stopWalk() {
@@ -245,22 +353,40 @@ final class RealMob implements ClientMob {
             return future;
         }
         queue(mob -> {
-            stopWalk();
-            walk = future;
-            target = goal;
-            perTick = Math.max(0.01, blocksPerSecond) / 20.0;
-            // The stall count carries over: a follower re-aimed every few ticks still gets unstuck.
-            Location from = mob.getLocation();
-            double distance = from.getWorld() == goal.getWorld() ? from.distance(goal) : 0;
-            deadline = System.currentTimeMillis() + (long) (distance / Math.max(0.01, blocksPerSecond) * 2500) + 2000;
-            native_ = false;
-            if (navigates && distance > 0.8) {
-                mob.setAware(true);
-                native_ = mob.getPathfinder().moveTo(goal, modifier(mob, blocksPerSecond));
-            }
-            if (!native_) sleep(mob);
+            chasing = false;
+            start(mob, goal, blocksPerSecond, future, false);
         });
         return future;
+    }
+
+    /** Starts a walk on the entity thread; a soft one is the follower's own and never ends in a teleport. */
+    private void start(Mob mob, Location goal, double blocksPerSecond, CompletableFuture<Void> future, boolean soft) {
+        stopWalk();
+        walk = future;
+        target = goal;
+        this.soft = soft;
+        perTick = Math.max(0.01, blocksPerSecond) / 20.0;
+        // The stall count carries over: a follower re-aimed every few ticks still gets unstuck.
+        Location from = mob.getLocation();
+        double distance = from.getWorld() == goal.getWorld() ? from.distance(goal) : 0;
+        deadline = System.currentTimeMillis() + (long) (distance / Math.max(0.01, blocksPerSecond) * 2500) + 2000;
+        native_ = false;
+        if (navigates && distance > 0.8) {
+            mob.setAware(true);
+            native_ = mob.getPathfinder().moveTo(goal, modifier(mob, blocksPerSecond));
+        }
+        if (!native_) sleep(mob);
+    }
+
+    @Override
+    public void follow(@Nullable Location leader) {
+        Location to = leader == null ? null : leader.clone();
+        boolean stopping = to == null && this.leader != null;
+        this.leader = to;
+        if (stopping) queue(mob -> {
+            if (walk != null && soft) arrive(mob, false);
+            chasing = false;
+        });
     }
 
     @Override

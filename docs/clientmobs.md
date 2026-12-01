@@ -31,7 +31,7 @@ mobs.clear(player);                                     // this plugin's mobs fo
 | `clear(viewer)` | removes this plugin's mobs for one player |
 
 `ClientMob`: `viewer()`, `location()`, `moveTo(target, blocksPerSecond)`,
-`teleport(Location)`, `lookAt(Location)`, `swing()`, `status(byte)`,
+`follow(Location)`, `teleport(Location)`, `lookAt(Location)`, `swing()`, `status(byte)`,
 `name(miniMessage)`, `glow(Color)`, `sitting(boolean)`, `baby(boolean)`, `variant(name)`,
 `clickThrough(boolean)`, `remove()`, `isRemoved()`. Every method may be called
 from any thread.
@@ -65,6 +65,15 @@ helpers, anything that follows a player.
   again. A walk that stalls for 1.5 s, ends far from its target, or takes far
   longer than its distance allows, ends with a teleport to the target, so it
   never stays behind.
+- `follow(leaderLocation)` (since 1.700.0) makes it a companion, like a tamed
+  wolf: past 5 blocks it walks after the leader on its own navigation and stops
+  2-3 blocks short (each mob a little different, so a pack spreads), strolls
+  around the leader every few seconds and turns to watch them while they stand.
+  It is teleported to the leader only past 12 blocks, in another world, or after
+  3 s walled off; its walks never end in a teleport otherwise. Call it again as
+  the leader moves (every few ticks); `follow(null)` stops. A `moveTo` takes over
+  until it ends (with its usual teleport when stuck), then following resumes.
+  Packet mobs follow too, in straight lines, jumping to the leader past 12 blocks.
 - Vexes, bats, blazes, ghasts, phantoms, the dragon and shulkers, and any target
   no path reaches, are steered in a straight line instead (fliers with no
   gravity). Allays, bees and parrots fly by their own navigation, no gravity.

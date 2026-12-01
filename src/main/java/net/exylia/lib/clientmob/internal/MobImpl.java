@@ -215,6 +215,37 @@ final class MobImpl implements ClientMob {
     }
 
     @Override
+    public void follow(@Nullable Location leader) {
+        if (leader == null || leader.getWorld() != world) return;
+        double fx, fy, fz, dx, dy, dz;
+        boolean walking;
+        float facing;
+        synchronized (this) {
+            if (removed) return;
+            fx = x;
+            fy = y;
+            fz = z;
+            dx = leader.getX() - x;
+            dy = leader.getY() - y;
+            dz = leader.getZ() - z;
+            walking = walk != null;
+            facing = yaw;
+        }
+        double gap = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (gap > 12) {
+            Location to = leader.clone();
+            to.setYaw(facing);
+            to.setPitch(0);
+            teleport(to);
+        } else if (gap > (walking ? 2.5 : 5)) {
+            // A straight line to a couple of blocks short of the leader, re-aimed on every call while it walks.
+            double share = (gap - 2.2) / gap;
+            Location to = new Location(world, fx + dx * share, fy + dy * share, fz + dz * share);
+            moveTo(to, Math.max(4.5, Math.min(10, gap * 1.1)));
+        }
+    }
+
+    @Override
     public void teleport(@NotNull Location to) {
         CompletableFuture<Void> old;
         synchronized (this) {
