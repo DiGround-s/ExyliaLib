@@ -8,7 +8,7 @@ plugins {
 }
 
 group = 'net.exylia'
-version = '1.696.0'
+version = '1.697.0'
 description = 'Shared high-performance library for Exylia Minecraft plugins.'
 
 def targetJavaVersion = 21
@@ -33,7 +33,7 @@ repositories {
     }
     maven {
         name = 'codemc'
-        url = 'https://repo.codemc.org/repository/maven-public/'
+        url = 'https://repo.codemc.io/repository/maven-public/'
     }
     maven {
         name = 'placeholderapi'
