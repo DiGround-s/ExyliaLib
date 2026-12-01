@@ -59,6 +59,15 @@ final class H2Dialect extends AnsiDialect {
         // connection gets an empty one. The alternative flag for this,
         // DB_CLOSE_ON_EXIT=FALSE, cannot be combined with AUTO_SERVER.
         parameters.put("DB_CLOSE_DELAY", "-1");
+        // H2's default (90) rewrites live pages whenever chunks are less than 90 %
+        // full, and a table that is updated all the time never gets there: the
+        // background writer keeps copying the same pages into new chunks. On
+        // Survival - drakense.top (2026-11-30) ExyliaMarket's 220 MB file wrote
+        // ~130 chunks of ~2 MB a minute (about 5 MB/s, with nobody trading) and
+        // was half of the server's disk writes. At 50 the same copy wrote nothing
+        // when idle. A file that falls below half live data is still compacted,
+        // and free space inside the file is reused by new chunks either way.
+        parameters.put("AUTO_COMPACT_FILL_RATE", "50");
         // Nothing about identifier folding is set here — not DATABASE_TO_LOWER,
         // not DATABASE_TO_UPPER. H2 only accepts those on the connection that
         // creates the database and rejects them when an existing file is

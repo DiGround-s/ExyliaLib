@@ -397,6 +397,12 @@ test:
 - H2 uppercases unquoted identifiers, Postgres lowercases them. Everything is
   quoted lowercase, so one name works on all five.
 - H2 throws at connect if `AUTO_SERVER=TRUE` meets `DB_CLOSE_ON_EXIT=FALSE`.
+- H2's background compaction is lowered from 90 % to 50 %
+  (`AUTO_COMPACT_FILL_RATE=50`, since 1.696.0). At 90, a table that is
+  updated all the time never reaches the target, and the writer keeps copying
+  live pages into new chunks. ExyliaMarket on a busy survival server wrote
+  about 5 MB/s that way with nobody trading; at 50 it writes nothing while
+  idle. A file with less than half live data is still compacted.
 
 ### What Mongo does differently
 

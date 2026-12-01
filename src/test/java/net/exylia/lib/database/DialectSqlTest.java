@@ -732,6 +732,20 @@ class DialectSqlTest {
     }
 
     @Test
+    @DisplayName("H2 compacts only below half live data, and the file opens with that setting")
+    void h2CompactsOnlyBelowHalf(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        String url = H2.jdbcUrl(SqlSettings.file("h2", dir.resolve("data")));
+        // At H2's default of 90 a table that is updated all the time is
+        // rewritten forever in the background (~5 MB/s for ExyliaMarket).
+        assertTrue(url.contains(";AUTO_COMPACT_FILL_RATE=50"), url);
+        // H2 rejects a misspelled setting at connect (90113), so opening a real
+        // file proves the name is one it knows.
+        try (java.sql.Connection connection = java.sql.DriverManager.getConnection(url, "sa", "")) {
+            assertTrue(connection.isValid(1));
+        }
+    }
+
+    @Test
     @DisplayName("an operator's own URL parameter wins over the library's")
     void operatorParametersWin() {
         String url = MYSQL.jdbcUrl(SqlSettings.remote("mysql", "h", 0, "d", "u", "p")
