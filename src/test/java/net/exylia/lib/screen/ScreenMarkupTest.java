@@ -495,6 +495,19 @@ class ScreenMarkupTest {
     }
 
     @Test
+    void aWholeActionFromARowSplitsIntoItsWordsAndSteps() {
+        List<List<String>> args = new ArrayList<>();
+        ScreenMarkup markup = ScreenMarkup.parse("x", """
+                <screen><list source="steps"><text action="%go%">go</text></list></screen>""")
+                .rows("steps", s -> List.of(net.exylia.lib.ui.UiEntry.of("a").with("go", "pick shop; pick bag two").build()))
+                .action("pick", (e, a) -> args.add(a));
+        Fake session = new Fake(markup.screen());
+        Node row = find(session.render(), "steps").children().get(0);
+        row.onClick().accept(new ScreenEvent(session, ScreenEvent.Kind.LEFT, 0, row.id()));
+        assertEquals(List.of(List.of("shop"), List.of("bag", "two")), args);
+    }
+
+    @Test
     void aTrackedRowKeepsItsIdWhenTheListReorders() {
         List<Map<String, Object>> list = new ArrayList<>(kits(3));
         ScreenMarkup markup = ScreenMarkup.parse("k", """

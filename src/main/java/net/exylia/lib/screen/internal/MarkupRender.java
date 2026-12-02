@@ -1199,6 +1199,12 @@ public final class MarkupRender {
         for (List<String> step : Compile.Actions.steps(raw)) {
             List<String> filled = new ArrayList<>(step.size());
             for (String word : step) filled.add(Expr.text(value(word, scope)));
+            // A whole action from a placeholder (action="%row_action%" = "set sec shop; burst ..."): its words and steps
+            // only exist once filled, so it is split again.
+            if (step.size() == 1 && !filled.get(0).equals(step.get(0)) && filled.get(0).matches("(?s).*[\\s;].*")) {
+                out.addAll(Compile.Actions.steps(filled.get(0)));
+                continue;
+            }
             out.add(filled);
         }
         return out;
