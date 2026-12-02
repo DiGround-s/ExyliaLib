@@ -11,6 +11,8 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -179,6 +181,45 @@ public final class Placeholders {
      */
     public static @NotNull String apply(@NotNull String text, @Nullable Player viewer) {
         return TemplateCache.get(text, Loggers.get()).render(viewer);
+    }
+
+    /**
+     * Resolves the PlaceholderAPI values these templates need for these
+     * players on each player's own thread, and waits for them, so the next
+     * render off the main thread shows current values.
+     *
+     * <p>Off the main thread PlaceholderAPI is never asked directly: a render
+     * there shows the value the last main-thread pass got, which is the
+     * placeholder as written the first time and a stale value after. A line
+     * drawn once and kept, such as a chat message rendered in the async chat
+     * event, calls this first:
+     *
+     * <pre>{@code
+     * Placeholders.prefetch(List.of(sender), templates, Duration.ofMillis(250));
+     * String line = template.render(sender);
+     * }</pre>
+     *
+     * <p>Blocks the calling thread for up to {@code timeout}, about one tick
+     * when the server keeps up. Does nothing, and returns {@code false}, on a
+     * server thread (render there directly) or without PlaceholderAPI.
+     *
+     * @param players who the templates are rendered for
+     * @param templates the text that will be rendered
+     * @param timeout   how long to wait for the server before rendering with
+     *                  the remembered values
+     * @return {@code true} when every value arrived in time
+     * @since 1.708.0
+     */
+    public static boolean prefetch(@NotNull Collection<? extends Player> players,
+                                   @NotNull Collection<? extends Template> templates,
+                                   @NotNull Duration timeout) {
+        return PapiBridge.prefetch(players, () -> {
+            for (Player player : players) {
+                for (Template template : templates) {
+                    template.render(player);
+                }
+            }
+        }, timeout.toMillis());
     }
 
     /**

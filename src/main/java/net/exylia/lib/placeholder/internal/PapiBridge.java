@@ -8,6 +8,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -15,7 +17,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.logging.Level;
 
@@ -52,7 +57,11 @@ public final class PapiBridge {
     /** Text an off-thread render asked about, waiting for the next main-thread pass. */
     private static final Map<UUID, Set<String>> WANTED = new ConcurrentHashMap<>();
 
+    /** What a {@link #prefetch} on this thread is collecting, per player; unset otherwise. */
+    private static final ThreadLocal<Map<UUID, Set<String>>> COLLECTING = new ThreadLocal<>();
+
     private static volatile boolean available;
+    private static volatile BiConsumer<Player, Runnable> testHop;
     private static volatile BiFunction<Player, String, String> testApplier;
     private static volatile TaskHandle refresher;
     /** Where a Folia pass sends each player's resolution: their own region. */
@@ -204,6 +213,10 @@ public final class PapiBridge {
     private static String remembered(Player player, String text) {
         UUID id = player.getUniqueId();
         WANTED.computeIfAbsent(id, key -> ConcurrentHashMap.newKeySet()).add(text);
+        Map<UUID, Set<String>> collecting = COLLECTING.get();
+        if (collecting != null) {
+            collecting.computeIfAbsent(id, key -> new LinkedHashSet<>()).add(text);
+        }
         Map<String, String> values = VALUES.get(id);
         String value = values == null ? null : values.get(text);
         return value == null ? text : value;
@@ -231,6 +244,68 @@ public final class PapiBridge {
             }
         }
         return false;
+    }
+
+    /**
+     * Resolves, on each player's own thread, what {@code renders} asks
+     * PlaceholderAPI for, and waits for the answers, so a render off the main
+     * thread right after shows current values.
+     *
+     * <p>Without it an off-thread render shows the value the last pass got:
+     * the placeholder as written the first time, and a value one message old
+     * after that. Fine for a board that redraws itself; wrong for a chat line,
+     * which is drawn once and stays.
+     *
+     * @param renders renders the text off the main thread; only what it asks is resolved
+     * @return {@code true} when every value arrived within the timeout; {@code false}
+     *         when nothing could be resolved this way (no PlaceholderAPI, called from
+     *         a server thread, timed out), and renders keep the remembered values
+     */
+    public static boolean prefetch(Collection<? extends Player> players, Runnable renders, long timeoutMillis) {
+        if (players.isEmpty() || !installed() || onMainThread()) {
+            return false;
+        }
+        TaskScheduler tasks = refresherTasks;
+        BiConsumer<Player, Runnable> hop = testHop;
+        if (hop == null && tasks == null) {
+            return false;
+        }
+        Map<UUID, Set<String>> asked = new HashMap<>();
+        COLLECTING.set(asked);
+        try {
+            renders.run();
+        } finally {
+            COLLECTING.remove();
+        }
+        if (asked.isEmpty()) {
+            return true;
+        }
+        CountDownLatch done = new CountDownLatch(asked.size());
+        for (Map.Entry<UUID, Set<String>> entry : asked.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null) {
+                done.countDown();
+                continue;
+            }
+            Runnable fill = () -> {
+                try {
+                    fill(entry.getKey(), player, entry.getValue());
+                } finally {
+                    done.countDown();
+                }
+            };
+            if (hop != null) {
+                hop.accept(player, fill);
+            } else {
+                tasks.runAtEntity(player, fill, done::countDown);
+            }
+        }
+        try {
+            return done.await(timeoutMillis, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     /** Asks PlaceholderAPI, from a thread that is allowed to. */
@@ -329,9 +404,15 @@ public final class PapiBridge {
         testApplier = applier;
     }
 
+    /** Runs a {@link #prefetch} hop the test's way instead of on the scheduler. */
+    public static void setHopForTests(BiConsumer<Player, Runnable> hop) {
+        testHop = hop;
+    }
+
     /** Removes the test stand-in, the caches and the reported failure. */
     public static void resetForTests() {
         testApplier = null;
+        testHop = null;
         available = false;
         refresher = null;
         refresherTasks = null;

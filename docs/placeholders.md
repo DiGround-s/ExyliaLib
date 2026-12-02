@@ -155,8 +155,14 @@ Placeholders.apply(raw, player, Map.of("class", "Warrior", "time", "3"));
   with `IllegalStateException: Asynchronous ... access`, thrown through whoever
   was rendering. A scoreboard renders on an async timer, so one such expansion
   took the whole sidebar down. Asked off the main thread, an external
-  placeholder is left as written — and is **not** reported as unregistered,
-  because nobody was asked.
+  placeholder shows the value the last main-thread pass got (as written the
+  first time) — and is **not** reported as unregistered, because nobody was
+  asked.
+- **A line drawn once off the main thread calls `Placeholders.prefetch` first**
+  (*since 1.708.0*): `prefetch(players, templates, timeout)` resolves what those
+  templates ask PlaceholderAPI on each player's own thread and waits (about a
+  tick), so a chat line rendered in the async chat event shows current values
+  instead of `%vault_eco_balance%` on the first message and a stale value after.
 - **It is only ever consulted for a name nothing else owns**, after the registry
   and the values attached to this render have both missed, so it can never
   answer for a placeholder ExyliaLib should have resolved itself.

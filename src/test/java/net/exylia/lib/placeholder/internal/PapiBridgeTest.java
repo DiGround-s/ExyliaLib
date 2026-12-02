@@ -9,6 +9,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import net.exylia.lib.placeholder.Template;
+
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -121,6 +124,35 @@ class PapiBridgeTest {
         FakeServer.setPrimaryThread(false);
 
         assertEquals("outside", Placeholders.apply("%external_value%", player.player()));
+    }
+
+    @Test
+    @DisplayName("a prefetch makes the very first async render show the current value")
+    void prefetchResolvesBeforeTheAsyncRender() {
+        FakeServer.online(player.player());
+        AtomicInteger balance = new AtomicInteger(10);
+        PapiBridge.setApplierForTests((viewer, text) -> text.replace("%external_value%", "" + balance.get()));
+        PapiBridge.setHopForTests((viewer, task) -> task.run());
+        FakeServer.setPrimaryThread(false);
+        Template line = Placeholders.compile("Coins: %external_value%");
+
+        assertTrue(Placeholders.prefetch(List.of(player.player()), List.of(line), Duration.ofMillis(100)));
+        assertEquals("Coins: 10", line.render(player.player()));
+
+        balance.set(25);
+        assertTrue(Placeholders.prefetch(List.of(player.player()), List.of(line), Duration.ofMillis(100)));
+        assertEquals("Coins: 25", line.render(player.player()));
+    }
+
+    @Test
+    @DisplayName("a prefetch on a server thread does nothing")
+    void prefetchOnTheMainThreadIsANoOp() {
+        PapiBridge.setApplierForTests((viewer, text) -> text);
+        PapiBridge.setHopForTests((viewer, task) -> { throw new AssertionError("hopped"); });
+        FakeServer.setPrimaryThread(true);
+
+        assertFalse(Placeholders.prefetch(List.of(player.player()),
+                List.of(Placeholders.compile("%external_value%")), Duration.ofMillis(100)));
     }
 
     @Test
