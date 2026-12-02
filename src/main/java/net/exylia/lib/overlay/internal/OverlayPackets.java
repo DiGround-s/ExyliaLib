@@ -519,6 +519,12 @@ final class OverlayPackets extends PacketListenerAbstract implements OverlaySink
         }
         event.setCancelled(true);
         resync(view, player);
+        com.github.retrooper.packetevents.protocol.item.ItemStack written = packet.getItemStack();
+        // The kind of click is not in the packet; a left click is what picks a button up.
+        if (OverlayClicks.creativePress(owned, owned && view.pressedAt(index) != null,
+                written == null || written.isEmpty())) {
+            atPlayer(view, () -> view.press(index, ClickKind.LEFT, null, null));
+        }
     }
 
     /** Dropping, swapping to the off-hand, and left-clicking a block. */

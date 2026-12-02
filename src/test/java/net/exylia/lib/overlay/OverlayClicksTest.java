@@ -134,4 +134,15 @@ class OverlayClicksTest {
         assertFalse(owned(true, false, false, false));
         assertFalse(full(true, false, false, false));
     }
+
+    @Test
+    @DisplayName("creative: picking a drawn button up presses it, nothing else does")
+    void creativePress() {
+        assertTrue(OverlayClicks.creativePress(true, true, true));
+        // Putting the carried button back down, or into another slot.
+        assertFalse(OverlayClicks.creativePress(true, true, false));
+        // An owned slot drawn empty, and a slot that is not the overlay's.
+        assertFalse(OverlayClicks.creativePress(true, false, true));
+        assertFalse(OverlayClicks.creativePress(false, false, true));
+    }
 }

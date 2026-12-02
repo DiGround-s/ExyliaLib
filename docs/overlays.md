@@ -154,6 +154,8 @@ Also refused under both: dropping (`Q`, `Ctrl+Q`), off-hand swap (`F`),
 middle-click pick, and the creative-mode slot write. That last one is the only
 path by which a drawn item could become a real one, which is why it is refused
 even in `OWNED` when the slot is the overlay's.
+In creative the client sends no clicks at all, only those slot writes, so picking
+a drawn button up (its slot written empty) still presses it with a left click.
 
 A refused click has already been drawn by the client, so the module asks the
 server to say what it believes and rewrites the answer on its way past. The

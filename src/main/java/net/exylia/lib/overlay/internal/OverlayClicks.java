@@ -122,4 +122,22 @@ public final class OverlayClicks {
         }
         return owned;
     }
+
+    /**
+     * Whether a creative-mode slot write is a press on a drawn button.
+     *
+     * <p>A player in creative never sends a click: the creative screen moves
+     * the item on the client and then reports the slots it changed. Picking a
+     * drawn button up reads as its slot written empty, and that is the only
+     * sign of the click there is. Without this every button outside the
+     * hotbar, the way out of staff mode among them, did nothing in creative.
+     *
+     * @param owned        whether the written slot is one the overlay draws
+     * @param draws        whether the overlay draws something pressable there
+     * @param writtenEmpty whether the client wrote the slot empty
+     * @return whether the write is a press
+     */
+    public static boolean creativePress(boolean owned, boolean draws, boolean writtenEmpty) {
+        return owned && draws && writtenEmpty;
+    }
 }
