@@ -83,6 +83,46 @@ public final class ForeignDatabase implements AutoCloseable {
     }
 
     /**
+     * Opens an H2 file read-only, with H2's default user and an empty password.
+     *
+     * @param file the {@code .mv.db} file, or its path without that ending
+     * @return the open database; close it when done
+     * @throws SQLException when the file is missing, still open by its plugin, or written by an H2 whose
+     *                      file format the server's driver cannot read
+     * @since 1.707.0
+     */
+    public static @NotNull ForeignDatabase h2(@NotNull Path file) throws SQLException {
+        return h2(file, "", "");
+    }
+
+    /**
+     * Opens an H2 file read-only with a user of its own, such as HuskHomes' {@code sa}/{@code sa}.
+     *
+     * <p>The file is opened as it is, never upgraded or created. A plugin that still runs holds a
+     * lock on it; stop it (or the server) first. H2 changed its file format in 2.2.220: a file
+     * written by an older H2 does not open with the server's newer driver, and the error says so.
+     *
+     * @param file     the {@code .mv.db} file, or its path without that ending
+     * @param user     the user the plugin created it with
+     * @param password its password
+     * @return the open database; close it when done
+     * @throws SQLException when it cannot be opened
+     * @since 1.707.0
+     */
+    public static @NotNull ForeignDatabase h2(@NotNull Path file, @NotNull String user, @NotNull String password)
+            throws SQLException {
+        String path = file.toAbsolutePath().toString();
+        if (path.endsWith(".mv.db")) path = path.substring(0, path.length() - ".mv.db".length());
+        if (!java.nio.file.Files.isRegularFile(Path.of(path + ".mv.db"))) {
+            throw new SQLException("No H2 file at " + path + ".mv.db");
+        }
+        Connection connection = DriverManager.getConnection("jdbc:h2:file:" + path
+                + ";ACCESS_MODE_DATA=r;IFEXISTS=TRUE", user, password);
+        connection.setReadOnly(true);
+        return new ForeignDatabase(connection);
+    }
+
+    /**
      * Opens a MySQL or MariaDB database read-only.
      *
      * @param host     the host, or {@code host:port} (3306 when no port is written)

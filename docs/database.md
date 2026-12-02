@@ -917,6 +917,7 @@ ForeignDatabase.mysql("db.host:3306", "jobs", "user", "pass");   // or (host, po
 | --- | --- |
 | `sqlite(path)` | opens the file read-only; a missing file throws rather than creating an empty one |
 | `mysql(host[:port], database, user, password)` / `mysql(host, port, …)` | opens MySQL or MariaDB read-only; port 3306 when none is written |
+| `h2(file[, user, password])` | opens an H2 `.mv.db` file read-only, never creating or upgrading it (1.707.0); the source plugin must be stopped, and a file written by H2 older than 2.2.220 does not open with the server's driver |
 | `tables()` | every table and its lower-cased columns, read once |
 | `table(name)` | a table's real name for any spelling, or `null` |
 | `rows(table)` | every row; `null` answers none; anything but `[A-Za-z0-9_]` is refused |

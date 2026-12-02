@@ -68,4 +68,24 @@ class ForeignDatabaseTest {
     void aMissingSqliteFileIsRefusedNotCreated() {
         assertThrows(SQLException.class, () -> ForeignDatabase.sqlite(Path.of("build", "no-such.db")));
     }
+
+    @Test
+    void anH2FileIsReadAsItIsAndNeverWritten() throws Exception {
+        Path folder = java.nio.file.Files.createTempDirectory("foreign-h2");
+        Path base = folder.resolve("data");
+        try (var made = DriverManager.getConnection("jdbc:h2:file:" + base.toAbsolutePath() + ";mode=MySQL", "sa", "sa");
+             var statement = made.createStatement()) {
+            statement.execute("CREATE TABLE axvaults_data (id INT, uuid VARCHAR(36), icon VARCHAR(64))");
+            statement.execute("INSERT INTO axvaults_data VALUES (1, 'a', 'CHEST'), (2, 'a', NULL)");
+        }
+        try (ForeignDatabase database = ForeignDatabase.h2(folder.resolve("data.mv.db"), "sa", "sa")) {
+            assertEquals("axvaults_data", database.table("axvaults_data").toLowerCase());
+            List<Map<String, Object>> rows = database.rows(database.table("axvaults_data"));
+            assertEquals(2, rows.size());
+            assertThrows(SQLException.class, () -> database.connection().createStatement()
+                    .execute("DELETE FROM axvaults_data"));
+        }
+        assertThrows(SQLException.class, () -> ForeignDatabase.h2(folder.resolve("missing")));
+        assertTrue(!java.nio.file.Files.exists(folder.resolve("missing.mv.db")), "a missing file is not created");
+    }
 }
