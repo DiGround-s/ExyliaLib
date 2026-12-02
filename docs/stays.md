@@ -58,8 +58,9 @@ stays = Stays.of(this).holdSkillsBack();
 ```
 
 Every player in a stay is then suspended through [skill hooks](hooks.md) from
-`enter` to the first `leave`: no AuraSkills or mcMMO experience, abilities or
-combat stats while they play. Off by default. The suspension is in memory
+`enter` to the first `leave`: no skill experience, abilities, or the health and
+combat stats skill plugins give, while they play (AuraSkills, mcMMO, MMOCore and
+MythicLib, EcoSkills, Fabled). Off by default. The suspension is in memory
 only, so a crash leaves nothing to recover.
 
 ## Recovering on join

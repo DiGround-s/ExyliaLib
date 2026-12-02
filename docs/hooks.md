@@ -15,32 +15,51 @@ everybody else. Suspend the player on the way in and resume them on the way out:
 SkillHooks.suspend(plugin, player);   // false when this plugin already had them suspended
 SkillHooks.resume(plugin, player);
 SkillHooks.isSuspended(player.getUniqueId());
-SkillHooks.plugins();                 // ["AuraSkills"]: what a suspension holds back on this server
+SkillHooks.plugins();                 // ["AuraSkills", "MythicLib"]: what a suspension holds back on this server
 ```
 
 While a player is suspended:
 
 | Plugin | Held back |
 | --- | --- |
-| AuraSkills | skill experience (`XpGainEvent`), mana abilities (`ManaAbilityActivateEvent`), and the stat and ability modifiers on their hits and on hits they take (`DamageEvent`: attack modifiers when they attack, defense modifiers when they are hit) |
+| AuraSkills | skill experience (`XpGainEvent`), mana abilities (`ManaAbilityActivateEvent`), the stat and ability modifiers on their hits and on hits they take (`DamageEvent`), and the attribute modifiers its stats add (max health, luck, speed...; since 1.705.0) |
 | mcMMO | experience (`McMMOPlayerXpGainEvent`), super abilities (`McMMOPlayerAbilityActivateEvent`), and the passives mcMMO announces through `SubSkillEvent` (dodge, roll, critical strikes, disarm…) |
+| MMOCore *(1.705.0)* | experience (`PlayerExperienceGainEvent`) and casting mode (`PlayerEnterCastingModeEvent`, so the hotbar stays the kit's) |
+| MythicLib *(1.705.0)*: MMOCore, MMOItems and every plugin on it | every skill cast, active or passive (`PlayerCastSkillEvent`); dodge, parry and block; and **every stat**: class stats, attribute points and gear (max health, damage, defense, critical strikes, speed...) read their base value |
+| EcoSkills *(1.705.0)* | experience (`PlayerSkillXPGainEvent`) and every stat (health, defense, strength, crit chance, speed...), through a stat modifier multiplying it by zero |
+| Fabled *(1.705.0)* | experience (`PlayerExperienceGainEvent`), skill casts (`PlayerCastSkillEvent`), and the class health it writes as the max health base value |
 
 ### Behavior
 
-- **Nothing stored is touched.** The skill plugins' own events are cancelled or
-  trimmed as they fire, at `HIGHEST`. Levels, stats and experience stay as they
-  were, so a crash mid-event leaves nothing to restore.
-- **Not held back:** AuraSkills stats that are not damage modifiers (max health
-  from Health, regeneration, luck). A server that needs those gone too keeps the
-  event world in AuraSkills' `disabled_worlds`.
+- **Nothing saved is touched.** Events are cancelled or trimmed as they fire,
+  at `HIGHEST`. Stats are held in each plugin's own model, in memory: a
+  MythicLib or attribute modifier is swapped for a twin worth nothing under the
+  same id or key, EcoSkills gets a zero multiplier, Fabled's health base goes to
+  the vanilla default. Levels, points and experience stay as they were.
+- **Handed back as they are now.** On resume each twin still in place gets the
+  real modifier back; one its plugin removed or replaced while the player was
+  held (gear changed, class changed, a buff ran out) is left the way the plugin
+  left it. Fabled recomputes its own health. Stats a plugin adds while the
+  player is held are caught within half a second.
+- **Quit while held:** the stats are handed back at `LOWEST`, before any plugin
+  saves them. A crash mid-event leaves at most a zero attribute twin in the
+  player file, which AuraSkills replaces on join.
+- **Not held back:** EcoSkills' skill effects (libreforge offers no per-player
+  switch; keep the event world in EcoSkills' `disabled-in-worlds` if they
+  matter), Fabled attribute bonuses to damage, and a base max health another
+  plugin wrote (a kit's): only the value Fabled itself sets is taken as Fabled's.
 - **Per owner.** A player suspended by two plugins stays suspended until both
   resume them. Resuming a player nobody suspended does nothing.
 - **Memory only.** The player's quit and the owner plugin's disable drop the
   suspension; there is nothing to recover on join.
 - **Cost.** While nobody is suspended a skill event costs an empty-map check.
+  A held player is checked twice a second on their own thread, and only on a
+  server with a stat-holding plugin.
 - **A changed API is logged once** at startup (`Skill hooks: <plugin> is not
-  held back…`) and that event is left out; the rest keep working.
-- **Threads:** any. The events are answered on whatever thread fires them.
+  held back…` or `… stats are not held back…`) and that part is left out; the
+  rest keep working.
+- **Threads:** any for the calls. Events are answered on whatever thread fires
+  them; stats are held and handed back on the player's thread (Folia-safe).
 - **Reload:** not applicable, the module keeps nothing derived from the palette.
 
 A plugin that keeps players through [Stays](stays.md) gets this for every
@@ -48,8 +67,10 @@ stay with `Stays.of(plugin).holdSkillsBack()` (since 1.411.0), without calling
 `suspend` and `resume` itself.
 
 Code: `hook/skill/SkillHooks` (API), `hook/skill/internal/SkillHookRuntime`
-(suspensions and the listened events). Adding a skill plugin is one line in
-`SkillHookRuntime.SOURCES`.
+(suspensions and the listened events), `StatHolds` (stat holds per player) and
+one class per stat model (`MythicStats`, `EcoSkillsStats`, `AttributeStats`,
+`FabledHealth`). Adding a skill plugin's events is one line in
+`SkillHookRuntime.SOURCES`; adding its stats is one case in `StatHolds.hook`.
 
 ## Pets
 

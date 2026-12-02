@@ -66,6 +66,21 @@ class SkillHookRuntimeTest {
     }
 
     @Test
+    void anEventThatOnlyCarriesPlayerDataIsReadThroughIt() throws Exception {
+        EventExecutor executor = SkillHookRuntime.executor(DataXpGain.class,
+                SkillHookRuntime.cancel(DataXpGain.class));
+        SkillHookRuntime.suspend("Events", alice);
+
+        DataXpGain suspended = new DataXpGain(player(alice));
+        DataXpGain free = new DataXpGain(player(bob));
+        executor.execute(null, suspended);
+        executor.execute(null, free);
+
+        assertTrue(suspended.isCancelled());
+        assertFalse(free.isCancelled());
+    }
+
+    @Test
     void anEventThatCannotBeCancelledIsNotHooked() {
         assertThrows(NoSuchMethodException.class, () -> SkillHookRuntime.cancel(Uncancellable.class));
     }
@@ -124,6 +139,47 @@ class SkillHookRuntimeTest {
         @Override
         public HandlerList getHandlers() {
             return HANDLERS;
+        }
+    }
+
+    public static class Data {
+        private final Player player;
+
+        Data(Player player) {
+            this.player = player;
+        }
+
+        public Player getPlayer() {
+            return player;
+        }
+    }
+
+    /** Fabled's shape: no {@code getPlayer()}, the player sits behind {@code getPlayerData()}. */
+    public static class DataXpGain extends Event implements Cancellable {
+        private final Data data;
+        private boolean cancelled;
+
+        DataXpGain(Player player) {
+            data = new Data(player);
+        }
+
+        public Data getPlayerData() {
+            return data;
+        }
+
+        @Override
+        public boolean isCancelled() {
+            return cancelled;
+        }
+
+        @Override
+        public void setCancelled(boolean cancel) {
+            cancelled = cancel;
+        }
+
+        @Override
+        public HandlerList getHandlers() {
+            return new HandlerList();
         }
     }
 

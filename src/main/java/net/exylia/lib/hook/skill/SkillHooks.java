@@ -20,11 +20,14 @@ import java.util.UUID;
  * }</pre>
  *
  * <p>While a player is suspended they earn no skill experience, cannot
- * trigger skill abilities, and the bonuses a skill plugin adds to their hits
- * and to the hits they take are left out. Nothing a skill plugin stores is
- * touched: the plugin's own events are cancelled or trimmed as they fire, so a
- * crash mid-event leaves nothing to restore. Supported: AuraSkills and mcMMO.
- * A server without any of them makes every call here a no-op.
+ * trigger skill abilities, and the stats a skill plugin gives (extra health,
+ * damage, defense, critical strikes, dodge...) are put to nothing, then handed
+ * back on resume, including whatever the plugin changed in between. Nothing a
+ * skill plugin saves is touched: its events are cancelled or trimmed as they
+ * fire, and its stats are held in memory, so a crash mid-event leaves
+ * nothing the skill plugins do not rebuild on join. Supported: AuraSkills, mcMMO, MMOCore and every MythicLib plugin,
+ * EcoSkills and Fabled (since 1.705.0 for all but the first two). A server
+ * without any of them makes every call here a no-op.
  *
  * <p>Suspensions are counted per owner: a player an event and a duel both
  * suspended stays suspended until both resumed them. They are held in memory
