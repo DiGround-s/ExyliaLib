@@ -116,8 +116,13 @@ public final class ForeignDatabase implements AutoCloseable {
         if (!java.nio.file.Files.isRegularFile(Path.of(path + ".mv.db"))) {
             throw new SQLException("No H2 file at " + path + ".mv.db");
         }
-        Connection connection = DriverManager.getConnection("jdbc:h2:file:" + path
-                + ";ACCESS_MODE_DATA=r;IFEXISTS=TRUE", user, password);
+        java.util.Properties properties = new java.util.Properties();
+        properties.setProperty("user", user);
+        properties.setProperty("password", password);
+        // Directly, not through DriverManager: H2 is a library of this plugin, and DriverManager only hands out
+        // drivers the calling plugin's classloader can see, so on a server it answers "No suitable driver".
+        Connection connection = new org.h2.Driver().connect("jdbc:h2:file:" + path
+                + ";ACCESS_MODE_DATA=r;IFEXISTS=TRUE", properties);
         connection.setReadOnly(true);
         return new ForeignDatabase(connection);
     }
