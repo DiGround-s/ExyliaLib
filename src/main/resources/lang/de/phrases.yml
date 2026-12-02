@@ -883,7 +883,7 @@ x, y or z: x, y o z
 ? '{letters_black}▎ {secondary}Pending rewards {letters_black}» {letters}{muted}/exylialib pendingrewards [player]{letters} — rewards waiting to be delivered, to give now or cancel.'
 : '{letters_black}▎ {secondary}Recompensas pendientes {letters_black}» {letters}{muted}/exylialib pendingrewards [jugador]{letters} — recompensas por entregar, para darlas ya o cancelarlas.'
 ? '{letters_black}▎ {secondary}Logs {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [action]{letters} — the staff audit log every plugin records into.'
-: '{letters_black}▎ {secondary}Registros {letters_black}» {letters}{muted}/exylialib logs <jugador|*> [plugin] [acción]{letters} — el registro de auditoría del staff donde anota cada plugin.'
+: '{letters_black}▎ {secondary}Protokolle {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [aktion]{letters} — das Staff-Auditprotokoll, in das jedes Plugin schreibt.'
 '{letters_black}▎ {success}No reward is waiting to be delivered.': '{letters_black}▎ {success}Keine Belohnung wartet auf Auslieferung.'
 '{muted}offline': '{muted}offline'
 '{muted}pending rewards': '{muted}ausstehende Belohnungen'
@@ -1095,7 +1095,7 @@ Blank lands on its animation's release or impact key.: 'Leer: trifft beim Schlü
 Blank plays the one its name gives.: 'Leer: spielt die Animation ab, die ihren Namen trägt.'
 Extra knockback: Extra-Rückstoß
 How wide in front of it a blow reaches. 360 hits all round.: Wie breit ein Schlag nach vorn reicht. 360 trifft rundherum.
-It plays attack_<name> from its model, else attack.: Reproduce attack_<nombre> de su modelo; si no, attack.
+It plays attack_<name> from its model, else attack.: Spielt attack_<name> aus seinem Modell, sonst attack.
 Kind: Typ
 Knockback: Rückstoß
 Lands: Trifft

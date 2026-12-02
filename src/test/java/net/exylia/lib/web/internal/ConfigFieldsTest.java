@@ -79,7 +79,7 @@ class ConfigFieldsTest {
             ConfigMenu.anchor(FakeServer.class);
             ConfigMenu.init(library, "exylialib");
             var menus = net.exylia.lib.ui.Menus.of(library, "exylialib");
-            for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl")) {
+            for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl", "it")) {
                 net.exylia.lib.config.Languages.use(library, code);
                 ConfigMenu.load(menus);
                 for (String id : List.of(ConfigMenu.PLUGINS, ConfigMenu.FILES, ConfigMenu.FIELDS, ConfigMenu.ENTRIES_MENU)) {

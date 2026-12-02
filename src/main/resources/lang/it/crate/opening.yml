@@ -1,0 +1,11 @@
+# Parole della schermata di apertura delle casse (crate/opening.html), una per ogni t="key" lì. I token colore come {success}
+# funzionano qui; mantieni i %placeholder%. Le modifiche appaiono sulle schermate aperte entro pochi secondi.
+title: 'Apertura cassa'
+hint: '{letters_black}Shift per saltare · clic per accelerare'
+counter: '{letters_black}Cassa'
+refund: '{warning}Già posseduto {letters_black}» {highlight}+%crate_refund% {letters}indietro'
+duplicate: '{warning}Già posseduto'
+new: '{success}✔ Nuovo nella tua collezione'
+rolling: '{letters_black}Estrazione…'
+again: '{success}&lAPRINE UN''ALTRA'
+done: '{highlight}&lFATTO'

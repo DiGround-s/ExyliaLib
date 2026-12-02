@@ -1,0 +1,74 @@
+# /exylialib config: ogni plugin Exylia con impostazioni da modificare.
+# Per riga: %cfg_plugin_name% %cfg_plugin_about% %cfg_plugin_status% (anche %cfg_plugin_version% %cfg_plugin_files%)
+# NON MODIFICARE — RIGENERATO A OGNI AVVIO.
+title: '{primary}&lIMPOSTAZIONI {muted}%current_page%/%total_pages%'
+size: 54
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    hide_tooltip: false
+    name: '{muted}Nessun altro plugin'
+    lore:
+      - "{letters_black}I plugin Exylia con impostazioni appaiono qui."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Prima pagina"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Ultima pagina →"
+
+pagination:
+  slots: '0-35'
+  item_template:
+    material: KNOWLEDGE_BOOK
+    name: "{letters}Plugin {letters_black}▸ <gradient:{primary}:{secondary_light}>%cfg_plugin_name%</gradient>"
+    lore:
+      - "{letters_black}Impostazioni del plugin"
+      - "%cfg_plugin_about%"
+      - "%cfg_plugin_status%"
+      - ""
+      - "{primary}{icon:click} Clicca per aprire le impostazioni"
+    actions:
+      - 'exylialib:config_plugin %cfg_plugin_name%'
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Pagina {letters_black}▸ <gradient:{error}:{error_light}>← Precedente</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Pagina{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Pagina {letters_black}▸ <gradient:{success}:{success_light}>Successiva →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Pagina{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+# A command opens this screen, so it has no BACK: ESC closes it.
+items:
+  info:
+    slot: 49
+    material: BOOK
+    name: "<gradient:{primary}:{secondary_light}>Impostazioni</gradient>"
+    lore:
+      - "{letters_black}Configurazione"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Ogni plugin Exylia, modificato"
+      - " {letters}da qui. I file restano la"
+      - " {letters}fonte di verità: modifica uno"
+      - " {letters}dei due e l'altro si adegua."

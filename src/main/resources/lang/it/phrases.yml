@@ -1,0 +1,2103 @@
+' {error}{0} too big to store were left out.': '{error}{0} troppo grandi da salvare sono stati ignorati.'
+' {letters_black}(auto)': ' {letters_black}(auto)'
+' {letters_black}(faint)': ' {letters_black}(tenue)'
+' {letters_black}» {letters}reloaded {0}': ' {letters_black}» {letters}ricaricato {0}'
+' {letters_black}» {warning}reload {0} {warning}to see it': ' {letters_black}» {warning}ricarica {0} {warning}per vederlo'
+' {letters_black}» {warning}{0} changed on disk and were left alone': ' {letters_black}» {warning}{0} modificati su disco e lasciati invariati'
+' {letters_black}▎ {letters}Height {letters_black}» {info}Full': ' {letters_black}▎ {letters}Altezza {letters_black}» {info}Completa'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}first corner': ' {letters_black}▎ {letters}Clic sinistro {letters_black}» {success}primo angolo'
+' {letters_black}▎ {letters}No default change waits for a decision.': ' {letters_black}▎ {letters}Nessuna modifica predefinita attende una decisione.'
+' {letters_black}▎ {letters}Right-click {letters_black}» {error}second corner': ' {letters_black}▎ {letters}Clic destro {letters_black}» {error}secondo angolo'
+' {letters_black}▎ {muted}and {0} more': ' {letters_black}▎ {muted}e altri {0}'
+' {letters}(every {info}{0}{letters}min)': ' {letters}(ogni {info}{0}{letters} min)'
+'%player% is the target, %mob% the template id. No leading slash.': '%player% è il bersaglio, %mob% l''id del modello. Senza slash iniziale.'
+'%player_name% and colour codes work': '%player_name% e i codici colore funzionano'
+'%player_name% is the player, no leading slash': '%player_name% è il giocatore, senza slash iniziale'
+'%player_name% is the player, no leading slash; one command per line': '%player_name% è il giocatore, senza slash iniziale; un comando per riga'
+'%player_name% is the player. No leading slash.': '%player_name% è il giocatore. Senza slash iniziale.'
+'%player_name% is the player; one command per line, no slash': '%player_name% è il giocatore; un comando per riga, senza slash'
+(no command): (nessun comando)
+(no item): (nessun oggetto)
+(not set): (non impostato)
+(nothing yet): (ancora niente)
+0 appears behind the target. Above 0 blinks to a random spot on the ground that far.: 0 appare dietro il bersaglio. Sopra 0 si teletrasporta in un punto casuale a terra a quella distanza.
+0 detonates at once: 0 detona subito
+0 for no fire. 3s.: 0 per nessun fuoco. 3s.
+0 for no limit. With either set, a mob with no target does not cast it.: 0 per nessun limite. Se uno dei due è impostato, un mob senza bersaglio non la lancia.
+0 for none, or blocks: 0 per nessuno, o blocchi
+0 gives it to the target alone.: 0 lo dà solo al bersaglio.
+0 goes anywhere. Past it, it walks back; 8 blocks further, it is put back.: 0 va ovunque. Oltre, torna indietro a piedi; 8 blocchi più in là viene rimesso a posto.
+0 is east, 90 is south: 0 è est, 90 è sud
+0 is level I: 0 è livello I
+0 is only the flash.: 0 è solo il lampo.
+0 lets its health decide. Above 0 nothing hurts it; each player's hit counts one.: 0 lascia decidere alla sua salute. Sopra 0 nulla lo ferisce; ogni colpo di un giocatore conta uno.
+0 only leaps. Above 0, whoever is that close as it lands takes its attack damage.: 0 salta soltanto. Sopra 0, chi è così vicino all'atterraggio subisce il suo danno d'attacco.
+0 stays put: 0 resta fermo
+0 the model itself, 5 head, 7 dropped, 8 item frame: 0 il modello stesso, 5 testa, 7 lasciato cadere, 8 cornice
+0 to 1: 0 a 1
+0 to 15: 0 a 15
+0, 1 or 2: 0, 1 o 2
+0, or 0.4: 0, o 0.4
+0, or 1s: 0, o 1s
+0, or x,y,z for a tumble: 0, o x,y,z per una rotazione
+0.05, or 50ms: 0.05, o 50ms
+0.1, or 100ms: 0.1, o 100ms
+0.15, or 150ms: 0.15, o 150ms
+0.2 is four ticks; 1m30s works too: 0.2 sono quattro tick; va bene anche 1m30s
+0.3, or 300ms: 0.3, o 300ms
+0.32, or 320ms: 0.32, o 320ms
+0.4, or 400ms: 0.4, o 400ms
+0.45, or 450ms: 0.45, o 450ms
+0.5, or 500ms: 0.5, o 500ms
+0.7, or 700ms: 0.7, o 700ms
+0.9, or 900ms: 0.9, o 900ms
+0; vanilla is 32: 0; il vanilla è 32
+1 is the start; its fight's phases follow. 0 for any.: 1 è l'inizio; seguono le fasi del suo scontro. 0 per qualsiasi.
+1 line: 1 riga
+1 reaches it: 1 lo raggiunge
+1, from 0.5 to 2: 1, da 0.5 a 2
+1, or 1-1.6: 1, o 1-1.6
+1, or 1m30s: 1, o 1m30s
+1, or 1s: 1, o 1s
+100 blocks every hit. In hits mode no hit counts while it lasts.: 100 blocca ogni colpo. In modalità colpi, nessun colpo conta finché dura.
+12 when 0, 24 at most. It runs the way it faced as it wound up.: 12 se è 0, massimo 24. Corre nella direzione in cui guardava durante la carica.
+16 at most, a fifth of a second apart.: Massimo 16, a un quinto di secondo l'uno dall'altro.
+1; also how far it carries: 1; indica anche la portata
+1; dust particles only: 1; solo particelle di polvere
+2.2, or 2s200ms: 2.2, o 2s200ms
+3.5, or 1m: 3.5, o 1m
+30s at most. Two per mob at once. Aim SELF makes it go with the mob.: Massimo 30s. Due per mob alla volta. Con mira SELF segue il mob.
+30s, 1m30s, or forever.: 30s, 1m30s, o per sempre.
+5, or 1m30s: 5, o 1m30s
+5m, 1h. 0 stays until it dies.: 5m, 1h. 0 resta finché non muore.
+A bare number is ticks. 10t, 1s, 1m30s.: Un numero da solo sono tick. 10t, 1s, 1m30s.
+A cloud in the colour of what it casts.: Una nuvola del colore di ciò che lancia.
+A giant blade falls from the sky onto you.: Una lama gigante cade dal cielo su di te.
+A head: Una testa
+A second pose, so it goes down while you watch: Una seconda posa, così cade mentre guardi
+A shockwave ring that throws people back.: Un anello d'onda d'urto che respinge tutti.
+A shriek that drowns everyone in darkness.: Un urlo che immerge tutti nell'oscurità.
+A spring off the ground in a puff of dust.: Un balzo da terra in una nuvola di polvere.
+A survival or adventure player. 0 needs nobody.: Un giocatore in survival o avventura. 0 non ne richiede nessuno.
+A value is required.: Serve un valore.
+A vanished block goes back to its placer.: Un blocco scomparso torna a chi l'ha piazzato.
+A whole amount between the two, paid each time the line comes up: Un importo intero tra i due, pagato ogni volta che esce la riga
+ARROW RAIN: PIOGGIA DI FRECCE
+AUTO is the type's own. GROUND strikes where the target stood as the wind-up began.: AUTO è quello del tipo. GROUND colpisce dove si trovava il bersaglio all'inizio della carica.
+Added to its name while in this phase, such as &c⚡. NONE for none.: Aggiunto al suo nome in questa fase, ad esempio &c⚡. NONE per nessuno.
+After any skill but EFFECT and COMMAND, how long before the next. 0 for none.: 'Dopo ogni abilità tranne EFFECT e COMMAND: attesa prima della successiva. 0 per nessuna.'
+Aim: Mira
+Alive at once: Vivi contemporaneamente
+Always runs around: Corre sempre in giro
+Answer yes or no.: Rispondi sì o no.
+Anything but NONE makes it glow.: Qualsiasi valore tranne NONE lo fa brillare.
+Appears at, as x,y,z: Appare in, come x,y,z
+Around its target. 6 when 0.: Attorno al suo bersaglio. 6 se è 0.
+Arrows fall on the spots it marks.: Le frecce cadono sui punti che segna.
+At {0}% health: Al {0}% di salute
+Aura: Aura
+BALL, BALL_LARGE, STAR, BURST or CREEPER: BALL, BALL_LARGE, STAR, BURST o CREEPER
+BLADE RING: ANELLO DI LAME
+BLINK: TELETRASPORTO
+Between two attacks: Tra due attacchi
+Between two hits of one player: Tra due colpi di un giocatore
+Blank keeps the vanilla value.: 'Vuoto mantiene il valore vanilla.'
+Blinks up to: Si teletrasporta fino a
+Block it is made of: Blocco di cui è fatto
+Blocks: Blocchi
+Blocks and entities can be used.: Si possono usare blocchi ed entità.
+Browse a head: Sfoglia una testa
+Burns: Brucia
+Burns for: Brucia per
+CHAIN LIGHTNING: FULMINE A CATENA
+CHARGE: CARICA
+CLEAVE: FENDENTE
+'CONE: its angle in degrees, 60 when 0. LINE: its width in blocks, 1.6 when 0.': 'CONE: angolo in gradi, 60 se è 0. LINE: larghezza in blocchi, 1.6 se è 0.'
+CYCLE changes it every second.: CYCLE lo cambia ogni secondo.
+Calls a burning rock down where you stand.: Fa cadere una roccia infuocata dove ti trovi.
+Cancel: Annulla
+Cannot be ridden, leashed, fed or opened: Non può essere cavalcato, legato, nutrito o aperto
+Carried by whoever set it off: Portato da chi l'ha attivato
+Chains from the wrists to the floor this far out: Catene dai polsi al pavimento fino a questa distanza
+Chance out of 100: Probabilità su 100
+Chance, in percent: Probabilità, in percentuale
+Change something: Cambia qualcosa
+Change the effects: Cambia gli effetti
+Change the effects on those inside: Cambia gli effetti su chi è dentro
+Change the icon: Cambia l'icona
+Change the item: Cambia l'oggetto
+Change what it plays: Cambia cosa riproduce
+Channels a burst of healing.: Canalizza un'ondata di cura.
+Choose a position from the grid.: Scegli una posizione dalla griglia.
+Choose an option: Scegli un'opzione
+Choose one of the available options.: Scegli una delle opzioni disponibili.
+'Choose one of: {0}': 'Scegli una tra: {0}'
+Colour: Colore
+Colour it fades to: Colore in cui sfuma
+Command the console runs: Comando eseguito dalla console
+Command, without the slash: Comando, senza slash
+Condition: Condizione
+Condition (blank for none): Condizione (vuoto per nessuna)
+Confirm: Conferma
+Cooldown: Cooldown
+Crouches, then lands on you hard.: Si accovaccia, poi ti piomba addosso con forza.
+Currency: Valuta
+Custom Head: Testa personalizzata
+Custom Item: Oggetto personalizzato
+Custom model data: Custom model data
+DREAD: TERRORE
+Damage: Danno
+Damage a second: Danno al secondo
+Damage each: Danno per colpo
+Damage it blocks, in percent: Danno che blocca, in percentuale
+Damage per strike: Danno per impatto
+Damage, times its own: Danno, moltiplicato per il proprio
+Dances the frames again when they end; the cycle must close: Ripete i frame alla fine; il ciclo deve chiudersi
+Degrees further round each beat: Gradi di rotazione extra a ogni battito
+Degrees it turns on the spot: Gradi di rotazione sul posto
+Display name: Nome visualizzato
+Does not burn in daylight: Non brucia alla luce del giorno
+Drags everyone around it inwards.: Trascina verso di sé chiunque lo circondi.
+Drags you to it on a chain.: Ti trascina a sé con una catena.
+Draw it with: Disegnalo con
+Draws a constellation, then drops its stars.: Disegna una costellazione, poi fa cadere le sue stelle.
+Drops no vanilla experience: Non rilascia esperienza vanilla
+Drops no vanilla loot: Non rilascia bottino vanilla
+EARTHSPLITTER: SPACCATERRA
+ENRAGE: FURIA
+ERUPTION: ERUZIONE
+Effect: Effetto
+Effects: Effetti
+Enabled: Attivo
+Ends at, as x,y,z: Termina in, come x,y,z
+Ends up at, as x,y,z: Finisce in, come x,y,z
+Enter a duration of at least {0}.: Inserisci una durata di almeno {0}.
+Enter a duration of at most {0}.: Inserisci una durata di al massimo {0}.
+Enter a duration, such as 30s or 1h30m.: Inserisci una durata, ad esempio 30s o 1h30m.
+Enter a number.: Inserisci un numero.
+Enter a value of at least {0}.: Inserisci un valore di almeno {0}.
+Enter a value of at most {0}.: Inserisci un valore di al massimo {0}.
+Enter a whole number.: Inserisci un numero intero.
+Enter an amount of at least {0}.: Inserisci una quantità di almeno {0}.
+Enter an amount of at most {0}.: Inserisci una quantità di al massimo {0}.
+Enter an amount, such as 100 or 10M.: Inserisci una quantità, ad esempio 100 o 10M.
+Enter an id.: Inserisci un id.
+Enter something that can become an id.: Inserisci qualcosa che possa diventare un id.
+Entering each phase: All'inizio di ogni fase
+Entering phase {0}: All'inizio della fase {0}
+Every: Ogni
+Every day: Ogni giorno
+Every {0}: Ogni {0}
+Exactly as it is spelled in game, such as {0}.: Esattamente come è scritto in gioco, ad esempio {0}.
+Experience levels: Livelli di esperienza
+Experience points: Punti esperienza
+Export: Esporta
+FIXED, VERTICAL, HORIZONTAL or CENTER: FIXED, VERTICAL, HORIZONTAL o CENTER
+FROST NOVA: NOVA DI GHIACCIO
+Fade in: Dissolvenza in entrata
+Fade out: Dissolvenza in uscita
+Faint particles, the way a beacon gives them: Particelle tenui, come quelle di un faro
+Falling hurts players.: La caduta ferisce i giocatori.
+Falls at, in blocks per second squared: Cade a, in blocchi al secondo quadrato
+Fires at this much health, in percent: Scatta a questa salute, in percentuale
+Fixed light level: Livello di luce fisso
+Fixed roll, in degrees: Rollio fisso, in gradi
+Fixed tilt, in degrees: Inclinazione fissa, in gradi
+Fixed turn, in degrees: Rotazione fissa, in gradi
+Flight time: Tempo di volo
+Flinches when it is struck: Sussulta quando viene colpito
+Focuses a crystal, then fires a searing beam.: Concentra un cristallo, poi scaglia un raggio rovente.
+For: Per
+Frames it is drawn over: Frame su cui viene disegnato
+Freezes everyone close in place.: Congela sul posto chiunque sia vicino.
+From this much health, in percent: Da questa salute, in percentuale
+GRAVITY WELL: POZZO GRAVITAZIONALE
+GROUND SLAM: COLPO SISMICO
+Glows through walls: Brilla attraverso i muri
+Goes up by: Sale di
+Group {0}, every: Gruppo {0}, ogni
+HOOK: ARPIONE
+Health: Salute
+Health, range and players it needs.: Salute, portata e giocatori necessari.
+Height above the anchor: Altezza sopra l'ancora
+Hits left in hits mode. 0 and 100 for always.: Colpi rimasti in modalità colpi. 0 e 100 per sempre.
+Hits left in hits mode. Between 0 and 100.: Colpi rimasti in modalità colpi. Tra 0 e 100.
+Hits mode only. 500ms, 1s. 0 for none.: Solo modalità colpi. 500ms, 1s. 0 per nessuno.
+Hits to break it: Colpi per romperlo
+How an item is held: Come viene tenuto un oggetto
+How big it is; 1 is player-sized: Quanto è grande; 1 è la taglia del giocatore
+How far a blow shoves it, in blocks: Quanto lo spinge via un colpo, in blocchi
+How far it leaps from one player to the next. 6 when 0.: Quanto salta da un giocatore al successivo. 6 se è 0.
+How far off the ground it hangs: A che altezza dal suolo resta sospeso
+How far the arms and legs open out: Quanto si aprono braccia e gambe
+How fast it plays, or a range it rolls from each play: Quanto veloce suona, o un intervallo estratto a ogni riproduzione
+How fast the pieces leave, outwards: Quanto veloce i pezzi partono, verso l'esterno
+How fast they leave, upwards: Quanto veloce partono, verso l'alto
+'How finely a body in blocks is drawn, 1 to 5 (5: the design on every face)': 'Quanto è fine un corpo di blocchi, da 1 a 5 (5: il disegno su ogni faccia)'
+'How it is drawn: its warning, its release and its impact.': 'Come viene disegnato: avviso, lancio e impatto.'
+How it lies: Come è posizionato
+How long: Quanto dura
+How long a temporary block lasts.: Quanto dura un blocco temporaneo.
+How long before any of that happens: Quanto prima che accada tutto questo
+How long before that second pose: Quanto prima di quella seconda posa
+How long between beats: Tempo tra gli impulsi
+How long between blows: Tempo tra i colpi
+How long between frames: Tempo tra i frame
+How long between tilts: Tempo tra le inclinazioni
+How long from the start until the strings or chains break: Quanto dall'inizio finché fili o catene si spezzano
+How long it hangs there: Quanto resta sospeso lì
+How long it lasts: Quanto dura
+How long it stands whole first: Quanto resta intero all'inizio
+How long it stays: Quanto resta
+How long the lift takes: Quanto dura il sollevamento
+How long the movement takes: Quanto dura il movimento
+How long the pieces last: Quanto durano i pezzi
+How long to wait: Quanto attendere
+How many: Quanti
+How many tilts: Quante inclinazioni
+How many times it is struck: Quante volte viene colpito
+How many times its size a head reaches: Quante volte la sua dimensione raggiunge una testa
+How much experience: Quanta esperienza
+How much money: Quanti soldi
+How much of it is the entry, played once: Quanta parte è l'ingresso, riprodotto una volta
+How much the loose joints lag and overshoot: Quanto le articolazioni libere restano indietro e oltrepassano
+How much the pieces differ in size: Quanto i pezzi variano di dimensione
+How much the pieces differ, 0 to 1: Quanto i pezzi variano, da 0 a 1
+How often it is tried. 1s at least.: Ogni quanto viene tentato. Minimo 1s.
+How tall one letter is, in blocks: Altezza di una lettera, in blocchi
+How the change looks, the mob held still 1.2s for it. Default is enrage; none also skips the hold.: 'Come appare il cambio, con il mob fermo per 1.2s. Predefinito: enrage; none salta anche la pausa.'
+How the movement is spread: Come si distribuisce il movimento
+Hunts the nearest player: Dà la caccia al giocatore più vicino
+Immune to fire and lava: Immune a fuoco e lava
+Import: Importa
+Insert an item: Inserisci un oggetto
+It stops, faces its aim and telegraphs this long before it lands. 0 lands at once. 800ms, 1.5s.: 'Si ferma, prende la mira e avvisa per questo tempo prima di colpire. 0 colpisce subito. 800ms, 1.5s.'
+Item: Oggetto
+Its group decides how often. This is the least time between two of its own casts; 0 for none.: 'Il suo gruppo decide la frequenza. È il tempo minimo tra due suoi lanci; 0 per nessuno.'
+Its style, tint and your own lines.: Stile, tonalità e le tue righe.
+JUDGEMENT: GIUDIZIO
+Jump range: Raggio di salto
+Jump range, in blocks: Raggio di salto, in blocchi
+Jumps: Salta
+LINE: LINE
+Lands hard within: Colpisce forte entro
+Lands hard within, in blocks: Colpisce forte entro, in blocchi
+Lasts: Dura
+Leaps and shatters the floor around it.: Salta e frantuma il terreno intorno a sé.
+Least amount: Quantità minima
+Least money: Denaro minimo
+Leave it off to keep the item this line already gives: Lascia vuoto per mantenere l'oggetto già dato da questa riga
+Leaves a poison cloud where you stood.: Lascia una nube di veleno dove ti trovavi.
+Leaves a trail: Lascia una scia
+Leaves after: Scompare dopo
+Level, as a player reads it: Livello, come lo legge un giocatore
+Light level, 0 to 15: Livello di luce, da 0 a 15
+Lightning that leaps from player to player.: Un fulmine che salta da giocatore a giocatore.
+Looks like: Aspetto
+Lowers its head and runs you down.: Abbassa la testa e ti travolge.
+METEOR: METEORA
+MIASMA: MIASMA
+MONEY: DENARO
+Makes no sound: Non emette suoni
+Marks a spot, then calls a bolt onto it.: Segna un punto, poi vi evoca un fulmine.
+Material: Materiale
+Message to send: Messaggio da inviare
+Message when it lands: Messaggio all'atterraggio
+Message when it lands (blank for none): Messaggio all'atterraggio (vuoto per nessuno)
+Minimum players online: Giocatori online minimi
+Minions never summon.: I servitori non evocano mai.
+Most amount: Quantità massima
+Most money: Denaro massimo
+Name: Nome
+Name (blank to show the command): Nome (vuoto per mostrare il comando)
+Name (blank to show the first line): Nome (vuoto per mostrare la prima riga)
+Name gains: Il nome guadagna
+Needs a player within: Richiede un giocatore entro
+Needs a player within, in blocks: Richiede un giocatore entro, in blocchi
+Never picks up items: Non raccoglie mai oggetti
+Never targets anything: Non attacca mai nulla
+'No': 'No'
+No auras are registered. NONE for none.: Nessuna aura registrata. NONE per nessuna.
+Nothing drawn; only its own lines play.: Nessun disegno; si sentono solo le sue righe.
+Now {0}. The effect list opens after submitting.: Ora {0}. L'elenco degli effetti si apre dopo l'invio.
+Now {0}. The line list opens after submitting.: Ora {0}. L'elenco delle righe si apre dopo l'invio.
+On death: Alla morte
+On spawn: Allo spawn
+Once to each player it runs through, who is thrown aside.: Una volta per ogni giocatore che attraversa, scagliato di lato.
+One command per line, without the slash: Un comando per riga, senza lo slash
+One line; add another for a second.: Una riga; aggiungine un'altra per una seconda.
+One skill of the group per period, picked by weight. 1s at least.: Un'abilità del gruppo per periodo, scelta in base al peso. Minimo 1s.
+Only blocks a player placed can break.: Si rompono solo i blocchi piazzati da un giocatore.
+Explosions only break blocks a player placed.: Le esplosioni rompono solo i blocchi piazzati da un giocatore.
+Only in phase: Solo nella fase
+Only matters while the particles are shown.: Conta solo finché le particelle sono visibili.
+Only region members can act inside.: Solo i membri della regione possono agire all'interno.
+Only the allowed blocks can be placed.: Si possono piazzare solo i blocchi consentiti.
+Only the breakable blocks can break.: Si rompono solo i blocchi rompibili.
+Opens portals and calls its minions through.: Apre portali e vi chiama i suoi servitori.
+Outline colour: Colore del contorno
+POUNCE: AFFONDO
+PRISM BEAM: RAGGIO PRISMATICO
+Particles per point: Particelle per punto
+Permission (blank for none): Permesso (vuoto per nessuno)
+Permission needed: Permesso richiesto
+Permission needed (blank for none): Permesso richiesto (vuoto per nessuno)
+Phase: Fase
+Pick what it does and build it from scratch.: Scegli cosa fa e costruiscilo da zero.
+Pitch: Tono
+Placed blocks vanish on their own.: I blocchi piazzati svaniscono da soli.
+Player Head: Testa del giocatore
+Players can break blocks.: I giocatori possono rompere blocchi.
+Players can come in, teleports included.: I giocatori possono entrare, teletrasporti inclusi.
+Players can drop items.: I giocatori possono lasciare oggetti.
+Players can hurt each other.: I giocatori possono farsi male a vicenda.
+Players can leave, teleports included.: I giocatori possono uscire, teletrasporti inclusi.
+Players can pick items up.: I giocatori possono raccogliere oggetti.
+Players can place blocks.: I giocatori possono piazzare blocchi.
+Players it hits in all, the target first. 8 at most.: Giocatori colpiti in tutto, prima il bersaglio. Massimo 8.
+Plays: Riproduce
+Plays the path again when it ends; it must close: Ripete il percorso alla fine; deve essere chiuso
+Points away from the centre: Punta lontano dal centro
+Priority, higher plays first: Priorità, la più alta suona per prima
+Projectile: Proiettile
+Props tied to its joints, by name from rigs.yml: Accessori legati alle sue articolazioni, per nome da rigs.yml
+Puppet strings up to this height: Fili da marionetta fino a questa altezza
+Put a different item in: Inserisci un altro oggetto
+RENEW: RINNOVA
+Radius: Raggio
+Radius, in blocks: Raggio, in blocchi
+Reach: Portata
+Reach, in blocks: Portata, in blocchi
+Reaches: Raggiunge
+Resistance: Resistenza
+Resists: Resiste
+Restores: Ripristina
+Restores, in percent of max health: Ripristina, in percentuale della vita massima
+Roam, in blocks: Vaga, in blocchi
+Roars and runs faster for a while.: Ruggisce e corre più veloce per un po'.
+Rotation group: Gruppo di rotazione
+Rotation, in degrees: Rotazione, in gradi
+Runs: Corre
+SHIELD BUBBLE: BOLLA SCUDO
+SMITE: FOLGORE
+STARFALL: PIOGGIA DI STELLE
+SUMMON PORTAL: PORTALE DI EVOCAZIONE
+SUPERNOVA: SUPERNOVA
+Scale: Scala
+Scatter: Dispersione
+Scatter, in blocks: Dispersione, in blocchi
+Seconds between beats: Secondi tra gli impulsi
+'Seen by: a radius, 0 for them alone, or world': 'Visto da: un raggio, 0 solo per loro, o world'
+Sets them alight for: Li incendia per
+Shakes players this close, in blocks: Scuote i giocatori così vicini, in blocchi
+Shape: Forma
+Show the icon in the corner of the screen: Mostra l'icona nell'angolo dello schermo
+Show the swirling particles: Mostra le particelle a spirale
+Shows the icon in the corner of the screen: Mostra l'icona nell'angolo dello schermo
+Shows the swirling particles: Mostra le particelle a spirale
+Shrinks away at the end: Si rimpicciolisce alla fine
+Shrinks down with a pop.: Si rimpicciolisce con un pop.
+Size: Dimensione
+Size it ends at: Dimensione finale
+Size it starts at: Dimensione iniziale
+'Skills of one group take turns: one per period, picked by weight. NONE rolls on its own.': 'Le abilità di un gruppo si alternano: una per periodo, scelta in base al peso. NONE estrae da sola.'
+Spawns as a baby: Appare come cucciolo
+Speed: Velocità
+Speed kept on landing, 0 to 1: Velocità mantenuta all'atterraggio, da 0 a 1
+Speed lines and a gust.: Linee di velocità e una folata.
+Speed, times its own: Velocità, moltiplicata per la sua
+Spins a ring of blades around itself.: Fa ruotare un anello di lame attorno a sé.
+Spins up a tornado that hurls you away.: Crea un tornado che ti scaraventa lontano.
+Splits the ground in a line at you.: Spacca il terreno in linea verso di te.
+Spread: Dispersione
+Spread, as x,y,z: Dispersione, come x,y,z
+Spread, in blocks: Dispersione, in blocchi
+Starts at, as x,y,z: Inizia da, come x,y,z
+Starts below: Inizia sotto
+Starts below this much health, in percent: Inizia sotto questa vita, in percentuale
+Stays for: Resta per
+Stops turning once it lands: Smette di ruotare all'atterraggio
+Strength: Forza
+Strikes: Colpi
+Style: Stile
+Submit: Invia
+Subtitle: Sottotitolo
+Swallows the light, then bursts like a star.: Inghiotte la luce, poi esplode come una stella.
+Swells up with a pop.: Si gonfia con un pop.
+TEMPEST: TEMPESTA
+TYPE A HEX VALUE: SCRIVI UN VALORE HEX
+Takes aim, then fires at you.: Prende la mira, poi ti spara.
+Takes turns in {0}: Si alterna in {0}
+Target: Bersaglio
+Target at least this far, in blocks: Bersaglio ad almeno questa distanza, in blocchi
+Target at most this far, in blocks: Bersaglio al massimo a questa distanza, in blocchi
+Template: Modello
+Template id: ID del modello
+Ten at most.: Massimo dieci.
+That duration is too large.: Questa durata è troppo lunga.
+That option is not accepted.: Questa opzione non è accettata.
+That position is already taken.: Questa posizione è già occupata.
+That value could not be read.: Impossibile leggere questo valore.
+That value is not accepted.: Questo valore non è accettato.
+The choreography, frame by frame: La coreografia, frame per frame
+The colour it is drawn in; the theme's by default.: 'Il colore con cui viene disegnato; quello del tema per impostazione predefinita.'
+The damage it takes is divided by this. 1 changes nothing; 0.1 to 10.: Il danno subito viene diviso per questo valore. 1 non cambia nulla; da 0.1 a 10.
+The fastest a looping body may get: Il massimo che un corpo in ciclo può raggiungere
+The ground under you boils, then bursts.: Il terreno sotto di te ribolle, poi esplode.
+The line above the hotbar: La riga sopra la barra rapida
+The line, as it is written: La riga, così com'è scritta
+The message: Il messaggio
+The most the gap may be divided by: Il massimo per cui l'intervallo può essere diviso
+The name of a skill cast right after this one lands. NONE for none.: Il nome di un'abilità lanciata subito dopo questa. NONE per nessuna.
+The shortest gap between two casts. 5s, 1m.: L'intervallo minimo tra due lanci. 5s, 1m.
+The style that suits its type.: Lo stile adatto al suo tipo.
+The whole line, after the token: L'intera riga, dopo il token
+Then: Poi
+This field is required.: Questo campo è obbligatorio.
+Throws: Lancia
+Tier: Livello
+Tier (blank for none): Livello (vuoto per nessuno)
+Times it plays: Quante volte viene riprodotto
+Tint: Tonalità
+Title: Titolo
+To whoever stands within a block and a half as it lands.: A chiunque si trovi entro un blocco e mezzo quando atterra.
+Travels towards the centre: Si muove verso il centro
+Turns a second: Giri al secondo
+Turns around: Si volta
+Turns it carries round the anchor: Giri che compie attorno all'ancora
+Turns it makes while it hangs: Giri che compie mentre è sospeso
+Turns over its life: Giri durante la sua vita
+Turns to face the player: Si volta verso il giocatore
+Turns to face the viewer: Si volta verso chi guarda
+Turns to face whoever did it: Si volta verso chi l'ha causato
+Twinkles: Scintilla
+UNKNOWN: SCONOSCIUTO
+Up to this much health, in percent: Fino a questa vita, in percentuale
+Upward speed. 0.8 is a hop, 1.5 a leap.: Velocità verso l'alto. 0.8 è un saltello, 1.5 un balzo.
+Use at least {0} characters.: Usa almeno {0} caratteri.
+Use at most {0} characters.: Usa al massimo {0} caratteri.
+Use only letters, numbers, - and _.: Usa solo lettere, numeri, - e _.
+Use this item: Usa questo oggetto
+VOLLEY: SALVA
+Vanishes and reappears behind you.: Svanisce e riappare alle tue spalle.
+Variant: Variante
+Volume: Volume
+Waits first: Prima attende
+Watch it from a stand-in four blocks ahead.: Guardalo da una controfigura a quattro blocchi di distanza.
+Wears what they died in: Indossa ciò che aveva alla morte
+Weight: Peso
+Weight against its siblings: Peso rispetto agli altri
+Weight in its group: Peso nel suo gruppo
+What a sign body spells: Cosa dice il testo di un cartello
+What another skill's Then calls it by. NONE for none.: Come lo chiama il Poi di un'altra abilità. NONE per nessuno.
+What can be placed when the list is on.: Cosa si può piazzare con la lista attiva.
+What can break when the list is on.: Cosa si può rompere con la lista attiva.
+What happens to the body: Cosa succede al corpo
+What is left of a flattened piece's height: Quanta altezza resta a un pezzo schiacciato
+What is worn on the head: Cosa indossa in testa
+What it does after the last frame: Cosa fa dopo l'ultimo frame
+What the gap is divided by after each beat: Per cosa si divide l'intervallo dopo ogni battito
+What the left hand holds: Cosa tiene la mano sinistra
+What the right hand holds: Cosa tiene la mano destra
+What the speed is multiplied by each cycle: Per cosa si moltiplica la velocità a ogni ciclo
+When: Quando
+When it fires and what it does.: Quando scatta e cosa fa.
+When it hits: Quando colpisce
+When it is hit: Quando viene colpito
+Where the camera goes, frame by frame: Dove va la camera, frame per frame
+Which: Quale
+Which block: Quale blocco
+Which effect: Quale effetto
+Which one do you want to change?: Quale vuoi cambiare?
+Which particle: Quale particella
+Which sound: Quale suono
+Which spectator a {crowd} body wears: Quale spettatore indossa un corpo {crowd}
+Which way it is thrown or flies, in degrees: In che direzione viene lanciato o vola, in gradi
+Whose eyes it takes: Di chi prende gli occhi
+Wind-up: Carica
+Wind-up, aim, turns and what it chains into.: Carica, mira, giri e cosa concatena.
+Winds back, then sweeps everything ahead.: Arretra, poi spazza via tutto davanti a sé.
+Wipe: Cancella
+Worn on its back: Portato sulla schiena
+Wraps itself in a ward that blunts blows.: Si avvolge in una barriera che attutisce i colpi.
+'Write it as #rrggbb, such as #8a51c4.': 'Scrivilo come #rrggbb, ad esempio #8a51c4.'
+'Yes': Sì
+Your own lines, played as it lands. With any, AUTO draws no style.: Le tue righe, riprodotte all'impatto. Con almeno una, AUTO non disegna stile.
+Your own lines, played as the wind-up starts.: Le tue righe, riprodotte all'inizio della carica.
+a custom item: un oggetto personalizzato
+'a name or #rrggbb': 'un nome o #rrggbb'
+'a name or #rrggbb; dust particles only': 'un nome o #rrggbb; solo particelle di polvere'
+'a name, #rrggbb or a {palette} token': 'un nome, #rrggbb o un token {palette}'
+a section: una sezione
+an item: un oggetto
+an item, as in CARVED_PUMPKIN: un oggetto, come CARVED_PUMPKIN
+an item, as in POPPY: un oggetto, come POPPY
+at least {0} since the last one: almeno {0} dall'ultimo
+at most {0} online: al massimo {0} online
+auto: auto
+'auto: {0}': 'auto: {0}'
+blank keeps each one's own: vuoto mantiene il valore di ciascuno
+blank keeps each one; - removes it from all: vuoto mantiene ciascuno; - lo rimuove da tutti
+blank keeps each one; {0} removes it from all: vuoto mantiene ciascuno; {0} lo rimuove da tutti
+burst, spread, knocked, vortex, balloon, helicopter, plane, flatten, melt, sign, thrown or animate: burst, spread, knocked, vortex, balloon, helicopter, plane, flatten, melt, sign, thrown o animate
+command: comando
+custom skull: testa personalizzata
+default: predefinito
+economy: economia
+enrage {letters_black}(auto): enrage {letters_black}(auto)
+every registered table ({0}): ogni tabella registrata ({0})
+every {0}: ogni {0}
+experience: esperienza
+for a resource pack model: per un modello del resource pack
+for block and item particles: per particelle di blocchi e oggetti
+forever: per sempre
+hold, burst, collapse, implode, dissolve or spell: hold, burst, collapse, implode, dissolve o spell
+in {0}: in {0}
+in, out, in_out, back, bounce, elastic or linear: in, out, in_out, back, bounce, elastic o linear
+item: oggetto
+item, block, head or text: item, block, head o text
+item, block, head or text; leave empty for particles: item, block, head o text; lascia vuoto per le particelle
+just now: proprio ora
+lying, standing, crawling, sneaking or spinning: lying, standing, crawling, sneaking o spinning
+message: messaggio
+min|max, such as 0.7|1.8, or one number. 0.1 at least.: min|max, come 0.7|1.8, o un numero. Almeno 0.1.
+money: denaro
+never: mai
+none: nessuno
+'none: it has impact lines': 'nessuno: ha linee d''impatto'
+nothing: niente
+now {0}; a picker opens after submitting: ora {0}; dopo l'invio si apre un selettore
+now {0}; the effect list opens after submitting: ora {0}; dopo l'invio si apre la lista effetti
+out, in, in_out or linear: out, in, in_out o linear
+potion: pozione
+s ⌚: s ⌚
+same as size: come la dimensione
+shorthand for to:0,n,0: forma breve di to:0,n,0
+source, target or both; source by default: source, target o both; source di default
+the check did not finish: il controllo non è terminato
+the last frame: l'ultimo frame
+the target: il bersaglio
+the whole world: tutti
+them alone: solo loro
+theme: tema
+ticks, or 1s; 1 draws it at once: tick, o 1s; 1 lo disegna subito
+ticks, or 5s; 100 by default: tick, o 5s; 100 di default
+tophat, or crown,wand for two: tophat, o crown,wand per due
+true, victim or false: true, victim o false
+unknown: sconosciuto
+world's own: quello del mondo
+x, y or z: x, y o z
+'{0} XP': '{0} XP'
+'{0} a second': '{0} al secondo'
+'{0} ago': '{0} fa'
+'{0} blocks': '{0} blocchi'
+'{0} coins': '{0} monete'
+'{0} has no registered tables.': '{0} non ha tabelle registrate.'
+'{0} lines': '{0} righe'
+'{0} wide': '{0} di larghezza'
+'{0} {letters_black}» {letters}a whole number, 0 or more': '{0} {letters_black}» {letters}un numero intero, 0 o più'
+'{0}% health': '{0}% di salute'
+'{0}''s Head': Testa di {0}
+'{0}+ players online': '{0}+ giocatori online'
+'{0}-{1} blocks': '{0}-{1} blocchi'
+'{error}&lCANCEL': '{error}&lANNULLA'
+'{error}&lUNREADABLE ENTRY': '{error}&lVOCE ILLEGGIBILE'
+'{error}&l← PREVIOUS PAGE': '{error}&l← PAGINA PRECEDENTE'
+'{error}Cancel': '{error}Annulla'
+'{error}DENY': '{error}RIFIUTA'
+'{error}Deny': '{error}Rifiuta'
+'{error}Taken': '{error}Occupato'
+'{error}Taken {letters_black}» {letters}{0}': '{error}Occupato {letters_black}» {letters}{0}'
+'{error}That block holds nothing to import.': '{error}Quel blocco non contiene nulla da importare.'
+'{error}That head is too long to store.': '{error}Quella testa è troppo lunga da salvare.'
+'{error}That is not a head.': '{error}Quella non è una testa.'
+'{error}That item is too big to store as an icon. Pick a material or a head instead.': '{error}Quell''oggetto è troppo grande per essere salvato come icona. Scegli un materiale o una testa.'
+'{error}That item is too big to store. Shorten its lore, or use a plainer item.': '{error}Quell''oggetto è troppo grande da salvare. Accorcia la sua lore o usa un oggetto più semplice.'
+'{error}That option could not be read.': '{error}Impossibile leggere quell''opzione.'
+'{error}The search box is unavailable here.': '{error}La casella di ricerca non è disponibile qui.'
+'{error}failed': '{error}fallito'
+'{error}none': '{error}nessuno'
+'{error}off': '{error}disattivo'
+'{error}removed': '{error}rimosso'
+'{error}● {letters}Right Click {letters_black}» Delete': '{error}● {letters}Clic destro {letters_black}» Elimina'
+'{error}✘ Turned off': '{error}✘ Disattivato'
+'{highlight}&lEVERYTHING IN A CHEST': '{highlight}&lTUTTO IN UNA CASSA'
+'{highlight}● {letters}Shift + Left {letters_black}» Copy': '{highlight}● {letters}Shift + sinistro {letters_black}» Copia'
+'{info}{0} material': '{info}{0} materiale'
+'{info}{0} materials': '{info}{0} materiali'
+'{letters_black}Hidden': '{letters_black}Nascosto'
+'{letters_black}▎ {error}Cancelled {letters_black}» {letters}the backup export failed, so nothing was deleted.': '{letters_black}▎ {error}Annullato {letters_black}» {letters}l''esportazione del backup è fallita, quindi nulla è stato eliminato.'
+'{letters_black}▎ {error}Failed {letters_black}» {letters}{0}': '{letters_black}▎ {error}Fallito {letters_black}» {letters}{0}'
+'{letters_black}▎ {error}That confirmation is not valid.': '{letters_black}▎ {error}Quella conferma non è valida.'
+'{letters_black}▎ {error}This deletes rows. There is no undo.': '{letters_black}▎ {error}Questo elimina delle righe. Non si può annullare.'
+? '{letters_black}▎ {error}force MERGES, it does not replace{letters}: rows whose key is in the dump are overwritten, rows that are not in the dump stay exactly where they are.'
+: '{letters_black}▎ {error}force UNISCE, non sostituisce{letters}: le righe la cui chiave è nel dump vengono sovrascritte, quelle che non sono nel dump restano esattamente dove sono.'
+'{letters_black}▎ {error}{0} has no registered tables.': '{letters_black}▎ {error}{0} non ha tabelle registrate.'
+'{letters_black}▎ {error}{0} has no table named {1}.': '{letters_black}▎ {error}{0} non ha una tabella chiamata {1}.'
+'{letters_black}▎ {info}{0} {letters}still to review <click:run_command:''/exylialib updates''>{warning}[Review]</click>': '{letters_black}▎ {info}{0} {letters}ancora da rivedere <click:run_command:''/exylialib updates''>{warning}[Rivedi]</click>'
+'{letters_black}▎ {letters}A code is issued for one sender, one plugin and one table, and expires after {0} seconds.': '{letters_black}▎ {letters}Un codice viene emesso per un mittente, un plugin e una tabella, e scade dopo {0} secondi.'
+'{letters_black}▎ {letters}A plugin appears here once it has asked for its first repository.': '{letters_black}▎ {letters}Un plugin appare qui dopo aver richiesto il suo primo repository.'
+'{letters_black}▎ {letters}Copy every entry here {letters_black}({0})': '{letters_black}▎ {letters}Copia ogni voce qui {letters_black}({0})'
+'{letters_black}▎ {letters}Discard every change and': '{letters_black}▎ {letters}Scarta ogni modifica e'
+'{letters_black}▎ {letters}Engine {letters_black}» {info}{0} {letters_black}({1}{letters_black})': '{letters_black}▎ {letters}Motore {letters_black}» {info}{0} {letters_black}({1}{letters_black})'
+'{letters_black}▎ {letters}Fetching results…': '{letters_black}▎ {letters}Recupero dei risultati…'
+'{letters_black}▎ {letters}Keep every change made here.': '{letters_black}▎ {letters}Mantieni ogni modifica fatta qui.'
+'{letters_black}▎ {letters}Page {info}{0}{letters_black}/{info}{1}': '{letters_black}▎ {letters}Pagina {info}{0}{letters_black}/{info}{1}'
+'{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}': '{letters_black}▎ {letters}Plugin {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Redis {letters_black}» {0}': '{letters_black}▎ {letters}Redis {letters_black}» {0}'
+'{letters_black}▎ {letters}close this screen.': '{letters_black}▎ {letters}chiudi questa schermata.'
+? '{letters_black}▎ {letters}{0} still holds these rows in memory; until the restart, writes to its tables are ignored so they cannot come back. Wipe other tables first if you need to.'
+: '{letters_black}▎ {letters}{0} conserva ancora queste righe in memoria; fino al riavvio, le scritture nelle sue tabelle vengono ignorate così non possono tornare. Cancella prima le altre tabelle se serve.'
+? '{letters_black}▎ {letters}{0} still holds these rows in memory; until the restart, writes to {1} are ignored so they cannot come back. Wipe other tables first if you need to.'
+: '{letters_black}▎ {letters}{0} conserva ancora queste righe in memoria; fino al riavvio, le scritture in {1} vengono ignorate così non possono tornare. Cancella prima le altre tabelle se serve.'
+'{letters_black}▎ {muted}A reload cannot swap a library every plugin is bound to.': '{letters_black}▎ {muted}Una ricarica non può sostituire una libreria a cui ogni plugin è legato.'
+'{letters_black}▎ {muted}A table a plugin registers lazily is not listed here and will not be exported.': '{letters_black}▎ {muted}Una tabella che un plugin registra in ritardo non è elencata qui e non verrà esportata.'
+'{letters_black}▎ {muted}Nothing was deleted.': '{letters_black}▎ {muted}Nulla è stato eliminato.'
+'{letters_black}▎ {muted}Still running {letters}{0}{muted}. Nothing was changed.': '{letters_black}▎ {muted}Ancora in esecuzione {letters}{0}{muted}. Nulla è stato modificato.'
+'{letters_black}▎ {muted}Use {0} (or {1}) to wipe every one of them.': '{letters_black}▎ {muted}Usa {0} (o {1}) per cancellarle tutte.'
+'{letters_black}▎ {muted}none found on this server': '{letters_black}▎ {muted}nessuno trovato su questo server'
+'{letters_black}▎ {secondary}Already staged {letters_black}» {info}{0} {letters}is waiting in the update folder.': '{letters_black}▎ {secondary}Già preparato {letters_black}» {info}{0} {letters}è in attesa nella cartella update.'
+'{letters_black}▎ {secondary}Auto-update {letters_black}» {0}': '{letters_black}▎ {secondary}Aggiornamento automatico {letters_black}» {0}'
+'{letters_black}▎ {secondary}Available {letters_black}» {0}': '{letters_black}▎ {secondary}Disponibile {letters_black}» {0}'
+? '{letters_black}▎ {secondary}Backup {letters_black}» {letters}a dump is written into {0} first, and the wipe is cancelled if it fails'
+: '{letters_black}▎ {secondary}Backup {letters_black}» {letters}Prima viene scritto un dump in {0}, e la cancellazione viene annullata se fallisce'
+'{letters_black}▎ {secondary}Backup {letters_black}» {letters}writing a dump first, into {0}': '{letters_black}▎ {secondary}Backup {letters_black}» {letters}scrive prima un dump in {0}'
+'{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0} {muted}({1} rows)': '{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0} {muted}({1} righe)'
+'{letters_black}▎ {secondary}Checking {letters_black}» {letters}asking GitHub for the newest release...': '{letters_black}▎ {secondary}Controllo {letters_black}» {letters}chiedo a GitHub l''ultima versione...'
+'{letters_black}▎ {secondary}Debug {letters_black}» {0}': '{letters_black}▎ {secondary}Debug {letters_black}» {0}'
+? '{letters_black}▎ {secondary}Export {letters_black}» {letters}{muted}/exylialib export <plugin>{letters} — writes that plugin''s tables to a dump.'
+: '{letters_black}▎ {secondary}Export {letters_black}» {letters}{muted}/exylialib export <plugin>{letters} — scrive le tabelle di quel plugin in un dump.'
+'{letters_black}▎ {secondary}Exporting {letters_black}» {info}{0} {letters}({1} tables)': '{letters_black}▎ {secondary}Esportazione {letters_black}» {info}{0} {letters}({1} tabelle)'
+'{letters_black}▎ {secondary}File {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}File {letters_black}» {letters}{0}'
+? '{letters_black}▎ {secondary}Import {letters_black}» {letters}{muted}/exylialib import <plugin> <file> [force]{letters} — reads one back; force MERGES rather than replacing.'
+: '{letters_black}▎ {secondary}Import {letters_black}» {letters}{muted}/exylialib import <plugin> <file> [force]{letters} — ne rilegge uno; force UNISCE invece di sostituire.'
+'{letters_black}▎ {secondary}Importing {letters_black}» {info}{0}': '{letters_black}▎ {secondary}Importazione {letters_black}» {info}{0}'
+'{letters_black}▎ {secondary}Kept {info}{0} {letters}value as it was.': '{letters_black}▎ {secondary}Mantenuto {info}{0} {letters}valore com''era.'
+'{letters_black}▎ {secondary}Kept {info}{0} {letters}values as they were.': '{letters_black}▎ {secondary}Mantenuti {info}{0} {letters}valori com''erano.'
+'{letters_black}▎ {secondary}Mode {letters_black}» {0}': '{letters_black}▎ {secondary}Modalità {letters_black}» {0}'
+'{letters_black}▎ {secondary}Platform {letters_black}» {info}{0}': '{letters_black}▎ {secondary}Piattaforma {letters_black}» {info}{0}'
+? '{letters_black}▎ {secondary}Reload {letters_black}» {letters}{muted}/exylialib reload{letters} — refreshes colours, formats, economy detection and input settings.'
+: '{letters_black}▎ {secondary}Ricarica {letters_black}» {letters}{muted}/exylialib reload{letters} — aggiorna colori, formati, rilevamento economia e impostazioni di input.'
+'{letters_black}▎ {secondary}Reloaded {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Ricaricato {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Result {letters_black}» {0}': '{letters_black}▎ {secondary}Risultato {letters_black}» {0}'
+'{letters_black}▎ {secondary}Rows {letters_black}» {info}{0}': '{letters_black}▎ {secondary}Righe {letters_black}» {info}{0}'
+'{letters_black}▎ {secondary}Small text {letters_black}» {0}': '{letters_black}▎ {secondary}Testo piccolo {letters_black}» {0}'
+'{letters_black}▎ {secondary}Tables {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Tabelle {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Target {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Destinazione {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Took {letters_black}» {info}{0}ms': '{letters_black}▎ {secondary}Durata {letters_black}» {info}{0}ms'
+? '{letters_black}▎ {secondary}Update {letters_black}» {letters}{muted}/exylialib update{letters} — checks GitHub now and stages a newer release.'
+: '{letters_black}▎ {secondary}Update {letters_black}» {letters}{muted}/exylialib update{letters} — controlla subito GitHub e prepara una versione più recente.'
+? '{letters_black}▎ {secondary}Updates {letters_black}» {letters}{muted}/exylialib updates{letters} — default changes plugin updates shipped, to apply or keep.'
+: '{letters_black}▎ {secondary}Updates {letters_black}» {letters}{muted}/exylialib updates{letters} — modifiche ai default degli aggiornamenti, da applicare o mantenere.'
+? '{letters_black}▎ {secondary}Wipe {letters_black}» {letters}{muted}/exylialib wipe <plugin> <table|*>{letters} — empties tables, after a typed confirmation and an automatic dump.'
+: '{letters_black}▎ {secondary}Wipe {letters_black}» {letters}{muted}/exylialib wipe <plugin> <table|*>{letters} — svuota le tabelle, dopo una conferma scritta e un dump automatico.'
+'{letters_black}▎ {secondary}Wiping {letters_black}» {info}{0} {letters}({1} tables)': '{letters_black}▎ {secondary}Cancellazione {letters_black}» {info}{0} {letters}({1} tabelle)'
+'{letters_black}▎ {secondary}Wiping {letters_black}» {info}{0} {letters}({1})': '{letters_black}▎ {secondary}Cancellazione {letters_black}» {info}{0} {letters}({1})'
+'{letters_black}▎ {success}Applied {info}{0} {letters}change.': '{letters_black}▎ {success}Applicata {info}{0} {letters}modifica.'
+'{letters_black}▎ {success}Applied {info}{0} {letters}changes.': '{letters_black}▎ {success}Applicate {info}{0} {letters}modifiche.'
+'{letters_black}▎ {success}Nothing to review. {letters}New defaults are added on their own; changed ones wait here.': '{letters_black}▎ {success}Niente da rivedere. {letters}I nuovi default si aggiungono da soli; quelli modificati aspettano qui.'
+'{letters_black}▎ {success}Reloaded {letters_black}» {letters}colours, formats, economy and input are live everywhere.': '{letters_black}▎ {success}Ricaricato {letters_black}» {letters}colori, formati, economia e input sono attivi ovunque.'
+'{letters_black}▎ {success}Staged {letters_black}» {info}{0} {letters}downloaded and verified.': '{letters_black}▎ {success}Pronto {letters_black}» {info}{0} {letters}scaricato e verificato.'
+'{letters_black}▎ {success}Up to date {letters_black}» {letters}running {info}{0}{letters}, which is the newest release.': '{letters_black}▎ {success}Aggiornato {letters_black}» {letters}usi {info}{0}{letters}, l''ultima versione.'
+'{letters_black}▎ {warning}Nothing pending matches {letters}%target%{warning}.': '{letters_black}▎ {warning}Nessun elemento in sospeso corrisponde a {letters}%target%{warning}.'
+'{letters_black}▎ {warning}Reload {letters}{0} {warning}to see it live.': '{letters_black}▎ {warning}Ricarica {letters}{0} {warning}per vederlo attivo.'
+'{letters_black}▎ {warning}{0} {letters}changed on disk since the list was shown, and were left alone.': '{letters_black}▎ {warning}{0} {letters}sono cambiati su disco da quando la lista è stata mostrata e sono stati lasciati stare.'
+'{letters}Default {muted}({0})': '{letters}Predefinito {muted}({0})'
+'{letters}Type to search': '{letters}Scrivi per cercare'
+'{letters}safe': '{letters}sicuro'
+'{muted}AUTO': '{muted}AUTO'
+'{muted}DEFAULT': '{muted}PREDEFINITO'
+'{muted}Default': '{muted}Predefinito'
+'{muted}N/A (PacketEvents not present)': '{muted}N/D (PacketEvents non presente)'
+'{muted}No materials': '{muted}Nessun materiale'
+'{muted}Place it at the next free position': '{muted}Mettilo nella prossima posizione libera'
+'{muted}Set by the plugin': '{muted}Impostato dal plugin'
+'{muted}Type to filter': '{muted}Scrivi per filtrare'
+'{muted}Type to search': '{muted}Scrivi per cercare'
+'{muted}Type {highlight}%cancel%{muted} to cancel, or {highlight}%back%{muted} to revisit the previous field.': '{muted}Scrivi {highlight}%cancel%{muted} per annullare, o {highlight}%back%{muted} per tornare al campo precedente.'
+'{muted}Type {highlight}%cancel%{muted} to cancel.': '{muted}Scrivi {highlight}%cancel%{muted} per annullare.'
+'{muted}[Keep all]': '{muted}[Mantieni tutto]'
+'{muted}[Keep]': '{muted}[Mantieni]'
+'{muted}none': '{muted}nessuno'
+'{muted}nothing yet': '{muted}ancora niente'
+'{muted}off': '{muted}disattivo'
+'{muted}skipped': '{muted}saltato'
+'{muted}transfer': '{muted}trasferimento'
+'{muted}update': '{muted}aggiornamento'
+'{muted}updates': '{muted}aggiornamenti'
+'{primary}&l%key% &8[{error}REMOVED&8]': '{primary}&l%key% &8[{error}RIMOSSO&8]'
+'{primary}&l%key% &8[{success}NEW&8]': '{primary}&l%key% &8[{success}NUOVO&8]'
+'{primary}&l%updates_file% {muted}%current_page%/%total_pages%': '{primary}&l%updates_file% {muted}%current_page%/%total_pages%'
+'{primary}&l%updates_plugin% {muted}%current_page%/%total_pages%': '{primary}&l%updates_plugin% {muted}%current_page%/%total_pages%'
+'{primary}&lA COMMAND': '{primary}&lUN COMANDO'
+'{primary}&lADD A SKILL': '{primary}&lAGGIUNGI UN''ABILITÀ'
+'{primary}&lAN ITEM': '{primary}&lUN OGGETTO'
+'{primary}&lAPPEARANCE': '{primary}&lASPETTO'
+'{primary}&lATTRIBUTES': '{primary}&lATTRIBUTI'
+'{primary}&lAUTO &8[{info}{0}&8]': '{primary}&lAUTO &8[{info}{0}&8]'
+'{primary}&lBEHAVIOUR': '{primary}&lCOMPORTAMENTO'
+'{primary}&lBELOW {0}%': '{primary}&lSOTTO IL {0}%'
+'{primary}&lCONDITIONS': '{primary}&lCONDIZIONI'
+'{primary}&lCUSTOM': '{primary}&lPERSONALIZZATO'
+'{primary}&lCUSTOM &8[{info}#rrggbb&8]': '{primary}&lPERSONALIZZATO &8[{info}#rrggbb&8]'
+'{primary}&lEDIT ALL {0} LINES': '{primary}&lMODIFICA TUTTE LE {0} RIGHE'
+'{primary}&lEDIT ALL {0} REWARDS': '{primary}&lMODIFICA TUTTE LE {0} RICOMPENSE'
+'{primary}&lEDIT COMMAND': '{primary}&lMODIFICA COMANDO'
+'{primary}&lEDIT EFFECT': '{primary}&lMODIFICA EFFETTO'
+'{primary}&lEDIT LOOT': '{primary}&lMODIFICA BOTTINO'
+'{primary}&lEDIT REWARD': '{primary}&lMODIFICA RICOMPENSA'
+'{primary}&lEDIT SCHEDULE': '{primary}&lMODIFICA PIANIFICAZIONE'
+'{primary}&lEDIT SKILL': '{primary}&lMODIFICA ABILITÀ'
+'{primary}&lEDIT {0}': '{primary}&lMODIFICA {0}'
+'{primary}&lEDITOR': '{primary}&lEDITOR'
+'{primary}&lEFFECTS': '{primary}&lEFFETTI'
+'{primary}&lFIGHT': '{primary}&lCOMBATTIMENTO'
+'{primary}&lFLAGS': '{primary}&lFLAG'
+'{primary}&lFLAGS &8[{info}{0}&8/{info}{1}&8]': '{primary}&lFLAG &8[{info}{0}&8/{info}{1}&8]'
+'{primary}&lIMPACT LINES': '{primary}&lRIGHE D''IMPATTO'
+'{primary}&lIMPACT LINES &8[{info}{0}&8]': '{primary}&lRIGHE D''IMPATTO &8[{info}{0}&8]'
+'{primary}&lIMPORT FROM A CHEST': '{primary}&lIMPORTA DA UNO SCRIGNO'
+'{primary}&lINSERT AN ITEM': '{primary}&lINSERISCI UN OGGETTO'
+'{primary}&lINSERT THE ITEMS': '{primary}&lINSERISCI GLI OGGETTI'
+'{primary}&lLOADOUT': '{primary}&lEQUIPAGGIAMENTO'
+'{primary}&lLOOK': '{primary}&lASPETTO'
+'{primary}&lMECHANICS': '{primary}&lMECCANICHE'
+'{primary}&lMONEY': '{primary}&lDENARO'
+'{primary}&lPHASE': '{primary}&lFASE'
+'{primary}&lPHASES': '{primary}&lFASI'
+'{primary}&lPHASES &8[{info}{0}&8]': '{primary}&lFASI &8[{info}{0}&8]'
+'{primary}&lREACTIONS': '{primary}&lREAZIONI'
+'{primary}&lREGION FLAGS': '{primary}&lFLAG DELLA REGIONE'
+'{primary}&lREGION SELECTOR': '{primary}&lSELETTORE DI REGIONE'
+'{primary}&lREPLACE THE ITEM': '{primary}&lSOSTITUISCI L''OGGETTO'
+'{primary}&lSEARCH RESULTS': '{primary}&lRISULTATI DELLA RICERCA'
+'{primary}&lSEVERAL COMMANDS': '{primary}&lPIÙ COMANDI'
+'{primary}&lSEVERAL ITEMS': '{primary}&lPIÙ OGGETTI'
+'{primary}&lSTYLE': '{primary}&lSTILE'
+'{primary}&lSTYLE &8[{info}{0}&8]': '{primary}&lSTILE &8[{info}{0}&8]'
+'{primary}&lTHEME': '{primary}&lTEMA'
+'{primary}&lTIMING': '{primary}&lTEMPISTICA'
+'{primary}&lTIMING & AIM': '{primary}&lTEMPISTICA E MIRA'
+'{primary}&lTINT': '{primary}&lTINTA'
+'{primary}&lTINT &8[{info}{0}&8]': '{primary}&lTINTA &8[{info}{0}&8]'
+'{primary}&lUPDATES {muted}%current_page%/%total_pages%': '{primary}&lAGGIORNAMENTI {muted}%current_page%/%total_pages%'
+'{primary}&lWHAT DO THEY RUN?': '{primary}&lCOSA ESEGUONO?'
+'{primary}&lWHAT DO YOU WANT TO ADD?': '{primary}&lCOSA VUOI AGGIUNGERE?'
+'{primary}&lWHAT DOES IT DO?': '{primary}&lCOSA FA?'
+'{primary}&lWHAT DOES IT GIVE?': '{primary}&lCOSA DÀ?'
+'{primary}&lWHAT DOES IT PLAY?': '{primary}&lCOSA RIPRODUCE?'
+'{primary}&lWHAT DOES IT RUN?': '{primary}&lCOSA ESEGUE?'
+'{primary}&lWHAT EFFECTS?': '{primary}&lQUALI EFFETTI?'
+'{primary}&lWHAT ICON?': '{primary}&lQUALE ICONA?'
+'{primary}&lWHAT IT PLAYS': '{primary}&lCOSA RIPRODUCE'
+'{primary}&lWHAT ITEM?': '{primary}&lQUALE OGGETTO?'
+'{primary}&lWHEN IT PLAYS': '{primary}&lQUANDO VIENE RIPRODOTTO'
+'{primary}&lWHEN?': '{primary}&lQUANDO?'
+'{primary}&lWHICH COLOUR?': '{primary}&lQUALE COLORE?'
+'{primary}&lWHICH EFFECT?': '{primary}&lQUALE EFFETTO?'
+'{primary}&lWHICH ENCHANTMENT?': '{primary}&lQUALE INCANTESIMO?'
+'{primary}&lWHICH ITEM?': '{primary}&lQUALE OGGETTO?'
+'{primary}&lWHICH MATERIAL?': '{primary}&lQUALE MATERIALE?'
+'{primary}&lWHICH PARTICLE?': '{primary}&lQUALE PARTICELLA?'
+'{primary}&lWHICH SHAPE?': '{primary}&lQUALE FORMA?'
+'{primary}&lWHICH SOUND?': '{primary}&lQUALE SUONO?'
+'{primary}&lWIND-UP LINES': '{primary}&lRIGHE DI CARICA'
+'{primary}&lWIND-UP LINES &8[{info}{0}&8]': '{primary}&lRIGHE DI CARICA &8[{info}{0}&8]'
+'{primary}&lWIPE&r {muted}{0}': '{primary}&lCANCELLA&r {muted}{0}'
+'{primary}&l← ARMOUR & OFFHAND': '{primary}&l← ARMATURA E SECONDA MANO'
+'{primary}&l▶ PREVIEW': '{primary}&l▶ ANTEPRIMA'
+'{primary}Next': '{primary}Avanti'
+'{primary}Previous': '{primary}Indietro'
+'{primary}Search': '{primary}Cerca'
+'{primary}Type a colour as #rrggbb': '{primary}Scrivi un colore come #rrggbb'
+? '{primary}✦ {info}%count% {letters}default change to review {letters_black}» {letters}%plugins% <click:run_command:''/exylialib updates''>{warning}[Review]</click>'
+: '{primary}✦ {info}%count% {letters}modifica ai default da rivedere {letters_black}» {letters}%plugins% <click:run_command:''/exylialib updates''>{warning}[Rivedi]</click>'
+? '{primary}✦ {info}%count% {letters}default changes to review {letters_black}» {letters}%plugins% <click:run_command:''/exylialib updates''>{warning}[Review]</click>'
+: '{primary}✦ {info}%count% {letters}modifiche predefinite da rivedere {letters_black}» {letters}%plugins% <click:run_command:''/exylialib updates''>{warning}[Rivedi]</click>'
+'{secondary}&lNEXT »': '{secondary}&lAVANTI »'
+'{secondary}&l« PREVIOUS': '{secondary}&l« INDIETRO'
+'{secondary}Database:': '{secondary}Database:'
+'{secondary}Depending plugins:': '{secondary}Plugin dipendenti:'
+'{secondary}Effect:': '{secondary}Effetto:'
+'{secondary}Gives:': '{secondary}Dà:'
+'{secondary}Phase:': '{secondary}Fase:'
+'{secondary}Plays:': '{secondary}Riproduce:'
+'{secondary}Problems:': '{secondary}Problemi:'
+'{secondary}Runs:': '{secondary}Esegue:'
+'{secondary}Selection:': '{secondary}Selezione:'
+'{secondary}Settings:': '{secondary}Impostazioni:'
+'{secondary}State:': '{secondary}Stato:'
+'{secondary}When:': '{secondary}Quando:'
+'{secondary}✔ {letters}Kept {info}{0} {letters}value': '{secondary}✔ {letters}Mantenuto {info}{0} {letters}valore'
+'{secondary}✔ {letters}Kept {info}{0} {letters}values': '{secondary}✔ {letters}Mantenuti {info}{0} {letters}valori'
+'{success}&l%count% {letters}match(es)': '{success}&l%count% {letters}risultato/i'
+'{success}&lADD': '{success}&lAGGIUNGI'
+'{success}&lALL CAUGHT UP': '{success}&lTUTTO AGGIORNATO'
+'{success}&lNEXT PAGE →': '{success}&lPAGINA SUCCESSIVA →'
+'{success}&lSEARCH {letters}%query%': '{success}&lCERCA {letters}%query%'
+'{success}&lUSE THIS ITEM': '{success}&lUSA QUESTO OGGETTO'
+'{success}ALLOW': '{success}CONSENTI'
+'{success}Added {info}{0} {success}reward.': '{success}Aggiunta {info}{0} {success}ricompensa.'
+'{success}Added {info}{0} {success}rewards.': '{success}Aggiunte {info}{0} {success}ricompense.'
+'{success}Allow': '{success}Consenti'
+'{success}Free': '{success}Gratis'
+'{success}Imported {info}{0} {success}line.': '{success}Importata {info}{0} {success}riga.'
+'{success}Imported {info}{0} {success}lines.': '{success}Importate {info}{0} {success}righe.'
+'{success}Reloaded {highlight}{0} {success}step in {info}{1}ms': '{success}Ricaricato {highlight}{0} {success}passaggio in {info}{1}ms'
+'{success}Reloaded {highlight}{0} {success}steps in {info}{1}ms': '{success}Ricaricati {highlight}{0} {success}passaggi in {info}{1}ms'
+'{success}Shown': '{success}Visibile'
+'{success}[Apply all]': '{success}[Applica tutto]'
+'{success}[Apply]': '{success}[Applica]'
+'{success}always': '{success}sempre'
+'{success}new ': '{success}nuovo '
+'{success}on': '{success}attivo'
+'{success}on {letters_black}({0})': '{success}attivo {letters_black}({0})'
+'{success}success': '{success}successo'
+'{success}● {letters}Left Click {letters_black}» Edit': '{success}● {letters}Clic sinistro {letters_black}» Modifica'
+'{success}✔ {letters}Applied {info}{0} {letters}change': '{success}✔ {letters}Applicata {info}{0} {letters}modifica'
+'{success}✔ {letters}Applied {info}{0} {letters}changes': '{success}✔ {letters}Applicate {info}{0} {letters}modifiche'
+'{warning}Browse a head': '{warning}Sfoglia una testa'
+'{warning}Paste a head {muted}(playerhead-Notch, basehead-<base64>, urlhead-<url>)': '{warning}Incolla una testa {muted}(playerhead-Notch, basehead-<base64>, urlhead-<url>)'
+'{warning}Reloaded {highlight}{0}/{1} {warning}steps in {info}{2}ms {letters_black}» {error}{3}': '{warning}Ricaricati {highlight}{0}/{1} {warning}passaggi in {info}{2}ms {letters_black}» {error}{3}'
+'{warning}Search a material': '{warning}Cerca un materiale'
+'{warning}That is enough changes for now; nothing was created.': '{warning}Per ora bastano le modifiche; non è stato creato nulla.'
+'{warning}You are already at the first field.': '{warning}Sei già al primo campo.'
+'{warning}You are not holding anything. Take the item and try again.': '{warning}Non stai tenendo nulla. Prendi l''oggetto e riprova.'
+'{warning}force {letters}(merge)': '{warning}force {letters}(unisci)'
+'{warning}partial': '{warning}parziale'
+'{warning}{0} {letters}(layout drifted)': '{warning}{0} {letters}(layout cambiato)'
+'{warning}⚠ {letters}Not finished yet': '{warning}⚠ {letters}Non ancora terminato'
+'{warning}➥ Click to discard': '{warning}➥ Clicca per scartare'
+'{warning}➥ Confirm within {0}s:': '{warning}➥ Conferma entro {0}s:'
+'{warning}➥ Re-run with force to write anyway:': '{warning}➥ Riesegui con force per scrivere comunque:'
+'{warning}➥ Restart the server to apply it': '{warning}➥ Riavvia il server per applicarlo'
+'{warning}➥ Restart the server to apply it.': '{warning}➥ Riavvia il server per applicarlo.'
+'{warning}➥ Restore it with:': '{warning}➥ Ripristinalo con:'
+'{warning}➥ Shift + left-click to confirm': '{warning}➥ Shift + clic sinistro per confermare'
+'{warning}➥ Start again:': '{warning}➥ Ricomincia:'
+'{warning}➥ {letters}Left-click the chest you want to copy.': '{warning}➥ {letters}Clic sinistro sul baule che vuoi copiare.'
+… {0} more: … altri {0}
+' {letters_black}▎ {letters}No reward is waiting to be delivered.': ' {letters_black}▎ {letters}Nessuna ricompensa in attesa di consegna.'
+'{error}✘ {letters}{0} is offline. Their rewards wait for their next join.': '{error}✘ {letters}{0} è offline. Le sue ricompense aspettano il prossimo accesso.'
+'{letters_black}▎ {error}Nobody called {0} has played here.': '{letters_black}▎ {error}Nessuno di nome {0} ha giocato qui.'
+? '{letters_black}▎ {secondary}Pending rewards {letters_black}» {letters}{muted}/exylialib pendingrewards [player]{letters} — rewards waiting to be delivered, to give now or cancel.'
+: '{letters_black}▎ {secondary}Ricompense in sospeso {letters_black}» {letters}{muted}/exylialib pendingrewards [giocatore]{letters} — ricompense in attesa di consegna, da dare subito o annullare.'
+? '{letters_black}▎ {secondary}Logs {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [action]{letters} — the staff audit log every plugin records into.'
+: '{letters_black}▎ {secondary}Log {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [azione]{letters} — il registro di audit dello staff in cui scrive ogni plugin.'
+'{letters_black}▎ {success}No reward is waiting to be delivered.': '{letters_black}▎ {success}Nessuna ricompensa in attesa di consegna.'
+'{muted}offline': '{muted}offline'
+'{muted}pending rewards': '{muted}ricompense in sospeso'
+'{primary}&l%pending_name%': '{primary}&l%pending_name%'
+'{primary}&l%pending_name% {muted}%current_page%/%total_pages%': '{primary}&l%pending_name% {muted}%current_page%/%total_pages%'
+'{primary}&lPENDING REWARDS {muted}%current_page%/%total_pages%': '{primary}&lRICOMPENSE IN SOSPESO {muted}%current_page%/%total_pages%'
+'{success}&lALL DELIVERED': '{success}&lTUTTO CONSEGNATO'
+'{success}online': '{success}online'
+'{success}✔ {letters}Cancelled {info}{0} {letters}reward(s) owed to {highlight}{1}': '{success}✔ {letters}Annullate {info}{0} {letters}ricompensa/e dovute a {highlight}{1}'
+'{success}✔ {letters}Gave {info}{0} {letters}reward(s) to {highlight}{1}': '{success}✔ {letters}Date {info}{0} {letters}ricompensa/e a {highlight}{1}'
+'{warning}✘ {letters}That batch was already gone.': '{warning}✘ {letters}Quel gruppo non esiste più.'
+'{letters_black}▎ {letters}{0} {letters_black}» {error}failed: {1}': '{letters_black}▎ {letters}{0} {letters_black}» {error}fallito: {1}'
+'{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(available)': '{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(disponibile)'
+'{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(ready)': '{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(pronto)'
+'{letters_black}▎ {letters}{0} {letters_black}» {muted}skipped: {1}': '{letters_black}▎ {letters}{0} {letters_black}» {muted}saltato: {1}'
+'{letters_black}▎ {letters}{0} {letters_black}» {success}up to date {muted}({1})': '{letters_black}▎ {letters}{0} {letters_black}» {success}aggiornato {muted}({1})'
+'{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}is a new major version; install it by hand': '{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}è una nuova versione major; installala a mano'
+'{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}waits for a newer ExyliaLib': '{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}richiede un''ExyliaLib più recente'
+'{letters_black}▎ {muted}No installed plugin names a repository to update from.': '{letters_black}▎ {muted}Nessun plugin installato indica un repository da cui aggiornare.'
+'{letters_black}▎ {secondary}Checking {letters_black}» {letters}asking GitHub for each plugin''s newest release...': '{letters_black}▎ {secondary}Controllo {letters_black}» {letters}chiedo a GitHub l''ultima versione di ogni plugin...'
+? '{letters_black}▎ {secondary}Plugins {letters_black}» {letters}{muted}/exylialib plugins{letters} — checks every Exylia plugin for a newer release and stages it.'
+: '{letters_black}▎ {secondary}Plugin {letters_black}» {letters}{muted}/exylialib plugins{letters} — cerca una versione più recente di ogni plugin Exylia e la prepara.'
+'{muted}plugin updates': '{muted}aggiornamenti plugin'
+? '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}plugin update(s) available. {warning}Run /exylialib plugins to install them'
+: '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}aggiornamento/i plugin disponibile/i. {warning}Usa /exylialib plugins per installarli'
+? '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}plugin update(s) ready. {warning}Restart to apply them {muted}(/exylialib plugins)'
+: '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}aggiornamento/i plugin pronto/i. {warning}Riavvia per applicarli {muted}(/exylialib plugins)'
+'{warning}➥ Restart the server to apply them': '{warning}➥ Riavvia il server per applicarli'
+'Discord: Server Settings » Integrations » Webhooks » Copy URL': 'Discord: Impostazioni server » Integrazioni » Webhook » Copia URL'
+Paste the webhook URL.: Incolla l'URL del webhook.
+That is not a URL.: Questo non è un URL.
+The URL has to start with https://: L'URL deve iniziare con https://
+That URL is not from discord.com.: Questo URL non è di discord.com.
+Paste the URL exactly as Discord gives it, with nothing added.: Incolla l'URL esattamente come te lo dà Discord, senza aggiungere nulla.
+That is not a webhook URL. Copy it from Integrations » Webhooks.: Questo non è un URL di webhook. Copialo da Integrazioni » Webhook.
+The webhook URL is incomplete. Copy it again.: L'URL del webhook è incompleto. Copialo di nuovo.
+Name {muted}(optional): Nome {muted}(facoltativo)
+Starts {muted}(id): Inizia {muted}(id)
+When it runs: Quando viene eseguito
+At set times: A orari fissi
+On a repeating timer: Con un timer ripetuto
+Every {muted}(e.g. 2h, 90m): Ogni {muted}(es. 2h, 90m)
+From {muted}(blank = 00:00): Dalle {muted}(vuoto = 00:00)
+Until {muted}(blank = 23:59): Fino alle {muted}(vuoto = 23:59)
+Times {muted}(24h, e.g. 20:00, 22:30): Orari {muted}(24h, es. 20:00, 22:30)
+Monday: Lunedì
+Tuesday: Martedì
+Wednesday: Mercoledì
+Thursday: Giovedì
+Friday: Venerdì
+Saturday: Sabato
+Sunday: Domenica
+Edit conditions next {muted}(players, cooldown, checks): Modifica poi le condizioni {muted}(giocatori, cooldown, controlli)
+'{primary}&lSCHEDULE CONDITIONS': '{primary}&lCONDIZIONI DELLA PIANIFICAZIONE'
+Maximum players online {muted}(0 = no limit): Massimo di giocatori online {muted}(0 = nessun limite)
+Wait between runs {muted}(e.g. 1h): Attesa tra le esecuzioni {muted}(es. 1h)
+Only if {0}: Solo se {0}
+Custom condition {muted}(e.g. %server_tps% >= 18): Condizione personalizzata {muted}(es. %server_tps% >= 18)
+'{error}no answer {letters_black}— {letters}is ExyliaProxyUtils on the proxy, on the same Redis and key-prefix?': '{error}nessuna risposta {letters_black}— {letters}ExyliaProxyUtils è sul proxy, con lo stesso Redis e key-prefix?'
+'{error}{0}': '{error}{0}'
+'{letters_black}▎ {letters}Actions {letters_black}» {info}{0}': '{letters_black}▎ {letters}Azioni {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Configs loaded {letters_black}» {info}{0}': '{letters_black}▎ {letters}Config caricate {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Effects {letters_black}» {info}{0}': '{letters_black}▎ {letters}Effetti {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Holograms {letters_black}» {0}': '{letters_black}▎ {letters}Ologrammi {letters_black}» {0}'
+'{letters_black}▎ {letters}Menus {letters_black}» {info}{0} {letters}plugins': '{letters_black}▎ {letters}Menu {letters_black}» {info}{0} {letters}plugin'
+'{letters_black}▎ {letters}Network players {letters_black}» {info}{0}': '{letters_black}▎ {letters}Giocatori della rete {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Proxy bridge {letters_black}» {0}': '{letters_black}▎ {letters}Bridge proxy {letters_black}» {0}'
+'{letters_black}▎ {letters}Regions {letters_black}» {info}{0} {letters}plugins': '{letters_black}▎ {letters}Regioni {letters_black}» {info}{0} {letters}plugin'
+'{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}': '{letters_black}▎ {letters}Scoreboard {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Server id {letters_black}» {info}{0}': '{letters_black}▎ {letters}ID server {letters_black}» {info}{0}'
+? '{letters_black}▎ {secondary}Status {letters_black}» {letters}{muted}/exylialib status{letters} — settings, proxy bridge, modules, databases and dependents.'
+: '{letters_black}▎ {secondary}Stato {letters_black}» {letters}{muted}/exylialib status{letters} — impostazioni, bridge proxy, moduli, database e dipendenti.'
+'{muted}off {letters_black}— {letters}no plugin turns Redis on': '{muted}disattivo {letters_black}— {letters}nessun plugin attiva Redis'
+'{secondary}Modules:': '{secondary}Moduli:'
+'{secondary}Network:': '{secondary}Rete:'
+'{success}{0} {letters_black}({info}{1}ms{letters_black})': '{success}{0} {letters_black}({info}{1}ms{letters_black})'
+'{warning}answered, but too old to know ping {letters_black}— {letters}update ExyliaProxyUtils': '{warning}ha risposto, ma è troppo vecchio per il ping {letters_black}— {letters}aggiorna ExyliaProxyUtils'
+' {letters_black}▎ {letters}Every setting this plugin offers,': ' {letters_black}▎ {letters}Ogni impostazione di questo plugin,'
+' {letters_black}▎ {letters}How other players reach you': ' {letters_black}▎ {letters}Come ti contattano gli altri giocatori'
+' {letters_black}▎ {letters}Page {info}%current_page%{letters_black}/{info}%total_pages%': ' {letters_black}▎ {letters}Pagina {info}%current_page%{letters_black}/{info}%total_pages%'
+' {letters_black}▎ {letters}Plugins on this server add theirs here.': ' {letters_black}▎ {letters}I plugin del server aggiungono le loro qui.'
+' {letters_black}▎ {letters}Returns to %settings_parent%.': ' {letters_black}▎ {letters}Torna a %settings_parent%.'
+' {letters_black}▎ {letters}State {letters_black}» {0}': ' {letters_black}▎ {letters}Stato {letters_black}» {0}'
+' {letters_black}▎ {letters}Which server-wide messages': ' {letters_black}▎ {letters}Quali messaggi di tutto il server'
+' {letters_black}▎ {letters}and how each feature treats you.': ' {letters_black}▎ {letters}e come ti tratta ogni funzione.'
+' {letters_black}▎ {letters}grouped by what it is about.': ' {letters_black}▎ {letters}raggruppate per argomento.'
+' {letters_black}▎ {letters}reach your {highlight}chat{letters}.': ' {letters_black}▎ {letters}arrivano nella tua {highlight}chat{letters}.'
+ANNOUNCEMENTS: ANNUNCI
+Plugins: Plugin
+SETTINGS: IMPOSTAZIONI
+This feature is off on this server.: Questa funzione è disattivata su questo server.
+Your rank does not include it.: Il tuo grado non la include.
+'[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Your settings are still loading. Try again in a moment.': '[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Le tue impostazioni si stanno ancora caricando. Riprova tra un attimo.'
+the plugin list: l'elenco dei plugin
+the settings menu: il menu delle impostazioni
+this server: questo server
+'{error}Disabled': '{error}Disattivo'
+'{error}Locked': '{error}Bloccato'
+'{muted}Nothing more here': '{muted}Non c''è altro qui'
+'{muted}Unavailable': '{muted}Non disponibile'
+'{primary}&l%settings_section% {letters_black}» {highlight}%settings_title%': '{primary}&l%settings_section% {letters_black}» {highlight}%settings_title%'
+'{primary}&l%settings_section% {letters_black}» {highlight}%settings_title% {muted}%current_page%/%total_pages%': '{primary}&l%settings_section% {letters_black}» {highlight}%settings_title% {muted}%current_page%/%total_pages%'
+'{primary}&l%settings_title%': '{primary}&l%settings_title%'
+'{primary}&lSETTINGS': '{primary}&lIMPOSTAZIONI'
+'{success}Enabled': '{success}Attivo'
+'{warning}➥ Click to open': '{warning}➥ Clicca per aprire'
+'{warning}➥ Left-click {letters_black}» {letters}+{0}': '{warning}➥ Clic sinistro {letters_black}» {letters}+{0}'
+'{warning}➥ Left-click {letters_black}» {letters}next option': '{warning}➥ Clic sinistro {letters_black}» {letters}opzione successiva'
+'{warning}➥ Right-click {letters_black}» {letters}-{0}': '{warning}➥ Clic destro {letters_black}» {letters}-{0}'
+'{warning}➥ Right-click {letters_black}» {letters}previous option': '{warning}➥ Clic destro {letters_black}» {letters}opzione precedente'
+weight: peso
+'{info}▲ {letters}Shift + Left {letters_black}» Raise {0}': '{info}▲ {letters}Shift + sinistro {letters_black}» Aumenta {0}'
+'{info}▼ {letters}Shift + Right {letters_black}» Lower {0}': '{info}▼ {letters}Shift + destro {letters_black}» Riduci {0}'
+'{highlight}● {letters}Q {letters_black}» Copy': '{highlight}● {letters}Q {letters_black}» Copia'
+Icon: Icona
+an item, such as EMERALD: un oggetto, ad es. EMERALD
+Frame: Cornice
+TASK, GOAL or CHALLENGE: TASK, GOAL o CHALLENGE
+Text: Testo
+'%prefix% {letters}While you were away {letters_black}({info}{0}{letters_black})': '%prefix% {letters}Mentre eri via {letters_black}({info}{0}{letters_black})'
+not registered on this server any more ({0}): non più registrato su questo server ({0})
+'refused by the file''s own rules: {0}': 'rifiutato dalle regole del file stesso: {0}'
+you lack the permission for it: non hai il permesso per farlo
+'it is set in game, not in the editor': 'si imposta in gioco, non nell''editor'
+'{error}Could not {0}: {1}': '{error}Impossibile {0}: {1}'
+'{error}No installed plugin offers anything to edit, or you lack the permission for it.': '{error}Nessun plugin installato offre qualcosa da modificare, oppure non hai il permesso.'
+'{error}The snapshot is {0} KB; the editor takes at most {1} KB.': '{error}Lo snapshot è di {0} KB; l''editor ne accetta al massimo {1} KB.'
+'{error}The web editor is turned off in plugins/ExyliaLib/config.yml.': '{error}L''editor web è disattivato in plugins/ExyliaLib/config.yml.'
+'{error}{0} offers nothing to edit here, or you lack the permission for it.': '{error}{0} non offre nulla da modificare qui, oppure non hai il permesso.'
+'{error}✘ {letters}{0} {letters_black}» {error}{1}': '{error}✘ {letters}{0} {letters_black}» {error}{1}'
+'{letters}{0} changes are waiting, and some need a second look:': '{letters}{0} modifiche in attesa, alcune da ricontrollare:'
+'{muted}A session lives a day and does not survive a restart. Open another with /exylialib editor.': '{muted}Una sessione dura un giorno e non sopravvive a un riavvio. Aprine un''altra con /exylialib editor.'
+'{muted}Codes expire in a few minutes; reload the page and read it again.': '{muted}I codici scadono in pochi minuti; ricarica la pagina e rileggilo.'
+'{muted}Open one plugin at a time: /exylialib editor <plugin>': '{muted}Apri un plugin alla volta: /exylialib editor <plugin>'
+'{muted}Save there first, then run this again.': '{muted}Salva prima lì, poi riesegui questo comando.'
+'{muted}Set web-editor.enabled to true and run /exylialib reload.': '{muted}Imposta web-editor.enabled su true ed esegui /exylialib reload.'
+'{muted}The browser now shows what the server has; keep editing and apply again.': '{muted}Il browser ora mostra ciò che ha il server; continua a modificare e applica di nuovo.'
+'{muted}The editor was not reached, or refused. Try again in a moment.': '{muted}L''editor non è raggiungibile o ha rifiutato. Riprova tra un attimo.'
+'{muted}…and {0} more.': '{muted}…e altri {0}.'
+'{primary}&lWEB EDITOR&r': '{primary}&lEDITOR WEB&r'
+'{success}✔ {letters}{0} {letters_black}» {info}{1} {letters}changes written': '{success}✔ {letters}{0} {letters_black}» {info}{1} {letters}modifiche scritte'
+'{success}✔ {letters}{0} {letters_black}» {muted}already up to date': '{success}✔ {letters}{0} {letters_black}» {muted}già aggiornato'
+'{warning}{0} {letters}changed on the server after the browser loaded it; applying overwrites that.': '{warning}{0} {letters}è cambiato sul server dopo il caricamento nel browser; applicare lo sovrascrive.'
+'{warning}{0} {letters}changes {info}{1}{letters}, a setting marked sensitive.': '{warning}{0} {letters}modifica {info}{1}{letters}, un''impostazione sensibile.'
+'{warning}{0} {letters}sets {info}{1} {letters}to a line that runs as the console.': '{warning}{0} {letters}imposta {info}{1} {letters}su una riga eseguita come console.'
+'{warning}{0} {letters}deletes {info}{1}{letters}.': '{warning}{0} {letters}elimina {info}{1}{letters}.'
+'{error}No browser is waiting with that code on this session.': '{error}Nessun browser è in attesa con quel codice in questa sessione.'
+'{error}No session with that code is open on this server.': '{error}Nessuna sessione con quel codice è aperta su questo server.'
+'{letters}Nothing has been saved in the browser yet for that session.': '{letters}Nel browser non è ancora stato salvato nulla per questa sessione.'
+'{letters}Opens the editor in your browser': '{letters}Apre l''editor nel tuo browser'
+'{letters}Puts the command in your chat box': '{letters}Mette il comando nella tua chat'
+'{letters}Puts the command in your chat box; add the code the browser shows': '{letters}Mette il comando nella tua chat; aggiungi il codice mostrato dal browser'
+'{success}That browser may now edit the session.': '{success}Quel browser può ora modificare la sessione.'
+'{info}&l[APPLY]': '{info}&l[APPLICA]'
+'{info}&l[TRUST]': '{info}&l[AUTORIZZA]'
+'{letters_black}Another browser? ': '{letters_black}Un altro browser? '
+'{letters_black}Saved there? ': '{letters_black}Salvato lì? '
+'{letters}{highlight}{0} {letters}subjects, ready to edit in your browser.': '{letters}{highlight}{0} {letters}elementi, pronti da modificare nel browser.'
+'{success}&l[✔ OPEN THE EDITOR]': '{success}&l[✔ APRI L''EDITOR]'
+'{warning}&l[✔ APPLY ANYWAY]': '{warning}&l[✔ APPLICA COMUNQUE]'
+'{error}{0} is {1} MB, over the {2} MB the editor takes for one plugin; it was left out.': '{error}{0} pesa {1} MB, oltre i {2} MB che l''editor accetta per plugin; è stato escluso.'
+'{muted}The other plugins are in the editor as usual.': '{muted}Gli altri plugin sono nell''editor come sempre.'
+'{error}{0} could not be sent to the editor: {1}': '{error}Impossibile inviare {0} all''editor: {1}'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}add a point': '  {letters_black}▎ {letters}Clic sinistro {letters_black}» {success}aggiungi un punto'
+' {letters_black}▎ {letters}Right-click {letters_black}» {error}undo the last point': '  {letters_black}▎ {letters}Clic destro {letters_black}» {error}annulla l''ultimo punto'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}pen down or up': '  {letters_black}▎ {letters}Clic sinistro {letters_black}» {success}abbassa o alza la penna'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}centre': '  {letters_black}▎ {letters}Clic sinistro {letters_black}» {success}centro'
+' {letters_black}▎ {letters}Right-click {letters_black}» {info}edge': '  {letters_black}▎ {letters}Clic destro {letters_black}» {info}bordo'
+' {letters_black}▎ {letters}Shape {letters_black}» {info}{0}': '  {letters_black}▎ {letters}Forma {letters_black}» {info}{0}'
+' {letters_black}▎ {letters}Shift + right-click {letters_black}» {highlight}change shape': '  {letters_black}▎ {letters}Shift + clic destro {letters_black}» {highlight}cambia forma'
+' {letters_black}▎ {letters}Every bone below it follows.': '  {letters_black}▎ {letters}Lo seguono tutte le ossa sotto.'
+0 for either works the boxes out from the model. Up to 16.: 0 in uno dei due calcola i box dal modello. Fino a 16.
+1 plays it as animated; 0.1 to 10.: 1 la riproduce come animata; da 0.1 a 10.
+A block or item, such as gold_block. Blank keeps its own look.: Un blocco o oggetto, ad es. gold_block. Vuoto mantiene il suo aspetto.
+'A colour such as #ff3b3b or red, around a mob wearing a 3D model. NONE for none.': 'Un colore come #ff3b3b o red, attorno a un mob con un modello 3D. NONE per nessuno.'
+A mob wearing a 3D model grows or shrinks to this. 1 changes nothing; 0.1 to 4.: Un mob con un modello 3D si ingrandisce o rimpicciolisce di questo valore. 1 non cambia nulla; da 0.1 a 4.
+Bone: Osso
+Drawn: Disegnato
+Drawn in: Disegnato con
+Height, in blocks: Altezza, in blocchi
+Hidden: Nascosto
+It grows with the mob's own scale too. 0.1 to 16.: Cresce anche con la scala del mob stesso. Da 0.1 a 16.
+Its own right, up and back, before it turns with the mob. -8 to 8.: Il suo destro, alto e dietro, prima di ruotare con il mob. Da -8 a 8.
+Model outline: Contorno del modello
+Model size: Dimensione del modello
+Model size, times its own: Dimensione del modello, per la sua
+Moved back, in blocks: Spostato indietro, in blocchi
+Moved right, in blocks: Spostato a destra, in blocchi
+Moved up, in blocks: Spostato in alto, in blocchi
+Shows a boss bar to players nearby: Mostra una boss bar ai giocatori vicini
+Size, 1 as modelled: Dimensione, 1 come modellato
+Width, in blocks: Larghezza, in blocchi
+its own look: il suo aspetto
+'{0}, times its own pace': '{0}, per il suo ritmo'
+'{error}hidden': '{error}nascosto'
+'{muted}No bone': '{muted}Nessun osso'
+'{primary}&lBONE': '{primary}&lOSSO'
+'{primary}&lHITBOX': '{primary}&lHITBOX'
+'{primary}&lMODEL TWEAKS {letters_black}» {highlight}{0}': '{primary}&lREGOLAZIONI MODELLO {letters_black}» {highlight}{0}'
+'{primary}&lSIZE & PLACE': '{primary}&lDIMENSIONE E POSIZIONE'
+'{primary}&lSPEEDS': '{primary}&lVELOCITÀ'
+'{secondary}Bone:': '{secondary}Osso:'
+0 deals its attack damage attribute.: 0 infligge il danno del suo attributo di attacco.
+'A blow: how far past its body. A throw: how far it shoots.': 'Un colpo: quanto oltre il corpo. Un lancio: quanto lontano spara.'
+Animation: Animazione
+Arc: Arco
+Arc, in degrees: Arco, in gradi
+Blank lands on its animation's release or impact key.: Vuoto colpisce al tasto release o impact della sua animazione.
+Blank plays the one its name gives.: Vuoto riproduce quella indicata dal suo nome.
+Extra knockback: Contraccolpo extra
+How wide in front of it a blow reaches. 360 hits all round.: Quanto è ampio un colpo davanti a sé. 360 colpisce tutto intorno.
+It plays attack_<name> from its model, else attack.: Riproduce attack_<name> dal suo modello, altrimenti attack.
+Kind: Tipo
+Knockback: Contraccolpo
+Lands: Colpisce
+Lands after: Colpisce dopo
+NONE strikes with its body.: NONE colpisce con il corpo.
+On top of the vanilla push. 0 for none.: Oltre alla spinta vanilla. 0 per nessuno.
+Range: Raggio
+Reach, or range, in blocks: Portata, o raggio, in blocchi
+a blow: un colpo
+after {0}s: dopo {0}s
+its attack damage: il suo danno d'attacco
+on its animation's beat: a ritmo della sua animazione
+throws {0}: lancia {0}
+'{primary}&lATTACK': '{primary}&lATTACCO'
+'{secondary}Attack:': '{secondary}Attacco:'
+0 is its kind's own.: 0 è il valore predefinito del tipo.
+0 never flees.: 0 non fugge mai.
+Death: Morte
+Each blow: A ogni colpo
+Each is sound|volume|pitch, such as minecraft:entity.iron_golem.step|0.7|0.7. Blank is silent.: Ognuno è suono|volume|tono, ad es. minecraft:entity.iron_golem.step|0.7|0.7. Vuoto = silenzio.
+Each step: A ogni passo
+Flees below, in percent of its health: Fugge sotto, in percentuale della sua vita
+Floats over the ground, in blocks: Fluttua sopra il suolo, in blocchi
+For archers and casters. 0 closes in to strike.: Per arcieri e incantatori. Con 0 si avvicina per colpire.
+Hover and flyer only. 0 is its kind's own.: Solo Hover e Flyer. 0 è il valore predefinito del tipo.
+Hurt: Ferito
+Keeps away, in blocks: Mantiene la distanza, in blocchi
+Now and then: Ogni tanto
+Now and then, every seconds: Ogni tanto, ogni secondi
+Speed, blocks a second: Velocità, blocchi al secondo
+Walker, heavy, climber, flyer, hover, swimmer or static. Vanilla keeps the type's own AI and size.: Walker, heavy, climber, flyer, hover, swimmer o static. Vanilla mantiene l'IA e la dimensione del tipo.
+'{primary}&lBODY': '{primary}&lCORPO'
+'{primary}&lSOUNDS': '{primary}&lSUONI'
+'{error}Take off what {0} has equipped?': '{error}Rimuovere ciò che {0} ha equipaggiato?'
+'{error}Clear every favourite of {0}?': '{error}Cancellare tutti i preferiti di {0}?'
+'{error}Take back every unlock of {0}?': '{error}Revocare tutti gli sblocchi di {0}?'
+'{error}Remove every showcase?': '{error}Rimuovere tutte le vetrine?'
+'{error}Unbind every crate block?': '{error}Scollegare tutti i blocchi cassa?'
+'{error}Remove this showcase?': '{error}Rimuovere questa vetrina?'
+'{error}Unbind this crate block?': '{error}Scollegare questo blocco cassa?'
+'{primary}&lKEY ITEMS TO RECEIVE': '{primary}&lCHIAVI DA RICEVERE'
+'{primary}&lCRATE KEYS {letters_black}» {highlight}{0}': '{primary}&lCHIAVI CASSA {letters_black}» {highlight}{0}'
+'{error}Look at a block within six blocks first.': '{error}Prima guarda un blocco entro sei blocchi.'
+'{error}That block already opens the crate.': '{error}Quel blocco apre già la cassa.'
+'{error}That place is not on this server.': '{error}Quel posto non è su questo server.'
+'{muted}None': '{muted}Nessuno'
+'{primary}&lTRADE {letters_black}» {highlight}%player%': '{primary}&lSCAMBIO {letters_black}» {highlight}%player%'
+'{warning}&lCONFIRM': '{warning}&lCONFERMA'
+'{error}Your belongings are still being restored. Try again in a moment.': '{error}I tuoi oggetti sono ancora in ripristino. Riprova tra un attimo.'
+Categories: Categorie
+'[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}That mode is not open right now.': '[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Quella modalità non è aperta al momento.'
+the modes menu: il menu delle modalità
+'{letters_black}▎ {letters}Previous ids {letters_black}» {info}{0}': '{letters_black}▎ {letters}ID precedenti {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Proxy name {letters_black}» {0}': '{letters_black}▎ {letters}Nome proxy {letters_black}» {0}'
+'{success}✔ {info}{0}': '{success}✔ {info}{0}'
+'{error}✘ {info}{0} {letters_black}(server-id is {1}, they must match)': '{error}✘ {info}{0} {letters_black}(server-id è {1}, devono coincidere)'
+' {letters_black}▎ {letters}Effects {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Effetti {letters_black}» {info}{0}'
+Trigger, odds, cooldown and chaining.: Attivazione, probabilità, cooldown e concatenazione.
+What must hold before it rolls.: Cosa deve valere prima che scatti.
+What it does when it goes off.: Cosa fa quando scatta.
+Chance, in percent, or a formula of level: Probabilità, in percentuale, o una formula del livello
+Cooldown, or a formula of level in seconds: Cooldown, o una formula del livello in secondi
+Its damage may set off other abilities: Il suo danno può attivare altre abilità
+'One per line, such as  target: player': 'Una per riga, ad es.  target: player'
+'{primary}&lCRATE OPENING': '{primary}&lAPERTURA CASSA'
+'{secondary_light}&lCRATE OPENING': '{secondary_light}&lAPERTURA CASSA'
+'{muted}Crate {letters}%current% {letters_black}/ {letters}%total%': '{muted}Cassa {letters}%current% {letters_black}/ {letters}%total%'
+'{letters_black}Crate {letters}%current% {letters_black}/ {letters}%total%': '{letters_black}Cassa {letters}%current% {letters_black}/ {letters}%total%'
+'{muted}Sneak to skip': '{muted}Accovacciati per saltare'
+'{letters_black}Sneak to skip': '{letters_black}Accovacciati per saltare'
+'{success}✔ New to your collection': '{success}✔ Nuovo nella tua collezione'
+'{warning}Already owned {letters_black}» {highlight}+%refund% {letters}keys back': '{warning}Già posseduto {letters_black}» {highlight}+%refund% {letters}chiavi rimborsate'
+'{warning}Already owned {letters_black}» {highlight}+%refund% {letters}%refund:key|keys% back': '{warning}Già posseduto {letters_black}» {highlight}+%refund% {letters}%refund:chiave rimborsata|chiavi rimborsate%'
+'{success}&lOPEN ANOTHER': '{success}&lAPRINE UN''ALTRA'
+'{highlight}&lDONE': '{highlight}&lFATTO'
+'{warning}&lSKIP': '{warning}&lSALTA'
+' {letters_black}▎ {letters}Hands every prize over now.': ' {letters_black}▎ {letters}Consegna subito ogni premio.'
+'{warning}➥ Right-click or sneak to skip': '{warning}➥ Clic destro o accovacciati per saltare'
+Highest Y a block can be placed at. 0 means no limit.: E la quota Y più alta a cui si può piazzare un blocco. 0 = nessun limite.
+' {letters_black}▎ {letters}Only plugins with tables in scope are listed.': ' {letters_black}▎ {letters}Sono elencati solo i plugin con tabelle coinvolte.'
+A player reset never touches {0} tables.: Il reset di un giocatore non tocca mai le tabelle di {0}.
+Account: Account
+Another wipe is still running.: Un altro wipe è ancora in corso.
+Cache: Cache
+Chosen kinds: Tipi scelti
+History: Cronologia
+New season: Nuova stagione
+'Nothing matches: no table of those kinds names a player.': 'Nessuna corrispondenza: nessuna tabella di quei tipi nomina un giocatore.'
+'Nothing matches: no table of those kinds.': 'Nessuna corrispondenza: nessuna tabella di quei tipi.'
+One player: Un giocatore
+One plugin: Un plugin
+Player data only: Solo dati giocatore
+Progress: Progressi
+Returns to the plugins.: Torna ai plugin.
+Returns to the previous screen.: Torna alla schermata precedente.
+Returns to the ways to wipe.: Torna ai modi di cancellazione.
+Rows: Righe
+Setup: Impostazioni
+State: Stato
+Tables kept: Tabelle mantenute
+'The backup of {0} failed: {1}': 'Backup di {0} non riuscito: {1}'
+Unclassified: Non classificato
+World: Mondo
+'{0} is no longer loaded, so it could not be backed up.': '{0} non è più caricato, quindi non è stato possibile fare il backup.'
+? '{0} is not a kind or a preset. Use @season, @players, @progress, @world, @account, @history, @cache, @setup or @unspecified.'
+: '{0} non è un tipo né un preset. Usa @season, @players, @progress, @world, @account, @history, @cache, @setup o @unspecified.'
+'{0} is online on {1}. A player is reset while offline or on this server.': '{0} è online su {1}. Un giocatore viene resettato se offline o su questo server.'
+'{error}&lTYPE WIPE TO CONFIRM': '{error}&lSCRIVI WIPE PER CONFERMARE'
+'{error}&lWIPE': '{error}&lCANCELLA'
+'{error}Reset {0}? There is no undo.': '{error}Resettare {0}? Non si può annullare.'
+'{error}deleted': '{error}eliminato'
+'{error}✘ {letters}Not confirmed: nothing was deleted.': '{error}✘ {letters}Non confermato: non è stato eliminato nulla.'
+'{error}✘ {letters}You need {0} to reset a player.': '{error}✘ {letters}Ti serve {0} per resettare un giocatore.'
+'{error}➥ Click to confirm': '{error}➥ Clicca per confermare'
+'{letters_black}▎ {error}Cancelled {letters_black}» {letters}{0}': '{letters_black}▎ {error}Annullato {letters_black}» {letters}{0}'
+'{letters_black}▎ {error}Nobody by that name has played here.': '{letters_black}▎ {error}Nessuno con quel nome ha mai giocato qui.'
+'{letters_black}▎ {letters}Every run shows what goes and a code; run it again with the code to confirm.': '{letters_black}▎ {letters}Ogni esecuzione mostra cosa verrà rimosso e un codice; rilanciala con il codice per confermare.'
+'{letters_black}▎ {letters}Until then the emptied tables ignore writes and only staff with {0} can join.': '{letters_black}▎ {letters}Fino ad allora le tabelle svuotate ignorano le scritture e solo lo staff con {0} può entrare.'
+'{letters_black}▎ {muted}No table of those kinds holds rows to delete.': '{letters_black}▎ {muted}Nessuna tabella di quei tipi ha righe da eliminare.'
+'{letters_black}▎ {muted}Restore one with /exylialib import <plugin> <file> true': '{letters_black}▎ {muted}Ripristinane uno con /exylialib import <plugin> <file> true'
+'{letters_black}▎ {muted}{0} tables name no player and are left alone.': '{letters_black}▎ {muted}{0} tabelle non nominano giocatori e restano intatte.'
+? '{letters_black}▎ {secondary}Backup {letters_black}» {letters}every affected plugin is exported first; a failed export cancels everything'
+: '{letters_black}▎ {secondary}Backup {letters_black}» {letters}ogni plugin coinvolto viene prima esportato; se un''esportazione fallisce, si annulla tutto'
+'{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0}'
+? '{letters_black}▎ {secondary}Kinds {letters_black}» {letters}@progress, @world, @account, @history, @cache, @setup, @unspecified'
+: '{letters_black}▎ {secondary}Tipi {letters_black}» {letters}@progress, @world, @account, @history, @cache, @setup, @unspecified'
+'{letters_black}▎ {secondary}Kinds {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Tipi {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Presets {letters_black}» {letters}@season, @players': '{letters_black}▎ {secondary}Preset {letters_black}» {letters}@season, @players'
+'{letters_black}▎ {secondary}Scope {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Ambito {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Vanilla {letters_black}» {letters}player files of the main world too': '{letters_black}▎ {secondary}Vanilla {letters_black}» {letters}anche i file giocatore del mondo principale'
+'{letters_black}▎ {success}Done {letters_black}» {info}{0} {letters}rows removed': '{letters_black}▎ {success}Fatto {letters_black}» {info}{0} {letters}righe rimosse'
+'{letters_black}▎ {warning}Players are kicked and the servers stay locked until they restart.': '{letters_black}▎ {warning}I giocatori vengono espulsi e i server restano bloccati fino al riavvio.'
+'{letters_black}▎ {warning}The player is kicked and locked out for a few seconds.': '{letters_black}▎ {warning}Il giocatore viene espulso e non può entrare per alcuni secondi.'
+'{letters}It restarts soon; join again in a moment.': '{letters}Si riavvia a breve; rientra tra un attimo.'
+'{letters}Join again in a few seconds.': '{letters}Rientra tra qualche secondo.'
+'{letters}This server''s data was wiped.': '{letters}I dati di questo server sono stati cancellati.'
+'{letters}Your data is being reset.': '{letters}I tuoi dati vengono resettati.'
+'{letters}{0} {letters_black}» {1} {letters}rows': '{letters}{0} {letters_black}» {1} {letters}righe'
+'{muted}({0} unclassified kept)': '{muted}({0} non classificate mantenute)'
+'{muted}No more plugins': '{muted}Nessun altro plugin'
+'{muted}Reading every plugin''s tables…': '{muted}Lettura delle tabelle di ogni plugin…'
+'{muted}counting…': '{muted}conteggio…'
+'{muted}kept': '{muted}mantenuto'
+'{muted}never in this wipe': '{muted}mai in questo wipe'
+'{muted}nothing': '{muted}niente'
+'{primary}&lDATA RESET': '{primary}&lRESET DATI'
+'{primary}&lDATA WIPE': '{primary}&lWIPE DATI'
+'{primary}&lNEW SEASON': '{primary}&lNUOVA STAGIONE'
+'{primary}&lONE PLAYER': '{primary}&lUN GIOCATORE'
+'{primary}&lONE PLUGIN': '{primary}&lUN PLUGIN'
+'{primary}&lONE PLUGIN {muted}%current_page%/%total_pages%': '{primary}&lUN PLUGIN {muted}%current_page%/%total_pages%'
+'{primary}&lPLAYER DATA ONLY': '{primary}&lSOLO DATI GIOCATORE'
+'{primary}&lRESET&r {muted}{0}': '{primary}&lRESET&r {muted}{0}'
+'{primary}&lTABLES {letters_black}» {highlight}%wipe_plugin% {muted}%current_page%/%total_pages%': '{primary}&lTABELLE {letters_black}» {highlight}%wipe_plugin% {muted}%current_page%/%total_pages%'
+'{primary}&lWHAT IS DELETED': '{primary}&lCOSA VIENE ELIMINATO'
+'{primary}&lWHICH PLAYER?': '{primary}&lQUALE GIOCATORE?'
+'{primary}&lWIPE {letters_black}» {highlight}%wipe_scope% {muted}%current_page%/%total_pages%': '{primary}&lWIPE {letters_black}» {highlight}%wipe_scope% {muted}%current_page%/%total_pages%'
+'{secondary}Deleted:': '{secondary}Eliminato:'
+'{secondary}➥ {letters}Backing up, then deleting. This can take a while.': '{secondary}➥ {letters}Backup e poi eliminazione. Può richiedere un po''.'
+'{success}included': '{success}incluso'
+'{success}kept': '{success}mantenuto'
+'{warning}✘ {letters}Still reading the tables. Try again in a moment.': '{warning}✘ {letters}Lettura delle tabelle in corso. Riprova tra un attimo.'
+'{warning}➥ Left-click {letters_black}» {letters}leave it out': '{warning}➥ Clic sinistro {letters_black}» {letters}escludilo'
+'{warning}➥ Left-click {letters_black}» {letters}put it back': '{warning}➥ Clic sinistro {letters_black}» {letters}reincludilo'
+'{warning}➥ Restart every server of the network now.': '{warning}➥ Riavvia ora ogni server della rete.'
+'{warning}➥ Right-click {letters_black}» {letters}see its tables': '{warning}➥ Clic destro {letters_black}» {letters}vedi le sue tabelle'
+'{error}✘ {letters}No plugin called {0} is running.': '{error}✘ {letters}Nessun plugin chiamato {0} è in esecuzione.'
+'{error}✘ {letters}Settings are changed in game. From here, use {highlight}/exylialib editor{letters}.': '{error}✘ {letters}Le impostazioni si cambiano in gioco. Da qui, usa {highlight}/exylialib editor{letters}.'
+'{error}This runs a command as the console. Save it?': '{error}Questo esegue un comando come console. Salvarlo?'
+'{info}{0} {letters}lines': '{info}{0} {letters}righe'
+'{info}{0} {letters}settings': '{info}{0} {letters}impostazioni'
+'{letters_black}Edit it with {letters}/exylialib editor{letters_black}.': '{letters_black}Modificalo con {letters}/exylialib editor{letters_black}.'
+'{muted}Empty': '{muted}Vuoto'
+One entry per line: Una voce per riga
+'{primary}&lNEW {0}': '{primary}&lNUOVO {0}'
+'[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} was not accepted: {1}': '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} non è stato accettato: {1}'
+the files of {0}: i file di {0}
+the plugins: i plugin
+the previous screen: la schermata precedente
+the section above: la sezione precedente
+'{warning}✘ {letters}{0} has no settings to change here.': '{warning}✘ {letters}{0} non ha impostazioni da cambiare qui.'
+'{info}{0} {letters}entries': '{info}{0} {letters}voci'
+'{info}{0} {letters}keys': '{info}{0} {letters}chiavi'
+'{primary}&lNEW ENTRY': '{primary}&lNUOVA VOCE'
+? '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} cannot be used: letters, digits, - _ and . only, and not one already taken.'
+: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} non può essere usato: solo lettere, cifre, - _ e ., e non già in uso.'
+'{error}Delete {0}? It is removed from the file.': '{error}Eliminare {0}? Viene rimosso dal file.'
+'[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} was not saved: {1}': '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} non è stato salvato: {1}'
+'{error}Save this change? {0}': '{error}Salvare questa modifica? {0}'
+' {letters_black}▎ {letters}Entries {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Voci {letters_black}» {info}{0}'
+' {letters_black}▎ {letters}Version {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Versione {letters_black}» {info}{0}'
+General: Generale
+Settings: Impostazioni
+The main options of this file.: Le opzioni principali di questo file.
+'[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} must be between {info}{1} {letters}and {info}{2}{letters}.': '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} deve essere tra {info}{1} {letters}e {info}{2}{letters}.'
+the settings of {0}: le impostazioni di {0}
+? '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} can''t be lower than {1} {letters_black}({2}{letters_black}){letters}.'
+: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} non può essere inferiore a {1} {letters_black}({2}{letters_black}){letters}.'
+? '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} can''t be higher than {1} {letters_black}({2}{letters_black}){letters}.'
+: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} non può essere superiore a {1} {letters_black}({2}{letters_black}){letters}.'
+'{letters_black}▎ {success}The current value.': '{letters_black}▎ {success}Il valore attuale.'
+'{muted}Type {highlight}%blank%{muted} to leave it blank.': '{muted}Scrivi {highlight}%blank%{muted} per lasciarlo vuoto.'
+'{muted}Now {letters}%value%{muted}. Type {highlight}%keep%{muted} to keep it.': '{muted}Ora {letters}%value%{muted}. Scrivi {highlight}%keep%{muted} per mantenerlo.'
+? '{muted}Now {letters}%value%{muted}. Type {highlight}%keep%{muted} to keep it, or {highlight}%blank%{muted} to leave it blank.'
+: '{muted}Ora {letters}%value%{muted}. Scrivi {highlight}%keep%{muted} per mantenerlo, o {highlight}%blank%{muted} per lasciarlo vuoto.'
+'  {letters_black}· {error}{icon:barrier} {letters}Problems{letters_black}: {error}{0}': '  {letters_black}· {error}{icon:barrier} {letters}Problemi{letters_black}: {error}{0}'
+'  {letters_black}· {error}{icon:hopper} {letters}Deleted{letters_black}: %wipe_kinds_list%': '  {letters_black}· {error}{icon:hopper} {letters}Eliminato{letters_black}: %wipe_kinds_list%'
+'  {letters_black}· {info}{icon:book} {letters}Default{letters_black}: {0}': '  {letters_black}· {info}{icon:book} {letters}Predefinito{letters_black}: {0}'
+'  {letters_black}· {info}{icon:book} {letters}Source{letters_black}: {info}%source%': '  {letters_black}· {info}{icon:book} {letters}Origine{letters_black}: {info}%source%'
+'  {letters_black}· {info}{icon:book} {letters}Tables{letters_black}: {info}%wipe_table_count%': '  {letters_black}· {info}{icon:book} {letters}Tabelle{letters_black}: {info}%wipe_table_count%'
+'  {letters_black}· {info}{icon:hopper} {letters}Changes{letters_black}: {info}%changes%': '  {letters_black}· {info}{icon:hopper} {letters}Modifiche{letters_black}: {info}%changes%'
+'  {letters_black}· {info}{icon:iron} {letters}Entries{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:iron} {letters}Voci{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:iron} {letters}Rows{letters_black}: %wipe_count%': '  {letters_black}· {info}{icon:iron} {letters}Righe{letters_black}: %wipe_count%'
+'  {letters_black}· {info}{icon:iron} {letters}Settings{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:iron} {letters}Impostazioni{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:key} {letters}Owner column{letters_black}: %wipe_owner%': '  {letters_black}· {info}{icon:key} {letters}Colonna proprietario{letters_black}: %wipe_owner%'
+'  {letters_black}· {info}{icon:paper} {letters}Files{letters_black}: {info}%files%': '  {letters_black}· {info}{icon:paper} {letters}File{letters_black}: {info}%files%'
+'  {letters_black}· {info}{icon:paper} {letters}File{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:paper} {letters}File{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:ping} {letters}Player{letters_black}: %status%': '  {letters_black}· {info}{icon:ping} {letters}Giocatore{letters_black}: %status%'
+'  {letters_black}· {info}{icon:redstone} {letters}Flags set here{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:redstone} {letters}Flag impostati qui{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:redstone} {letters}Now{letters_black}: {0}': '  {letters_black}· {info}{icon:redstone} {letters}Ora{letters_black}: {0}'
+'  {letters_black}· {info}{icon:redstone} {letters}State{letters_black}: %wipe_vanilla_state%': '  {letters_black}· {info}{icon:redstone} {letters}Stato{letters_black}: %wipe_vanilla_state%'
+'  {letters_black}· {info}{icon:redstone} {letters}This wipe{letters_black}: %wipe_status%': '  {letters_black}· {info}{icon:redstone} {letters}Questo wipe{letters_black}: %wipe_status%'
+'  {letters_black}· {info}{icon:tag} {letters}Kind{letters_black}: %wipe_kind%': '  {letters_black}· {info}{icon:tag} {letters}Tipo{letters_black}: %wipe_kind%'
+'  {letters_black}· {letters}1{letters_black}: {letters}Helmet': '  {letters_black}· {letters}1{letters_black}: {letters}Elmo'
+'  {letters_black}· {letters}2{letters_black}: {letters}Chestplate': '  {letters_black}· {letters}2{letters_black}: {letters}Corazza'
+'  {letters_black}· {letters}3{letters_black}: {letters}Leggings': '  {letters_black}· {letters}3{letters_black}: {letters}Gambali'
+'  {letters_black}· {letters}4{letters_black}: {letters}Boots': '  {letters_black}· {letters}4{letters_black}: {letters}Stivali'
+'  {letters_black}· {letters}5{letters_black}: {letters}Offhand': '  {letters_black}· {letters}5{letters_black}: {letters}Mano secondaria'
+'  {letters_black}· {info}{icon:clock} {letters}After{letters_black}: {info}{0}s': '  {letters_black}· {info}{icon:clock} {letters}Dopo{letters_black}: {info}{0}s'
+'  {letters_black}· {letters}Amount{letters_black}: {info}{0}': '  {letters_black}· {letters}Quantità{letters_black}: {info}{0}'
+'  {letters_black}· {letters}At{letters_black}: {info}{0}{letters_black}, {info}{1}{letters_black}, {info}{2}': '  {letters_black}· {letters}In{letters_black}: {info}{0}{letters_black}, {info}{1}{letters_black}, {info}{2}'
+'  {letters_black}· {letters}Chance{letters_black}: {0}': '  {letters_black}· {letters}Probabilità{letters_black}: {0}'
+'  {letters_black}· {letters}Chance{letters_black}: {info}{0}%': '  {letters_black}· {letters}Probabilità{letters_black}: {info}{0}%'
+'  {letters_black}· {letters}Command{letters_black}: {warning}{0}': '  {letters_black}· {letters}Comando{letters_black}: {warning}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Completes in{letters_black}: {info}{0}s': '  {letters_black}· {info}{icon:clock} {letters}Termina in{letters_black}: {info}{0}s'
+'  {letters_black}· {letters}Conditions{letters_black}: {info}{0}': '  {letters_black}· {letters}Condizioni{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Condition{letters_black}: {info}{0}': '  {letters_black}· {letters}Condizione{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Cooldown{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:clock} {letters}Cooldown{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Currency{letters_black}: {info}{0}': '  {letters_black}· {letters}Valuta{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Days{letters_black}: {info}{0}': '  {letters_black}· {letters}Giorni{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Effects{letters_black}: {info}{0}': '  {letters_black}· {letters}Effetti{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Gives{letters_black}: {info}{0}': '  {letters_black}· {letters}Dà{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Icon{letters_black}: {0}': '  {letters_black}· {letters}Icona{letters_black}: {0}'
+'  {letters_black}· {letters}If{letters_black}: {info}{0}': '  {letters_black}· {letters}Se{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Lasts{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:clock} {letters}Dura{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Level{letters_black}: {info}{0}': '  {letters_black}· {letters}Livello{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Matches{letters_black}: {info}{0}': '  {letters_black}· {letters}Corrispondenze{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Money{letters_black}: {success}{0}': '  {letters_black}· {letters}Denaro{letters_black}: {success}{0}'
+'  {letters_black}· {letters}Name gains{letters_black}: {0}': '  {letters_black}· {letters}Il nome ottiene{letters_black}: {0}'
+'  {letters_black}· {letters}Needs{letters_black}: {info}{0}': '  {letters_black}· {letters}Richiede{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Owed{letters_black}: {info}%owed%': '  {letters_black}· {info}{icon:clock} {letters}Dovuto{letters_black}: {info}%owed%'
+'  {letters_black}· {letters}Page{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%': '  {letters_black}· {letters}Pagina{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%'
+'  {letters_black}· {letters}Page{letters_black}: {info}{0}{letters_black}/{info}{1}': '  {letters_black}· {letters}Pagina{letters_black}: {info}{0}{letters_black}/{info}{1}'
+'  {letters_black}· {letters}Particles{letters_black}: {0}': '  {letters_black}· {letters}Particelle{letters_black}: {0}'
+'  {letters_black}· {letters}Permission{letters_black}: {info}{0}': '  {letters_black}· {letters}Permesso{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Query{letters_black}: {0}': '  {letters_black}· {letters}Ricerca{letters_black}: {0}'
+'  {letters_black}· {letters}Real{letters_black}: {success}{0}% {muted}of all drops': '  {letters_black}· {letters}Reale{letters_black}: {success}{0}% {muted}di tutti i drop'
+'  {letters_black}· {letters}Seen by{letters_black}: {info}{0}': '  {letters_black}· {letters}Visto da{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Server{letters_black}: {info}{0}': '  {letters_black}· {letters}Server{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Tables without a player{letters_black}: {info}%wipe_skipped%': '  {letters_black}· {letters}Tabelle senza giocatore{letters_black}: {info}%wipe_skipped%'
+'  {letters_black}· {letters}Tier{letters_black}: {info}{0}': '  {letters_black}· {letters}Livello{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Time{letters_black}: {info}{0}': '  {letters_black}· {letters}Ora{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Value{letters_black}: {highlight}{0}': '  {letters_black}· {letters}Valore{letters_black}: {highlight}{0}'
+'  {letters_black}· {letters}Weight 🎲{letters_black}: {highlight}{0}': '  {letters_black}· {letters}Peso 🎲{letters_black}: {highlight}{0}'
+'  {letters_black}· {letters}Weight 🎲{letters_black}: {info}{0}': '  {letters_black}· {letters}Peso 🎲{letters_black}: {info}{0}'
+'  {letters_black}· {letters}When{letters_black}: {info}{0}': '  {letters_black}· {letters}Quando{letters_black}: {info}{0}'
+'  {letters_black}· {letters}World{letters_black}: {info}{0}': '  {letters_black}· {letters}Mondo{letters_black}: {info}{0}'
+' &8[{error}REMOVED&8]': ' &8[{error}RIMOSSO&8]'
+' &8[{info}{0}&8/{info}{1}&8]': ' &8[{info}{0}&8/{info}{1}&8]'
+' &8[{success}NEW&8]': ' &8[{success}NUOVO&8]'
+' {error}Cancelling deletes this batch.': ' {error}Annullare elimina questo gruppo.'
+' {letters_black}Nothing is written until you leave.': ' {letters_black}Non viene salvato nulla finché non esci.'
+' {letters_black}Nothing is written until you save.': ' {letters_black}Non viene salvato nulla finché non salvi.'
+' {letters_black}Replaces whatever is there now.': ' {letters_black}Sostituisce ciò che c''è ora.'
+' {letters_black}The rows below are the inventory,': ' {letters_black}Le righe sotto sono l''inventario,'
+' {letters_black}the last one being the hotbar.': ' {letters_black}l''ultima è la hotbar.'
+' {letters}A {highlight}backup {letters}is always taken first.': ' {letters}Prima viene sempre fatto un {highlight}backup{letters}.'
+' {letters}A {highlight}changed default {letters}waits here:': ' {letters}Un {highlight}valore predefinito modificato {letters}attende qui:'
+' {letters}Add {info}{0} {letters}copied entries to': ' {letters}Aggiungi {info}{0} {letters}voci copiate a'
+' {letters}Add {info}{0} {letters}copied entry to': ' {letters}Aggiungi {info}{0} {letters}voce copiata a'
+' {letters}Any change resets both confirmations.': ' {letters}Ogni modifica azzera entrambe le conferme.'
+' {letters}Built by staff: warps, kits,': ' {letters}Creati dallo staff: warp, kit,'
+' {letters}Change a value on every': ' {letters}Cambia un valore su ogni'
+' {letters}Choose the kinds of data that go.': ' {letters}Scegli i tipi di dati da eliminare.'
+' {letters}Copy every entry here {letters_black}({0})': ' {letters}Copia ogni voce qui {letters_black}({0})'
+' {letters}Create a new entry and': ' {letters}Crea una nuova voce e'
+' {letters}Deletes data by {highlight}what it is{letters},': ' {letters}Elimina i dati per {highlight}tipo{letters},'
+' {letters}Deletes what these screens list,': ' {letters}Elimina ciò che queste schermate elencano,'
+' {letters}Discard every change and': ' {letters}Scarta ogni modifica e'
+' {letters}Each item above becomes': ' {letters}Ogni oggetto qui sopra diventa'
+' {letters}Empties every slot.': ' {letters}Svuota ogni slot.'
+' {letters}Every batch this player is owed,': ' {letters}Ogni lotto dovuto a questo giocatore,'
+' {letters}Every change in this file.': ' {letters}Ogni modifica in questo file.'
+' {letters}Every change in this plugin.': ' {letters}Ogni modifica in questo plugin.'
+' {letters}Every player''s progress goes;': ' {letters}I progressi di ogni giocatore vanno persi;'
+' {letters}Every table of one plugin,': ' {letters}Ogni tabella di un plugin,'
+' {letters}Every table says what it holds.': ' {letters}Ogni tabella dichiara cosa contiene.'
+' {letters}Every value in this file stays as it is.': ' {letters}Ogni valore in questo file resta com''è.'
+' {letters}Every value in this plugin stays as it is.': ' {letters}Ogni valore in questo plugin resta com''è.'
+' {letters}Hands over every batch now.': ' {letters}Consegna subito ogni lotto.'
+' {letters}Has {error}not confirmed {letters}yet.': ' {letters}{error}Non ha ancora confermato{letters}.'
+' {letters}Has {success}confirmed {letters}the trade.': ' {letters}Ha {success}confermato {letters}lo scambio.'
+' {letters}How big it is drawn, and where it': ' {letters}Quanto è grande e dove si'
+' {letters}How fast each state plays, as a': ' {letters}Quanto è veloce ogni stato, come'
+' {letters}Inventories, ender chests, stats and': ' {letters}Inventari, ender chest, statistiche e'
+' {letters}Its odds, who sees it, how long': ' {letters}Probabilità, chi lo vede, quanto'
+' {letters}Keep every change made here.': ' {letters}Mantieni ogni modifica fatta qui.'
+' {letters}Keeps the layout as it is now.': ' {letters}Mantiene il layout attuale.'
+' {letters}Lays your own armour, offhand,': ' {letters}Dispone la tua armatura, la mano secondaria,'
+' {letters}Leaves every value as it is and stops': ' {letters}Lascia ogni valore com''è e smette di'
+' {letters}Leaves it exactly as it was.': ' {letters}Lo lascia esattamente com''era.'
+' {letters}Left out: nothing of it is deleted.': ' {letters}Escluso: nulla viene eliminato.'
+' {letters}Logs and history: matches,': ' {letters}Log e cronologia: partite,'
+' {letters}Most common first; press again': ' {letters}Prima i più comuni; clicca di nuovo'
+' {letters}New settings arrive on their own.': ' {letters}Le nuove impostazioni arrivano da sole.'
+' {letters}No restart needed.': ' {letters}Nessun riavvio necessario.'
+' {letters}Not in your file yet. It may be one': ' {letters}Non è ancora nel tuo file. Può essere uno'
+' {letters}One player''s rows everywhere.': ' {letters}Le righe di un giocatore ovunque.'
+' {letters}Only a whole-plugin wipe takes them.': ' {letters}Solo un wipe dell''intero plugin le elimina.'
+' {letters}Only while the player is {highlight}online{letters}.': ' {letters}Solo se il giocatore è {highlight}online{letters}.'
+' {letters}Pick the kinds that go.': ' {letters}Scegli i tipi da eliminare.'
+' {letters}Player progress, world state': ' {letters}Progressi dei giocatori, stato del mondo'
+' {letters}Put at least one item in first.': ' {letters}Metti prima almeno un oggetto.'
+' {letters}Puts it in front of you for 30s,': ' {letters}Lo mette davanti a te per 30s,'
+' {letters}Read the item above and use': ' {letters}Leggi l''oggetto qui sopra e usa'
+' {letters}Rebuilt by itself: cooldowns,': ' {letters}Si ricostruisce da solo: cooldown,'
+' {letters}Replaces everything here with': ' {letters}Sostituisce tutto qui con'
+' {letters}Rewards a player could not receive': ' {letters}Ricompense che un giocatore non ha potuto ricevere'
+' {letters}Shared state of this playthrough:': ' {letters}Stato condiviso di questa partita:'
+' {letters}Show every option again.': ' {letters}Mostra di nuovo ogni opzione.'
+' {letters}Survives a season: purchases,': ' {letters}Sopravvive a una stagione: acquisti,'
+' {letters}Tables nobody classified yet.': ' {letters}Tabelle che nessuno ha ancora classificato.'
+' {letters}The box it is hit by. Zero works it': ' {letters}L''area da cui viene colpito. Zero la calcola'
+' {letters}The catalogue could not be reached.': ' {letters}Impossibile raggiungere il catalogo.'
+' {letters}The player never receives it.': ' {letters}Il giocatore non lo riceve mai.'
+' {letters}The plugin no longer ships it.': ' {letters}Il plugin non lo include più.'
+' {letters}The rest follow their {muted}Default{letters}.': ' {letters}Gli altri seguono il loro {muted}Predefinito{letters}.'
+' {letters}This plugin keeps its own table and': ' {letters}Questo plugin usa una tabella propria e'
+' {letters}This row could not be described.': ' {letters}Impossibile descrivere questa riga.'
+' {letters}Type to filter these results.': ' {letters}Scrivi per filtrare questi risultati.'
+' {letters}Waiting for both confirmations.': ' {letters}In attesa di entrambe le conferme.'
+' {letters}What a player earns while playing:': ' {letters}Cosa guadagna un giocatore giocando:'
+' {letters}Writes every new default and reloads': ' {letters}Scrive ogni nuovo valore predefinito e ricarica'
+' {letters}You get the item back either way.': ' {letters}Riavrai comunque l''oggetto.'
+' {letters}You get the items back either way.': ' {letters}Riavrai comunque gli oggetti.'
+' {letters}You have {error}not confirmed {letters}yet.': ' {letters}{error}Non hai ancora confermato{letters}.'
+' {letters}You {success}confirmed {letters}this trade.': ' {letters}Hai {success}confermato {letters}questo scambio.'
+' {letters}Your offer on the left, theirs on the right.': ' {letters}La tua offerta a sinistra, la sua a destra.'
+' {letters}advancements of the {highlight}main world{letters}.': ' {letters}progressi del {highlight}mondo principale{letters}.'
+' {letters}after a {highlight}backup {letters}of every plugin.': ' {letters}dopo un {highlight}backup {letters}di ogni plugin.'
+' {letters}and caches start over.': ' {letters}e le cache ripartono da zero.'
+' {letters}arenas, crates, shop products.': ' {letters}arene, casse, prodotti del negozio.'
+' {letters}cannot list it yet. Update it to': ' {letters}non può ancora elencarla. Aggiornalo per'
+' {letters}claims, listings and builds stay.': ' {letters}claim, inserzioni e costruzioni restano.'
+' {letters}claims, listings, graves, clans.': ' {letters}claim, inserzioni, tombe, clan.'
+' {letters}close this screen.': ' {letters}chiudere questa schermata.'
+' {letters}configure it right away.': ' {letters}configurarlo subito.'
+' {letters}entry here at once {letters_black}({0})': ' {letters}voce da qui in una volta {letters_black}({0})'
+' {letters}for the rarest first.': ' {letters}per vedere prima i più rari.'
+' {letters}homes, balances, stats, ranks.': ' {letters}home, saldi, statistiche, gradi.'
+' {letters}inventory and hotbar into the grid.': ' {letters}inventario e hotbar nella griglia.'
+' {letters}it as the icon.': ' {letters}come icona.'
+' {letters}it waits, and what it needs.': ' {letters}attende e cosa richiede.'
+' {letters}its own entry.': ' {letters}una voce propria.'
+' {letters}its setup included if you want.': ' {letters}con le sue impostazioni, se vuoi.'
+' {letters}ledgers, audits, replays.': ' {letters}registri, audit, replay.'
+' {letters}listing these changes.': ' {letters}elencare queste modifiche.'
+' {letters}multiple of the pace it was animated at.': ' {letters}multiplo del ritmo con cui è stato animato.'
+' {letters}never by table name.': ' {letters}mai per nome di tabella.'
+' {letters}oldest first, plugin by plugin.': ' {letters}dal più vecchio, plugin per plugin.'
+' {letters}out from the model''s own size.': ' {letters}dalle dimensioni del modello.'
+' {letters}ready to paste somewhere else.': ' {letters}pronto da incollare altrove.'
+' {letters}review its rewards here.': ' {letters}rivedere qui le sue ricompense.'
+' {letters}sits on the mob that wears it.': ' {letters}sta sul mob che lo indossa.'
+' {letters}stat caches, queues.': ' {letters}cache delle statistiche, code.'
+' {letters}the plugins they belong to.': ' {letters}i plugin a cui appartengono.'
+' {letters}the recommended list.': ' {letters}la lista consigliata.'
+' {letters}this list.': ' {letters}questa lista.'
+' {letters}turning and playing every animation.': ' {letters}girando e riproducendo ogni animazione.'
+' {letters}unlocks, settings, punishments.': ' {letters}sblocchi, impostazioni, punizioni.'
+' {letters}wait here until their {highlight}next join{letters}.': ' {letters}attendono qui fino al {highlight}prossimo ingresso{letters}.'
+' {letters}you removed on purpose.': ' {letters}che hai rimosso di proposito.'
+' {letters}your value may be the one you want.': ' {letters}il tuo valore potrebbe essere quello che vuoi.'
+' {muted}/exylialib resetplayer <player>': ' {muted}/exylialib resetplayer <player>'
+' {muted}/exylialib wipe <plugin|all> <@kind|table>': ' {muted}/exylialib wipe <plugin|all> <@kind|table>'
+' {muted}all left at their defaults': ' {muted}tutto lasciato ai valori predefiniti'
+' {muted}and {0} more': ' {muted}e altri {0}'
+' {muted}nothing yet': ' {muted}ancora niente'
+Add: Aggiungi
+Advanced: Avanzate
+Allowed blocks: Blocchi consentiti
+Allowed blocks only: Solo blocchi consentiti
+Announcements: Annunci
+Any other click keeps it: Qualsiasi altro clic lo mantiene
+Applies to: Si applica a
+Apply all: Applica tutto
+Apply everything: Applica tutto
+Armour & offhand: Armatura e mano secondaria
+Attack: Attacco
+Back: Indietro
+Block: Blocco
+Block lifetime: Durata del blocco
+Break: Rompi
+Breakable blocks: Blocchi rompibili
+Breakable blocks only: Solo blocchi rompibili
+Build: Costruisci
+Build height: Altezza di costruzione
+Button: Pulsante
+Cast: Lancio
+Changed default: Predefinito modificato
+Changed defaults: Predefiniti modificati
+Channels: Canali
+Chat announcements: Annunci in chat
+Clear: Svuota
+Clear the grid: Svuota la griglia
+Click to add: Clicca per aggiungere
+Click to apply all: Clicca per applicare tutto
+Click to change it: Clicca per cambiarlo
+Click to change them: Clicca per cambiarli
+Click to change, then save: Clicca per cambiare, poi salva
+Click to choose: Clicca per scegliere
+Click to choose this option.: Clicca per scegliere questa opzione.
+Click to clear: Clicca per svuotare
+Click to clear the search: Clicca per cancellare la ricerca
+Click to confirm: Clicca per confermare
+Click to confirm your offer: Clicca per confermare la tua offerta
+Click to copy: Clicca per copiare
+Click to cycle: Clicca per alternare
+Click to delete it too: Clicca per eliminare anche questo
+Click to discard: Clicca per scartare
+Click to edit all: Clicca per modificare tutto
+Click to edit the list: Clicca per modificare la lista
+Click to give all: Clicca per consegnare tutto
+Click to go back: Clicca per tornare indietro
+Click to import: Clicca per importare
+Click to keep all: Clicca per mantenere tutto
+Click to keep it: Clicca per mantenerlo
+Click to load, then save: Clicca per caricare, poi salva
+Click to open: Clicca per aprire
+Click to open the text box: Clicca per aprire la casella di testo
+Click to paste: Clicca per incollare
+Click to play: Clicca per riprodurre
+Click to review: Clicca per rivedere
+Click to save: Clicca per salvare
+Click to see it as it stands: Clicca per vederlo così com'è
+Click to set: Clicca per impostare
+Click to sort: Clicca per ordinare
+Click to swap: Clicca per scambiare
+Click to take it back: Clicca per riprenderlo
+Click to toggle: Clicca per attivare/disattivare
+Click {letters_black}· {letters}change: Clic {letters_black}· {letters}cambia
+Click {letters_black}· {letters}next: Clic {letters_black}· {letters}avanti
+Click {letters_black}· {letters}open: Clic {letters_black}· {letters}apri
+Click {letters_black}· {letters}switch: Clic {letters_black}· {letters}alterna
+Clipboard: Appunti
+Close: Chiudi
+Close without choosing.: Chiudi senza scegliere.
+Closed: Chiuso
+Command: Comando
+Confirmed: Confermato
+Copy all: Copia tutto
+Current: Attuale
+Danger zone: Zona pericolosa
+Data wipe: Wipe dei dati
+Database table: Tabella del database
+Deleted: Eliminato
+Disabled: Disattivo
+Edit all: Modifica tutto
+Editing moves it to where you stand: Modificandolo si sposta dove ti trovi
+Effect setting: Impostazione effetto
+Entry: Voce
+Exit: Esci
+Fall damage: Danno da caduta
+Files: File
+Filter: Filtra
+Flag: Flag
+Flags: Flag
+Flags action: Azione flag
+Game mode: Modalità di gioco
+Give everything: Consegna tutto
+Gives: Dà
+Hitbox: Hitbox
+Import my inventory: Importa il mio inventario
+Information: Informazioni
+Interact: Interagisci
+Item drop: Rilascio oggetti
+Item input: Inserimento oggetto
+Item pickup: Raccolta oggetti
+Items: Oggetti
+Keep all: Mantieni tutto
+Keep everything: Mantieni tutto
+Kind of data: Tipo di dati
+Left / Right-click {letters_black}· {letters}+{0} / -{0}: Clic sinistro / destro {letters_black}· {letters}+{0} / -{0}
+Left click to add it: Clic sinistro per aggiungerlo
+Left click to apply the new default: Clic sinistro per applicare il nuovo valore
+Left click to give it now: Clic sinistro per darlo ora
+Left click to remove it: Clic sinistro per rimuoverlo
+Left out of this wipe: Escluso da questa cancellazione
+Left-click: Clic sinistro
+Left-click {letters_black}· {letters}next: Clic sinistro {letters_black}· {letters}avanti
+List: Elenco
+List action: Azione elenco
+List editor: Editor elenco
+List entry: Voce elenco
+Load defaults: Carica predefiniti
+Loadout: Equipaggiamento
+Loadout action: Azione equipaggiamento
+Loadout layout: Layout equipaggiamento
+Locked: Bloccato
+Loot: Bottino
+Materials: Materiali
+Members only: Solo membri
+Mode: Modalità
+Mode category: Categoria modalità
+Model: Modello
+Model action: Azione modello
+Model bone: Osso del modello
+Model setting: Impostazione modello
+Modes: Modalità
+Modes menu: Menu modalità
+Muted: Silenziato
+New default: Nuovo valore
+New entry: Nuova voce
+New setting: Nuova impostazione
+Next: Avanti
+Not part of this preset: Non fa parte di questo preset
+Odds: Probabilità
+On screen: Sullo schermo
+Only for: Solo per
+Only if: Solo se
+Open: Aperto
+Option: Opzione
+Owed batch: Lotto in sospeso
+Owed by: In sospeso in
+Owed rewards: Ricompense in sospeso
+PVP: PVP
+Page: Pagina
+Paste: Incolla
+Pending rewards: Ricompense in sospeso
+Place: Posizione
+Player blocks only: Solo blocchi dei giocatori
+Explosion-proof map: Mappa anti-esplosioni
+Player trade: Scambio tra giocatori
+Players: Giocatori
+Playing: In gioco
+Plugin: Plugin
+Plugin in this wipe: Plugin di questa cancellazione
+Plugin list: Elenco plugin
+Plugin settings: Impostazioni plugin
+Plugin updates: Aggiornamenti plugin
+Plugin with data: Plugin con dati
+Press Q: Premi Q
+Press Q {letters_black}· {letters}type a sound: Premi Q {letters_black}· {letters}scrivi un suono
+Press Q {letters_black}· {letters}type a value: Premi Q {letters_black}· {letters}scrivi un valore
+Preview: Anteprima
+Previous: Indietro
+Previous screen: Schermata precedente
+Refresh: Aggiorna
+Region: Regione
+Region flag: Flag regione
+Region flags: Flag regione
+Removed setting: Impostazione rimossa
+Reset player: Reimposta giocatore
+Results: Risultati
+Return blocks: Restituisci blocchi
+Reviewed updates: Aggiornamenti verificati
+Reward: Ricompensa
+Reward queue: Coda ricompense
+Rewards: Ricompense
+Rewards action: Azione ricompense
+Right click to keep it: Clic destro per mantenerlo
+Right click to keep your value: Clic destro per mantenere il tuo valore
+Right click to leave it out: Clic destro per escluderlo
+Right-click: Clic destro
+Right-click for default: Clic destro per il valore predefinito
+Right-click to remove: Clic destro per rimuovere
+Right-click {letters_black}· {letters}previous: Clic destro {letters_black}· {letters}indietro
+Save: Salva
+Save & back: Salva e torna indietro
+Says: Dadi
+Schedule: Programmazione
+Search: Cerca
+Search action: Azione di ricerca
+Search again to retry: Cerca di nuovo per riprovare
+Searching: Ricerca in corso
+Section above: Sezione precedente
+Set a time before it can run: Imposta un orario prima di poterlo eseguire
+Setting: Impostazione
+Settings category: Categoria impostazioni
+Settings menu: Menu impostazioni
+Shift + left click to apply all: Shift + clic sinistro per applicare tutto
+Shift + left-click: Shift + clic sinistro
+Shift + right click again to confirm: Shift + clic destro di nuovo per confermare
+Shift + right click to cancel it: Shift + clic destro per annullarlo
+Shift + right click to keep all: Shift + clic destro per mantenere tutto
+Shift + right-click: Shift + clic destro
+Shift-click {letters_black}· {letters}±{0}: Shift + clic {letters_black}· {letters}±{0}
+Size & place: Dimensione e posizione
+Skill: Abilità
+Sort by weight: Ordina per peso
+Speeds: Velocità
+Stack: Stack
+Status: Stato
+Table: Tabella
+Temporary blocks: Blocchi temporanei
+The current value.: Il valore attuale.
+The five slots to the left: I cinque slot a sinistra
+Their offer: La sua offerta
+Trade: Scambio
+Unavailable: Non disponibile
+Unreadable: Illeggibile
+Updates: Aggiornamenti
+Updates action: Azione aggiornamenti
+Use these items: Usa questi oggetti
+Vanilla player files: File giocatore vanilla
+Way to wipe: Tipo di cancellazione
+Ways to wipe: Tipi di cancellazione
+What is deleted: Cosa viene eliminato
+When it plays: Quando viene riprodotto
+Wipe now: Cancella ora
+Wipe setting: Impostazione cancellazione
+Wipes and resets: Cancellazioni e reset
+You will be asked to confirm.: Ti verrà chiesta conferma.
+Your offer: La tua offerta
+Your setting: La tua impostazione
+Your value: Il tuo valore
+copy: copia
+delete: elimina
+edit: modifica
+leave it out: escludilo
+lower {0}: '{0} più in basso'
+next option: opzione successiva
+previous option: opzione precedente
+put it back: reinseriscilo
+raise {0}: '{0} più in alto'
+see its tables: vedi le tabelle
+'{0} files': File di {0}
+'{0} settings': Impostazioni di {0}
+'{letters_black}Every bone below it follows.': '{letters_black}Tutte le ossa sotto di esso lo seguono.'
+'{letters_black}Fetching results…': '{letters_black}Recupero dei risultati…'
+'{letters_black}No default change waits for a decision.': '{letters_black}Nessuna modifica predefinita in attesa di decisione.'
+'{letters_black}No reward is waiting to be delivered.': '{letters_black}Nessuna ricompensa in attesa di consegna.'
+'{letters_black}Only plugins with tables in scope are listed.': '{letters_black}Sono elencati solo i plugin con tabelle coinvolte.'
+'{letters_black}… and {0} more': '{letters_black}… e altri {0}'
+'{letters}{0}{letters_black}: {1} {letters}rows': '{letters}{0}{letters_black}: {1} {letters}righe'
+'{letters}{0}{letters_black}: {info}{1}': '{letters}{0}{letters_black}: {info}{1}'
+'{muted}Offline: delivered on their next join.': '{muted}Offline: consegnato al prossimo accesso.'
+'{success}All caught up': '{success}Tutto aggiornato'
+'{success}All delivered': '{success}Tutto consegnato'
+'{letters_black}▎ {success}No problems {letters_black}» {letters}Screens{letters_black}: {info}{0}': '{letters_black}▎ {success}Nessun problema {letters_black}» {letters}Schermate{letters_black}: {info}{0}'
+? '{letters_black}▎ {warning}Problems{letters_black}: {warning}{0} {letters_black}» {letters}Screens{letters_black}: {info}{1}'
+: '{letters_black}▎ {warning}Problemi{letters_black}: {warning}{0} {letters_black}» {letters}Schermate{letters_black}: {info}{1}'
+'{letters_black}▎ {success}Read again {letters_black}» {letters}Screens{letters_black}: {info}{0}': '{letters_black}▎ {success}Riletto {letters_black}» {letters}Schermate{letters_black}: {info}{0}'
+Interface: Interfaccia
+'{letters_black}▎ {error}No screen {0} in {1}': '{letters_black}▎ {error}Nessuna schermata {0} in {1}'
+No previous page: Nessuna pagina precedente
+No more pages: Nessun'altra pagina
+You are on the first page.: Sei alla prima pagina.
+You are on the last page.: Sei all'ultima pagina.
+'{letters_black}▎ {error}Name a player': '{letters_black}▎ {error}Indica un giocatore'
+'{letters_black}▎ {error}Style must be classic, screen, board or default': '{letters_black}▎ {error}Lo stile deve essere classic, screen, board o default'
+'{letters_black}▎ {success}Menu style cleared {letters_black}» {letters}{0}': '{letters_black}▎ {success}Stile menu rimosso {letters_black}» {letters}{0}'
+'{letters_black}▎ {success}Menu style set {letters_black}» {letters}{0}{letters_black}: {info}{1}': '{letters_black}▎ {success}Stile menu impostato {letters_black}» {letters}{0}{letters_black}: {info}{1}'
+'{letters_black}▎ {warning}{0} cannot draw screens, they still get classic menus': '{letters_black}▎ {warning}{0} non può mostrare le schermate, usa ancora i menu classici'
+' {letters}Click an item to take a copy;': ' {letters}Clicca un oggetto per prenderne una copia;'
+' {letters}The tabs below switch category.': ' {letters}Le schede sotto cambiano categoria.'
+' {letters}it lands in your inventory.': ' {letters}finisce nel tuo inventario.'
+Arrows: Frecce
+Build your own kit: Crea il tuo kit
+Category: Categoria
+Consumables: Consumabili
+Empty: Vuoto
+Gear: Equipaggiamento
+Kit room: Sala kit
+Kit room category: Categoria sala kit
+Kit room category · shown: Categoria sala kit · visibile
+New category: Nuova categoria
+Potions: Pozioni
+Shows its items above.: Mostra i suoi oggetti sopra.
+What players see on the tab. Colour codes work.: Ciò che i giocatori vedono nella scheda. I codici colore funzionano.
+'{error}✘ {letters}Your inventory is full.': '{error}✘ {letters}Il tuo inventario è pieno.'
+'{letters_black}Staff add them in the kit room editor.': '{letters_black}Lo staff li aggiunge nell''editor della sala kit.'
+'{muted}No more items': '{muted}Nessun altro oggetto'
+'{primary}&lCATEGORY': '{primary}&lCATEGORIA'
+'{primary}&lKIT ROOM': '{primary}&lSALA KIT'
+'{primary}&lKIT ROOM {letters_black}» {highlight}Categories': '{primary}&lSALA KIT {letters_black}» {highlight}Categorie'
+'{primary}&lKIT ROOM {letters_black}» {highlight}{0}': '{primary}&lSALA KIT {letters_black}» {highlight}{0}'
+' {highlight}Shift {letters}takes a full stack,': ' {highlight}Shift {letters}prende uno stack intero,'
+' {highlight}F {letters}puts it in your off hand.': ' {highlight}F {letters}lo mette nella mano secondaria.'
+'{warning}Menus open again when this view ends.': '{warning}I menu si riaprono quando questa vista termina.'
+Screen settings: Impostazioni schermata
+Cursor speed: Velocità cursore
+Cursor: Cursore
+Normal: Normale
+Raw: Diretto
+Prediction: Previsione
+Glides after your mouse: Scivola dietro il mouse
+Moves at once, in small steps: Si muove subito, a piccoli passi
+Glides ahead of your mouse: Scivola davanti al mouse
+Cursor assist: Assistenza cursore
+Makes buttons easier to hit, never on a game board: Rende i pulsanti più facili da colpire, mai su un tabellone di gioco
+Reduced motion: Movimento ridotto
+Menu style: Stile menu
+Screen size: Dimensione schermata
+'On': Sì
+'Off': 'No'
+Reset: Reimposta
+Done: Fatto
+Server's choice: Scelta del server
+Chest windows: Finestre a forziere
+Screens: Schermate
+Floating board: Tabellone fluttuante
+Ctrl + Space opens this from anywhere: Ctrl + Spazio lo apre da ovunque
+'First screen: set its size and cursor speed': 'Prima schermata: imposta dimensione e velocità del cursore'
+Type to narrow it down: Scrivi per restringere
+Loading: Caricamento
+Could not load these right now: Impossibile caricarli ora
+No matches: Nessun risultato
+found: trovati
+space: spazio
+Play: Gioca
+How to play: Come si gioca
+Payouts: Vincite
+Rules: Regole
+Again: Di nuovo
+Change stake: Cambia puntata
+Auto: Auto
+Leave: Esci
+'{letters_black}▎ {error}Form must be screen, 3d or default': '{letters_black}▎ {error}La forma deve essere screen, 3d o default'
+'{letters_black}▎ {success}Game form cleared {letters_black}» {letters}{0}': '{letters_black}▎ {success}Forma di gioco rimossa {letters_black}» {letters}{0}'
+'{letters_black}▎ {success}Game form set {letters_black}» {letters}{0}{letters_black}: {info}{1}': '{letters_black}▎ {success}Forma di gioco impostata {letters_black}» {letters}{0}{letters_black}: {info}{1}'
+'{letters_black}▎ {warning}{0} cannot draw screens, they still play in 3D': '{letters_black}▎ {warning}{0} non può mostrare le schermate, gioca ancora in 3D'
+Common: Comune
+Uncommon: Non comune
+Rare: Raro
+Epic: Epico
+Legendary: Leggendario
+Mythic: Mitico
+Open link: Apri link
+Copy link: Copia link
+Copies it to your clipboard: Lo copia negli appunti
+Links: Link
+'{letters}Click to open its links': '{letters}Clicca per aprire i suoi link'
+Default currency: Valuta predefinita
+'{info}{0} {letters}items': '{info}{0} {letters}oggetti'
+Add an item: Aggiungi un oggetto
+Remove an item: Rimuovi un oggetto
+Edit as text: Modifica come testo
+Click to change: Clicca per cambiare
+Pick from the server's currencies.: Scegli tra le valute del server.
+Click to edit: Clicca per modificare
+Add or remove items.: Aggiungi o rimuovi oggetti.
+Click to switch: Clicca per cambiare
+Takes effect right away.: Ha effetto subito.
+Steps to the next option.: Passa all'opzione successiva.
+Type an amount, such as 10k.: Scrivi una quantità, ad es. 10k.
+Type the new value.: Scrivi il nuovo valore.
+Type a length, such as 2h.: Scrivi una durata, ad es. 2h.
+Pick an item.: Scegli un oggetto.
+Plays the next sound to you.: Ti riproduce il suono successivo.
+Opens it, ready to edit.: Si apre pronto per la modifica.
+Shift-right-click {letters_black}· {letters}reset: Shift + clic destro {letters_black}· {letters}reimposta
+Ready again in: Di nuovo disponibile tra
+Show HUD: Mostra HUD
+Money, quests and notices kept on your screen while you play: Soldi, missioni e avvisi sempre sullo schermo mentre giochi
+Lighter screens: Schermate più leggere
+Less detail on full-screen menus, for a faster game: Meno dettagli nei menu a schermo intero, per un gioco più fluido
+A client that cannot draw screens: Un client che non può mostrare le schermate
+A port is 1 to 65535: Una porta va da 1 a 65535
+Address: Indirizzo
+Admins stop being invited.: Gli admin non vengono più invitati.
+Chest windows or full screens.: Finestre a forziere o schermate intere.
+Chest windows until they do.: Finestre a forziere finché non possono.
+Choose the language, menus, colours: Scegli lingua, menu e colori
+Classic inventory menus.: Menu d'inventario classici.
+Click to apply: Clicca per applicare
+Click to be asked next time: Clicca per ricevere la richiesta la prossima volta
+Click to finish: Clicca per terminare
+Click to open the setup: Clicca per aprire le impostazioni
+Click to set up: Clicca per configurare
+Colour theme: Tema colore
+Colour theme · in use: Tema colore · in uso
+Colours, letters and the address.: Colori, caratteri e indirizzo.
+Custom: Personalizzato
+Database: Database
+Database name: Nome del database
+Database · in use: Database · in uso
+Draws every line in small: Disegna ogni riga in
+Each player picks in {highlight}/settings{letters}.: Ogni giocatore sceglie in {highlight}/settings{letters}.
+Each plugin keeps its data in: Ogni plugin salva i suoi dati in
+Empty for the engine's default: Vuoto per il valore del motore
+Engine: Motore
+Every client draws them.: Ogni client li disegna.
+Every plugin on {highlight}default: Ogni plugin su {highlight}default
+Every plugin redraws at once.: Ogni plugin si ridisegna subito.
+Every plugin repaints at once.: Ogni plugin si ridisegna subito.
+Every plugin set to {highlight}default: Ogni plugin impostato su {highlight}default
+Finish: Fine
+First steps: Primi passi
+Four choices for every Exylia: Quattro scelte per ogni
+Full-screen menus with a: Menu a schermo intero con un
+Go back: Indietro
+Host: Host
+How the menus of every plugin open.: Come si aprono i menu di ogni plugin.
+In use: In uso
+Its name on the proxy, such as lobby-1: Il suo nome sul proxy, come lobby-1
+LATER: PIÙ TARDI
+Language: Lingua
+Last step: Ultimo passo
+Lettering: Carattere
+Letters, numbers, dots, dashes and underscores: Lettere, numeri, punti, trattini e trattini bassi
+Look: Aspetto
+Menu style · in use: Stile menu · in uso
+Menus: Menu
+Menus open this way from now on.: Da ora i menu si aprono così.
+Messages: Messaggi
+Messages between servers: Messaggi tra server
+Move: Sposta
+Network: Rete
+Nothing to set up.: Niente da configurare.
+One MySQL, MariaDB, PostgreSQL: Un database MySQL, MariaDB, PostgreSQL
+Open it any time with /exylialib setup: Aprila quando vuoi con /exylialib setup
+Opens with the current address.: Si apre con l'indirizzo attuale.
+Pick another one to switch.: Scegline un'altra per cambiare.
+Players choose: I giocatori scelgono
+Players keep their data between: I giocatori mantengono i dati tra
+Port: Porta
+Reopen it with {highlight}/exylialib setup{letters}.: Riaprila con {highlight}/exylialib setup{letters}.
+Running plugins switch on restart.: I plugin attivi cambiano al riavvio.
+SERVER SETUP: CONFIGURAZIONE SERVER
+SET UP: CONFIGURA
+SETUP: CONFIGURAZIONE
+Says if a restart is still needed.: Indica se serve ancora un riavvio.
+Server: Server
+Server address: Indirizzo del server
+Server language: Lingua del server
+Server language · in use: Lingua del server · in uso
+Server setup: Configurazione server
+Setup · step 1: Configurazione · passo 1
+Setup · step 2: Configurazione · passo 2
+Setup · step 3: Configurazione · passo 3
+Setup · step 4: Configurazione · passo 4
+Six languages, applied at once.: Sei lingue, applicate subito.
+Small capitals: Maiuscoletto
+Step 1: Passo 1
+Step 2: Passo 2
+Step 3: Passo 3
+Step 4: Passo 4
+Tested before anything is saved.: Verificata prima di salvare.
+The address players join with,: L'indirizzo con cui i giocatori entrano,
+The colours and letters of every: I colori e le lettere di ogni
+The language every plugin speaks.: La lingua che parla ogni plugin.
+Theme: Tema
+This server: Questo server
+This server only: Solo questo server
+This server's name: Nome di questo server
+Three ways, applied at once.: Tre modi, applicati subito.
+Through the database: Tramite il database
+Turns /settings on after a restart.: Attiva /settings dopo un riavvio.
+User: Utente
+Welcome!: Benvenuto!
+Where every plugin keeps its data.: Dove ogni plugin salva i suoi dati.
+a file on this server. Right: un file su questo server. Ideale
+always gets chest windows.: ha sempre finestre a baule.
+and database of every Exylia plugin.: e il database di ogni plugin Exylia.
+at the foot of every scoreboard.: in fondo a ogni scoreboard.
+'capitals: the Exylia look.': 'maiuscoletto: lo stile Exylia.'
+cursor, drawn on 1.21.4+.: cursore, dalla 1.21.4+.
+for one server on its own.: per un server che gira da solo.
+message, menu and scoreboard.: messaggio, menu e scoreboard.
+or MongoDB every server shares.: o MongoDB condiviso da ogni server.
+plugin. Each one applies at once.: plugin Exylia. Ognuna si applica subito.
+servers only when every server: server solo se tutti i server
+shares one database.: condividono un solo database.
+speaks it, and so does this setup.: la parla, e anche questa configurazione.
+speaks the language chosen here.: parla la lingua scelta qui.
+'{error}Could not connect: {letters}{0}': '{error}Connessione non riuscita: {letters}{0}'
+'{letters}Address set to {highlight}{0}{letters}.': '{letters}Indirizzo impostato su {highlight}{0}{letters}.'
+? '{letters}Back to one server? The plugins the setup moved use their own files again after a restart. What they saved in {highlight}{0} {letters}stays there.'
+: '{letters}Torni a un solo server? I plugin spostati dalla configurazione useranno di nuovo i propri file dopo un riavvio. Ciò che hanno salvato in {highlight}{0} {letters}resta lì.'
+'{letters}Language set to {highlight}{0}{letters}.': '{letters}Lingua impostata su {highlight}{0}{letters}.'
+'{letters}Menus set to {highlight}{0}{letters}.': '{letters}Menu impostati su {highlight}{0}{letters}.'
+'{letters}Nothing was saved. Click {highlight}Network {letters}to try again with the same values.': '{letters}Non è stato salvato nulla. Clicca {highlight}Rete {letters}per riprovare con gli stessi valori.'
+'{letters}Saved. Every plugin uses its own file {warning}after a restart{letters}.': '{letters}Salvato. Ogni plugin usa il proprio file {warning}dopo un riavvio{letters}.'
+'{letters}Saved. {highlight}{0} {letters}plugins move to {highlight}{1} {warning}on the next restart{letters}.': '{letters}Salvato. {highlight}{0} {letters}plugin passano a {highlight}{1} {warning}al prossimo riavvio{letters}.'
+'{letters}Setup left for later. Open it any time with {highlight}/exylialib setup{letters}.': '{letters}Configurazione rimandata. Aprila quando vuoi con {highlight}/exylialib setup{letters}.'
+'{letters}Small capitals {error}off{letters}.': '{letters}Maiuscoletto {error}disattivo{letters}.'
+'{letters}Small capitals {success}on{letters}.': '{letters}Maiuscoletto {success}attivo{letters}.'
+'{letters}Testing the connection to {highlight}{0}{letters}…': '{letters}Verifica della connessione a {highlight}{0}{letters}…'
+'{letters}Theme set to {highlight}{0}{letters}.': '{letters}Tema impostato su {highlight}{0}{letters}.'
+'{primary}Database password {muted}(- for none)': '{primary}Password del database {muted}(- per nessuna)'
+'{primary}Redis': '{primary}Redis'
+'{primary}Redis password {muted}(- for none)': '{primary}Password Redis {muted}(- per nessuna)'
+'{primary}Shared database': '{primary}Database condiviso'
+'{primary}The address players join with': '{primary}L''indirizzo con cui i giocatori entrano'
+'{success}Setup finished. {letters}Every change is already in place.': '{success}Configurazione completata. {letters}Ogni modifica è già attiva.'
+'{success}Setup finished. {warning}Restart the server so every change takes effect.': '{success}Configurazione completata. {warning}Riavvia il server per applicare ogni modifica.'
+'{warning}Kept on their own file: {letters}{0}': '{warning}Restano sul proprio file: {letters}{0}'
+'{muted}Unknown': '{muted}Sconosciuto'
+'{success}Online': '{success}Online'
+'{error}Offline': '{error}Offline'
+Network group: Gruppo di rete
+Servers in one group share balances and markets, such as survival: I server di un gruppo condividono saldi e mercati, come survival
+Letters, numbers, dashes and underscores: Lettere, numeri, trattini e trattini bassi
+'{error}A running server already uses the name {highlight}{0}{error}. {letters}Each server needs its own.': '{error}Un server attivo usa già il nome {highlight}{0}{error}. {letters}Ogni server ne ha bisogno di uno suo.'
+'{warning}Two plugins use the same table: {letters}{0}{warning}. Update them before moving, or their rows mix.': '{warning}Due plugin usano la stessa tabella: {letters}{0}{warning}. Aggiornali prima di spostare, o le loro righe si mescolano.'
+? '{success}Connected. {letters}Move {highlight}{0} {letters}plugins to {highlight}{1}{letters}? Each table is copied there the first time it is used after the restart.'
+: '{success}Connesso. {letters}Spostare {highlight}{0} {letters}plugin su {highlight}{1}{letters}? Ogni tabella viene copiata lì al primo uso dopo il riavvio.'
+'{primary}Already on the network': '{primary}Già nella rete'
+Add mine, the network's wins on a clash: Aggiungi i miei, quelli della rete vincono in caso di conflitto
+Use the network's, keep mine in my file: Usa quelli della rete, tieni i miei nel mio file
+Do not move this plugin: Non spostare questo plugin
+FOV: FOV
+Fit to your window: Adatta alla tua finestra
+Fit to window: Adatta alla finestra
+Step 1 of 3 · Height: Passo 1 di 3 · Altezza
+Step 2 of 3 · Width: Passo 2 di 3 · Larghezza
+Step 3 of 3 · Sprinting: Passo 3 di 3 · Scatto
+Scroll your mouse wheel until the lines touch the top and bottom of your window.: Scorri la rotellina finché le linee toccano il bordo superiore e inferiore della finestra.
+Pick your screen's shape, or scroll until the lines touch the left and right of your window.: Scegli la forma dello schermo, o scorri finché le linee toccano il bordo sinistro e destro della finestra.
+When you sprint, does your view zoom out a little?: Quando scatti, la visuale si allarga un po'?
+Yes, it zooms out: Sì, si allarga
+No, it stays still: No, resta uguale
+It does unless you lowered FOV Effects in your video settings.: Si allarga, a meno che tu abbia abbassato gli effetti FOV nelle impostazioni video.
+Later: Più tardi
+Match screens and the HUD to your FOV and window: Adatta schermate e HUD al tuo FOV e alla finestra
+Screens and the HUD both use this. Changed your FOV or window? Fit again from the screen settings.: Schermate e HUD lo usano entrambi. Hai cambiato FOV o finestra? Adatta di nuovo dalle impostazioni schermo.
+'{letters}Choose an answer': '{letters}Scegli una risposta'
+'{muted}Sneak or click to continue': '{muted}Accovacciati o clicca per continuare'
+'{muted}Click an answer': '{muted}Clicca una risposta'
+'{muted}Scroll to choose · Sneak to answer': '{muted}Scorri per scegliere · Accovacciati per rispondere'
+A click here opens the game.: Un clic qui apre il gioco.
+Admin: Admin
+Click another block or NPC: Clicca un altro blocco o NPC
+Click to go there: Clicca per andarci
+Click to move: Clicca per spostare
+Click to place one: Clicca per piazzarne uno
+Click to remove: Clicca per rimuovere
+Entity: Entità
+Game: Gioco
+Games playing now are not stopped.: Le partite in corso non vengono interrotte.
+Hologram: Ologramma
+Move, change game, hologram, remove.: Sposta, cambia gioco, ologramma, rimuovi.
+NPC: NPC
+New table: Nuovo tavolo
+Pick the game, then click the: Scegli il gioco, poi clicca il
+Placed on: Piazzato su
+Players click it to open the game.: I giocatori lo cliccano per aprire il gioco.
+Playing now: In gioco ora
+Remove: Rimuovi
+Table action: Azione del tavolo
+Table game: Gioco del tavolo
+Table setting: Impostazione del tavolo
+Tables: Tavoli
+Takes the table out of the world.: Toglie il tavolo dal mondo.
+Teleport: Teletrasporto
+The game's name and who plays,: Il nome del gioco e chi gioca,
+Then click where the table goes.: Poi clicca dove va il tavolo.
+Where: Dove
+World table: Tavolo del mondo
+World table · %spot_id%: Tavolo del mondo · %spot_id%
+and the table goes there.: e il tavolo va lì.
+block or NPC where it goes.: blocco o NPC dove va.
+floating over the table.: sospeso sopra il tavolo.
+'{error}Remove the table {0}?': '{error}Rimuovere il tavolo {0}?'
+'{error}✘ {letters}There is no table {highlight}{0}{letters}.': '{error}✘ {letters}Il tavolo {highlight}{0} {letters}non esiste.'
+'{letters_black}Every game of this plugin is here.': '{letters_black}Qui ci sono tutti i giochi del plugin.'
+'{letters_black}Place one with the button below.': '{letters_black}Piazzane uno con il pulsante sotto.'
+'{letters}Click the {highlight}block {letters}or the {highlight}NPC {letters}where the table goes.': '{letters}Clicca il {highlight}blocco {letters}o l''{highlight}NPC {letters}dove va il tavolo.'
+'{muted}No more games': '{muted}Nessun altro gioco'
+'{muted}No more tables': '{muted}Nessun altro tavolo'
+'{muted}Nobody playing yet': '{muted}Nessuno sta giocando'
+'{primary}&lPLACE TABLE': '{primary}&lPIAZZA TAVOLO'
+'{primary}&lTABLE {letters_black}» {highlight}%spot_id%': '{primary}&lTAVOLO {letters_black}» {highlight}%spot_id%'
+'{primary}&lTABLE {letters_black}» {highlight}Pick a game': '{primary}&lTAVOLO {letters_black}» {highlight}Scegli un gioco'
+'{primary}&lTABLES {letters_black}» {highlight}%spot_owner% {muted}%current_page%/%total_pages%': '{primary}&lTAVOLI {letters_black}» {highlight}%spot_owner% {muted}%current_page%/%total_pages%'
+'{secondary}» {letters}Click to play': '{secondary}» {letters}Clicca per giocare'
+'{success}{0} {letters}playing now': '{success}{0} {letters}in gioco ora'
+'{success}✔ {letters}Table {highlight}{0} {letters}placed. Players click it to play.': '{success}✔ {letters}Tavolo {highlight}{0} {letters}piazzato. I giocatori lo cliccano per giocare.'
+'{success}✔ {letters}Table {highlight}{0} {letters}removed.': '{success}✔ {letters}Tavolo {highlight}{0} {letters}rimosso.'
+'{warning}! {letters}Table {highlight}{0} {letters}is already there.': '{warning}! {letters}Il tavolo {highlight}{0} {letters}è già lì.'
+'{info}{icon:click} Left-click {letters_black}· {letters}use this amount': '{info}{icon:click} Clic sinistro {letters_black}· {letters}usa questa quantità'
+'{info}{icon:right_click} Right-click {letters_black}· {letters}change the amount': '{info}{icon:right_click} Clic destro {letters_black}· {letters}cambia la quantità'
+Type it: Scrivilo
+Max: Max
+Use K, M or B for thousands, millions, billions.: Usa K, M o B per migliaia, milioni, miliardi.
+'Click to continue': 'Clicca per continuare'
+'not checked: whoever opened this session is offline': 'non verificato: chi ha aperto questa sessione è offline'
+"Move the arrow to the top-left corner of your screen and click.": "Sposta la freccia nell'angolo in alto a sinistra dello schermo e clicca."
+"Click here": "Clicca qui"
+"Fitted to your window": "Adattato alla tua finestra"
+"Screen": "Schermo"
+"Measure again": "Misura di nuovo"
+"The green marks should sit on your screen's corners. If they do not, measure again.": "I segni verdi dovrebbero trovarsi sugli angoli dello schermo. Se non è così, misura di nuovo."
+"{letters}Switch to {highlight}first person {letters}with {highlight}F5": "{letters}Passa alla {highlight}prima persona {letters}con {highlight}F5"
+"{letters_black}Menus are drawn for your own eyes.": "{letters_black}I menu sono visibili solo a te."
+'Space': 'Spazio'
+'Hold {0} to confirm': 'Tieni premuto {0} per confermare'
+"Step {0}": "Passo {0}"
+"Plugin choice": "Scelta del plugin"
+"Plugins add their own choices.": "I plugin aggiungono le proprie scelte."
+"Applies at once.": "Si applica subito."
+"Offered by {0}.": "Offerto da {0}."
+"{letters}{0} set to {highlight}{1}{letters}.": "{letters}{0} impostato su {highlight}{1}{letters}."
+"Plugin choice · in use": "Scelta del plugin · in uso"

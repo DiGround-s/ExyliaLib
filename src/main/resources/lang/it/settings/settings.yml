@@ -1,0 +1,28 @@
+# Parole della schermata Impostazioni (settings/settings.html), una per ogni t="key" lì. I token colore come {info} funzionano
+# qui; mantieni i %placeholder%. Le modifiche appaiono sulle schermate aperte entro pochi secondi.
+title: '{highlight}Impostazioni'
+subtitle:
+  root: '{letters_black}Come ti tratta il server, in un unico posto'
+  list: '{letters_black}Clicca una carta per cambiarla · passa sopra per leggere cosa fa'
+root:
+  settings: 'Impostazioni'
+  settings_about: 'Come ti raggiungono gli altri giocatori e come ti trattano le funzioni'
+  announcements: 'Annunci'
+  announcements_about: 'Quali messaggi del server arrivano nella tua chat'
+open: 'Apri'
+count: '{info}%entry_count% {letters_black}impostazioni'
+channels: '{info}%entry_count% {letters_black}canali · {error}%entry_muted% {letters_black}silenziati'
+'on': '{success}● Attivo'
+'off': '{error}● Disattivo'
+locked: '{error}✘ {letters_black}Non nel tuo grado'
+unavailable: '{letters_black}Disattivo su questo server'
+this_server: '{letters_black}Solo su questo server'
+hint:
+  toggle: '{letters_black}Clic · cambia'
+  step: '{letters_black}Clic · avanti   Destro · indietro'
+  open: '{letters_black}Clic · apri'
+empty:
+  title: 'Niente da impostare qui'
+  hint: 'I plugin di questo server aggiungono le loro qui'
+back: '‹ %settings_parent%'
+close: 'Chiudi'

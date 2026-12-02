@@ -1,0 +1,125 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# L'hub admin di un plugin di cosmetici, aperto dal suo comando admin senza argomenti.
+# Ogni plugin di cosmetici basato sulla cassa della libreria condivide queste schermate.
+#
+# Valori: %admin_title% %admin_catalogue% %admin_online% %admin_showcases% %admin_blocks%
+# %admin_in_use% %admin_wearing% (giocatori che ne hanno uno attivo), %admin_activity_label% %admin_activity%
+# (il numero live del plugin stesso); una riga che nomina un valore non fornito dal plugin non viene mostrata.
+title: '{primary}&lADMIN {letters_black}» {highlight}%admin_title%'
+size: 27
+type: SIMPLE
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+groups:
+  cards:
+    slots: "10-16"
+    spacing: split
+items:
+  header:
+    slot: 4
+    material: NETHER_STAR
+    name: "<gradient:{primary}:{secondary_light}>%admin_title%</gradient>"
+    lore:
+      - "{letters_black}Admin cosmetici"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Il catalogo, i giocatori, le"
+      - " {letters}vetrine e i blocchi cassa."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:star} {letters}Cosmetici{letters_black}: {info}%admin_catalogue%"
+      - "  {letters_black}· {info}{icon:eye} {letters}In uso{letters_black}: {info}%admin_in_use% {letters}su {info}%admin_online%"
+      - "  {letters_black}· {info}{icon:spark} {letters}%admin_activity_label%{letters_black}: {info}%admin_activity%"
+  catalogue:
+    group: cards
+    material: BOOKSHELF
+    name: "{letters}Cosmetici {letters_black}▸ <gradient:{primary}:{secondary_light}>Catalogo</gradient>"
+    lore:
+      - "{letters_black}Sezione di setup"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Ogni cosmetico: consegna l'oggetto,"
+      - " {letters}le chiavi cassa o guarda l'{highlight}anteprima{letters}."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:star} {letters}Cosmetici{letters_black}: {info}%admin_catalogue%"
+      - ""
+      - "{primary}{icon:click} Clicca per sfogliare"
+    actions:
+      - 'exylialib:cosmetics catalogue'
+  players:
+    group: cards
+    material: PLAYER_HEAD
+    name: "{letters}Cosmetici {letters_black}▸ <gradient:{primary}:{secondary_light}>Giocatori</gradient>"
+    lore:
+      - "{letters_black}Sezione di setup"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Chiavi, sblocchi e cosa ha"
+      - " {letters}{highlight}equipaggiato {letters}ogni giocatore online."
+      - "%admin_players_status%"
+      - "%admin_players_status%{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:eye} {letters}Ne indossano uno ora{letters_black}: {info}%admin_wearing% {letters}su {info}%admin_online%"
+      - "  {letters_black}· {info}{icon:spark} {letters}%admin_activity_label%{letters_black}: {info}%admin_activity%"
+      - ""
+      - "{primary}{icon:click} Clicca per sfogliare"
+    actions:
+      - 'exylialib:cosmetics players'
+  showcases:
+    group: cards
+    condition: '%admin_has_showcases% == true'
+    material: ARMOR_STAND
+    name: "{letters}Cosmetici {letters_black}▸ <gradient:{primary}:{secondary_light}>Vetrine</gradient>"
+    lore:
+      - "{letters_black}Sezione di setup"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Luoghi che mostrano i cosmetici"
+      - " {letters}in {highlight}loop {letters}a chi è vicino."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:iron} {letters}Posizionate{letters_black}: {info}%admin_showcases%"
+      - ""
+      - "{primary}{icon:click} Clicca per gestire"
+    actions:
+      - 'exylialib:cosmetics showcases'
+  blocks:
+    group: cards
+    material: ENDER_CHEST
+    name: "{letters}Cosmetici {letters_black}▸ <gradient:{primary}:{secondary_light}>Blocchi cassa</gradient>"
+    lore:
+      - "{letters_black}Sezione di setup"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Blocchi che aprono la cassa"
+      - " {letters}quando un giocatore li {highlight}clicca{letters}."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:iron} {letters}Collegati{letters_black}: {info}%admin_blocks%"
+      - ""
+      - "{primary}{icon:click} Clicca per gestire"
+    actions:
+      - 'exylialib:cosmetics blocks'
+  settings:
+    slot: 18
+    material: COMPARATOR
+    name: "{letters}Plugin {letters_black}▸ <gradient:{primary}:{secondary_light}>Impostazioni</gradient>"
+    lore:
+      - "{letters_black}Configurazione"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Modifica le impostazioni del plugin"
+      - " {letters}senza editare i suoi {highlight}file{letters}."
+      - ""
+      - "{primary}{icon:click} Clic {letters_black}· {letters}Apri impostazioni"
+    actions:
+      - 'exylialib:cosmetics settings'

@@ -1,0 +1,129 @@
+# NON MODIFICARE — RIGENERATO A OGNI AVVIO.
+#
+# Un giocatore: chiavi delle casse, sblocchi e cosa ha equipaggiato.
+#
+# Valori: %admin_title% %admin_catalogue% %player_name% %player_keys%
+#         %player_unlocked% %player_equipped%
+title: '{primary}&lGIOCATORE {letters_black}» {highlight}%player_name%'
+size: 27
+type: SIMPLE
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+groups:
+  cards:
+    slots: "10-16"
+    spacing: split
+items:
+  header:
+    slot: 4
+    material: 'playerhead-%player_name%'
+    name: "<gradient:{primary}:{secondary_light}>%player_name%</gradient>"
+    lore:
+      - "{letters_black}Giocatore"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Chiavi, sblocchi e cosa ha"
+      - " {letters}{highlight}equipaggiato {letters}il giocatore."
+  keys:
+    group: cards
+    material: TRIPWIRE_HOOK
+    name: "{letters}Giocatore {letters_black}▸ <gradient:{primary}:{secondary_light}>Chiavi cassa</gradient> &8[{info}%player_keys%&8]"
+    lore:
+      - "{letters_black}Impostazione giocatore"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Chiavi dell'account, aprono"
+      - " {letters}la cassa e non si {highlight}perdono {letters}mai."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:key} {letters}Chiavi{letters_black}: {info}%player_keys%"
+      - ""
+      - "{primary}{icon:click} Clic sinistro {letters_black}· {letters}+1 chiave"
+      - "{primary}{icon:right_click} Clic destro {letters_black}· {letters}-1 chiave"
+      - "{primary}{icon:click} Shift + clic {letters_black}· {letters}scrivi una quantità"
+    actions:
+      - 'left: exylialib:cosmetics keys 1'
+      - 'right: exylialib:cosmetics keys -1'
+      - 'shift_left,shift_right: exylialib:cosmetics keys ask'
+  unlocks:
+    group: cards
+    material: CHEST
+    name: "{letters}Giocatore {letters_black}▸ <gradient:{primary}:{secondary_light}>Sblocchi</gradient>"
+    lore:
+      - "{letters_black}Sezione di setup"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Concedi o revoca ogni cosmetico,"
+      - " {letters}fisso come una vincita di {highlight}cassa{letters}."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {success}{icon:star} {letters}Posseduti{letters_black}: {success}%player_unlocked%{letters_black}/{info}%admin_catalogue%"
+      - ""
+      - "{primary}{icon:click} Clicca per gestire"
+    actions:
+      - 'exylialib:cosmetics unlocks'
+  equipped:
+    group: cards
+    condition: '%admin_has_equipped% == true'
+    material: ARMOR_STAND
+    name: "{letters}Giocatore {letters_black}▸ <gradient:{primary}:{secondary_light}>Equipaggiato</gradient>"
+    lore:
+      - "{letters_black}Impostazione giocatore"
+      - ""
+      - "{primary}✎ Informazioni"
+      - " {letters}Ciò che il giocatore indossa ora."
+      - ""
+      - "{primary}✦ Stato"
+      - "  {letters_black}· {info}{icon:eye} {letters}Equipaggiato{letters_black}: %player_equipped%"
+      - ""
+      - "{error}{icon:click} Clicca per rimuoverlo"
+      - "{letters_black}Ti verrà chiesta conferma."
+    actions:
+      - 'exylialib:cosmetics unequip'
+  favourites:
+    slot: 18
+    condition: '%admin_has_favourites% == true'
+    material: BLAZE_POWDER
+    name: "{letters}Giocatore {letters_black}▸ <gradient:{error}:{error_light}>Svuota preferiti</gradient>"
+    lore:
+      - "{letters_black}Zona pericolosa"
+      - ""
+      - "{error}✎ Informazioni"
+      - " {letters}Svuota la lista preferiti del giocatore."
+      - ""
+      - "{error}{icon:click} Clicca per svuotare"
+      - "{letters_black}Ti verrà chiesta conferma."
+    actions:
+      - 'exylialib:cosmetics favourites'
+  back:
+    slot: 22
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Indietro {letters_black}▸ <gradient:{error}:{error_light}>Giocatori</gradient>"
+    lore:
+      - "{error}{icon:click} Clicca per tornare indietro"
+    actions:
+      - 'exylialib:cosmetics players'
+  clear:
+    slot: 26
+    material: BARRIER
+    name: "{letters}Giocatore {letters_black}▸ <gradient:{error}:{error_light}>Azzera sblocchi</gradient>"
+    lore:
+      - "{letters_black}Zona pericolosa"
+      - ""
+      - "{error}✎ Informazioni"
+      - " {letters}Ritira {highlight}tutto {letters}ciò che il"
+      - " {letters}giocatore ha vinto o ricevuto."
+      - ""
+      - "{error}{icon:click} Clicca per azzerare"
+      - "{letters_black}Ti verrà chiesta conferma."
+    actions:
+      - 'exylialib:cosmetics clear_unlocks'

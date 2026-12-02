@@ -1,0 +1,12 @@
+# Parole della schermata delle modalità (modes/modes.html), una per ogni t="key" lì. I token colore come {info} funzionano
+# qui; mantieni i %placeholder%. Le modifiche appaiono sulle schermate aperte entro pochi secondi.
+subtitle: '{letters_black}Scegline una per giocare · passa sopra una carta per leggerla'
+count: '{info}%entry_count% {letters_black}modalità'
+open: '{success}● Aperta'
+closed: '{error}● Chiusa'
+locked: '{error}✘ {letters_black}Non nel tuo grado'
+playing: '{letters_black}· {info}%entry_players% {letters_black}in gioco'
+empty:
+  title: 'Ancora nessuna modalità'
+  hint: 'I plugin di questo server aggiungono le loro qui'
+back: '‹ %modes_parent%'

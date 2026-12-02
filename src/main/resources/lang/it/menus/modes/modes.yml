@@ -1,0 +1,42 @@
+# Le schermate delle modalità: ogni modo di giocare offerto dai plugin su questo server.
+# Puoi restylarle liberamente: la libreria aggiunge solo le chiavi mancanti in questo file.
+# L'hub: fino a sette carte di categoria. pagination.slots è impostato dalla
+# libreria, che centra le carte sulla terza riga (slot 18-26).
+menu-version: 1
+
+title: '{primary}&lMODALITÀ'
+size: 45
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+pagination:
+  item_template:
+    material: '%icon%'
+    name: '%name%'
+    glow: '%glow%'
+    lore:
+      - '%lore%'
+    actions:
+      - 'exylialib:modes_click'
+items:
+  header:
+    slot: 4
+    material: NETHER_STAR
+    name: "<gradient:{info}:{info_light}>Modalità</gradient>"
+    lore:
+      - "{letters_black}Modalità del server"
+      - ""
+      - "{info}✎ Informazioni"
+      - " {letters}Tutti i modi di giocare su"
+      - " {letters}questo server, per {highlight}tipo{letters}."
+      - ""
+      - "{info}✦ Statistiche"
+      - "  {letters_black}· {info}{icon:eye} {letters}In gioco{letters_black}: {info}%modes_playing%"
