@@ -886,6 +886,9 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         net.exylia.lib.party.Parties.shutdown();
         net.exylia.lib.player.internal.PlayerRuntime.shutdown();
         Debug.releaseAll();
+        // Last of all: the release staged above (or by a plugin's loader) goes over this jar now,
+        // rather than trusting the server's update folder, which some servers never apply.
+        net.exylia.lib.internal.LibrarySelfInstall.run(this);
     }
 
     /**

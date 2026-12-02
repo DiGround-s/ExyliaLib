@@ -192,6 +192,15 @@ Four moments trigger a check:
 | Shutdown | Runs inline, so the very next start is already up to date |
 | `/exylialib update` | Covers the admin who published a release a minute ago |
 
+On a clean stop (since 1.704.0) the library does not leave the staged jar to
+the server: last thing in its shutdown it moves the newest ExyliaLib jar in
+`plugins/update/` over its own jar in `plugins/`, sets any second ExyliaLib jar
+aside as `<name>.duplicate`, and clears staged jars that are not newer. The
+update folder is not applied everywhere (Spigot and hybrids match it by file
+name, Paper fails with two ExyliaLib jars), and a server where it never applied
+kept the old library while plugins built for a newer one waited "for a restart"
+on every start. A killed server still relies on the update folder, as before.
+
 ### `/exylialib update` (since 1.65.0)
 
 Does exactly what the automatic passes do — same release, same checks, same
