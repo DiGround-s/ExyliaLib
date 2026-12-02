@@ -218,4 +218,20 @@ class PacketHooksTest {
         @Override public NettyManager getNettyManager() { return netty; }
         @Override public ChannelInjector getInjector() { return null; }
     }
+
+    /** Netty 4.2 cannot grow an incoming buffer: the rewritten revision must differ and take the same VarInt bytes. */
+    @Test
+    void staleRevisionKeepsItsVarIntLength() {
+        for (int revision = 0; revision <= 32767; revision++) {
+            int stale = PacketHooks.staleRevision(revision);
+            assertNotEquals(revision, stale);
+            assertEquals(varIntLength(revision), varIntLength(stale), "revision " + revision);
+        }
+    }
+
+    private static int varIntLength(int value) {
+        int bytes = 1;
+        while ((value >>>= 7) != 0) bytes++;
+        return bytes;
+    }
 }

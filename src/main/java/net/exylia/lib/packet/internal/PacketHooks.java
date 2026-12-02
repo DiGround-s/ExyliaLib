@@ -989,9 +989,9 @@ final class PacketHooks extends PacketListenerAbstract implements PacketSink {
      * <p>Packet lore can change the client's merge prediction. Modern servers
      * execute a click with a stale state ID normally, but finish by sending
      * the full container and cursor instead of trusting the predicted slots.
-     * Native IDs are masked to 0..32767, so -1 always requests that path.
-     * Only the revision changes: action, slot, button and predicted item/hash
-     * payloads stay intact, including the hashed protocol since 1.21.5.
+     * Only the revision changes, to one the server does not hold: action, slot,
+     * button and predicted item/hash payloads stay intact, including the hashed
+     * protocol since 1.21.5.
      */
     private static void reconcileItemClick(PacketReceiveEvent event) {
         if (event.isCancelled() || event.getPacketType() != PacketType.Play.Client.CLICK_WINDOW
@@ -1012,8 +1012,24 @@ final class PacketHooks extends PacketListenerAbstract implements PacketSink {
         }
         PacketRuntime.RECONCILED.put(viewer.getUniqueId(), now);
         WrapperPlayClientClickWindow packet = new WrapperPlayClientClickWindow(event);
-        packet.setStateID(Optional.of(-1));
+        Optional<Integer> state = packet.getStateId();
+        if (state.isEmpty() || state.get() < 0) {
+            return;
+        }
+        packet.setStateID(Optional.of(staleRevision(state.get())));
         event.markForReEncode(true);
+    }
+
+    /**
+     * A revision the server does not hold, written in as many bytes as the one it replaces.
+     *
+     * <p>An incoming packet is rewritten into the buffer it arrived in, and since Netty 4.2 (servers from 26.1)
+     * that buffer cannot grow: -1 takes five VarInt bytes where a real revision takes one to three, and the
+     * overflow disconnected the player with "Invalid packet" on every click. Flipping bit 6 keeps the VarInt
+     * length (its boundaries sit at bits 7 and 14), and a client 64 revisions behind the server does not happen.
+     */
+    static int staleRevision(int revision) {
+        return revision ^ 0x40;
     }
 
     private static final long ONE_TICK_NANOS = 50_000_000L;
