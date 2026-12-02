@@ -1348,6 +1348,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // client with.
         Channels.release(plugin);
         net.exylia.lib.database.wipe.Wipes.release(plugin);
+        net.exylia.lib.imports.Imports.release(plugin);
         // Drops the plugin's repositories and datasource lease. A target closes
         // only after its last owning plugin releases it.
         Databases.release(plugin);
