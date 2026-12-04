@@ -31,13 +31,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * Keeps an embedded H2 file readable: a full-read health check before the
- * database is handed out, an automatic repair when that check finds it
- * damaged, and rotating online backups once it is known to be good.
+ * database is handed out, and an automatic repair when that check finds it
+ * damaged.
  *
  * <h2>Why a full read</h2>
  * A crash in the middle of a write (an {@code OutOfMemoryError}, a killed
@@ -56,7 +54,6 @@ import java.util.zip.ZipInputStream;
  *       zeroed, which makes H2 fall back to the previous complete version (up
  *       to {@value #CHUNKS_TO_TRY} chunks). The survivor is dumped and loaded
  *       into a fresh file, so nothing torn is carried over.</li>
- *   <li>Otherwise the newest backup that restores and passes the check.</li>
  *   <li>Otherwise nothing: the file stays where it was and the database stays
  *       unavailable. An empty database is never created in its place, because
  *       a plugin would seed new rows (start keys, defaults) over the lost
@@ -185,23 +182,6 @@ public final class H2Guard {
                 how = "rolling back the last " + (zeroed == 1 ? "unfinished write" : zeroed + " unfinished writes");
                 break;
             }
-            // B: the newest readable backup, when the rollback lost rows or did not work at all.
-            if (chosen == null || before == null || !before.equals(chosenCounts)) {
-                for (Path backup : backups(dir, name)) {
-                    Path restored = restore(backup, workBase);
-                    if (restored == null || check(workBase, settings) != null) {
-                        continue;
-                    }
-                    Map<String, Long> counts = counts(workBase, settings);
-                    if (chosen == null || total(counts) > total(chosenCounts)) {
-                        chosen = restored;
-                        chosenCounts = counts;
-                        how = "restoring the backup " + backup.getFileName() + " (taken "
-                                + Files.getLastModifiedTime(backup) + "); every change made after it is LOST";
-                    }
-                    break;
-                }
-            }
             if (chosen != null) {
                 install(chosen, base, dir);
                 log.accept(Level.SEVERE, "Repaired " + db + " by " + how + ". " + loss(before, chosenCounts)
@@ -211,7 +191,7 @@ public final class H2Guard {
         } finally {
             deleteTree(work);
         }
-        // C: nothing usable. The damaged file stays where it is, so nothing opens an empty one.
+        // B: nothing usable. The damaged file stays where it is, so nothing opens an empty one.
         GIVEN_UP.put(db, size(db));
         throw unavailable(db, base);
     }
@@ -247,16 +227,12 @@ public final class H2Guard {
                 }
                 return counts;
             } finally {
-                // Never left registered in this JVM: see check().
+                // Never left registered in this JVM: see forget().
                 statement.execute("SHUTDOWN IMMEDIATELY");
             }
         } catch (SQLException | RuntimeException unreadable) {
             return null;
         }
-    }
-
-    private static long total(@Nullable Map<String, Long> counts) {
-        return counts == null ? -1L : counts.values().stream().mapToLong(Long::longValue).sum();
     }
 
     private static Path base(Path mvFile) {
@@ -311,19 +287,32 @@ public final class H2Guard {
                 readEverything(connection);
                 return null;
             } catch (SQLException | RuntimeException failure) {
-                // H2 keeps a database that failed a read registered in this JVM,
-                // still holding the old file: the next connection to the same
-                // path, the pool's included, would get it back instead of what
-                // the repair put there. Only a shutdown forgets it.
-                try (Statement statement = connection.createStatement()) {
-                    statement.execute("SHUTDOWN IMMEDIATELY");
-                } catch (SQLException alreadyClosed) {
-                    // Closed by H2 itself, which is what this was for.
-                }
                 return failure;
+            } finally {
+                forget(connection);
             }
         } catch (SQLException | RuntimeException failure) {
             return failure;
+        }
+    }
+
+    /**
+     * Closes the database behind a connection for good, not just the connection.
+     *
+     * <p>Closing the last connection is not enough: the pool opens every file
+     * with {@code DB_CLOSE_DELAY=-1}, which H2 stores in the file, so a copy
+     * of it, and the file itself, stays open in this JVM after the check. Its
+     * background writer then keeps compacting a file that was already deleted,
+     * for the rest of the run (tens of MB/s on a 2.5 GB file). And a database
+     * that failed a read stays registered still holding the old file, so the
+     * next connection to the same path, the pool's included, would get it back
+     * instead of what the repair put there. Only a shutdown forgets it.
+     */
+    private static void forget(Connection connection) {
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("SHUTDOWN IMMEDIATELY");
+        } catch (SQLException alreadyClosed) {
+            // Closed by H2 itself, which is what this was for.
         }
     }
 
@@ -433,69 +422,6 @@ public final class H2Guard {
         return false;
     }
 
-    // --------------------------------------------------------------- backups
-
-    /**
-     * Takes one online backup and rotates the old ones out, after checking
-     * that the live database still reads in full. A database that fails the
-     * check is not backed up: its copy would push a good backup out.
-     *
-     * @param backend the open database
-     * @param settings its settings
-     * @return the backup written
-     * @throws SQLException when the check or the backup failed
-     */
-    public static @NotNull Path backup(@NotNull SqlBackend backend, @NotNull SqlSettings settings)
-            throws SQLException, IOException {
-        Path base = settings.file().toAbsolutePath().normalize();
-        Path dir = Files.createDirectories(base.getParent().resolve("backups"));
-        String name = base.getFileName().toString();
-        Path target = dir.resolve(name + "-" + STAMP.format(Instant.now()) + ".zip");
-        try (Connection connection = backend.connection();
-             Statement statement = connection.createStatement()) {
-            readEverything(connection);
-            statement.execute("BACKUP TO " + literal(target));
-        }
-        List<Path> all = backups(base.getParent(), name);
-        for (Path old : all.subList(Math.min(all.size(), Math.max(1, settings.backups().keep())), all.size())) {
-            Files.deleteIfExists(old);
-        }
-        return target;
-    }
-
-    /** This database's backups, newest first. */
-    private static List<Path> backups(Path dir, String name) throws IOException {
-        Path folder = dir.resolve("backups");
-        if (!Files.isDirectory(folder)) {
-            return List.of();
-        }
-        try (Stream<Path> files = Files.list(folder)) {
-            // The stamp sorts as text, which keeps the order right whatever the file times say.
-            return files.filter(file -> {
-                        String file1 = file.getFileName().toString();
-                        return file1.startsWith(name + "-") && file1.endsWith(".zip");
-                    })
-                    .sorted(Comparator.comparing((Path file) -> file.getFileName().toString()).reversed())
-                    .toList();
-        }
-    }
-
-    /** Extracts a backup's {@code .mv.db} to the work file; {@code null} when the zip holds none or is unreadable. */
-    private static @Nullable Path restore(Path backup, Path workBase) {
-        Path out = mvFile(workBase);
-        try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(backup))) {
-            for (ZipEntry entry; (entry = zip.getNextEntry()) != null; ) {
-                if (entry.getName().endsWith(".mv.db")) {
-                    Files.copy(zip, out, StandardCopyOption.REPLACE_EXISTING);
-                    return out;
-                }
-            }
-        } catch (IOException unreadable) {
-            return null;
-        }
-        return null;
-    }
-
     // ---------------------------------------------------------------- repair
 
     /** Copies the damaged file aside, once per distinct file, and returns the copy. */
@@ -575,9 +501,12 @@ public final class H2Guard {
     /** Dumps a readable database and loads it into a fresh file, so nothing of the old layout survives. */
     private static Path rebuild(Path from, Path to, SqlSettings settings) throws SQLException {
         Path dump = from.resolveSibling(from.getFileName() + ".sql");
-        try (Connection source = connect("jdbc:h2:file:" + from + ";ACCESS_MODE_DATA=r;IFEXISTS=TRUE", settings);
-             Statement statement = source.createStatement()) {
-            statement.execute("SCRIPT TO " + literal(dump));
+        try (Connection source = connect("jdbc:h2:file:" + from + ";ACCESS_MODE_DATA=r;IFEXISTS=TRUE", settings)) {
+            try (Statement statement = source.createStatement()) {
+                statement.execute("SCRIPT TO " + literal(dump));
+            } finally {
+                forget(source);
+            }
         }
         try (Connection target = connect("jdbc:h2:file:" + to, settings);
              Statement statement = target.createStatement()) {
@@ -604,9 +533,8 @@ public final class H2Guard {
         return new DatabaseException("The database " + db + " is damaged and could not be repaired"
                 + " automatically, so it was left untouched and this plugin's data is offline."
                 + " No empty database was created in its place. A copy of the damaged file is in "
-                + base.getParent().resolve("corrupted") + ", and backups (if any) are in "
-                + base.getParent().resolve("backups") + ". To recover, stop the server and replace "
-                + db.getFileName() + " with the .mv.db file from a backup zip.");
+                + base.getParent().resolve("corrupted") + ". To recover, stop the server and replace "
+                + db.getFileName() + " with a good copy of the file.");
     }
 
     private static Connection connect(String url, SqlSettings settings) throws SQLException {

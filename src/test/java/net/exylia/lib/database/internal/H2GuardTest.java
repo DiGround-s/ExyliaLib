@@ -87,6 +87,42 @@ class H2GuardTest {
         }
     }
 
+    @Test
+    void theChecksLeaveNoDatabaseOpen(@TempDir Path dir) throws Exception {
+        // The pool opens every file with DB_CLOSE_DELAY=-1, which H2 stores in the file: its copies carry it too.
+        Path base = dir.resolve("h2");
+        try (Connection connection = new org.h2.Driver().connect(
+                "jdbc:h2:file:" + base + ";DB_CLOSE_DELAY=-1", credentials());
+             Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE players (id INT PRIMARY KEY)");
+            statement.execute("INSERT INTO players VALUES (1)");
+            statement.execute("SHUTDOWN");
+        }
+        SqlSettings settings = SqlSettings.file("h2", base);
+
+        H2Guard.prepare(settings, (Level level, String message) -> { });
+        assertNull(H2Guard.check(base, settings), "the file reads in full");
+
+        // One left open keeps compacting its file, deleted or not, for the rest of the run.
+        assertEquals(List.of(), writersUnder(dir), "every database a check opened is closed again");
+    }
+
+    /** MVStore background writers still running on a file in this folder; the thread is named after the file. */
+    private static List<String> writersUnder(Path dir) throws InterruptedException {
+        List<String> open = List.of();
+        for (int attempt = 0; attempt < 50; attempt++) {
+            open = Thread.getAllStackTraces().keySet().stream()
+                    .map(Thread::getName)
+                    .filter(name -> name.startsWith("MVStore background writer") && name.contains(dir.toString()))
+                    .toList();
+            if (open.isEmpty()) {
+                break;
+            }
+            Thread.sleep(100);
+        }
+        return open;
+    }
+
     /** Writes, then dies without closing anything, the way a killed server does. */
     public static final class Crash {
         public static void main(String[] args) throws Exception {
@@ -101,9 +137,13 @@ class H2GuardTest {
     }
 
     private static Connection connect(Path base) throws Exception {
+        return new org.h2.Driver().connect("jdbc:h2:file:" + base, credentials());
+    }
+
+    private static Properties credentials() {
         Properties credentials = new Properties();
         credentials.setProperty("user", "sa");
         credentials.setProperty("password", "");
-        return new org.h2.Driver().connect("jdbc:h2:file:" + base, credentials);
+        return credentials;
     }
 }

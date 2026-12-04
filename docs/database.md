@@ -588,13 +588,10 @@ chunk; never an ordinary SQL error, a lock or a newer format):
 2. **Rollback.** On a copy, the newest chunk is zeroed (up to the 3 newest), so
    H2 falls back to the previous complete version. The survivor is dumped with
    `SCRIPT` and loaded into a fresh file, which replaces the damaged one.
-3. **Backup.** If the rollback fails, or lost rows against the counts the
-   damaged file still reports, the newest readable backup is tried and the one
-   with more rows wins.
-4. **Nothing.** Neither worked: the damaged file stays where it is and the
-   database stays unavailable, with one error naming the damaged copy and the
-   backups folder. An empty database is never created in its place, because the
-   plugin would seed new rows (start keys, defaults) over the lost ones.
+3. **Nothing.** The rollback did not work: the damaged file stays where it is
+   and the database stays unavailable, with one error naming the damaged copy.
+   An empty database is never created in its place, because the plugin would
+   seed new rows (start keys, defaults) over the lost ones.
 
 Every repair is logged as an error saying which path was taken and, table by
 table, what was lost.
@@ -626,17 +623,20 @@ connection is read-only and closed before the pool connects, so nothing stays
 read-only). A file or folder the server user cannot write is reported once at
 start, with its path, because H2 would otherwise open it read-only in silence.
 
-`H2Guard` (internal) holds all of it. A failed read leaves H2's database
-registered in the JVM with the old file still open, so the check shuts it down
-(`SHUTDOWN IMMEDIATELY`) before anything else connects to that path.
+`H2Guard` (internal) holds all of it. Every database the check opens, the copy
+in `database/check-<n>/` included, is shut down (`SHUTDOWN IMMEDIATELY`) when
+the check ends, whether it passed or not. Closing the connection is not enough:
+the pool's `DB_CLOSE_DELAY=-1` is stored inside the file, so its copies carry it
+and stay open in the JVM. Before 1.709.0, a check that passed left the copy open, and
+its background writer kept compacting the deleted file for the whole run (tens
+of MB/s for a 2.5 GB file). A failed read is the other reason: it leaves H2's
+database registered with the old file still open.
 
-### Automatic backups of the embedded file (since 1.286.0)
-
-Once the file passes that check, an online `BACKUP TO` writes
-`database/backups/h2-<UTC time>.zip`, at startup and every `interval`, on the
-database executor. The newest `keep` are kept. Every periodic backup first reads
-the whole live database again, and is skipped (one error, until one succeeds)
-when that fails: a damaged database is never backed up over a good backup.
+Automatic backups (`database.h2.backups`, `backups/h2-<time>.zip` at startup and
+every 6 hours) were removed in 1.709.0. Each one read and rewrote the whole file,
+which on a large database saturated the disk the server shares with others.
+The old `backups:` key leaves `database.yml` on the next load, and zips already
+written are left where they are; delete them when you like.
 
 ### An engine that does not exist
 
@@ -843,10 +843,6 @@ database:
   h2:
     file: database/h2       # relative to this plugin folder
     auto-server: false
-    backups:                # since 1.286.0; absent keys use these defaults
-      enabled: true
-      interval: 6h
-      keep: 5
 
   mysql:                    # and mariadb, and postgresql
     host: localhost

@@ -1474,17 +1474,19 @@ know about it.
   keys it was given, and whoever inserted a hundred rows without learning their
   ids has stored a hundred rows nobody can reference.
 
-- **An embedded H2 file is checked, repaired and backed up by the lib**
-  (`H2Guard`, since 1.286.0). Before the pool opens, every row of every table is
+- **An embedded H2 file is checked and repaired by the lib**
+  (`H2Guard`, since 1.286.0; no backups since 1.709.0). Before the pool opens, every row of every table is
   read on a read-only connection (`COUNT(*)` does not detect a torn chunk). On
   corruption: copy to `corrupted/<time>/`, roll back the newest chunk(s) on a
-  copy and rebuild via `SCRIPT`/`RUNSCRIPT`, else the newest readable backup,
-  else leave the file in place and stay unavailable. **Never create an empty
+  copy and rebuild via `SCRIPT`/`RUNSCRIPT`, else leave the file in place and
+  stay unavailable. **Never create an empty
   database over a damaged one**: plugins would seed rows over the lost data.
-  Backups (`database.h2.backups`: `enabled`, `interval` 6h, `keep` 5) are only
-  taken after a full read succeeds. A failed H2 read leaves the database
-  registered in the JVM with the old file open: `SHUTDOWN IMMEDIATELY` it before
-  anything reconnects to that path.
+  **Every connection the guard opens ends in `SHUTDOWN IMMEDIATELY`**
+  (`H2Guard.forget`), on success too. `DB_CLOSE_DELAY=-1` is stored in the file,
+  so closing the connection leaves the database (and its copies) open in the
+  JVM, compacting a deleted file forever. A failed read also leaves it
+  registered with the old file open. Don't bring back automatic backups: a full
+  `BACKUP TO` of a multi-GB file saturated a shared disk.
   Run-time damage (`H2Guard.isDamage`: corruption, `90098` closed, `90097` read
   only, MVStore writing failure code 2; never `90096` or ordinary SQL errors) is
   reported once per storage, then marked (`markDamageReported`) so
