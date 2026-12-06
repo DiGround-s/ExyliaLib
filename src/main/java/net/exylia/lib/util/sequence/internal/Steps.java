@@ -498,10 +498,12 @@ final class Steps {
                 faceSource(where, target.source());
             }
             NpcMotion moving = motion;
+            // Never under a real player's name: the viewer's client would hang that name's scoreboard team on it
+            // (a rank prefix, an AFK suffix, the below-name score), over a preview's stage as over the world.
+            model = model.nameless();
             if (target.isScaled()) {
-                // A miniature: the body and everything it does that much smaller, and no full-size name
-                // tag over it (whose name is a real player's, which their scoreboard team would decorate).
-                model = model.scale(model.scale() * target.scale()).nameless();
+                // A miniature: the body and everything it does that much smaller.
+                model = model.scale(model.scale() * target.scale());
                 moving = motion.magnified(target.scale());
             }
             NpcHandle handle = NpcRuntime.show(owner, model, moving, where, lifeMillis, observers);

@@ -75,7 +75,7 @@ body, decorated by whatever scoreboard team that name is in for the viewer (a
 rank prefix, a colour). `model.nameless()` (since 1.413.0) is the same body with
 no name tag: announced under a generated name (`npc` and 13 hex digits) in a
 team of its own that hides the tag, withdrawn with the NPC. Previews and
-mannequins use it, and so does an `[NPC]` line of a scaled sequence.
+mannequins use it, and so does every `[NPC]` line of a sequence (scaled ones since 1.413.0, all since 1.713.2).
 
 ## The skin costs nothing
 
