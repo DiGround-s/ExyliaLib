@@ -93,7 +93,7 @@ movement, equipment, animations, entity sounds, damage. Tab-list updates lose
 the hidden rows and keep the rest.
 
 The target's own movement sounds (steps, swimming, splashes, landings) go out
-as a position, not an entity; since 1.713.3 a sound in the `PLAYERS` category
+as a position, not an entity; since 1.713.4 a sound in the `PLAYERS` category
 played within a block of where a target hidden from that viewer stands is dropped
 for that viewer (only that viewer's hidden targets are checked). The target still
 hears their own.
