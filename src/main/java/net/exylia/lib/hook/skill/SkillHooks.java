@@ -51,6 +51,24 @@ public final class SkillHooks {
         return SkillHookRuntime.suspend(owner.getName(), player.getUniqueId());
     }
 
+    /**
+     * Holds skill plugins back like {@link #suspend(Plugin, Player)} and, with
+     * {@code vanillaAttributes}, also keeps every attribute of the player at
+     * the value a vanilla player has: base values as a new player's, plus only
+     * the game's own modifiers (equipment, sprinting, effects), the items the
+     * player wears and the modifiers of the plugins holding them (namespace =
+     * the plugin's name, and {@code exylialib}). Whatever any other plugin adds
+     * (extra hearts, speed, damage, scale, from any plugin, skill or not) is
+     * scaled away by one transient multiplier per attribute, which is never
+     * saved and is removed on resume; nothing another plugin wrote is touched.
+     *
+     * @return {@code false} when {@code owner} had already suspended them
+     * @since 1.712.0
+     */
+    public static boolean suspend(Plugin owner, Player player, boolean vanillaAttributes) {
+        return SkillHookRuntime.suspend(owner.getName(), player.getUniqueId(), vanillaAttributes);
+    }
+
     /** Ends {@code owner}'s suspension; the player is free once no owner holds them. */
     public static void resume(Plugin owner, Player player) {
         SkillHookRuntime.resume(owner.getName(), player.getUniqueId());

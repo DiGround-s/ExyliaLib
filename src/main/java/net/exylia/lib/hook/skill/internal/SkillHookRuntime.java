@@ -16,6 +16,7 @@ import org.jetbrains.annotations.ApiStatus;
 import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -86,6 +87,8 @@ public final class SkillHookRuntime implements Listener {
 
     /** Player to the plugins suspending them; a player nobody suspends has no entry. */
     private static final Map<UUID, Set<String>> SUSPENDED = new ConcurrentHashMap<>();
+    /** Player to the suspending plugins that also want their attributes vanilla. */
+    private static final Map<UUID, Set<String>> VANILLA = new ConcurrentHashMap<>();
     private static final Set<String> HOOKED = ConcurrentHashMap.newKeySet();
     private static final Set<String> LISTENING = ConcurrentHashMap.newKeySet();
 
@@ -214,7 +217,19 @@ public final class SkillHookRuntime implements Listener {
         return added[0];
     }
 
+    /** Suspends, and while {@code owner} holds the player keeps every attribute at its vanilla value. */
+    public static boolean suspend(String owner, UUID player, boolean vanillaAttributes) {
+        if (!vanillaAttributes) return suspend(owner, player);
+        boolean already = isSuspended(player);
+        VANILLA.computeIfAbsent(player, id -> ConcurrentHashMap.newKeySet()).add(owner);
+        boolean added = suspend(owner, player);
+        // Held already without a timer (no skill plugin with stats): start one for the attributes.
+        if (already) StatHolds.begin(player);
+        return added;
+    }
+
     public static void resume(String owner, UUID player) {
+        VANILLA.computeIfPresent(player, (id, owners) -> owners.remove(owner) && owners.isEmpty() ? null : owners);
         boolean[] freed = new boolean[1];
         SUSPENDED.computeIfPresent(player, (id, owners) -> {
             freed[0] = owners.remove(owner) && owners.isEmpty();
@@ -225,6 +240,19 @@ public final class SkillHookRuntime implements Listener {
 
     public static boolean isSuspended(UUID player) {
         return SUSPENDED.containsKey(player);
+    }
+
+    static boolean isVanilla(UUID player) {
+        return VANILLA.containsKey(player);
+    }
+
+    /** The key namespaces of the plugins holding the player, and the library's: their modifiers stay. */
+    static Set<String> ownerNamespaces(UUID player) {
+        Set<String> namespaces = new HashSet<>();
+        namespaces.add("exylialib");
+        Set<String> owners = SUSPENDED.get(player);
+        if (owners != null) for (String owner : owners) namespaces.add(owner.toLowerCase(Locale.ROOT));
+        return namespaces;
     }
 
     public static List<String> hooked() {
@@ -238,6 +266,7 @@ public final class SkillHookRuntime implements Listener {
 
     public static void forget(UUID player) {
         SUSPENDED.remove(player);
+        VANILLA.remove(player);
         StatHolds.forget(player);
     }
 }

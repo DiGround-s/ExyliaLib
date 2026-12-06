@@ -57,6 +57,10 @@ final class StatHolds {
 
     static void start(Plugin owner) {
         library = owner;
+        // Not a skill plugin: what a suspension asking for vanilla attributes holds, on any server.
+        if (HOLDS.stream().noneMatch(hooked -> hooked.hold instanceof VanillaAttributes)) {
+            HOLDS.add(new Hooked("Vanilla attributes", new VanillaAttributes(), new boolean[1]));
+        }
     }
 
     /** Hooks the plugin's stats when it is one this knows; its name for the hooked list, or null. */
@@ -86,7 +90,7 @@ final class StatHolds {
     /** The player's first suspension: hold now, and keep holding until {@link #end}. */
     static void begin(UUID id) {
         Plugin owner = library;
-        if (owner == null || HOLDS.isEmpty()) return;
+        if (owner == null || !needsHolding(id)) return;
         Player player = Bukkit.getPlayer(id);
         if (player == null) return;
         TaskScheduler tasks = Tasks.of(owner);
@@ -95,6 +99,11 @@ final class StatHolds {
         if (previous != null) previous.cancel();
         // A player entering on their own thread is held before the minigame heals them to full.
         if (tasks.isOwnedBy(player)) applyAll(player);
+    }
+
+    /** A skill plugin with stats on this server, or a suspension that asked for vanilla attributes. */
+    private static boolean needsHolding(UUID id) {
+        return SkillHookRuntime.isVanilla(id) || HOLDS.stream().anyMatch(hooked -> !(hooked.hold instanceof VanillaAttributes));
     }
 
     static void end(UUID id) {

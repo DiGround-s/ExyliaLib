@@ -62,12 +62,50 @@ While a player is suspended:
   them; stats are held and handed back on the player's thread (Folia-safe).
 - **Reload:** not applicable, the module keeps nothing derived from the palette.
 
+### Vanilla attributes (since 1.712.0)
+
+```java
+SkillHooks.suspend(plugin, player, true);   // also every attribute as a vanilla player's
+```
+
+Some plugins give stats without being a skill plugin (extra hearts, speed,
+scale, rank perks, custom items). With `true` the player's every attribute is
+also kept at what a vanilla player would have: the player's default base
+values, plus only
+
+- the game's own modifiers (`minecraft:` keys: equipment, sprinting, effects,
+  enchantments; a `minecraft:<uuid>` key is a plugin's old UUID modifier and is
+  not vanilla),
+- the modifiers written on the items the player wears now (the kit),
+- the modifiers of the plugins holding the player (the namespace is the
+  plugin's name in lower case) and of `exylialib`.
+
+How it holds:
+
+- **Nothing another plugin wrote is touched.** One transient multiplier per
+  attribute (`exylialib:vanilla_attributes`) scales the value the player has
+  now to the vanilla one. Other plugins keep adding, replacing and removing
+  their modifiers and base values; the multiplier follows them twice a second
+  on the player's thread.
+- **Nothing to restore.** Transient modifiers are never saved: a quit, a crash
+  or the resume (which removes the multiplier) leaves the player exactly as
+  their plugins keep them, including whatever changed while they were held.
+- **Health:** a lower max health trims the current health as the game always
+  does; it is not raised back on resume.
+- **Not held back:** stats a plugin applies without attributes (damage it adds
+  in its own damage listener; the skill hooks above cover the skill plugins),
+  and an attribute whose value is exactly 0 now while vanilla is not (nothing
+  can scale it).
+- Asked by one owner, kept until that owner resumes the player, even if
+  another owner (without it) still holds them.
+
 A plugin that keeps players through [Stays](stays.md) gets this for every
 stay with `Stays.of(plugin).holdSkillsBack()` (since 1.411.0), without calling
 `suspend` and `resume` itself.
 
 Code: `hook/skill/SkillHooks` (API), `hook/skill/internal/SkillHookRuntime`
-(suspensions and the listened events), `StatHolds` (stat holds per player) and
+(suspensions and the listened events), `StatHolds` (stat holds per player),
+`VanillaAttributes` (the vanilla attributes multiplier) and
 one class per stat model (`MythicStats`, `EcoSkillsStats`, `AttributeStats`,
 `FabledHealth`). Adding a skill plugin's events is one line in
 `SkillHookRuntime.SOURCES`; adding its stats is one case in `StatHolds.hook`.
