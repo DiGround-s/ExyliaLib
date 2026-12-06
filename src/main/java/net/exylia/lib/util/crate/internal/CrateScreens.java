@@ -814,6 +814,7 @@ public final class CrateScreens<T> implements Listener {
     private void putStatus(BiConsumer<String, Object> into, Player player) {
         into.accept("keys", keysOf(player));
         into.accept("unlocked_count", ownedCount(player));
+        into.accept("owned_count", ownedCount(player));
         into.accept("catalogue_count", prizes.catalogue().all().size());
     }
 

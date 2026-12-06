@@ -154,7 +154,7 @@ then with `item_template`.
 | --- | --- |
 | `reels` rows | `%reward_id%`, `%reward_name%`, `%reward_material%`, `%reward_description%`, `%reward_tier%` (colour and name), `%reward_tier_id%`, `%reward_tier_color%`, `%refund%` (keys a duplicate gave back); the same seven under the catalogue's `placeholderPrefix()` as well, such as `%effect_id%` |
 | `amounts` rows | `%amount%`, `%keys%`, `%missing%` (keys that choice still needs) |
-| anywhere | `%keys%`, `%unlocked_count%` (catalogue rewards owned, unlocked or `ownsOtherwise`), `%catalogue_count%`; `%amount%` on the opening screen |
+| anywhere | `%keys%`, `%unlocked_count%` (also `%owned_count%`) (catalogue rewards owned, unlocked or `ownsOtherwise`), `%catalogue_count%`; `%amount%` on the opening screen |
 
 The winner and duplicate templates' clicks are the plugin's own actions — wear
 it, preview it — so they are only YAML. Every row value above reaches a
