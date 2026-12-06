@@ -10,54 +10,54 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 /**
- * UltimateClans integration through reflection.
+ * UltimateClans 8.x+ integration through reflection.
  *
- * <p>UltimateClans has no alliances or rivalries, so those always return empty.
+ * <p>The entry point is {@code me.ulrich.clans.Clans#getClanCore()}, which exposes
+ * {@code getClanAPI()} and {@code getPlayerAPI()} (confirmed against the 8.20.2 and
+ * 9.3.1 jars). Older versions ({@code me.ulrich.clans.UClans}) are handled by
+ * {@link UltimateClansLegacyProvider}.
  */
 final class UltimateClansProvider implements ClanProvider {
 
     private static final String PLUGIN = "UltimateClans";
+    private static final AtomicBoolean WARNED = new AtomicBoolean();
 
     private final boolean present;
-    private final Method getPlayer;
-    private final Method getClanByTag;
-    private final Method getAllClans;
 
-    private UltimateClansProvider(boolean present, Method getPlayer,
-                                  Method getClanByTag, Method getAllClans) {
+    private UltimateClansProvider(boolean present) {
         this.present = present;
-        this.getPlayer = getPlayer;
-        this.getClanByTag = getClanByTag;
-        this.getAllClans = getAllClans;
     }
 
-    static UltimateClansProvider tryCreate() {
+    static void warnOnce(Throwable e) {
+        if (WARNED.compareAndSet(false, true)) {
+            Logger.getLogger("ExyliaLib").warning(
+                    "UltimateClans is installed but its API could not be reached: " + e);
+        }
+    }
+
+    static ClanProvider tryCreate() {
         try {
             if (!Bukkit.getPluginManager().isPluginEnabled(PLUGIN)) {
-                return new UltimateClansProvider(false, null, null, null);
+                return new UltimateClansProvider(false);
             }
-            Class<?> apiClass = Class.forName("me.ulrich.clans.UClans");
-            Object api = apiClass.getMethod("getInstance").invoke(null);
-            Method getPlayer = apiClass.getMethod("getPlayer", UUID.class);
-            Method getClanByTag = findMethod(apiClass, "getClan", String.class);
-            Method getAllClans = apiClass.getMethod("getClans");
-            return new UltimateClansProvider(true, getPlayer, getClanByTag, getAllClans);
+            try {
+                Class.forName("me.ulrich.clans.Clans");
+            } catch (ClassNotFoundException old) {
+                return UltimateClansLegacyProvider.tryCreate();
+            }
+            Class<?> core = Class.forName("me.ulrich.clans.Clans");
+            Object instance = core.getMethod("getClanCore").invoke(null);
+            core.getMethod("getClanAPI").invoke(instance);
+            core.getMethod("getPlayerAPI").invoke(instance);
+            return new UltimateClansProvider(true);
         } catch (Throwable e) {
-            Logger.getLogger("ExyliaLib").warning(
-                    "UltimateClans is installed but its API could not be reached: "
-                            + e.getMessage());
-            return new UltimateClansProvider(false, null, null, null);
+            warnOnce(e);
+            return new UltimateClansProvider(false);
         }
-    }
-
-    private static Method findMethod(Class<?> cls, String name, Class<?>... paramTypes) {
-        for (Method m : cls.getMethods()) {
-            if (m.getName().equals(name)) return m;
-        }
-        return null;
     }
 
     @Override
@@ -70,23 +70,34 @@ final class UltimateClansProvider implements ClanProvider {
         return "UltimateClans";
     }
 
-    private Object api() {
-        try {
-            return Class.forName("me.ulrich.clans.UClans").getMethod("getInstance").invoke(null);
-        } catch (Throwable e) {
-            return null;
-        }
+    private static Object core() throws ReflectiveOperationException {
+        return Class.forName("me.ulrich.clans.Clans").getMethod("getClanCore").invoke(null);
+    }
+
+    private static Object clanApi() throws ReflectiveOperationException {
+        Object core = core();
+        return core.getClass().getMethod("getClanAPI").invoke(core);
+    }
+
+    private static Object playerApi() throws ReflectiveOperationException {
+        Object core = core();
+        return core.getClass().getMethod("getPlayerAPI").invoke(core);
+    }
+
+    private static Object call(Object target, String method, Class<?> type, Object arg)
+            throws ReflectiveOperationException {
+        Method m = target.getClass().getMethod(method, type);
+        return m.invoke(target, arg);
+    }
+
+    private Optional<Clan> fromOptional(Object optional) {
+        return ((Optional<?>) optional).map(this::toClan);
     }
 
     @Override
     public Optional<Clan> clanOf(UUID player) {
         try {
-            Object api = api();
-            if (api == null) return Optional.empty();
-            Object clanPlayer = getPlayer.invoke(api, player);
-            if (clanPlayer == null) return Optional.empty();
-            Object clan = clanPlayer.getClass().getMethod("getClan").invoke(clanPlayer);
-            return Optional.ofNullable(clan).map(this::toClan);
+            return fromOptional(call(playerApi(), "getPlayerClan", UUID.class, player));
         } catch (Throwable e) {
             return Optional.empty();
         }
@@ -100,10 +111,7 @@ final class UltimateClansProvider implements ClanProvider {
     @Override
     public Optional<Clan> byTag(String tag) {
         try {
-            Object api = api();
-            if (api == null || getClanByTag == null) return Optional.empty();
-            Object clan = getClanByTag.invoke(api, tag);
-            return Optional.ofNullable(clan).map(this::toClan);
+            return fromOptional(call(clanApi(), "getClanDataByTag", String.class, tag));
         } catch (Throwable e) {
             return Optional.empty();
         }
@@ -115,12 +123,10 @@ final class UltimateClansProvider implements ClanProvider {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Collection<Clan> all() {
         try {
-            Object api = api();
-            if (api == null) return List.of();
-            java.util.Collection<?> clans = (java.util.Collection<?>) getAllClans.invoke(api);
+            Object api = clanApi();
+            List<?> clans = (List<?>) api.getClass().getMethod("getAllClansData").invoke(api);
             return clans.stream().map(this::toClan).toList();
         } catch (Throwable e) {
             return List.of();
@@ -130,11 +136,7 @@ final class UltimateClansProvider implements ClanProvider {
     @Override
     public boolean hasClan(UUID player) {
         try {
-            Object api = api();
-            if (api == null) return false;
-            Object clanPlayer = getPlayer.invoke(api, player);
-            if (clanPlayer == null) return false;
-            return clanPlayer.getClass().getMethod("getClan").invoke(clanPlayer) != null;
+            return (boolean) call(playerApi(), "hasClan", UUID.class, player);
         } catch (Throwable e) {
             return false;
         }
@@ -142,69 +144,71 @@ final class UltimateClansProvider implements ClanProvider {
 
     @Override
     public Collection<String> alliesOf(String clanId) {
-        return List.of();
+        return relations("getAlliances", clanId);
     }
 
     @Override
     public Collection<String> rivalsOf(String clanId) {
-        return List.of();
+        return relations("getRivalries", clanId);
+    }
+
+    private Collection<String> relations(String method, String clanTag) {
+        try {
+            Object api = clanApi();
+            Optional<?> clan = (Optional<?>) call(api, "getClanDataByTag", String.class, clanTag);
+            if (clan.isEmpty()) return List.of();
+            UUID id = (UUID) clan.get().getClass().getMethod("getId").invoke(clan.get());
+            List<?> related = (List<?>) call(api, method, UUID.class, id);
+            List<String> tags = new ArrayList<>(related.size());
+            for (Object c : related) tags.add(tagOf(c));
+            return tags;
+        } catch (Throwable e) {
+            return List.of();
+        }
     }
 
     @Override
     public boolean areInSameClan(UUID player, UUID other) {
         try {
-            Object api = api();
-            if (api == null) return false;
-            Object cp1 = getPlayer.invoke(api, player);
-            Object cp2 = getPlayer.invoke(api, other);
-            if (cp1 == null || cp2 == null) return false;
-            Object c1 = cp1.getClass().getMethod("getClan").invoke(cp1);
-            Object c2 = cp2.getClass().getMethod("getClan").invoke(cp2);
-            return c1 != null && c2 != null && c1.equals(c2);
+            Object api = playerApi();
+            Method m = api.getClass().getMethod("isSameClan", UUID.class, UUID.class);
+            return (boolean) m.invoke(api, player, other);
         } catch (Throwable e) {
             return false;
         }
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Collection<UUID> onlineMembersOf(UUID player) {
         try {
-            Object api = api();
-            if (api == null) return List.of();
-            Object clanPlayer = getPlayer.invoke(api, player);
-            if (clanPlayer == null) return List.of();
-            Object clan = clanPlayer.getClass().getMethod("getClan").invoke(clanPlayer);
-            if (clan == null) return List.of();
-            java.util.Collection<?> members = (java.util.Collection<?>)
-                    clan.getClass().getMethod("getOnlineMembers").invoke(clan);
-            List<UUID> ids = new ArrayList<>(members.size());
-            for (Object member : members) {
-                ids.add((UUID) member.getClass().getMethod("getUniqueId").invoke(member));
-            }
+            Optional<?> clan = (Optional<?>) call(playerApi(), "getPlayerClan", UUID.class, player);
+            if (clan.isEmpty()) return List.of();
+            List<?> online = (List<?>) clan.get().getClass().getMethod("getOnlineMembers")
+                    .invoke(clan.get());
+            List<UUID> ids = new ArrayList<>(online.size());
+            for (Object member : online) ids.add((UUID) member);
             return ids;
         } catch (Throwable e) {
             return List.of();
         }
     }
 
+    private static String tagOf(Object clan) throws ReflectiveOperationException {
+        return (String) clan.getClass().getMethod("getTagNoColor").invoke(clan);
+    }
+
     private Clan toClan(Object clan) {
         try {
             Class<?> c = clan.getClass();
-            String tag = (String) c.getMethod("getTag").invoke(clan);
-            String name = (String) c.getMethod("getName").invoke(clan);
+            String tag = tagOf(clan);
             UUID leaderId = (UUID) c.getMethod("getLeader").invoke(clan);
 
-            Clan.Builder builder = Clan.builder(tag).name(name).tag(tag)
-                    .displayName(name).leader(leaderId).provider("UltimateClans");
+            Clan.Builder builder = Clan.builder(tag).name(tag).tag(tag)
+                    .displayName(tag).leader(leaderId).provider("UltimateClans");
 
-            java.util.Collection<?> members = (java.util.Collection<?>)
-                    c.getMethod("getMembers").invoke(clan);
+            Collection<?> members = (Collection<?>) c.getMethod("getMembers").invoke(clan);
             if (members != null) {
-                for (Object member : members) {
-                    UUID id = (UUID) member.getClass().getMethod("getUniqueId").invoke(member);
-                    builder.member(id);
-                }
+                for (Object member : members) builder.member((UUID) member);
             }
             return builder.build();
         } catch (Throwable e) {
