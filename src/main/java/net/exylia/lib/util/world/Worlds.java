@@ -3,7 +3,13 @@ package net.exylia.lib.util.world;
 import net.exylia.lib.util.world.internal.WorldsBackend;
 import net.exylia.lib.util.world.internal.WorldsBackendDetector;
 import net.kyori.adventure.key.Key;
+import net.exylia.lib.platform.Platform;
+import net.exylia.lib.task.Tasks;
+import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.WorldType;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -70,6 +76,10 @@ import java.util.logging.Logger;
 public final class Worlds {
 
     private static final Logger LOGGER = Logger.getLogger("ExyliaLib");
+
+    /** A flat world of one layer of air over the void biome: nothing generates. */
+    private static final String VOID_LAYERS =
+            "{\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}],\"biome\":\"minecraft:the_void\"}";
 
     private Worlds() {
         throw new AssertionError("No instances.");
@@ -140,6 +150,61 @@ public final class Worlds {
                             + name + "': " + rootCause(t));
                     return null;
                 });
+    }
+
+    /**
+     * A void world a plugin keeps across restarts: the loaded one, the one an
+     * earlier run left on disk, or a new empty one.
+     *
+     * <p>Call it on every start. Bukkit loads only the worlds it was told about,
+     * so a world made at runtime is back after a restart only once somebody asks
+     * for it again; this is that ask. On Paper it goes through
+     * {@link WorldCreator} on the server thread (reading the folder when there is
+     * one, so nothing in it is regenerated); on Folia, where that is not
+     * possible, through {@link #create(Key, String)}, whose backend keeps and
+     * reloads its own worlds.
+     *
+     * <p>No game rules are set: the caller decides what its world allows.
+     *
+     * @param plugin the plugin asking, whose scheduler creates the world on Paper
+     * @param key    the namespaced key identifying the level on Folia
+     * @param name   the world folder and name
+     * @return a future completing with the world, or with {@code null} when it
+     *         could not be loaded or created; the failure is logged
+     * @since 1.714.0
+     */
+    public static @NotNull CompletableFuture<World> persistentVoid(@NotNull Plugin plugin,
+                                                                   @NotNull Key key,
+                                                                   @NotNull String name) {
+        World loaded = Bukkit.getWorld(name);
+        if (loaded != null) {
+            return CompletableFuture.completedFuture(loaded);
+        }
+        if (Platform.isFolia()) {
+            return create(key, name, true);
+        }
+        CompletableFuture<World> out = new CompletableFuture<>();
+        Tasks.of(plugin).run(() -> {
+            try {
+                World world = Bukkit.getWorld(name);
+                if (world == null) {
+                    world = new WorldCreator(name)
+                            .environment(World.Environment.NORMAL)
+                            .type(WorldType.FLAT)
+                            .generateStructures(false)
+                            .generatorSettings(VOID_LAYERS)
+                            .createWorld();
+                }
+                if (world == null) {
+                    LOGGER.warning("[Worlds] Could not load or create '" + name + "'");
+                }
+                out.complete(world);
+            } catch (RuntimeException e) {
+                LOGGER.warning("[Worlds] Could not load or create '" + name + "': " + e);
+                out.complete(null);
+            }
+        });
+        return out;
     }
 
     /**

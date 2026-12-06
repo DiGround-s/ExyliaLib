@@ -27,6 +27,7 @@ if (Worlds.isAvailable()) {
 | `create(key, name)` | void world (no terrain, no structures); the same as `create(key, name, true)` |
 | `create(key, name, voidWorld)` | `false` leaves the world for your own generator |
 | `delete(world)` | `true` on success |
+| `persistentVoid(plugin, key, name)` | a void world kept across restarts: loaded, read from its folder, or created (1.714.0). Call it on every start; sets no rules |
 
 `key` is a `net.kyori.adventure.key.Key` identifying the level; `name` is the
 legacy world folder and name it is exposed under.
