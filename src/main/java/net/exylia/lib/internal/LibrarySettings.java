@@ -109,7 +109,7 @@ import net.exylia.lib.config.Time;
 @Comment("as sharing with every server unless their own config says otherwise.")
 @Comment("Letters, digits, - and _, at most 24. Restart to apply.")
 public record LibrarySettings(
-        @Comment("Language of the whole server: en, es, pt, fr, ru or tr. Every Exylia plugin whose own")
+        @Comment("Language of the whole server: de, en, es, fr, it, pl, pt, ru or tr. Every Exylia plugin whose own")
         @Comment("language is 'default' follows it, and so do the library's screens and prompts.")
         @Comment("Each one is a folder under lang/. 'custom' holds the messages this server had")
         @Comment("before languages existed; any other name starts as English.")
