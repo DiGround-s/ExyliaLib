@@ -17,6 +17,7 @@ import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemLor
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.player.User;
+import com.github.retrooper.packetevents.protocol.sound.SoundCategory;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -53,6 +54,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntitySoundEffect;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSoundEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityStatus;
 import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityTeleport;
@@ -294,6 +296,10 @@ final class PacketHooks extends PacketListenerAbstract implements PacketSink {
             }
             if (type == PacketType.Play.Server.TAB_COMPLETE) {
                 stripSuggestions(event, viewer);
+                return;
+            }
+            if (type == PacketType.Play.Server.SOUND_EFFECT && hidesPlayerSound(event, viewer)) {
+                event.setCancelled(true);
                 return;
             }
             int entityId = subjectOf(event, type);
@@ -764,6 +770,34 @@ final class PacketHooks extends PacketListenerAbstract implements PacketSink {
     }
 
     /**
+     * A player's own sounds (steps, swimming, splashes, landings) go out as a
+     * position in the {@code PLAYERS} category, not as their entity: one
+     * played where a player hidden from this viewer stands is theirs.
+     */
+    private static boolean hidesPlayerSound(PacketSendEvent event, UUID viewer) {
+        WrapperPlayServerSoundEffect sound = new WrapperPlayServerSoundEffect(event);
+        if (sound.getSoundCategory() != SoundCategory.PLAYER || !(event.getPlayer() instanceof Player listener)) {
+            return false;
+        }
+        Vector3d at = sound.getPosition();
+        return PacketRuntime.hidesSoundAt(viewer, listener.getWorld(), at.getX(), at.getY(), at.getZ());
+    }
+
+    /**
+     * How far a player's own sound may sit from where they stand now: the
+     * packet rounds to an eighth of a block, and the player may take one more
+     * step before it goes out.
+     */
+    static final double OWN_SOUND_REACH = 1.0;
+
+    static boolean standsAt(double px, double py, double pz, double x, double y, double z) {
+        double dx = px - x;
+        double dy = py - y;
+        double dz = pz - z;
+        return dx * dx + dy * dy + dz * dz <= OWN_SOUND_REACH * OWN_SOUND_REACH;
+    }
+
+    /**
      * The entity a packet is about, or {@code -1} when it has none.
      *
      * <p>With one player vanished this runs for every entity packet to every
@@ -777,8 +811,8 @@ final class PacketHooks extends PacketListenerAbstract implements PacketSink {
         if (type == PacketType.Play.Server.ENTITY_SOUND_EFFECT) {
             return new WrapperPlayServerEntitySoundEffect(event).getEntityId();
         }
-        // SOUND_EFFECT and PARTICLE carry a position, not an entity: nothing
-        // to attribute them to, so they pass.
+        // SOUND_EFFECT (see hidesPlayerSound) and PARTICLE carry a position,
+        // not an entity: nothing to attribute them to here.
         return PacketPeek.leadsWithEntityId(type) ? PacketPeek.entityId(event, PacketHooks::decodedSubject) : -1;
     }
 

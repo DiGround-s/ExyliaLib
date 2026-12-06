@@ -92,10 +92,17 @@ dropped on its way to a viewer who may not see them: spawn, metadata,
 movement, equipment, animations, entity sounds, damage. Tab-list updates lose
 the hidden rows and keep the rest.
 
+The target's own movement sounds (steps, swimming, splashes, landings) go out
+as a position, not an entity; since 1.713.3 a sound in the `PLAYERS` category
+played within a block of where a target hidden from that viewer stands is dropped
+for that viewer (only that viewer's hidden targets are checked). The target still
+hears their own.
+
 Limits: the server still knows where the target is — they collide, block
-arrows and appear in `getNearbyEntities`. Positional sounds and particles
-carry no entity id and pass through. Pair with `setCollidable(false)` and
-`setSilent(true)`.
+arrows and appear in `getNearbyEntities`. Particles and positional sounds of
+other categories (a door, a block broken) carry no entity id and pass through,
+and so does another player's own sound made within a block of a hidden target.
+Pair with `setCollidable(false)` and `setSilent(true)`.
 
 ## Reveal
 

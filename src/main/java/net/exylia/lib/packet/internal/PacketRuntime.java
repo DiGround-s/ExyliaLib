@@ -483,6 +483,29 @@ public final class PacketRuntime {
         return hidden != null && !hidden.isEmpty();
     }
 
+    /**
+     * Whether a player hidden from this viewer stands where this sound was
+     * played: their steps, swimming, splashes and landings carry a position,
+     * not their entity id. Only the viewer's hidden targets are looked at.
+     */
+    static boolean hidesSoundAt(UUID viewer, @Nullable org.bukkit.World world, double x, double y, double z) {
+        Set<UUID> hidden = HIDDEN.get(viewer);
+        if (hidden == null || world == null) {
+            return false;
+        }
+        for (UUID target : hidden) {
+            Player player = Bukkit.getPlayer(target);
+            // A plain read of the position: safe off the target's thread, at worst a tick old.
+            if (player != null && player.getWorld() == world) {
+                Location at = player.getLocation();
+                if (PacketHooks.standsAt(at.getX(), at.getY(), at.getZ(), x, y, z)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static boolean hidesProfile(UUID viewer, UUID target) {
         Set<UUID> hidden = HIDDEN.get(viewer);
         return hidden != null && hidden.contains(target);
