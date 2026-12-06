@@ -36,7 +36,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * While it plays the player is held still, sees nobody and is seen by nobody (both per layout) and holds
  * only the leave item, as in a spatial menu; it is one per player, and opening a spatial menu ends it.
  *
- * <p>Most plugins never call this: their crate does, with {@code CrateOpening.SPATIAL}.
+ * <p>The crate module no longer plays it (1.713.0): crates open in the inventory or on a screen
+ * ({@link CrateScreen}). A plugin with an in-world reveal of its own (a dungeon's loot) calls it directly.
  *
  * @since 1.416.0
  */

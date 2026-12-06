@@ -104,7 +104,8 @@ public interface CrateCatalogue<T> {
     }
 
     /**
-     * What the in-world opening ({@link CrateOpening#SPATIAL}) shows the prize as once it is revealed:
+     * What the retired in-world opening showed the prize as once it was revealed (no opening draws it since
+     * 1.713.0; kept so catalogues that answer it still compile):
      * the player wearing it, an effect played as a miniature on a mannequin, an item turning. Asked once,
      * when the reel lands, on the viewer's thread; read memory only.
      *

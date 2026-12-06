@@ -1,7 +1,8 @@
 # Crate scene
 
-The in-world crate opening. With `crate.opening: SPATIAL` a plugin's [crate](crates.md) no longer
-opens `crate_open` in the inventory: a crate built from displays stands in front of the player, a reel
+An in-world crate opening, called directly by a plugin (ExyliaDungeons' loot). **The crate module no longer
+plays it (1.713.0):** `crate.opening` is `INVENTORY` or `SCREEN`, and a `SPATIAL` left in a file opens as
+`INVENTORY` (see [crates](crates.md#how-an-opening-is-shown)). What follows is the scene itself: a crate built from displays stands in front of the player, a reel
 of rewards slides past a marker and slows onto the prize, the lid opens, the prize's icon grows into
 the middle with its name, rarity and what became of it (new, or a duplicate and the keys it gave back),
 a burst and a short sound scaled to its rarity, and the prize is tried on where the crate stood. After
@@ -10,32 +11,20 @@ pack. Since 1.418.0.
 
 Entry point: `net.exylia.lib.spatial.crate.CrateScene`.
 
-## Turning it on
+## Calling it
 
-Nothing to code for the opening itself: a plugin passes its crate section's `opening` to
-`CrateSettings` (the 14-argument constructor, or `withOpening`), and the server owner writes
-
-```yaml
-crate:
-  opening: SPATIAL     # INVENTORY (default): the reels in menus/crate_open.yml; SCREEN: on a full screen (1.654.0)
+```java
+if (!CrateScene.of(plugin).play(player, show)) showItAnotherWay(player);   // false: cannot be drawn for them
 ```
 
-The crate's question (how many) is still `menus/crate.yml`; the choice opens the scene. Without
-PacketEvents, or while another plugin's spatial menu is open, the inventory reels play instead.
-
-**From a spatial menu (since 1.462.0).** A catalogue's crate button (`SpatialCatalog#crate`) always
-plays this scene for a player who can see it, whatever `opening` says: one crate, no question, a key
-from the account else a key item in the hand (`PluginCrates#spinSpatial`). DONE, sneaking or a skip
-hands every prize over and then reopens the menu on the filter and page it was left on; OPEN ANOTHER
-chains scenes and the last one goes back. No key keeps the menu open with the theme's error sound and
-the crate's `no-keys` line.
+The `CrateShow` brings the faces, the prizes (already paid for) and what each reveal hands over. Since
+1.713.0 no crate calls it on its own, and a spatial menu's crate button opens the crate's own screens.
 
 **Minimum client 1.21.4 (since 1.431.0).** A player whose client is older (joining through
-ViaBackwards, as PacketEvents saw it at login) always gets the inventory reels, whatever `opening`
-says; `CrateScene#available(player)` answers it and `play` returns `false` for them. An unknown
+ViaBackwards, as PacketEvents saw it at login) cannot be shown it; `CrateScene#available(player)` answers it and `play` returns `false` for them. An unknown
 version counts as the server's, so nothing changes without ViaVersion.
 
-The plugin says how a prize is tried on, on its `CrateCatalogue`:
+A show says how a prize is tried on through `CrateShow#preview`; crate catalogues used to answer it as:
 
 ```java
 // A kill effect: a miniature on a mannequin that falls as the kill lands (previewVanishes() defaults true).

@@ -470,17 +470,20 @@ items:
       - ""
 ```
 
-## The opening in the world (since 1.418.0)
+## How an opening is shown
 
-`opening: SPATIAL` in the crate's settings plays the opening as a [crate scene](crate-scene.md) in
-front of the player instead of `crate_open`: a reel slowing onto the prize, the reveal and the prize
-tried on, then OPEN ANOTHER and DONE; sneaking skips and hands everything over. The roll, the keys, the
-payout, duplicates and the quit path are the ones described here, unchanged. The catalogue says how a
-prize is tried on with `preview(reward, viewer)` and `previewVanishes()`. `CrateSettings` gained the
-component `opening` (INVENTORY by default); the 13-argument constructor plugins already call stays.
+`opening` in the crate's settings has two values:
 
-Since 1.462.0 a spatial menu's crate button always opens the scene (`spinSpatial`), whatever
-`opening` says; `opening` still decides for the commands, the inventory menus, the blocks and key items.
+- `INVENTORY` (the default): the reels fall down `crate_open`. A plugin whose menus are screens draws
+  them as a view of its own screen.
+- `SCREEN` (1.654.0): the reel and the reveal on a full screen, `plugins/<Plugin>/crate/opening.html`.
+
+The roll, the keys, the payout, duplicates and the quit path are the same either way.
+
+**The in-world opening is retired (1.713.0).** `SPATIAL` still loads, opens as `INVENTORY` and warns once
+on start; `spinSpatial` (deprecated) opens one crate as `opening` says. The catalogue's
+`preview`/`previewVanishes` are no longer asked. The [crate scene](crate-scene.md) stays in the library
+for a plugin that calls it directly.
 
 ## The admin menu
 
@@ -547,7 +550,7 @@ move while open (players, unlocks, places, the counts) are lambdas over memory.
 | `fetchKeys(uuid)` | The keys of a player here or not |
 | `unlock`, `lock`, `clearUnlocks`, `addKeys`, `setKeys` | For a player here or not; answer whether it was new, whether they had it, how many there were, the keys afterwards |
 | `open(player)`, `spin(player, amount)` | The question, or the reels with keys from the account |
-| `spinSpatial(player, back)` | One crate in the 3D scene whatever `opening` says, keys from the account else a key item in the hand; `back` runs once the scene is over, every prize handed over (not on a quit, and after the last scene OPEN ANOTHER chained). `false`: refused at once, the crate's line sent. What a spatial menu's crate button calls (1.462.0) |
+| `spinSpatial(player, back)` | Deprecated (1.713.0): one crate with no question, as `opening` says; `back` runs after a `SCREEN` opening only |
 | `keyItem(viewer)`, `isKey(item)`, `giveKeyItems(player, amount)` | Key items that can be held, traded and dropped |
 | `tierIds()`, `tierId(written)`, `tier(id)`, `count(tierId)`, `odds(tierId)` | The rarities, how many rewards each holds, and the odds an opening honours |
 | `bindBlock(block)`, `unbindBlock(block)`, `boundBlocks()`, `clearBlocks()` | The blocks that open it, saved through `saveBlocks` |

@@ -205,8 +205,9 @@ public final class PluginCrates {
         adminScreens.register();
         running = new Running<>(settings, messages, store, prizes, screens, blocks, actions, rewards, adminScreens);
         blocks.rebuild();
-        // Written now, so an owner who turned the 3D opening on finds its file without opening a crate first.
-        if (settings.get().opening() == CrateOpening.SPATIAL) net.exylia.lib.spatial.crate.CrateScene.of(plugin).layout();
+        if (settings.get().opening() == CrateOpening.SPATIAL) {
+            debug.warn("crate.opening: SPATIAL is retired; crates open as INVENTORY. Set INVENTORY or SCREEN.");
+        }
         for (Player online : plugin.getServer().getOnlinePlayers()) {
             CompletableFuture<Void> opened = store.open(online.getUniqueId());
             CompletableFuture<Void> parked = waiting.remove(online.getUniqueId());
@@ -566,19 +567,17 @@ public final class PluginCrates {
     }
 
     /**
-     * Opens one crate in the 3D scene ({@code net.exylia.lib.spatial.crate.CrateScene}) whatever
-     * {@link CrateSettings#opening()} says, with no question first: what a spatial menu's crate button
-     * does. Spends a key on the account, else a key item in the hand; OPEN ANOTHER keeps going the same
-     * way. Check {@code CrateScene.of(plugin).available(player)} first: a player who cannot see the
-     * scene gets the inventory reels. On the player's thread.
+     * Opens one crate with no question first, the way {@link CrateSettings#opening()} says. Spends a key on the
+     * account, else a key item in the hand. On the player's thread.
      *
-     * @param back runs on the player's thread once the scene is over (DONE, sneak, a skip), every
-     *             prize already handed over; not when they quit, and only after the last of several
-     *             scenes OPEN ANOTHER chained
+     * @param back runs on the player's thread once a {@link CrateOpening#SCREEN} opening is over, every prize
+     *             already handed over; the inventory reels never run it
      * @return {@code false} when nothing opens (no key, a crate still opening, an empty crate): the
      *         crate's own line was sent, and {@code back} never runs
      * @since 1.462.0
+     * @deprecated since 1.713.0: crates no longer open in the world. Use {@link #spin(Player, int)}.
      */
+    @Deprecated(since = "1.713.0")
     public boolean spinSpatial(@NotNull Player player, @NotNull Runnable back) {
         return require().screens().spinSpatial(player, back);
     }

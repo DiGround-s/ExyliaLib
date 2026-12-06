@@ -109,11 +109,9 @@ public record CrateSettings(
 
         @Comment("How an opening is shown.")
         @Comment("INVENTORY - the reels fall down the crate_open menu.")
-        @Comment("SPATIAL   - a crate in the world in front of the player: a reel of rewards")
-        @Comment("            slowing onto the prize, the reveal and a preview of it, from")
-        @Comment("            plugins/<Plugin>/spatial/crate.yml. Sneak skips and hands it over.")
-        @Comment("SCREEN    - the same reel and reveal on a full screen, from plugins/<Plugin>/crate/")
-        @Comment("            opening.html. Shift skips and hands it over.")
+        @Comment("SCREEN    - a reel slowing onto the prize and its reveal on a full screen, from")
+        @Comment("            plugins/<Plugin>/crate/opening.html. Shift skips and hands it over.")
+        @Comment("SPATIAL is retired: it opens as INVENTORY.")
         @Comment("Either way the prize is decided and the key spent before anything is drawn.")
         CrateOpening opening) {
 

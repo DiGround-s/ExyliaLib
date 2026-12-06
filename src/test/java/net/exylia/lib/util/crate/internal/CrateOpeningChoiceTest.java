@@ -9,20 +9,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CrateOpeningChoiceTest {
 
     @Test
-    void aSpatialMenuAlwaysOpensTheScene() {
-        assertTrue(CrateScreens.spatial(CrateOpening.INVENTORY, true, true));
-        assertTrue(CrateScreens.spatial(CrateOpening.SPATIAL, true, true));
+    void onlyTheScreenSettingOpensOnAScreen() {
+        assertTrue(CrateScreens.onScreen(CrateOpening.SCREEN, true));
+        assertFalse(CrateScreens.onScreen(CrateOpening.INVENTORY, true));
     }
 
     @Test
-    void everyOtherEntryFollowsTheSetting() {
-        assertFalse(CrateScreens.spatial(CrateOpening.INVENTORY, false, true));
-        assertTrue(CrateScreens.spatial(CrateOpening.SPATIAL, false, true));
+    @SuppressWarnings("deprecation")
+    void theRetiredSpatialSettingOpensTheReels() {
+        assertFalse(CrateScreens.onScreen(CrateOpening.SPATIAL, true));
     }
 
     @Test
-    void aPlayerWhoCannotSeeTheSceneGetsTheReels() {
-        assertFalse(CrateScreens.spatial(CrateOpening.SPATIAL, true, false));
-        assertFalse(CrateScreens.spatial(CrateOpening.SPATIAL, false, false));
+    void aPlayerWhoCannotSeeAScreenGetsTheReels() {
+        assertFalse(CrateScreens.onScreen(CrateOpening.SCREEN, false));
     }
 }

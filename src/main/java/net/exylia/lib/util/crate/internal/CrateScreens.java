@@ -22,7 +22,6 @@ import net.exylia.lib.item.Items;
 import net.exylia.lib.spatial.SpatialPreview;
 import net.exylia.lib.spatial.crate.CrateFace;
 import net.exylia.lib.spatial.crate.CrateReveal;
-import net.exylia.lib.spatial.crate.CrateScene;
 import net.exylia.lib.spatial.crate.CrateShow;
 import net.exylia.lib.util.crate.CrateMessages;
 import net.exylia.lib.util.crate.CrateOpening;
@@ -267,10 +266,10 @@ public final class CrateScreens<T> implements Listener {
     }
 
     /**
-     * One crate in the 3D scene, whatever {@code opening} says: a spatial menu's crate button. Keys on
-     * the account first, else a key item in the hand.
+     * One crate with no question, as {@code opening} says. Keys on the account first, else a key item in
+     * the hand.
      *
-     * @param back runs on the player's thread once the scene is over and every prize handed over
+     * @param back runs on the player's thread once a screen opening is over and every prize handed over
      * @return {@code false} when it was refused at once (no key, busy, empty...), the line already sent
      */
     public boolean spinSpatial(@NotNull Player player, @NotNull Runnable back) {
@@ -285,9 +284,9 @@ public final class CrateScreens<T> implements Listener {
         return spin(player, 1, heldKeys(player) > 0 && keysOf(player) < 1, back);
     }
 
-    /** Whether an opening plays as the 3D scene: forced from a spatial menu, or as the settings say. */
-    static boolean spatial(@NotNull CrateOpening configured, boolean forced, boolean available) {
-        return available && (forced || configured == CrateOpening.SPATIAL);
+    /** Whether an opening plays on a full screen rather than in the reels: only when set so, and drawable. */
+    static boolean onScreen(@NotNull CrateOpening configured, boolean available) {
+        return available && configured == CrateOpening.SCREEN;
     }
 
     /**
@@ -419,20 +418,18 @@ public final class CrateScreens<T> implements Listener {
         // An OPENED one wrote its tokens to the pending rewards, handed over on the next join.
     }
 
-    /** Puts a written opening on screen: the 3D scene, the screen, or the reels. */
+    /** Puts a written opening on view: the screen, or the reels. */
     private void show(Player player, Prizes.Ticket<T> ticket, List<Prizes.Outcome<T>> outcomes, boolean held,
                       @Nullable Runnable back) {
         UUID uuid = player.getUniqueId();
-        boolean screen = back == null && settings.get().opening() == CrateOpening.SCREEN
-                && net.exylia.lib.spatial.crate.CrateScreen.of(plugin).available(player);
-        if (screen || spatial(settings.get().opening(), back != null, CrateScene.of(plugin).available(player))) {
+        if (onScreen(settings.get().opening(), net.exylia.lib.spatial.crate.CrateScreen.of(plugin).available(player))) {
             // Held from now, so a quit in the tick before the scene opens still pays them out.
             List<Reel<T>> reels = new ArrayList<>(ticket.prizes().size());
             for (T prize : ticket.prizes()) reels.add(Reel.of(0, prize, 1, () -> null));
             Spin<T> spin = new Spin<>(player, reels, ticket, outcomes);
             running.put(uuid, spin);
             // A tick later, out of the click on the button that asked for it.
-            tasks.runAtEntityLater(player, 1, () -> runSpatial(player, spin, held, back, screen));
+            tasks.runAtEntityLater(player, 1, () -> runScreen(player, spin, held, back));
             return;
         }
         inventory(player, ticket, outcomes);
@@ -490,11 +487,11 @@ public final class CrateScreens<T> implements Listener {
     }
 
     /**
-     * The opening in the world ({@link CrateScene}), or on a screen when {@code screen}. The prizes are already
+     * The opening on a full screen ({@code CrateScreen}). The prizes are already
      * written: each reel is only the guard that hands its token over once, when the scene reveals it or when it
      * ends early. A quit is paid by {@link #onQuit}, as with the inventory reels.
      */
-    private void runSpatial(Player player, Spin<T> spin, boolean held, @Nullable Runnable back, boolean screen) {
+    private void runScreen(Player player, Spin<T> spin, boolean held, @Nullable Runnable back) {
         UUID uuid = player.getUniqueId();
         if (!player.isOnline() || running.get(uuid) != spin) return;
         List<Reel<T>> reels = spin.reels;
@@ -569,10 +566,8 @@ public final class CrateScreens<T> implements Listener {
                 });
             }
         };
-        boolean played = screen ? net.exylia.lib.spatial.crate.CrateScreen.of(plugin).play(player, show)
-                : CrateScene.of(plugin).play(player, show);
-        if (!played) {
-            // Nothing could be drawn there (another plugin's 3D menu, no displays): the reels instead.
+        if (!net.exylia.lib.spatial.crate.CrateScreen.of(plugin).play(player, show)) {
+            // Nothing could be drawn there (screens cannot be shown to them right now): the reels instead.
             running.remove(uuid, spin);
             inventory(player, spin.ticket, spin.outcomes);
         }

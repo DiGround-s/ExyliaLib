@@ -11,9 +11,12 @@ public enum CrateOpening {
     /** The reels fall down the plugin's {@code crate_open} menu. */
     INVENTORY,
     /**
-     * A crate stands in the world in front of the player ({@code net.exylia.lib.spatial.crate.CrateScene}).
-     * Falls back to {@link #INVENTORY} without PacketEvents.
+     * Retired: crates open in the inventory or on a screen. Kept so a file that still says it loads; it opens as
+     * {@link #INVENTORY} and the crate warns once on start.
+     *
+     * @deprecated since 1.713.0, use {@link #INVENTORY} or {@link #SCREEN}
      */
+    @Deprecated(since = "1.713.0")
     SPATIAL,
     /**
      * The reel and the reveal on a full screen ({@code net.exylia.lib.spatial.crate.CrateScreen}). Falls back to
