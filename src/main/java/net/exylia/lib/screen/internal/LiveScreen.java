@@ -545,6 +545,26 @@ final class LiveScreen implements ScreenSession {
         return hitboxId;
     }
 
+    /** How long after a click on an entity its own swing still arrives: one client tick, with room for jitter. */
+    private static final long SWING_PAIR_NANOS = 100_000_000L;
+    private volatile long entityClickAt;
+
+    /** A click the client sent on an entity: the hitbox, or whatever stood in its ray. */
+    void entityClick(net.exylia.lib.packet.internal.EntityClicks.Press press) {
+        entityClickAt = System.nanoTime();
+        if (press.counts()) click(!press.attack());
+    }
+
+    /**
+     * A swing. Every left-click sends one after its click; one with no click before it is a left-click the client
+     * aimed at nothing it could pick, and still the screen's. In wheel mode the player holds a real hand that also
+     * swings at blocks, so only the fake spectator view reads it.
+     */
+    void swung() {
+        if (screen.wheel() || System.nanoTime() - entityClickAt < SWING_PAIR_NANOS) return;
+        click(false);
+    }
+
     // ------------------------------------------------------------------
     // Lifecycle
     // ------------------------------------------------------------------

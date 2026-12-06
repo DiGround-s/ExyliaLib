@@ -765,8 +765,10 @@ final class ScreenPackets extends PacketListenerAbstract {
         } else if (type == PacketType.Play.Client.TELEPORT_CONFIRM) {
             if (screen.confirmed(new WrapperPlayClientTeleportConfirm(event).getTeleportId())) event.setCancelled(true);
         } else if (type == PacketType.Play.Client.ANIMATION) {
-            // The swing that comes with every click: the click itself arrived as the interaction.
+            // The swing that comes with every left-click. After the interaction it is that click's; alone, the
+            // client's ray picked nothing, and it is the click.
             event.setCancelled(true);
+            screen.swung();
         } else if (type == PacketType.Play.Client.HELD_ITEM_CHANGE) {
             event.setCancelled(true);
             screen.wheel(new WrapperPlayClientHeldItemChange(event).getSlot());
@@ -784,9 +786,13 @@ final class ScreenPackets extends PacketListenerAbstract {
             else if (action == WrapperPlayClientEntityAction.Action.STOP_SPRINTING) screen.sprint(false);
         } else {
             EntityClicks.Press press = EntityClicks.readSpectating(event);
-            if (press == null || press.entityId() != screen.hitboxId()) return;
+            if (press == null) return;
+            // Every click while the screen is up is the screen's, whatever the client's ray found. The client gives
+            // a click to any entity that ray crosses over the hitbox around the eyes: a preview body, a seat, a
+            // clickable hologram in front would take every click while it stayed there.
+            if (press.entityId() != screen.hitboxId() && screen.away()) return;
             event.setCancelled(true);
-            if (press.counts()) screen.click(!press.attack());
+            screen.entityClick(press);
         }
     }
 }
