@@ -229,6 +229,32 @@ thread that owns the point; off it, or in an unloaded chunk, it returns the poin
 Location from = Ground.below(player.getLocation().add(4, 0, 7));
 ```
 
+## Nether portals between plugin worlds on Folia (`Portals`, 1.723.0)
+
+Folia only links a Nether portal between worlds it knows as a pair: in a world loaded at runtime (a Worlds-plugin
+copy, a minigame map) a player can stand in a portal forever, and no `PlayerPortalEvent` fires. The Worlds plugin's
+own Folia portal listener cancels every Nether portal enter at HIGH and only follows the links set in Worlds;
+`Portals` reads the enter at LOWEST, before that.
+`Portals.link(plugin, router)` fills that in:
+
+```java
+Portals.link(this, (player, portal) -> {
+    if (!portal.getWorld().equals(matchOverworld)) return null;       // not ours, or refused: left alone
+    return new Location(matchNether, portal.getX() / 8, portal.getY(), portal.getZ() / 8);
+});
+```
+
+- The router runs on the player's thread once the vanilla wait is over (4 s in survival, at once in creative;
+  spectators never travel), once per stay in a portal. `null` leaves the player where they are.
+- The nearest Nether portal within 16 blocks (Nether) or 32 blocks (elsewhere) of the returned spot is used; with
+  none, a 2×3 obsidian-framed portal with a ledge either side is built there, on the first floor within 16 blocks
+  below, inside one chunk so one region owns every block. Searching reads chunk snapshots off-thread.
+- The move goes through `Teleports` (no countdown). The player has to step out of the exit portal before it takes
+  them back. `Router#arrived(player)` runs on their thread after the landing (refresh what a world change refreshes:
+  Folia fires no `PlayerChangedWorldEvent`).
+- On Paper `link` registers nothing: Paper fires `PlayerPortalEvent` for these worlds; keep `setTo(...)` and
+  `setCanCreatePortal(true)` there.
+
 ## Source and tests
 
 - Public: `util/world/Worlds.java`, `util/world/TemporaryWorld.java`, `util/world/Chunks.java`, `util/world/Ground.java`.
