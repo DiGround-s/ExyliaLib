@@ -456,6 +456,7 @@ public final class FakeServer {
                     case "getOnlinePlayers" -> List.copyOf(ONLINE);
                     case "getWorlds" -> List.copyOf(WORLDS);
                     case "getWorld" -> findWorld(args);
+                    case "getWorldContainer" -> WORLD_CONTAINER.toFile();
                     case "getPlayer" -> findPlayer(args);
                     case "isPrimaryThread" -> primaryThread;
                     case "isStopping" -> stopping;
@@ -467,6 +468,18 @@ public final class FakeServer {
                     case "equals" -> proxy == args[0];
                     default -> defaultValue(method.getReturnType());
                 });
+    }
+
+    /** The server's world folder: a temporary directory made once per JVM. */
+    public static final java.nio.file.Path WORLD_CONTAINER;
+
+    static {
+        try {
+            WORLD_CONTAINER = java.nio.file.Files.createTempDirectory("fake-worlds");
+            WORLD_CONTAINER.toFile().deleteOnExit();
+        } catch (java.io.IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
     }
 
     /** Listeners the code under test registered, for opt-in dispatch. */

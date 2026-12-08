@@ -46,4 +46,24 @@ public interface WorldsBackend {
      * @return a future completing with {@code true} on success
      */
     CompletableFuture<Boolean> deleteWorld(World world);
+
+    /**
+     * Loads an existing level from its folder, reading its own level data, under
+     * a new key and name. The level is not loaded again on the next start.
+     *
+     * @param key        the namespaced key to register the level under
+     * @param legacyName the world folder (relative to the world container) and name
+     * @return a future completing with the world; fails when the generation
+     *         cannot load existing folders or the folder is not a level
+     */
+    CompletableFuture<World> loadWorld(Key key, String legacyName);
+
+    /**
+     * Unloads a world through the Worlds plugin, on the thread it requires.
+     *
+     * @param world the world, with no players left in it
+     * @param save  whether to save its chunks first
+     * @return a future completing with {@code true} when it was unloaded
+     */
+    CompletableFuture<Boolean> unloadWorld(World world, boolean save);
 }

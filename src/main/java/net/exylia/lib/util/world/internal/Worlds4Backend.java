@@ -146,4 +146,18 @@ final class Worlds4Backend implements WorldsBackend {
             return CompletableFuture.failedFuture(t);
         }
     }
+
+    @Override
+    public CompletableFuture<World> loadWorld(Key key, String legacyName) {
+        // 26.x keeps a level under dimensions/<namespace>/<value> of its key, not in a
+        // folder named after it; until a 26.x caller needs it, loading a copied folder is 1.21.x only.
+        return CompletableFuture.failedFuture(
+                new UnsupportedOperationException("loading a world folder needs Worlds 3.x (Minecraft 1.21.x)"));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> unloadWorld(World world, boolean save) {
+        return CompletableFuture.failedFuture(
+                new UnsupportedOperationException("unloading needs Worlds 3.x (Minecraft 1.21.x)"));
+    }
 }

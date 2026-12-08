@@ -390,7 +390,8 @@ public final class TemporaryWorld {
         folders().forEach(TemporaryWorld::deleteFolder);
     }
 
-    private static void deleteFolder(Path folder) {
+    /** Deletes a folder and everything under it; also used by {@link Worlds#discard}. */
+    static void deleteFolder(Path folder) {
         if (!Files.exists(folder)) {
             return;
         }

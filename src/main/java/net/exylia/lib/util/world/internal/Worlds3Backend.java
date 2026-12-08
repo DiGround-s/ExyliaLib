@@ -5,9 +5,11 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
+import net.kyori.adventure.util.TriState;
 
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -59,6 +61,12 @@ final class Worlds3Backend implements WorldsBackend {
     private final MethodHandle deleteAsync;
     private final MethodHandle deletionIsSuccess;
 
+    /** {@code LevelView#read(Path)} and {@code #unloadAsync}: {@code null} on a 3.x release without them. */
+    private final MethodHandle read;
+    private final MethodHandle unloadAsync;
+    /** {@code Level.Builder#enabled(TriState)}: {@code null} on a 3.x release without it. */
+    private final MethodHandle builderEnabled;
+
     /**
      * Binds against the installed Worlds 3.x API.
      *
@@ -109,6 +117,13 @@ final class Worlds3Backend implements WorldsBackend {
                 levelViewClass, "deleteAsync", CompletableFuture.class, World.class, boolean.class);
         this.deletionIsSuccess = WorldsReflection.virtual(
                 deletionResultClass, "isSuccess", boolean.class);
+
+        // Optional, so a 3.x release without them still creates and deletes worlds.
+        this.read = WorldsReflection.optionalVirtual(levelViewClass, "read", Optional.class, Path.class);
+        this.unloadAsync = WorldsReflection.optionalVirtual(
+                levelViewClass, "unloadAsync", CompletableFuture.class, World.class, boolean.class);
+        this.builderEnabled = WorldsReflection.optionalVirtual(
+                builderClass, "enabled", builderClass, TriState.class);
     }
 
     /**
@@ -166,6 +181,47 @@ final class Worlds3Backend implements WorldsBackend {
                     return Boolean.FALSE;
                 }
             });
+        } catch (Throwable t) {
+            return CompletableFuture.failedFuture(t);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked") // The API's own declared return types, erased by reflection.
+    public CompletableFuture<World> loadWorld(Key key, String legacyName) {
+        if (read == null) {
+            return CompletableFuture.failedFuture(new UnsupportedOperationException("this Worlds 3.x cannot read a level folder"));
+        }
+        try {
+            Object view = levelView.invoke(provider);
+            Optional<Object> read = (Optional<Object>) this.read.invoke(view, Path.of(legacyName));
+            if (read.isEmpty()) {
+                return CompletableFuture.failedFuture(
+                        new IllegalArgumentException("'" + legacyName + "' holds no readable level.dat"));
+            }
+            // A copied level.dat still carries the template's key and name: both are replaced,
+            // or a second copy of the same template is refused as a duplicate.
+            Object builder = builderKey.invoke(read.get(), key);
+            builder = builderName.invoke(builder, legacyName);
+            if (builderEnabled != null) {
+                // Not loaded again at the next start: a copy the caller forgot stays a folder.
+                builder = builderEnabled.invoke(builder, TriState.FALSE);
+            }
+            Object level = builderBuild.invoke(builder);
+            return (CompletableFuture<World>) levelCreateAsync.invoke(level);
+        } catch (Throwable t) {
+            return CompletableFuture.failedFuture(t);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked") // The API's own declared return type, erased by reflection.
+    public CompletableFuture<Boolean> unloadWorld(World world, boolean save) {
+        if (unloadAsync == null) {
+            return CompletableFuture.failedFuture(new UnsupportedOperationException("this Worlds 3.x cannot unload"));
+        }
+        try {
+            return (CompletableFuture<Boolean>) unloadAsync.invoke(levelView.invoke(provider), world, save);
         } catch (Throwable t) {
             return CompletableFuture.failedFuture(t);
         }

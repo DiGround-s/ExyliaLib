@@ -28,6 +28,10 @@ if (Worlds.isAvailable()) {
 | `create(key, name, voidWorld)` | `false` leaves the world for your own generator |
 | `delete(world)` | `true` on success |
 | `persistentVoid(plugin, key, name)` | a void world kept across restarts: loaded, read from its folder, or created (1.714.0). Call it on every start; sets no rules |
+| `copy(source, name)` | copies a world folder to `<world container>/<name>` without `session.lock`/`uid.dat`; blocking I/O, call it async (1.715.0) |
+| `load(plugin, key, name)` | loads the existing world in `<world container>/<name>` from its own `level.dat`, nothing regenerated; `null` on failure (1.715.0) |
+| `unload(plugin, world, save)` | unloads on the thread the platform needs; `false` when refused (1.715.0) |
+| `discard(plugin, world)` | unloads without saving, then deletes the folder now (1.715.0) |
 
 `key` is a `net.kyori.adventure.key.Key` identifying the level; `name` is the
 legacy world folder and name it is exposed under.
@@ -56,6 +60,37 @@ legacy world folder and name it is exposed under.
 - **Everything is reflection, and it has to be.** 4.x ships as Java 25 bytecode
   while this library targets Java 21, so it cannot go on the compile classpath at
   all. No Gradle dependency is added for this module.
+
+## Copies of a ready-made world (1.715.0)
+
+For a world made once and played many times (a pregenerated UHC map, a
+template arena): copy its folder, load the copy, throw the copy away.
+
+```java
+tasks.runAsync(() -> {
+    Path folder = Worlds.copy(templateFolder, "uhc_12");          // blocking I/O, off-thread
+    Worlds.load(plugin, Key.key("myplugin", "uhc_12"), "uhc_12")
+            .thenAccept(world -> { if (world != null) startMatch(world); });
+});
+// at the end, with every player moved out:
+Worlds.discard(plugin, world);
+```
+
+- **Paper:** `WorldCreator` on the server thread, with the copy's own seed,
+  generator and terrain. **Folia:** the Worlds plugin (3.x) reads the folder's
+  `level.dat` and loads it under the given key and name; the template's own key
+  stored in that file is replaced, so many copies of one template load side by
+  side. Folia without Worlds: `load` logs and completes with `null`.
+- **Not loaded again at the next start** on Folia (the level is marked
+  disabled for Worlds); on Paper Bukkit never reloads a runtime world. A copy a
+  crash left behind is just a folder: delete leftovers on start.
+- **Spawn chunks** follow the level's own `spawnChunkRadius` game rule: save the
+  template with it at 0 and a copy loads without any.
+- **`discard` vs `delete`:** `delete` lets Worlds put the deletion off until the
+  server stops; `discard` unloads (no save) and deletes the folder before its
+  future completes. Both refuse a world that still has players in it.
+- **1.21.x only.** 26.x stores worlds under `dimensions/` by key; with Worlds
+  4.x `load` and `unload` complete with `null`/`false`.
 
 ## Two reflection constraints
 
@@ -178,7 +213,8 @@ Location from = Ground.below(player.getLocation().add(4, 0, 7));
 - Internal: `util/world/internal/` (`WorldsBackend`, `WorldsBackendDetector`,
   `WorldsReflection`, `Worlds3Backend`, `Worlds4Backend`, `PlotGrid`).
 - Tests: `src/test/java/net/exylia/lib/util/world/WorldsTest.java` — the
-  degradation contract, which is the path every server without Worlds takes.
+  degradation contract, which is the path every server without Worlds takes,
+  and `copy` leaving the lock and uid behind.
   `ChunksTest.java` — a loaded chunk is read as is, an unloaded one only
   asynchronously, and a load that fails or never sticks fails the future.
   `PlotGridTest.java` — plots never overlap, keep their gap and stay compact.

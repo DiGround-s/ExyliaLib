@@ -141,4 +141,25 @@ class WorldsTest {
             Worlds.delete(world).join();
         }, "a missing optional plugin must never reach the caller as a failure");
     }
+
+    @Test
+    @DisplayName("A copied world folder leaves the lock and uid behind and refuses an existing name")
+    void copyLeavesLockAndUid() throws java.io.IOException {
+        java.nio.file.Path source = java.nio.file.Files.createTempDirectory("template");
+        java.nio.file.Files.createDirectories(source.resolve("region"));
+        java.nio.file.Files.writeString(source.resolve("region/r.0.0.mca"), "chunks");
+        java.nio.file.Files.writeString(source.resolve("level.dat"), "data");
+        java.nio.file.Files.writeString(source.resolve("session.lock"), "lock");
+        java.nio.file.Files.writeString(source.resolve("uid.dat"), "uid");
+        String name = "copy_" + System.nanoTime();
+
+        java.nio.file.Path copy = Worlds.copy(source, name);
+
+        assertEquals(FakeServer.WORLD_CONTAINER.resolve(name), copy);
+        assertEquals("chunks", java.nio.file.Files.readString(copy.resolve("region/r.0.0.mca")));
+        assertTrue(java.nio.file.Files.exists(copy.resolve("level.dat")));
+        assertFalse(java.nio.file.Files.exists(copy.resolve("session.lock")));
+        assertFalse(java.nio.file.Files.exists(copy.resolve("uid.dat")));
+        org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class, () -> Worlds.copy(source, name));
+    }
 }

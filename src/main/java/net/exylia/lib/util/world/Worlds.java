@@ -6,13 +6,18 @@ import net.kyori.adventure.key.Key;
 import net.exylia.lib.platform.Platform;
 import net.exylia.lib.task.Tasks;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import java.util.logging.Logger;
 
 /**
@@ -205,6 +210,168 @@ public final class Worlds {
             }
         });
         return out;
+    }
+
+    /**
+     * Copies a world folder to {@code <world container>/<name>}, ready for
+     * {@link #load}: everything but {@code session.lock} and {@code uid.dat}, so
+     * the copy is a level of its own that the server accepts next to the source.
+     *
+     * <p>Blocking file I/O: call it from an async task, never a server thread.
+     *
+     * @param source the folder to copy, holding {@code level.dat}
+     * @param name   the new world's folder and name
+     * @return the new folder
+     * @throws IOException when the copy fails or {@code name} already exists; a
+     *                     half-written copy is removed
+     * @since 1.715.0
+     */
+    public static @NotNull Path copy(@NotNull Path source, @NotNull String name) throws IOException {
+        Path target = Bukkit.getWorldContainer().toPath().resolve(name);
+        if (Files.exists(target)) {
+            throw new IOException("'" + name + "' already exists");
+        }
+        try (Stream<Path> paths = Files.walk(source)) {
+            for (Path path : (Iterable<Path>) paths::iterator) {
+                String file = path.getFileName().toString();
+                if (file.equals("session.lock") || file.equals("uid.dat")) {
+                    continue;
+                }
+                Path to = target.resolve(source.relativize(path).toString());
+                if (Files.isDirectory(path)) {
+                    Files.createDirectories(to);
+                } else {
+                    Files.copy(path, to);
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            TemporaryWorld.deleteFolder(target);
+            throw e;
+        }
+        return target;
+    }
+
+    /**
+     * Loads the existing world in {@code <world container>/<name>}, with its own
+     * terrain, seed and generator read from its {@code level.dat}: nothing in
+     * it is regenerated. Already loaded, it is returned as is.
+     *
+     * <p>On Paper it goes through {@link WorldCreator} on the server thread; on
+     * Folia through the Worlds plugin, which then does not load it again at the
+     * next start (a copy left behind by a crash stays a folder). Spawn chunks
+     * follow the level's own {@code spawnChunkRadius} game rule, so a template
+     * saved with it at 0 loads with none.
+     *
+     * <p>Minecraft 1.21.x only: 26.x keeps worlds under {@code dimensions/}, a
+     * layout this does not handle yet (Worlds 4.x completes with {@code null}).
+     *
+     * @param plugin the plugin asking, whose scheduler loads the world on Paper
+     * @param key    the key to register the world under (Folia); unique per copy
+     * @param name   the world folder and name
+     * @return a future completing with the world, or with {@code null} when it
+     *         could not be loaded; the failure is logged
+     * @since 1.715.0
+     */
+    public static @NotNull CompletableFuture<World> load(@NotNull Plugin plugin,
+                                                         @NotNull Key key,
+                                                         @NotNull String name) {
+        World loaded = Bukkit.getWorld(name);
+        if (loaded != null) {
+            return CompletableFuture.completedFuture(loaded);
+        }
+        if (Platform.isFolia()) {
+            WorldsBackend backend = WorldsBackendDetector.backend();
+            if (backend == null) {
+                LOGGER.warning("[Worlds] Cannot load '" + name + "' on Folia without the Worlds plugin");
+                return CompletableFuture.completedFuture(null);
+            }
+            return backend.loadWorld(key, name).exceptionally(t -> {
+                LOGGER.warning("[Worlds] " + backend.name() + " failed to load '" + name + "': " + rootCause(t));
+                return null;
+            });
+        }
+        CompletableFuture<World> out = new CompletableFuture<>();
+        Tasks.of(plugin).run(() -> {
+            try {
+                World world = Bukkit.getWorld(name);
+                if (world == null) {
+                    if (!Files.isRegularFile(Bukkit.getWorldContainer().toPath().resolve(name).resolve("level.dat"))) {
+                        throw new IllegalArgumentException("no level.dat in '" + name + "'");
+                    }
+                    world = new WorldCreator(name, new NamespacedKey(key.namespace(), key.value())).createWorld();
+                }
+                out.complete(world);
+            } catch (RuntimeException e) {
+                LOGGER.warning("[Worlds] Could not load '" + name + "': " + e);
+                out.complete(null);
+            }
+        });
+        return out;
+    }
+
+    /**
+     * Unloads a world, on the thread the platform requires (the server thread on
+     * Paper, the Worlds plugin on Folia). Move its players out first: a world
+     * with players in it is never unloaded.
+     *
+     * @param plugin the plugin asking, whose scheduler unloads the world on Paper
+     * @param world  the world
+     * @param save   whether to save it first
+     * @return a future completing with {@code true} when it was unloaded; a
+     *         failure is logged and completes with {@code false}
+     * @since 1.715.0
+     */
+    public static @NotNull CompletableFuture<Boolean> unload(@NotNull Plugin plugin,
+                                                             @NotNull World world,
+                                                             boolean save) {
+        if (Platform.isFolia()) {
+            WorldsBackend backend = WorldsBackendDetector.backend();
+            if (backend == null) {
+                return CompletableFuture.completedFuture(false);
+            }
+            return backend.unloadWorld(world, save).exceptionally(t -> {
+                LOGGER.warning("[Worlds] " + backend.name() + " failed to unload '" + world.getName() + "': " + rootCause(t));
+                return false;
+            });
+        }
+        CompletableFuture<Boolean> out = new CompletableFuture<>();
+        Tasks.of(plugin).run(() -> {
+            try {
+                out.complete(Bukkit.unloadWorld(world, save));
+            } catch (RuntimeException e) {
+                LOGGER.warning("[Worlds] Could not unload '" + world.getName() + "': " + e);
+                out.complete(false);
+            }
+        });
+        return out;
+    }
+
+    /**
+     * Throws a world away now: unloads it without saving, then deletes its
+     * folder off the server thread. For copies made with {@link #copy} and
+     * loaded with {@link #load}. Unlike {@link #delete}, which Worlds may put
+     * off until the server stops, the folder is gone when the future completes.
+     *
+     * @param plugin the plugin asking
+     * @param world  the world, with no players left in it
+     * @return a future completing with {@code true} when it was unloaded and
+     *         deleted, {@code false} when the unload was refused (the folder is
+     *         then kept)
+     * @since 1.715.0
+     */
+    public static @NotNull CompletableFuture<Boolean> discard(@NotNull Plugin plugin, @NotNull World world) {
+        Path folder = world.getWorldFolder().toPath();
+        return unload(plugin, world, false).thenCompose(unloaded -> {
+            if (!unloaded) {
+                return CompletableFuture.completedFuture(false);
+            }
+            CompletableFuture<Boolean> out = new CompletableFuture<>();
+            Tasks.of(plugin).runAsync(() -> {
+                TemporaryWorld.deleteFolder(folder);
+                out.complete(!Files.exists(folder));
+            });
+            return out;
+        });
     }
 
     /**
