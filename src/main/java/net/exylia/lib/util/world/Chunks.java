@@ -1,12 +1,14 @@
 package net.exylia.lib.util.world;
 
 import net.exylia.lib.task.TaskScheduler;
+import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /**
  * Reading a chunk without ever loading it on a server thread.
@@ -50,18 +52,41 @@ public final class Chunks {
      */
     public static @NotNull CompletableFuture<ChunkSnapshot> snapshot(@NotNull TaskScheduler tasks, @NotNull World world,
                                                                       int chunkX, int chunkZ) {
-        CompletableFuture<ChunkSnapshot> result = new CompletableFuture<>();
-        attempt(tasks, world, chunkX, chunkZ, LOADS, result);
+        return at(tasks, world, chunkX, chunkZ, chunk -> chunk.getChunkSnapshot(false, false, false));
+    }
+
+    /**
+     * Runs {@code action} on the thread that owns a chunk, with the chunk
+     * loaded: inline when the caller already owns it and it is loaded,
+     * otherwise after an async load and a hop to its owner (Folia: its region;
+     * elsewhere: the main thread). For work that needs the live chunk (block
+     * edits, structures, entities) rather than a snapshot.
+     *
+     * <p>The future completes with what {@code action} returns, on the owning
+     * thread; exceptionally when {@code action} throws, the chunk fails to
+     * load, or it unloads again before it can be reached three times in a row.
+     *
+     * @param tasks  the calling plugin's scheduler
+     * @param world  the world the chunk is in
+     * @param chunkX chunk coordinate (block X {@code >> 4})
+     * @param chunkZ chunk coordinate (block Z {@code >> 4})
+     * @param action the work, given the loaded chunk
+     * @since 1.719.0
+     */
+    public static <T> @NotNull CompletableFuture<T> at(@NotNull TaskScheduler tasks, @NotNull World world,
+                                                        int chunkX, int chunkZ, @NotNull Function<Chunk, T> action) {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        attempt(tasks, world, chunkX, chunkZ, LOADS, action, result);
         return result;
     }
 
-    private static void attempt(TaskScheduler tasks, World world, int chunkX, int chunkZ, int loadsLeft,
-                                CompletableFuture<ChunkSnapshot> result) {
+    private static <T> void attempt(TaskScheduler tasks, World world, int chunkX, int chunkZ, int loadsLeft,
+                                    Function<Chunk, T> action, CompletableFuture<T> result) {
         Location owner = new Location(world, (chunkX << 4) + 8, 64, (chunkZ << 4) + 8);
         Runnable read = () -> {
             try {
                 if (world.isChunkLoaded(chunkX, chunkZ)) {
-                    result.complete(world.getChunkAt(chunkX, chunkZ).getChunkSnapshot(false, false, false));
+                    result.complete(action.apply(world.getChunkAt(chunkX, chunkZ)));
                     return;
                 }
                 if (loadsLeft <= 0) {
@@ -73,7 +98,7 @@ public final class Chunks {
                 try {
                     loading = world.getChunkAtAsync(chunkX, chunkZ);
                 } catch (LinkageError | UnsupportedOperationException noAsyncApi) {
-                    result.complete(world.getChunkAt(chunkX, chunkZ).getChunkSnapshot(false, false, false));
+                    result.complete(action.apply(world.getChunkAt(chunkX, chunkZ)));
                     return;
                 }
                 // Back through the owner: where the load completes is the server's business.
@@ -82,7 +107,7 @@ public final class Chunks {
                         result.completeExceptionally(failure);
                         return;
                     }
-                    attempt(tasks, world, chunkX, chunkZ, loadsLeft - 1, result);
+                    attempt(tasks, world, chunkX, chunkZ, loadsLeft - 1, action, result);
                 });
             } catch (Throwable failure) {
                 result.completeExceptionally(failure);

@@ -94,6 +94,22 @@ Worlds.discard(plugin, world);
 - **1.21.x only.** 26.x stores worlds under `dimensions/` by key; with Worlds
   4.x `load` and `unload` complete with `null`/`false`.
 
+### Making the template: a seeded world (1.719.0)
+
+`Worlds.create(plugin, key, name, seed, environment, generator)` creates a
+vanilla-terrain world from a seed, with no spawn chunks kept and nothing that
+loads it again on the next start: generate it, shape it, `unload(..., true)`,
+then move its folder into your store.
+
+- **Paper:** `WorldCreator` on the server thread. **Folia:** the Worlds plugin
+  (3.x: `seed`, `levelStem`, `spawnChunkRadius 0`, `enabled false`); without it,
+  or on a generation without those members (4.x), it logs and completes with
+  `null`.
+- `generator` is optional; a `ChunkGenerator` that delegates every stage to
+  vanilla and only fixes the spawn point skips Paper's spawn search.
+- The future completes wherever the creation finished: touch blocks through
+  `Chunks.at` or `runAtLocation`.
+
 ## Two reflection constraints
 
 Both were paid for with a real failure:
@@ -196,6 +212,10 @@ Chunks.snapshot(tasks, world, x >> 4, z >> 4).thenAccept(chunk ->
   is read, three loads in a row.
 - Only a server without `getChunkAtAsync` (plain Spigot) loads synchronously.
 - Keeps nothing; reload not applicable.
+- **The live chunk** (1.719.0): `Chunks.at(tasks, world, cx, cz, chunk -> ...)`
+  runs the function on the chunk's owner with the chunk loaded (inline when
+  the caller already is that owner and it is loaded) and completes with its
+  result there. For edits, structures and entities; same load rules as above.
 
 ## The ground under a point (`Ground`)
 

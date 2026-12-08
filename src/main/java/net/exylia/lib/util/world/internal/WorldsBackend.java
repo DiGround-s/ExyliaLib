@@ -2,6 +2,8 @@ package net.exylia.lib.util.world.internal;
 
 import net.kyori.adventure.key.Key;
 import org.bukkit.World;
+import org.bukkit.generator.ChunkGenerator;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -66,4 +68,22 @@ public interface WorldsBackend {
      * @return a future completing with {@code true} when it was unloaded
      */
     CompletableFuture<Boolean> unloadWorld(World world, boolean save);
+
+    /**
+     * Creates a vanilla-terrain level from a seed, not loaded again on the
+     * next start, with no spawn chunks kept.
+     *
+     * @param key         the namespaced key identifying the level
+     * @param legacyName  the world folder and name
+     * @param seed        the seed
+     * @param environment the dimension to generate
+     * @param generator   a chunk generator to apply, or {@code null} for vanilla
+     * @return a future completing with the world; fails when this generation
+     *         cannot create seeded levels
+     */
+    default CompletableFuture<World> createSeededWorld(Key key, String legacyName, long seed,
+                                                       World.Environment environment,
+                                                       @Nullable ChunkGenerator generator) {
+        return CompletableFuture.failedFuture(new UnsupportedOperationException(name() + " cannot create seeded worlds"));
+    }
 }

@@ -8,6 +8,10 @@ import net.exylia.lib.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.jetbrains.annotations.Nullable;
+import net.kyori.adventure.util.TriState;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.GameRule;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
 import org.bukkit.plugin.Plugin;
@@ -155,6 +159,69 @@ public final class Worlds {
                             + name + "': " + rootCause(t));
                     return null;
                 });
+    }
+
+    /**
+     * Creates a vanilla-terrain world from a seed, for a plugin that generates
+     * a world, works on it and then saves, copies or throws it away (map
+     * factories). No spawn chunks are kept and nothing loads it again on the
+     * next start.
+     *
+     * <p>On Paper through {@link WorldCreator} on the server thread; on Folia,
+     * where that is not possible, through the Worlds plugin (Worlds 3.x; the
+     * future completes with {@code null} without it, or on a generation that
+     * cannot create seeded worlds). The future completes on whichever thread
+     * finished the creation: hop to the owning region before touching blocks.
+     *
+     * @param plugin      the plugin asking, whose scheduler creates the world on Paper
+     * @param key         the namespaced key identifying the level on Folia
+     * @param name        the world folder and name
+     * @param seed        the seed
+     * @param environment the dimension to generate
+     * @param generator   a chunk generator to apply (for example one that only
+     *                    fixes the spawn point), or {@code null} for vanilla
+     * @return a future completing with the world, or with {@code null} when it
+     *         could not be created; the failure is logged
+     * @since 1.719.0
+     */
+    public static @NotNull CompletableFuture<World> create(@NotNull Plugin plugin,
+                                                           @NotNull Key key,
+                                                           @NotNull String name,
+                                                           long seed,
+                                                           World.@NotNull Environment environment,
+                                                           @Nullable ChunkGenerator generator) {
+        if (Platform.isFolia()) {
+            WorldsBackend backend = WorldsBackendDetector.backend();
+            if (backend == null) {
+                LOGGER.warning("[Worlds] Cannot create '" + name + "' on Folia without the Worlds plugin");
+                return CompletableFuture.completedFuture(null);
+            }
+            return backend.createSeededWorld(key, name, seed, environment, generator).exceptionally(t -> {
+                LOGGER.warning("[Worlds] " + backend.name() + " failed to create '" + name + "': " + rootCause(t));
+                return null;
+            });
+        }
+        CompletableFuture<World> out = new CompletableFuture<>();
+        Tasks.of(plugin).run(() -> {
+            try {
+                WorldCreator creator = new WorldCreator(name).seed(seed).environment(environment)
+                        .keepSpawnLoaded(TriState.FALSE);
+                if (generator != null) {
+                    creator.generator(generator);
+                }
+                World world = creator.createWorld();
+                if (world == null) {
+                    LOGGER.warning("[Worlds] Could not create '" + name + "'");
+                } else {
+                    world.setGameRule(GameRule.SPAWN_CHUNK_RADIUS, 0);
+                }
+                out.complete(world);
+            } catch (RuntimeException e) {
+                LOGGER.warning("[Worlds] Could not create '" + name + "': " + e);
+                out.complete(null);
+            }
+        });
+        return out;
     }
 
     /**

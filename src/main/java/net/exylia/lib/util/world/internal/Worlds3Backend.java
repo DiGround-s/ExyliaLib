@@ -4,6 +4,7 @@ import net.exylia.lib.util.world.internal.WorldsReflection.BackendUnavailableExc
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.Plugin;
 import net.kyori.adventure.util.TriState;
 
@@ -45,6 +46,7 @@ final class Worlds3Backend implements WorldsBackend {
     private static final String BUILDER = "net.thenextlvl.worlds.api.level.Level$Builder";
     private static final String LEVEL_VIEW = "net.thenextlvl.worlds.api.view.LevelView";
     private static final String DELETION_RESULT = LEVEL_VIEW + "$DeletionResult";
+    private static final String LEVEL_STEM = "net.thenextlvl.worlds.api.generator.LevelStem";
 
     private final Object provider;
     private final Object voidPreset;
@@ -66,6 +68,13 @@ final class Worlds3Backend implements WorldsBackend {
     private final MethodHandle unloadAsync;
     /** {@code Level.Builder#enabled(TriState)}: {@code null} on a 3.x release without it. */
     private final MethodHandle builderEnabled;
+    /** Seeded creation ({@link #createSeededWorld}): {@code null} on a 3.x release without these members. */
+    private final MethodHandle builderSeed;
+    private final MethodHandle builderLevelStem;
+    private final MethodHandle builderSpawnChunkRadius;
+    private final MethodHandle builderChunkGenerator;
+    private final Object netherStem;
+    private final Object endStem;
 
     /**
      * Binds against the installed Worlds 3.x API.
@@ -124,6 +133,17 @@ final class Worlds3Backend implements WorldsBackend {
                 levelViewClass, "unloadAsync", CompletableFuture.class, World.class, boolean.class);
         this.builderEnabled = WorldsReflection.optionalVirtual(
                 builderClass, "enabled", builderClass, TriState.class);
+
+        Class<?> stemClass = optionalClass(plugin, LEVEL_STEM);
+        this.builderSeed = WorldsReflection.optionalVirtual(builderClass, "seed", builderClass, Long.class);
+        this.builderSpawnChunkRadius = WorldsReflection.optionalVirtual(
+                builderClass, "spawnChunkRadius", builderClass, Integer.class);
+        this.builderChunkGenerator = WorldsReflection.optionalVirtual(
+                builderClass, "chunkGenerator", builderClass, ChunkGenerator.class);
+        this.builderLevelStem = stemClass == null ? null
+                : WorldsReflection.optionalVirtual(builderClass, "levelStem", builderClass, stemClass);
+        this.netherStem = stemClass == null ? null : optionalConstant(stemClass, "NETHER");
+        this.endStem = stemClass == null ? null : optionalConstant(stemClass, "END");
     }
 
     /**
@@ -224,6 +244,57 @@ final class Worlds3Backend implements WorldsBackend {
             return (CompletableFuture<Boolean>) unloadAsync.invoke(levelView.invoke(provider), world, save);
         } catch (Throwable t) {
             return CompletableFuture.failedFuture(t);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked") // The API's own declared return type, erased by reflection.
+    public CompletableFuture<World> createSeededWorld(Key key, String legacyName, long seed,
+                                                      World.Environment environment, ChunkGenerator generator) {
+        Object stem = switch (environment) {
+            case NETHER -> netherStem;
+            case THE_END -> endStem;
+            default -> null;
+        };
+        if (builderSeed == null || builderSpawnChunkRadius == null || builderEnabled == null
+                || (environment != World.Environment.NORMAL && (stem == null || builderLevelStem == null))
+                || (generator != null && builderChunkGenerator == null)) {
+            return CompletableFuture.failedFuture(
+                    new UnsupportedOperationException("this Worlds 3.x cannot create a seeded " + environment + " world"));
+        }
+        try {
+            Object builder = levelBuilder.invoke(provider, Path.of(legacyName));
+            builder = builderKey.invoke(builder, key);
+            builder = builderName.invoke(builder, legacyName);
+            builder = builderSeed.invoke(builder, Long.valueOf(seed));
+            builder = builderStructures.invoke(builder, Boolean.TRUE);
+            builder = builderSpawnChunkRadius.invoke(builder, Integer.valueOf(0));
+            builder = builderEnabled.invoke(builder, TriState.FALSE);
+            if (stem != null) {
+                builder = builderLevelStem.invoke(builder, stem);
+            }
+            if (generator != null) {
+                builder = builderChunkGenerator.invoke(builder, generator);
+            }
+            return (CompletableFuture<World>) levelCreateAsync.invoke(builderBuild.invoke(builder));
+        } catch (Throwable t) {
+            return CompletableFuture.failedFuture(t);
+        }
+    }
+
+    private static Class<?> optionalClass(Plugin plugin, String name) {
+        try {
+            return WorldsReflection.require(plugin, name);
+        } catch (BackendUnavailableException e) {
+            return null;
+        }
+    }
+
+    private static Object optionalConstant(Class<?> owner, String name) {
+        try {
+            return WorldsReflection.staticField(owner, name, owner);
+        } catch (BackendUnavailableException e) {
+            return null;
         }
     }
 }
