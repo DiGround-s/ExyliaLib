@@ -93,4 +93,21 @@ public final class Stays {
     public static boolean isRecovering(@NotNull UUID player) {
         return Recovering.any(player);
     }
+
+    /**
+     * The plugin whose stay the player is in, if any: entered and not yet on
+     * the way out. A plugin that draws something over a player's inventory or
+     * hands them items (a lobby hotbar, a farm tool) leaves a player another
+     * plugin keeps alone; the library's hotbars already do.
+     *
+     * @param player the player
+     * @return the keeping plugin's name
+     * @since 1.717.0
+     */
+    public static @NotNull java.util.Optional<String> keeper(@NotNull UUID player) {
+        for (Map.Entry<String, PluginStays> entry : BY_PLUGIN.entrySet()) {
+            if (entry.getValue().keeps(player)) return java.util.Optional.of(entry.getKey());
+        }
+        return java.util.Optional.empty();
+    }
 }

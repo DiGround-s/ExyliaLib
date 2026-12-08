@@ -11,6 +11,7 @@ import net.exylia.lib.overlay.OverlayDefinition;
 import net.exylia.lib.overlay.OverlayKeys;
 import net.exylia.lib.overlay.Overlays;
 import net.exylia.lib.overlay.PluginOverlays;
+import net.exylia.lib.session.Stays;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.Tasks;
 import net.exylia.lib.ui.ClickBindings;
@@ -241,6 +242,29 @@ public final class Hotbars {
         }
     }
 
+    /**
+     * Takes every other plugin's hotbar off a player another plugin's stay now keeps (an arena, a match): the
+     * buttons would cover the kit they are handed there. Called by the library.
+     */
+    @ApiStatus.Internal
+    public static void stayStarted(@NotNull Player player, @NotNull String keeper) {
+        for (Hotbars hotbars : BY_PLUGIN.values()) {
+            if (!hotbars.plugin.isEnabled() || hotbars.plugin.getName().equals(keeper)) continue;
+            Tasks.of(hotbars.plugin).runAtEntity(player, () -> hotbars.pause(player));
+        }
+    }
+
+    /** Puts the hotbars a stay took off back on once the player is given back. Called by the library. */
+    @ApiStatus.Internal
+    public static void stayEnded(@NotNull Player player) {
+        wizardEnded(player);
+    }
+
+    /** Whether another plugin's stay keeps the player, so this plugin's buttons stay off. */
+    private boolean keptElsewhere(UUID player) {
+        return Stays.keeper(player).filter(keeper -> !keeper.equals(plugin.getName())).isPresent();
+    }
+
     /** On the player's thread. */
     private void pause(Player player) {
         UUID id = player.getUniqueId();
@@ -255,7 +279,7 @@ public final class Hotbars {
     /** On the player's thread. A wizard that replaced the one ending keeps the hotbar off. */
     private void resume(Player player) {
         UUID id = player.getUniqueId();
-        if (!player.isOnline() || WizardRuntime.isRunning(id) || !paused.remove(id)) return;
+        if (!player.isOnline() || WizardRuntime.isRunning(id) || keptElsewhere(id) || !paused.remove(id)) return;
         String set = wanted.get(id);
         if (set != null) draw(player, set, true);
     }
@@ -273,7 +297,7 @@ public final class Hotbars {
         // Shown and hidden in the same tick (a player who logs in inside an area that wears no hotbar):
         // the hide came first, so this queued draw is stale.
         if (!setName.equals(wanted.get(player.getUniqueId()))) return;
-        if (WizardRuntime.isRunning(player.getUniqueId())) {
+        if (WizardRuntime.isRunning(player.getUniqueId()) || keptElsewhere(player.getUniqueId())) {
             pause(player);
             return;
         }

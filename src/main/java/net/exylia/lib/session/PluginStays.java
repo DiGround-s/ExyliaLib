@@ -176,6 +176,8 @@ public final class PluginStays {
         CompletableFuture<Void> saved = backend.save(player, context);
         saves.put(uuid, saved);
         if (holdsSkillsBack && plugin != null) SkillHooks.suspend(plugin, player);
+        // Other plugins' hotbar buttons would cover the kit this plugin hands out.
+        if (plugin != null) net.exylia.lib.hotbar.Hotbars.stayStarted(player, plugin.getName());
         return new Stay(claim, saved);
     }
 
@@ -317,6 +319,7 @@ public final class PluginStays {
                     contexts.remove(uuid, context);
                     leaving.remove(uuid);
                     claim.ifPresent(Claim::release);
+                    net.exylia.lib.hotbar.Hotbars.stayEnded(player);
                 });
     }
 
@@ -488,6 +491,18 @@ public final class PluginStays {
     public boolean isHeld(@NotNull UUID player) {
         return leaving.contains(player) || sessions.holds(player)
                 || Recovering.by(player, plugin == null ? "" : plugin.getName());
+    }
+
+    /**
+     * Whether the player is in one of this plugin's stays: entered and not yet
+     * on the way out.
+     *
+     * @param player the player
+     * @return whether this plugin keeps them now
+     * @since 1.717.0
+     */
+    public boolean keeps(@NotNull UUID player) {
+        return saves.containsKey(player) && !leaving.contains(player) && sessions.holds(player);
     }
 
     /** The plugin these stays belong to. */

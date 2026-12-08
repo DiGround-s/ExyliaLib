@@ -63,6 +63,17 @@ combat stats skill plugins give, while they play (AuraSkills, mcMMO, MMOCore and
 MythicLib, EcoSkills, Fabled). Off by default. The suspension is in memory
 only, so a crash leaves nothing to recover.
 
+## Who keeps a player (since 1.717.0)
+
+```java
+Stays.keeper(player.getUniqueId());   // Optional<String>: the plugin whose stay they are in
+stays.keeps(player.getUniqueId());    // this plugin's stay, entered and not yet on the way out
+```
+
+A plugin that draws over a player's inventory or hands them items on its own
+timer (a farm tool, a lobby item) leaves a player another plugin keeps alone.
+[Hotbars](hotbars.md) of every other plugin come off for them automatically.
+
 ## Recovering on join
 
 `recover` reads the database, sends the player home and restores them there;

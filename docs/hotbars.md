@@ -75,6 +75,14 @@ set again under the same name redraws everybody wearing it. If another plugin
 puts its own overlay on a player, this plugin's set is forgotten for them rather
 than drawn back over it.
 
+## Players another plugin keeps
+
+*Since 1.717.0.* While a player is in another plugin's [stay](stays.md) (an
+arena, a match: from `enter` until they are given back) every other plugin's
+hotbar is off for them, so its buttons never cover the kit they are handed
+there, and `showing` is empty. A `show` meanwhile is remembered and drawn once
+the stay ends. The plugin that keeps them still draws its own sets.
+
 ## Lifecycle and threads
 
 Every method is safe from any thread; drawing and presses run on the player's
