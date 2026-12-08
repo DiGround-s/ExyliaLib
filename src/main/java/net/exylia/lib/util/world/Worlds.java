@@ -260,7 +260,9 @@ public final class Worlds {
      * Folia through the Worlds plugin, which then does not load it again at the
      * next start (a copy left behind by a crash stays a folder). Spawn chunks
      * follow the level's own {@code spawnChunkRadius} game rule, so a template
-     * saved with it at 0 loads with none.
+     * saved with it at 0 loads with none. A Nether or End world saved by Paper
+     * (its terrain under {@code DIM-1/} or {@code DIM1/}) loads as that
+     * dimension (1.716.0).
      *
      * <p>Minecraft 1.21.x only: 26.x keeps worlds under {@code dimensions/}, a
      * layout this does not handle yet (Worlds 4.x completes with {@code null}).
@@ -295,10 +297,12 @@ public final class Worlds {
             try {
                 World world = Bukkit.getWorld(name);
                 if (world == null) {
-                    if (!Files.isRegularFile(Bukkit.getWorldContainer().toPath().resolve(name).resolve("level.dat"))) {
+                    Path folder = Bukkit.getWorldContainer().toPath().resolve(name);
+                    if (!Files.isRegularFile(folder.resolve("level.dat"))) {
                         throw new IllegalArgumentException("no level.dat in '" + name + "'");
                     }
-                    world = new WorldCreator(name, new NamespacedKey(key.namespace(), key.value())).createWorld();
+                    world = new WorldCreator(name, new NamespacedKey(key.namespace(), key.value()))
+                            .environment(environmentOf(folder)).createWorld();
                 }
                 out.complete(world);
             } catch (RuntimeException e) {
@@ -307,6 +311,13 @@ public final class Worlds {
             }
         });
         return out;
+    }
+
+    /** The dimension a Paper world folder was saved as: its terrain sits under {@code DIM-1/} or {@code DIM1/}. */
+    private static World.Environment environmentOf(Path folder) {
+        if (Files.isDirectory(folder.resolve("DIM-1"))) return World.Environment.NETHER;
+        if (Files.isDirectory(folder.resolve("DIM1"))) return World.Environment.THE_END;
+        return World.Environment.NORMAL;
     }
 
     /**

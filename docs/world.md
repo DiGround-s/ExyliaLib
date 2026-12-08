@@ -84,6 +84,8 @@ Worlds.discard(plugin, world);
 - **Not loaded again at the next start** on Folia (the level is marked
   disabled for Worlds); on Paper Bukkit never reloads a runtime world. A copy a
   crash left behind is just a folder: delete leftovers on start.
+- **Nether and End copies** (1.716.0): a Paper world folder whose terrain sits
+  under `DIM-1/` or `DIM1/` loads on Paper as that dimension.
 - **Spawn chunks** follow the level's own `spawnChunkRadius` game rule: save the
   template with it at 0 and a copy loads without any.
 - **`discard` vs `delete`:** `delete` lets Worlds put the deletion off until the
