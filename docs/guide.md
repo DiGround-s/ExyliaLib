@@ -387,6 +387,7 @@ bar: tell those players in chat instead.
 | the player leaves | forgotten, no packets |
 | the player changes world or respawns | destroyed and drawn again next tick |
 | the player teleports within the world further than half their view distance (at least 32 blocks) | destroyed and drawn again 5 ticks later, where they landed (since 1.393.0) |
+| the player teleports into another world | destroyed and drawn again 5 ticks later, also on Folia, where no world-change event fires (since 1.721.0) |
 | the plugin is disabled | everything it shows is destroyed |
 | the server stops | everything is destroyed, the glow listener dropped |
 

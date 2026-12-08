@@ -312,7 +312,7 @@ the whole animation and the server sends nothing while it runs; the width at
 any moment is worked out from that clock when asked. The world's own border
 packets are dropped on their way to a viewer who sees a virtual one in that
 world, so a `/worldborder` elsewhere cannot overwrite it; a respawn, a world
-change or any teleport (since 1.720.0, which covers Folia, where no world-change
+change or any teleport (since 1.721.0, which covers Folia, where no world-change
 event fires) resends the right border a tick later, and a viewer in another
 world sees that world's border.
 

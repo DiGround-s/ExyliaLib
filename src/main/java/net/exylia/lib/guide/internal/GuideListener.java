@@ -34,6 +34,11 @@ final class GuideListener implements Listener {
     public void onTeleport(PlayerTeleportEvent event) {
         Location from = event.getFrom();
         Location to = event.getTo();
+        // Into another world: Folia fires no PlayerChangedWorldEvent, so the redraw waits for the move to land.
+        if (from.getWorld() != null && to.getWorld() != null && !from.getWorld().equals(to.getWorld())) {
+            GuideRuntime.teleported(event.getPlayer());
+            return;
+        }
         if (from.getWorld() != null && from.getWorld().equals(to.getWorld())
                 && GuideGeometry.isLongTeleport(from.getX(), from.getZ(), to.getX(), to.getZ(),
                 Math.min(event.getPlayer().getClientViewDistance(), to.getWorld().getViewDistance()))) {
