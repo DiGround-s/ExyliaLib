@@ -90,6 +90,20 @@ class PluginStaysTest {
     }
 
     @Test
+    void aPlayerWhoRejoinsIsHeldAgainWithoutASaveAndGetsTheFirstSnapshotBack() {
+        stays.enter(player, "match", null);
+        Sessions.forget(player.getUniqueId());
+        assertTrue(stays.resume(player, "match", null).isPresent());
+        assertTrue(stays.keeps(player.getUniqueId()));
+        assertEquals(List.of("save"), backend.calls);
+        assertTrue(stays.resume(player, "match", null).isEmpty());
+
+        stays.leave(player).join();
+        assertTrue(backend.calls.contains("restore"));
+        assertTrue(Sessions.isFree(player.getUniqueId()));
+    }
+
+    @Test
     void aClaimThatIsNotOursCannotBecomeAStay() {
         Claim theirs = other.claim(player.getUniqueId(), "arena", null).orElseThrow();
         assertTrue(stays.enter(player, theirs).isEmpty());

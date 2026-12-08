@@ -74,6 +74,20 @@ A plugin that draws over a player's inventory or hands them items on its own
 timer (a farm tool, a lobby item) leaves a player another plugin keeps alone.
 [Hotbars](hotbars.md) of every other plugin come off for them automatically.
 
+## Taking a reconnecting player back (since 1.718.0)
+
+```java
+// Their join, while the game still keeps their place (a logger body stands in for them):
+stays.resume(player, "match", onRelease).ifPresent(stay -> putBackInGame(player));
+// otherwise, as always:
+stays.recover(player);
+```
+
+A player who quit a stay keeps their snapshot stored. `resume` holds them again
+without saving: the stored snapshot is still what they had before the game, and
+saving the game inventory they rejoined with would replace it. `leave` gives the
+first snapshot back as usual. Refused like `enter`.
+
 ## Recovering on join
 
 `recover` reads the database, sends the player home and restores them there;

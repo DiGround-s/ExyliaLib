@@ -160,6 +160,58 @@ public final class PluginStays {
         return Optional.of(keep(player, claim, context));
     }
 
+    /**
+     * Holds again a player whose stay is still stored, without saving anything.
+     *
+     * <p>For a game that keeps a disconnected player's place (a combat logger, a
+     * reconnect window) and takes them back when they rejoin in time. The
+     * snapshot saved when they first entered still holds what they had before
+     * the game, so nothing is saved now: saving the game inventory they rejoined
+     * with would replace it. {@link #leave} gives that first snapshot back as
+     * usual. Call it on their join instead of {@link #recover}, only while the
+     * game still keeps their place; refused like {@link #enter}.
+     *
+     * @param player    the player who rejoined
+     * @param kind      what they are doing, as {@link Sessions} reports it to other plugins
+     * @param onRelease how to give them back when another plugin asks; must end in {@link #leave}
+     * @return the stay, already ready, or empty when another plugin, or another stay of this one, has them
+     * @since 1.718.0
+     */
+    public @NotNull Optional<Stay> resume(@NotNull Player player, @NotNull String kind,
+                                          @Nullable BooleanSupplier onRelease) {
+        return resume(player, kind, onRelease, CONTEXT);
+    }
+
+    /**
+     * The same, for a stay first entered under a snapshot context of the plugin's choosing.
+     *
+     * @param player    the player who rejoined
+     * @param kind      what they are doing
+     * @param onRelease how to give them back when another plugin asks; must end in {@link #leave}
+     * @param context   the context the stay was entered under
+     * @return the stay, already ready, or empty when they cannot be held
+     * @since 1.718.0
+     */
+    public @NotNull Optional<Stay> resume(@NotNull Player player, @NotNull String kind,
+                                          @Nullable BooleanSupplier onRelease, @NotNull String context) {
+        UUID uuid = player.getUniqueId();
+        if (sessions.mine(uuid).isPresent() || leaving.contains(uuid) || Recovering.any(uuid)) {
+            return Optional.empty();
+        }
+        return sessions.claim(uuid, kind, onRelease).map(claim -> {
+            if (CONTEXT.equals(context)) {
+                contexts.remove(uuid);
+            } else {
+                contexts.put(uuid, context);
+            }
+            CompletableFuture<Void> stored = CompletableFuture.completedFuture(null);
+            saves.put(uuid, stored);
+            if (holdsSkillsBack && plugin != null) SkillHooks.suspend(plugin, player);
+            if (plugin != null) net.exylia.lib.hotbar.Hotbars.stayStarted(player, plugin.getName());
+            return new Stay(claim, stored);
+        });
+    }
+
     private Stay keep(Player player, Claim claim, String context) {
         UUID uuid = player.getUniqueId();
         if (CONTEXT.equals(context)) {
