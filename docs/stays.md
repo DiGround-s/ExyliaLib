@@ -72,7 +72,8 @@ stays.keeps(player.getUniqueId());    // this plugin's stay, entered and not yet
 
 A plugin that draws over a player's inventory or hands them items on its own
 timer (a farm tool, a lobby item) leaves a player another plugin keeps alone.
-[Hotbars](hotbars.md) of every other plugin come off for them automatically.
+[Hotbars](hotbars.md) and [HUD](hud.md) widgets of every other plugin come off
+for them automatically (HUD since 1.722.0).
 
 ## Taking a reconnecting player back (since 1.718.0)
 

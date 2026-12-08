@@ -491,9 +491,19 @@ public final class LiveHud extends Piece {
         return speed == null ? Double.NaN : speed.getValue();
     }
 
-    private static boolean stepsAside(Player player) {
+    private boolean stepsAside(Player player) {
         return player.isDead() || player.getGameMode() == GameMode.SPECTATOR || filmed(player)
-                || screenOpen(player) || !net.exylia.lib.hud.Huds.visible(player);
+                || screenOpen(player) || !net.exylia.lib.hud.Huds.visible(player) || keptElsewhere(player);
+    }
+
+    /**
+     * Whether another plugin's stay keeps the player (an arena, a match): this plugin's widgets would crowd the HUD
+     * that plugin draws there, so they step aside until the player is given back, like the hotbars do.
+     */
+    private boolean keptElsewhere(Player player) {
+        if (session == null) return false;
+        String owner = session.plugin().getName();
+        return net.exylia.lib.session.Stays.keeper(player.getUniqueId()).filter(keeper -> !keeper.equals(owner)).isPresent();
     }
 
     private static boolean screenOpen(Player player) {

@@ -26,8 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * packet and nothing trails. Only a changed text, a condition flipping, or a pitch change of a few degrees sends
  * anything. One display per element, nothing layered.
  *
- * <p>It steps aside while a screen is open, while a camera shot plays, while dead and in spectator mode, and comes back
- * after. Every method is safe from any thread; without PacketEvents nothing is drawn and the handles still work.
+ * <p>It steps aside while a screen is open, while a camera shot plays, while dead and in spectator mode, and while
+ * another plugin's stay keeps the player (since 1.722.0), and comes back after. Every method is safe from any thread; without PacketEvents nothing is drawn and the handles still work.
  *
  * @since 1.566.0
  */

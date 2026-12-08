@@ -170,7 +170,9 @@ frame, so walking, jumping and turning cost no packet and nothing trails.
 - **Steps aside** while a screen is open, while a camera shot plays, while dead
   and in spectator mode, and when the player turned *Show HUD* off in
   `/settings` (kept on the player, across restarts; `Huds.hidden(player, hide)`
-  from code). Everything comes back on the next draw.
+  from code), and while another plugin's [stay](stays.md) keeps the player
+  (a match, an arena: only the keeping plugin's HUD shows, *since 1.722.0*).
+  Everything comes back on the next draw.
 - **Cost.** One display per element and nothing layered: a HUD of ten widgets is
   ten entities. Only a changed text, a condition flipping, a reflowed stack or a
   pitch step sends anything.
