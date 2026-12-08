@@ -127,6 +127,20 @@ final class Borders implements WorldBorders {
         }
     }
 
+    /** {@link #resend} after a teleport: a tick later, and again half a second later. */
+    static void resendAfterMove(Player player) {
+        Border border = SEEN.get(player.getUniqueId());
+        if (border == null) {
+            return;
+        }
+        resend(player);
+        Tasks.of(border.plugin()).runAtEntityLater(player, 10L, () -> {
+            if (SEEN.get(player.getUniqueId()) == border) {
+                border.sendTo(player);
+            }
+        });
+    }
+
     static void shutdown() {
         SEEN.clear();
     }

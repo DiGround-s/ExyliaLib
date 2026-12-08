@@ -882,6 +882,16 @@ public final class PacketRuntime {
             forget(event.getPlayer());
         }
 
+        /**
+         * Any move, same world or not: Folia fires no {@code PlayerChangedWorldEvent}, and while a move into another
+         * world is under way the listener still reads the old world and lets that world's own border through. Sent
+         * again once the move has landed, and once more a little later for a Folia move between regions.
+         */
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void onMoved(PlayerTeleportEvent event) {
+            Borders.resendAfterMove(event.getPlayer());
+        }
+
         @EventHandler(priority = EventPriority.MONITOR)
         public void onWorldChange(PlayerChangedWorldEvent event) {
             // The client dropped every chunk of the old world; so do we.
