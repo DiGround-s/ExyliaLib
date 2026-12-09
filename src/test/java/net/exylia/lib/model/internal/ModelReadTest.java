@@ -150,7 +150,7 @@ class ModelReadTest {
     }
 
     @Test
-    void animationsAreSampledAndMolangIsReported() throws IOException {
+    void animationsAreSampledAndMolangIsPlayed() throws IOException {
         List<String> problems = new ArrayList<>();
         BbModelReader.Read read = read(arm("hand", texture(0xFFFF0000)), problems);
         Clip swing = read.clips().get("animation.test.swing");
@@ -159,12 +159,13 @@ class ModelReadTest {
         assertEquals(Clip.Loop.LOOP, swing.loop());
         double[] out = new double[Clip.CHANNELS];
         boolean[] keyed = new boolean[Clip.CHANNELS];
-        assertTrue(swing.sample(0, 500, out, keyed));
+        assertTrue(swing.sample(0, 500, out, keyed, new net.exylia.lib.util.internal.Molang.Context()));
         assertEquals(5, out[Clip.ROT_X], EPSILON);
         assertTrue(keyed[Clip.ROT_X]);
-        // The Molang position key is left out entirely.
-        assertTrue(!keyed[Clip.POS_X]);
-        assertTrue(problems.stream().anyMatch(problem -> problem.contains("Molang")), problems.toString());
+        // The Molang position key is played: math.sin(q.anim_time) in degrees, at half a second.
+        assertTrue(keyed[Clip.POS_X]);
+        assertEquals(Math.sin(Math.toRadians(0.5)), out[Clip.POS_X], EPSILON);
+        assertTrue(problems.isEmpty(), problems.toString());
         assertEquals(List.of(new Clip.Event(500, "impact")), swing.events());
         assertEquals(1500 % 1000, swing.at(1500));
     }
@@ -399,5 +400,25 @@ class ModelReadTest {
                 options.withState("p2:cast:slam", "attack").withState("p3:cast:slam", "slam"), 3));
         assertEquals("attack", model.animationFor(ModelState.cast("slam"),
                 options.withState("p2:cast:slam", "attack"), 2));
+    }
+
+    @Test
+    void molangKeyframesInterpolateAndUnknownNamesAreReported() throws IOException {
+        List<String> problems = new ArrayList<>();
+        String json = arm("hand", texture(0xFFFF0000)).replace(
+                "{\"channel\":\"position\",\"time\":0.5,\"interpolation\":\"linear\",\"data_points\":[{\"x\":\"math.sin(q.anim_time)\",\"y\":0,\"z\":0}]}",
+                "{\"channel\":\"position\",\"time\":0,\"interpolation\":\"linear\",\"data_points\":[{\"x\":\"math.sin(q.anim_time * 180) * 5\",\"y\":\"q.nope\",\"z\":0}]},"
+                        + "{\"channel\":\"position\",\"time\":1,\"interpolation\":\"linear\",\"data_points\":[{\"x\":10,\"y\":0,\"z\":\"1 +\"}]}");
+        Clip swing = read(json, problems).clips().get("animation.test.swing");
+        double[] out = new double[Clip.CHANNELS];
+        boolean[] keyed = new boolean[Clip.CHANNELS];
+        net.exylia.lib.util.internal.Molang.Context ctx = new net.exylia.lib.util.internal.Molang.Context();
+        // At 0.5s: first key = sin(90) * 5 = 5, second = 10, halfway = 7.5.
+        assertTrue(swing.sample(0, 500, out, keyed, ctx));
+        assertEquals(7.5, out[Clip.POS_X], EPSILON);
+        assertEquals(0, out[Clip.POS_Y], EPSILON);
+        assertEquals(0, out[Clip.POS_Z], EPSILON);
+        assertEquals(1, problems.stream().filter(problem -> problem.contains("q.nope")).count(), problems.toString());
+        assertTrue(problems.stream().anyMatch(problem -> problem.contains("could not be read")), problems.toString());
     }
 }

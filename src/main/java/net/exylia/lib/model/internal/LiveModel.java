@@ -462,6 +462,11 @@ final class LiveModel implements ModelInstance {
     }
 
     @Override
+    public void variable(@NotNull String name, double value) {
+        controller.variable(name, value);
+    }
+
+    @Override
     public boolean play(@NotNull String stateOrAnimation) {
         return play(stateOrAnimation, 0);
     }

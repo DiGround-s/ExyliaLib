@@ -491,13 +491,44 @@ nothing. A worn model still shows Bedrock players the carrier's own body.
   command to measure many models.
 - No benchmark is claimed. Every number here is a design figure.
 
+## Molang (since 1.724.0)
+
+A keyframe value may be an expression, in a Blockbench project or a Bedrock
+animation file. It is compiled once and evaluated every time the clip is
+sampled, then interpolated like a number (linear, catmull-rom, bezier, step).
+
+- Numbers, `+ - * /` (division by zero is 0), unary `-` and `!`, parentheses,
+  `< > <= >= == !=`, `&& ||`, `?:`, `??` (the left side when it is a set
+  variable, else the right), `true`, `false`.
+- `math.sin cos asin acos atan atan2` in **degrees**, and `abs clamp lerp
+  lerprotate pow sqrt floor ceil round trunc mod min max exp ln sign pi random
+  random_integer die_roll hermite_blend`.
+- `query.anim_time` (seconds into the clip), `query.life_time` (seconds the
+  model has existed), `query.ground_speed` (blocks a second); `q.` is short for
+  `query.`.
+- `variable.x` / `v.x` (unset reads 0), `temp.x` / `t.x`, statements split by
+  `;`, assignments `v.x = expr;` and `return expr;`. Without a `return` the last
+  statement is the value. Names are case-insensitive.
+- A game plugin sets a variable with `ModelInstance#variable(name, value)`.
+
+Unknown functions or queries read 0 and a parse error makes the key read 0; both
+are reported once with the file and the animation. Evaluating never throws.
+
+```
+breathing (rotation x):  math.sin(query.anim_time * 120) * 0.4
+```
+
+Not supported: `anim_time_update`, `blend_weight`, loop and start delays, loops,
+strings, arrays, structs and `geometry.`/`texture.` names.
+
 ## What it does not do
 
 - **No meshes.** A mesh element cannot be drawn without a resource pack. It is
   reported once and left out. Locators and null objects are left out silently.
-- **No Molang.** A keyframe whose value is an expression is reported once and
-  left out, as ragdolls do. So are `anim_time_update`, `blend_weight` and the
-  loop and start delays.
+- **Only a Molang subset** (see below). A keyframe whose expression uses
+  anything else reads 0 for that part and is reported once. `anim_time_update`,
+  `blend_weight` and the loop and start delays are reported and ignored. Ragdoll
+  animations still report and leave out Molang keyframes.
 - **Boxes do not grow.** A model resized by a phase keeps the boxes it was
   given; the carrier's own hitbox grows with its scale attribute as ever.
 - **Feet read the ground under them, not beside them.** A foot over the edge of

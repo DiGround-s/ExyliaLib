@@ -8,6 +8,7 @@ import net.exylia.lib.ragdoll.internal.SkinCubes;
 import net.exylia.lib.util.internal.BedrockKeys;
 import net.exylia.lib.util.internal.Ease;
 import net.exylia.lib.util.internal.KeyTrack;
+import net.exylia.lib.util.internal.Molang;
 import org.bukkit.Material;
 import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.ApiStatus;
@@ -38,7 +39,8 @@ import java.util.function.Consumer;
  * its inflate. The project's own animations are read keyframe for keyframe
  * &mdash; linear, step, catmull-rom and bezier, rotation, position and scale
  * &mdash; and so are its timeline, sound and particle keyframes, as events.
- * Meshes, locators and Molang are reported once each and left out.
+ * Meshes and locators are reported once each and left out; Molang keyframes are compiled
+ * ({@link Molang}) and what it cannot read is reported.
  *
  * <h2>What a cube is drawn with, in this order</h2>
  * <ol>
@@ -543,6 +545,13 @@ public final class BbModelReader {
     /** Collects one animation's keys, bone by bone and channel by channel. */
     private static final class Keys {
         private final Map<Integer, Map<Integer, List<double[]>>> keys = new LinkedHashMap<>();
+        private final List<Molang> expressions = new ArrayList<>();
+
+        /** Files an expression and returns what a key row's tenth number says to find it again. */
+        double expression(Molang expression) {
+            expressions.add(expression);
+            return expressions.size();
+        }
 
         /** One key: time, value, ease ordinal, ease argument, bezier flag, then four handle numbers. */
         void add(int bone, int channel, double[] key) {
@@ -566,6 +575,8 @@ public final class BbModelReader {
                     double[] args = new double[size];
                     double[] handles = new double[size * 4];
                     boolean[] bezier = new boolean[size];
+                    Molang[] exprs = new Molang[size];
+                    boolean anyExpr = false;
                     boolean anyBezier = false;
                     for (int index = 0; index < size; index++) {
                         double[] key = list.get(index);
@@ -576,10 +587,13 @@ public final class BbModelReader {
                         bezier[index] = key[4] > 0;
                         anyBezier |= bezier[index];
                         System.arraycopy(key, 5, handles, index * 4, 4);
+                        if (key.length > 9 && key[9] > 0) {
+                            exprs[index] = expressions.get((int) key[9] - 1);
+                            anyExpr = true;
+                        }
                     }
-                    channels[channel.getKey()] = anyBezier
-                            ? new KeyTrack(times, values, eases, args, handles, bezier)
-                            : new KeyTrack(times, values, eases, args);
+                    channels[channel.getKey()] = new KeyTrack(times, values, eases, args,
+                            anyBezier ? handles : null, anyBezier ? bezier : null, anyExpr ? exprs : null);
                 }
                 bones[bone.getKey()] = channels;
             }
@@ -700,33 +714,31 @@ public final class BbModelReader {
             JsonObject point = element.getAsJsonObject();
             double[] value = new double[3];
             String[] axes = {"x", "y", "z"};
-            boolean molang = false;
+            Molang[] exprs = new Molang[3];
             for (int axis = 0; axis < 3; axis++) {
                 JsonElement written = point.get(axes[axis]);
                 double read = written == null ? Clip.rest(base + axis) : number(written, Double.NaN);
                 if (Double.isNaN(read)) {
                     String text = written.getAsString().trim();
-                    read = text.isEmpty() ? Clip.rest(base + axis) : Double.NaN;
-                }
-                if (Double.isNaN(read)) {
-                    report.say(where + ": \"" + written.getAsString() + "\" is Molang, which only Bedrock can"
-                            + " play; that keyframe is left out");
-                    molang = true;
-                    break;
+                    if (text.isEmpty()) {
+                        read = Clip.rest(base + axis);
+                    } else {
+                        exprs[axis] = Molang.compile(text, where, report::say);
+                        read = 0;
+                    }
                 }
                 value[axis] = read;
-            }
-            if (molang) {
-                continue;
             }
             for (int axis = 0; axis < 3; axis++) {
                 // Back to the Bedrock convention: X and Y of a turn, X of a move.
                 double sign = unflipped && (axis == 0 || axis == 1 && base == Clip.ROT_X) && base != Clip.SCALE_X
                         ? -1 : 1;
+                double expression = exprs[axis] == null ? 0
+                        : keys.expression(sign < 0 ? exprs[axis].negated() : exprs[axis]);
                 keys.add(bone, base + axis, new double[]{millis, value[axis] * sign, ease.ordinal(), Double.NaN,
                         bezier ? 1 : 0,
                         leftTime[axis] * 1000, leftValue[axis] * sign, rightTime[axis] * 1000,
-                        rightValue[axis] * sign});
+                        rightValue[axis] * sign, expression});
             }
         }
         return millis;
@@ -808,14 +820,22 @@ public final class BbModelReader {
                 String[] names = {"rotation", "position", "scale"};
                 for (int group = 0; group < 3; group++) {
                     int base = group * 3;
-                    BedrockKeys.timeline(channels.get(names[group]), where, report::say,
-                            (millis, vector, ease, arg) -> {
-                                last[0] = Math.max(last[0], millis);
-                                for (int axis = 0; axis < 3; axis++) {
-                                    keys.add(index, base + axis, new double[]{millis, vector[axis], ease.ordinal(),
-                                            arg, 0, 0, 0, 0, 0});
-                                }
-                            });
+                    BedrockKeys.timeline(channels.get(names[group]), where, report::say, new BedrockKeys.Keyed() {
+                        @Override
+                        public void key(long millis, double[] vector, Ease ease, double arg) {
+                            key(millis, vector, new Molang[3], ease, arg);
+                        }
+
+                        @Override
+                        public void key(long millis, double[] vector, Molang[] exprs, Ease ease, double arg) {
+                            last[0] = Math.max(last[0], millis);
+                            for (int axis = 0; axis < 3; axis++) {
+                                keys.add(index, base + axis, new double[]{millis, vector[axis], ease.ordinal(),
+                                        arg, 0, 0, 0, 0, 0,
+                                        exprs[axis] == null ? 0 : keys.expression(exprs[axis])});
+                            }
+                        }
+                    }, true);
                 }
             }
             List<Clip.Event> events = new ArrayList<>();

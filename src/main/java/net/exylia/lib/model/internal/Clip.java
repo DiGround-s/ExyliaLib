@@ -1,6 +1,7 @@
 package net.exylia.lib.model.internal;
 
 import net.exylia.lib.util.internal.KeyTrack;
+import net.exylia.lib.util.internal.Molang;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -76,14 +77,22 @@ public record Clip(String name, long length, Loop loop, @Nullable KeyTrack[][] b
      * @param keyed  nine flags, set where a channel is keyed
      */
     public boolean sample(int bone, long millis, double[] out, boolean[] keyed) {
+        return sample(bone, millis, out, keyed, null);
+    }
+
+    /** As {@link #sample(int, long, double[], boolean[])}, with expressions read in {@code ctx} at this moment. */
+    public boolean sample(int bone, long millis, double[] out, boolean[] keyed, Molang.@Nullable Context ctx) {
         if (!moves(bone)) {
             return false;
+        }
+        if (ctx != null) {
+            ctx.animTime = millis / 1000.0;
         }
         KeyTrack[] channels = bones[bone];
         for (int channel = 0; channel < CHANNELS; channel++) {
             KeyTrack track = channels[channel];
             if (track != null) {
-                out[channel] = track.value(millis);
+                out[channel] = track.value(millis, ctx);
                 keyed[channel] = true;
             }
         }

@@ -23,10 +23,19 @@ import org.jetbrains.annotations.Nullable;
  *                times in milliseconds relative to the key), or {@code null}; read only for a segment
  *                whose {@code bezier} flag is set
  * @param bezier  per key, whether the segment arriving at it is a bezier, or {@code null} for none
+ * @param exprs   per key, a Molang expression that stands in for its value (read when a {@link Molang.Context}
+ *                is given), or {@code null} when every key is a constant
  */
 @ApiStatus.Internal
 public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] args,
-                       double @Nullable [] handles, boolean @Nullable [] bezier) {
+                       double @Nullable [] handles, boolean @Nullable [] bezier,
+                       Molang @Nullable [] exprs) {
+
+    /** A track whose keys are all numbers. */
+    public KeyTrack(long[] times, double[] values, Ease[] eases, double[] args,
+                    double @Nullable [] handles, boolean @Nullable [] bezier) {
+        this(times, values, eases, args, handles, bezier, null);
+    }
 
     /** A track with no bezier segments: every one an importer that is not Blockbench's own file builds. */
     public KeyTrack(long[] times, double[] values, Ease[] eases, double[] args) {
@@ -40,12 +49,27 @@ public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] arg
 
     /** Its value at one moment; before the first key it is the first, after the last the last. */
     public double value(long millis) {
+        return value(millis, null);
+    }
+
+    /** Whether any key is an expression. */
+    public boolean animated() {
+        return exprs != null;
+    }
+
+    /** One key's value: its expression read in {@code ctx}, or its number. */
+    private double v(int key, Molang.@Nullable Context ctx) {
+        return exprs != null && exprs[key] != null && ctx != null ? exprs[key].eval(ctx) : values[key];
+    }
+
+    /** As {@link #value(long)}, with the keys that are expressions read in {@code ctx}. */
+    public double value(long millis, Molang.@Nullable Context ctx) {
         int last = times.length - 1;
         if (millis >= times[last]) {
-            return values[last];
+            return v(last, ctx);
         }
         if (millis < times[0]) {
-            return values[0];
+            return v(0, ctx);
         }
         // The first key after now, so that of several keys sharing a moment the
         // one left from is the last of them.
@@ -57,7 +81,7 @@ public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] arg
         double span = times[to] - times[from];
         double progress = (millis - times[from]) / span;
         if (bezier != null && bezier[to] && handles != null) {
-            return bezier(from, to, millis);
+            return bezier(from, to, millis, ctx);
         }
         Ease ease = eases[to];
         if (ease == Ease.SMOOTH) {
@@ -67,12 +91,13 @@ public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] arg
             double h10 = cubed - 2 * squared + progress;
             double h01 = -2 * cubed + 3 * squared;
             double h11 = cubed - squared;
-            return h00 * values[from]
-                    + h10 * span * slope(from)
-                    + h01 * values[to]
-                    + h11 * span * slope(to);
+            return h00 * v(from, ctx)
+                    + h10 * span * slope(from, ctx)
+                    + h01 * v(to, ctx)
+                    + h11 * span * slope(to, ctx);
         }
-        return values[from] + (values[to] - values[from]) * ease.at(progress, args[to]);
+        double start = v(from, ctx);
+        return start + (v(to, ctx) - start) * ease.at(progress, args[to]);
     }
 
     /**
@@ -80,11 +105,11 @@ public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] arg
      * from one key through its right handle and the next key's left handle,
      * and is read at the moment asked by solving for the time along it.
      */
-    private double bezier(int from, int to, long millis) {
+    private double bezier(int from, int to, long millis, Molang.@Nullable Context ctx) {
         double t0 = times[from];
         double t1 = times[to];
-        double v0 = values[from];
-        double v1 = values[to];
+        double v0 = v(from, ctx);
+        double v1 = v(to, ctx);
         double c0t = t0 + handles[from * 4 + 2];
         double c0v = v0 + handles[from * 4 + 3];
         double c1t = t1 + handles[to * 4];
@@ -121,7 +146,7 @@ public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] arg
      * own speed, so a spin that eases into a sway does not hitch where the two
      * meet.
      */
-    private double slope(int key) {
+    private double slope(int key, Molang.@Nullable Context ctx) {
         if (key <= 0 || key >= times.length - 1) {
             return 0;
         }
@@ -135,12 +160,12 @@ public record KeyTrack(long[] times, double[] values, Ease[] eases, double[] arg
         long before = times[key] - times[key - 1];
         long after = times[key + 1] - times[key];
         if (into == Ease.LINEAR) {
-            return before <= 0 ? 0 : (values[key] - values[key - 1]) / before;
+            return before <= 0 ? 0 : (v(key, ctx) - v(key - 1, ctx)) / before;
         }
         if (out == Ease.LINEAR) {
-            return after <= 0 ? 0 : (values[key + 1] - values[key]) / after;
+            return after <= 0 ? 0 : (v(key + 1, ctx) - v(key, ctx)) / after;
         }
         long across = times[key + 1] - times[key - 1];
-        return across <= 0 ? 0 : (values[key + 1] - values[key - 1]) / across;
+        return across <= 0 ? 0 : (v(key + 1, ctx) - v(key - 1, ctx)) / across;
     }
 }

@@ -62,6 +62,14 @@ public interface ModelInstance {
     boolean play(@NotNull String stateOrAnimation);
 
     /**
+     * Sets a variable that the animations' Molang reads as {@code variable.<name>} (case-insensitive).
+     *
+     * @since 1.724.0
+     */
+    default void variable(@NotNull String name, double value) {
+    }
+
+    /**
      * Plays an action fitted to a length of time, so it strikes when the time is
      * up: a skill's wind-up and its animation landing on the same frame.
      *

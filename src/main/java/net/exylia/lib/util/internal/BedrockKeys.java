@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,18 @@ public final class BedrockKeys {
     public interface Keyed {
 
         void key(long millis, double[] vector, Ease ease, double arg);
+
+        /**
+         * A key whose axes may be Molang: {@code exprs[axis]} is the expression, or {@code null} for the number
+         * in {@code vector}. Called only when expressions are asked for.
+         */
+        default void key(long millis, double[] vector, Molang[] exprs, Ease ease, double arg) {
+            key(millis, vector, ease, arg);
+        }
+    }
+
+    /** Three axes, each a number or an expression. */
+    private record Vec(double[] numbers, Molang @Nullable [] exprs) {
     }
 
     /**
@@ -44,14 +57,21 @@ public final class BedrockKeys {
      * from.
      */
     public static void timeline(JsonElement channel, String where, Consumer<String> problems, Keyed keyed) {
+        timeline(channel, where, problems, keyed, false);
+    }
+
+    /**
+     * As {@link #timeline(JsonElement, String, Consumer, Keyed)}; with {@code molang} an axis written as Molang is
+     * compiled and handed to {@link Keyed#key(long, double[], Molang[], Ease, double)} instead of being reported
+     * and left out.
+     */
+    public static void timeline(JsonElement channel, String where, Consumer<String> problems, Keyed keyed,
+                                boolean molang) {
         if (channel == null || channel.isJsonNull()) {
             return;
         }
         if (channel.isJsonArray() || channel.isJsonPrimitive()) {
-            double[] vector = vector(channel, where, problems);
-            if (vector != null) {
-                keyed.key(0, vector, Ease.LINEAR, Double.NaN);
-            }
+            emit(vector(channel, where, problems, molang), 0, Ease.LINEAR, Double.NaN, keyed);
             return;
         }
         if (!channel.isJsonObject()) {
@@ -60,10 +80,7 @@ public final class BedrockKeys {
         List<Map.Entry<Double, JsonElement>> frames = new ArrayList<>();
         for (Map.Entry<String, JsonElement> entry : channel.getAsJsonObject().entrySet()) {
             if (entry.getKey().equals("vector")) {
-                double[] vector = vector(entry.getValue(), where, problems);
-                if (vector != null) {
-                    keyed.key(0, vector, Ease.LINEAR, Double.NaN);
-                }
+                emit(vector(entry.getValue(), where, problems, molang), 0, Ease.LINEAR, Double.NaN, keyed);
                 continue;
             }
             if (entry.getKey().equals("easing") || entry.getKey().equals("easingArgs")) {
@@ -80,10 +97,7 @@ public final class BedrockKeys {
             long millis = Math.round(frame.getKey() * 1000);
             JsonElement value = frame.getValue();
             if (!value.isJsonObject()) {
-                double[] vector = vector(value, where, problems);
-                if (vector != null) {
-                    keyed.key(millis, vector, Ease.LINEAR, Double.NaN);
-                }
+                emit(vector(value, where, problems, molang), millis, Ease.LINEAR, Double.NaN, keyed);
                 continue;
             }
             JsonObject key = value.getAsJsonObject();
@@ -110,18 +124,14 @@ public final class BedrockKeys {
                     && !key.getAsJsonArray("easingArgs").isEmpty()) {
                 arg = number(key.getAsJsonArray("easingArgs").get(0), Double.NaN);
             }
-            double[] pre = key.has("pre") ? vector(unwrap(key.get("pre")), where, problems) : null;
-            double[] vector = key.has("vector") ? vector(key.get("vector"), where, problems) : null;
-            double[] post = key.has("post") ? vector(unwrap(key.get("post")), where, problems) : null;
-            if (pre != null) {
-                keyed.key(millis, pre, ease, arg);
-            }
-            if (vector != null) {
-                keyed.key(millis, vector, pre != null ? Ease.LINEAR : ease, arg);
-            }
+            Vec pre = key.has("pre") ? vector(unwrap(key.get("pre")), where, problems, molang) : null;
+            Vec vector = key.has("vector") ? vector(key.get("vector"), where, problems, molang) : null;
+            Vec post = key.has("post") ? vector(unwrap(key.get("post")), where, problems, molang) : null;
+            emit(pre, millis, ease, arg, keyed);
+            emit(vector, millis, pre != null ? Ease.LINEAR : ease, arg, keyed);
             if (post != null && (pre == null && vector == null || !same(post, vector != null ? vector : pre))) {
                 // Left from rather than arrived at: the moment is already reached.
-                keyed.key(millis, post, pre == null && vector == null ? ease : Ease.LINEAR, arg);
+                emit(post, millis, pre == null && vector == null ? ease : Ease.LINEAR, arg, keyed);
             }
         }
     }
@@ -130,36 +140,60 @@ public final class BedrockKeys {
         return side.isJsonObject() && side.getAsJsonObject().has("vector") ? side.getAsJsonObject().get("vector") : side;
     }
 
-    private static boolean same(double[] one, double[] other) {
-        return one[0] == other[0] && one[1] == other[1] && one[2] == other[2];
+    private static void emit(@Nullable Vec vec, long millis, Ease ease, double arg, Keyed keyed) {
+        if (vec == null) {
+            return;
+        }
+        if (vec.exprs() == null) {
+            keyed.key(millis, vec.numbers(), ease, arg);
+        } else {
+            keyed.key(millis, vec.numbers(), vec.exprs(), ease, arg);
+        }
     }
 
-    /** Three numbers, or one standing for all three; {@code null} when they cannot be read. */
-    private static double[] vector(JsonElement element, String where, Consumer<String> problems) {
+    private static boolean same(Vec one, Vec other) {
+        return one.exprs() == null && other.exprs() == null && one.numbers()[0] == other.numbers()[0]
+                && one.numbers()[1] == other.numbers()[1] && one.numbers()[2] == other.numbers()[2];
+    }
+
+    /** Three axes, or one standing for all three; {@code null} when they cannot be read. */
+    private static @Nullable Vec vector(JsonElement element, String where, Consumer<String> problems, boolean molang) {
         if (element.isJsonPrimitive()) {
             double one = number(element, Double.NaN);
             if (Double.isNaN(one)) {
-                molang(element, where, problems);
-                return null;
+                if (!molang) {
+                    molang(element, where, problems);
+                    return null;
+                }
+                Molang expression = Molang.compile(element.getAsString(), where, problems);
+                return new Vec(new double[3], new Molang[]{expression, expression, expression});
             }
-            return new double[]{one, one, one};
+            return new Vec(new double[]{one, one, one}, null);
         }
         if (!element.isJsonArray()) {
             return null;
         }
         JsonArray array = element.getAsJsonArray();
         double[] vector = new double[3];
+        Molang[] exprs = null;
         for (int index = 0; index < 3; index++) {
             if (index >= array.size()) {
                 return null;
             }
             vector[index] = number(array.get(index), Double.NaN);
             if (Double.isNaN(vector[index])) {
-                molang(array.get(index), where, problems);
-                return null;
+                if (!molang) {
+                    molang(array.get(index), where, problems);
+                    return null;
+                }
+                if (exprs == null) {
+                    exprs = new Molang[3];
+                }
+                exprs[index] = Molang.compile(array.get(index).getAsString(), where, problems);
+                vector[index] = 0;
             }
         }
-        return vector;
+        return new Vec(vector, exprs);
     }
 
     private static void molang(JsonElement element, String where, Consumer<String> problems) {

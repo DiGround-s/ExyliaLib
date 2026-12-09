@@ -1,5 +1,6 @@
 package net.exylia.lib.model.internal;
 
+import net.exylia.lib.util.internal.Molang;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -103,6 +104,8 @@ public final class Controller {
     private boolean dying;
 
     private long last = Long.MIN_VALUE;
+    private long born = Long.MIN_VALUE;
+    private final Molang.Context molang = new Molang.Context();
     private long airborneSince = Long.MIN_VALUE;
     private double tempo = 1;
     private final List<String> fired = new ArrayList<>();
@@ -194,6 +197,10 @@ public final class Controller {
         if (last == Long.MIN_VALUE) {
             last = now;
         }
+        if (born == Long.MIN_VALUE) {
+            born = now;
+        }
+        molang.groundSpeed = speed;
         long elapsed = Math.max(0, now - last);
         last = now;
         if (!dying) {
@@ -424,6 +431,7 @@ public final class Controller {
      * @param out per bone, nine numbers; every one written
      */
     public void sample(long now, double[][] out) {
+        molang.lifeTime = born == Long.MIN_VALUE ? 0 : Math.max(0, now - born) / 1000.0;
         double baseWeight = previous == null || fadeStarted == Long.MIN_VALUE ? 1
                 : Math.clamp((now - fadeStarted) / (double) BASE_FADE_MS, 0, 1);
         if (baseWeight >= 1) {
@@ -457,10 +465,15 @@ public final class Controller {
         }
     }
 
+    /** Sets a variable that animations' Molang reads as {@code variable.<name>}. Safe from any thread. */
+    public void variable(String name, double value) {
+        molang.variable(name, value);
+    }
+
     /** Pulls a bone's keyed channels towards a clip's, by a weight; channels the clip leaves alone stay. */
     private void blend(Clip clip, int bone, long millis, double[] row, double weight) {
         Arrays.fill(keyed, false);
-        if (!clip.sample(bone, clip.loop() == Clip.Loop.LOOP ? millis : Math.min(millis, clip.length()), scratch, keyed)) {
+        if (!clip.sample(bone, clip.loop() == Clip.Loop.LOOP ? millis : Math.min(millis, clip.length()), scratch, keyed, molang)) {
             return;
         }
         for (int channel = 0; channel < Clip.CHANNELS; channel++) {
