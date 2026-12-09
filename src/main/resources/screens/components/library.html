@@ -163,3 +163,115 @@
       <box class="lib-podium-plinth"><b>3</b></box></column></for>
   </row>
 </template>
+
+<!--
+  ==== Kit ==== (docs/screens-design.md). The game-UI pieces; the look is in base.css under "Kit". A plugin's own template
+  of the same name wins. Plain classes that need no template: .c-stat .c-chip .c-card (.wide .big .dim) .c-kicker .c-pip
+  .c-seg .c-track/.c-node/.c-line and the type scale .t-display .t-h1 .t-h2 .t-label.
+  Pass `on` as an expression that is true while the piece is the shown one: on="grp == 'farm'".
+-->
+
+<!-- A group in the rail: icon, name under it, a bar while shown, a badge (name of a value holding a count) when
+     something waits there. tone: primary (default), success, info, warning, highlight, accent, error. -->
+<template name="c-rail" props="name icon action label on=false badge=0 mark=success tone=primary">
+  <column id="rail-${name}" class="c-rail ${tone}" selected="${(${on})}" action="${action}">
+    <box class="c-rail-bar"/>
+    <item material="${icon}" class="c-rail-icon"/>
+    <small class="c-rail-label" t="${label}"><slot/></small>
+    <row if="${badge} > 0" class="c-rail-badge ${mark}"><small>%${badge}%</small></row>
+  </column>
+</template>
+
+<!-- A tab of the header, underlined while shown. -->
+<template name="c-tab" props="name action label on=false badge=0 mark=success tone=primary">
+  <row id="tab-${name}" class="c-tab ${tone}" selected="${(${on})}" action="${action}">
+    <small t="${label}"><slot/></small>
+    <small if="${badge} > 0" class="c-tab-badge ${mark}">%${badge}%</small>
+    <box class="c-tab-line"/>
+  </row>
+</template>
+
+<!-- One item of a segment (<row class="c-seg">): the family switch of a tab. -->
+<template name="c-seg-item" props="name action on=false">
+  <row id="seg-${name}" class="c-seg-item" selected="${(${on})}" action="${action}">
+    <small><slot/></small>
+  </row>
+</template>
+
+<!-- The way back from a page inside a section. -->
+<template name="c-back" props="to action">
+  <row id="back-${to}" class="c-back" action="${action}">
+    <small>{error}‹</small><small><slot/></small>
+  </row>
+</template>
+
+<!-- Selection: draws its body once, for the row of `source` whose `key` equals the state `state`, or the first row while
+     nothing is picked. A card picks with action="set pick_x %id%" and shows it with selected="${pick_x == id}". -->
+<template name="c-pick" props="key state source=main">
+  <for each="r in ${source}">
+    <fragment if="r.${key} == ${state} || (${state} == '' &amp;&amp; loop.first)"><slot/></fragment>
+  </for>
+</template>
+
+<!-- The right-hand panel a selection fills (154 wide). Put a <c-pick> inside. -->
+<template name="c-detail">
+  <column class="c-detail"><slot/></column>
+</template>
+
+<!-- The subject of a screen, drawn big. size: s (32), m (48), l (64), xl (80). -->
+<template name="c-hero" props="icon name kicker= size=m">
+  <column class="c-hero ${size}">
+    <item3d material="${icon}" spin="40" class="c-hero-item"/>
+    <box class="c-plinth" priority="low"/>
+    <b class="t-h1">${name}</b>
+    <small if="'${kicker}' != ''" class="t-label">${kicker}</small>
+  </column>
+</template>
+
+<!-- A progress bar with its label at the left and its value at the right. tone: ok, warn, bad, gold (default info). -->
+<template name="c-bar" props="value max=100 label= text= tone=">
+  <column class="c-bar">
+    <row class="c-bar-line"><small class="t-label">${label}</small><box class="spacer"/><small>${text}</small></row>
+    <progress value="${value}" max="${max}" class="${tone}"/>
+  </column>
+</template>
+
+<!-- A state as a word: owned, equipped, ready, running, today, new, locked, soldout, maxed. -->
+<template name="c-badge" props="state">
+  <row class="c-badge ${state}"><small><slot/></small></row>
+</template>
+
+<!-- An action button that stays visible while it cannot run: `can` is an expression, `why` shows under it. tone: success
+     (default), primary, highlight, danger, ghost. <c-act-main> is the screen's one main button, on Space; start its label with ⎵. -->
+<template name="c-act" props="action can=true why= tone=success">
+  <column class="c-act-wrap">
+    <button class="c-act ${tone}" action="${action}" disabled="${!(${can})}"><slot/></button>
+    <small if="!(${can}) &amp;&amp; '${why}' != ''" class="c-why">${why}</small>
+  </column>
+</template>
+<template name="c-act-main" props="action can=true why= tone=success">
+  <column class="c-act-wrap">
+    <button class="c-act main ${tone}" key="space" action="${action}" disabled="${!(${can})}"><slot/></button>
+    <small if="!(${can}) &amp;&amp; '${why}' != ''" class="c-why">${why}</small>
+  </column>
+</template>
+
+<!-- A reward or a cost as an object: its item and the amount under it. -->
+<template name="c-token" props="icon amount">
+  <column class="c-token"><item material="${icon}"/><small>${amount}</small></column>
+</template>
+
+<!-- Nothing here yet: a ghosted icon, one line (a words key) and how to get some. -->
+<template name="c-empty" props="icon line hint=">
+  <column class="c-empty">
+    <item material="${icon}" class="c-empty-icon"/>
+    <small t="${line}"/>
+    <small if="'${hint}' != ''" class="t-label" t="${hint}"/>
+  </column>
+</template>
+
+<!-- The screen's inputs, bottom right: what a click, a right-click, Space and A/D do here (a words key). -->
+<template name="c-hint" props="label">
+  <row class="c-hint"><box class="spacer"/><small t="${label}"/></row>
+</template>
+<!-- ==== end Kit ==== -->

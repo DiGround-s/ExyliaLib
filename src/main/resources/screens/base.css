@@ -180,3 +180,132 @@ search:hover { outline: 1px var(--primary); }
 .lib-podium-1 .lib-podium-plinth { height: 26px; background: var(--highlight)30; outline: 1px var(--highlight)60; }
 .lib-podium-2 .lib-podium-plinth { height: 18px; }
 .lib-podium-3 .lib-podium-plinth { height: 12px; }
+
+/* ==== Kit (1.7xx): the game-UI kit of docs/screens-design.md. Every name starts with c- or t-, so no older screen meets
+   it. A plugin's own sheet is read after this one and wins; its own templates of the same names win over kit.html's.
+   Surfaces are opaque so the library's instant hover applies to them. ==== */
+:root { --s1: #120d1a; --s2: #1a1325; --s3: #241a33; --s4: #2e2142; --hair: var(--letters-black)26; }
+
+/* Type scale */
+.t-display { font-size: 22px; font-weight: bold; }
+.t-h1 { font-size: 13px; font-weight: bold; }
+.t-h2 { font-size: 9px; font-weight: bold; }
+.t-label, .c-kicker { font-size: 6px; color: var(--letters-black); }
+
+/* Shell: .c-app holds .c-side (the rail column) and .c-body (header .c-hdr, then the stage .c-stage) */
+.c-app { flex-direction: row; width: 480px; height: 270px; gap: 0; }
+.c-side { width: 36px; height: 270px; gap: 1px; padding: 6px 0; align-items: stretch; background: var(--s1); }
+.c-rail { height: 27px; gap: 2px; align-items: center; justify-content: center; }
+.c-rail:hover { background: var(--s3); }
+.c-rail[selected] { background: var(--s2); }
+.c-rail-bar { position: absolute; left: 0px; top: 3px; bottom: 3px; width: 2px; }
+.c-rail[selected] .c-rail-bar { background: var(--primary); }
+.c-rail.success[selected] .c-rail-bar { background: var(--success); }
+.c-rail.info[selected] .c-rail-bar { background: var(--info); }
+.c-rail.warning[selected] .c-rail-bar { background: var(--warning); }
+.c-rail.highlight[selected] .c-rail-bar { background: var(--highlight); }
+.c-rail.accent[selected] .c-rail-bar { background: var(--accent); }
+.c-rail.error[selected] .c-rail-bar { background: var(--error); }
+.c-rail-icon { width: 14px; height: 14px; transition: transform 3t back; }
+.c-rail[selected] .c-rail-icon { transform: scale(1.2); }
+.c-rail-label { font-size: 6px; color: var(--letters-black); }
+.c-rail[selected] .c-rail-label { color: var(--letters); }
+.c-rail-badge { position: absolute; top: 1px; right: 3px; padding: 0 1px; background: var(--success); }
+.c-rail-badge small { font-size: 5px; color: #120d1a; }
+.c-rail-badge.gold { background: var(--highlight); }
+.c-rail-badge.info { background: var(--info); }
+.c-body { flex-grow: 1; gap: 0; padding: 0 8px; }
+.c-hdr { flex-direction: row; align-items: center; gap: 1px; height: 24px; padding: 4px 0 0 0; }
+.c-stage { flex-grow: 1; padding: 4px 0 6px 0; gap: 4px; }
+.c-hair { height: 1px; background: var(--hair); }
+.c-tab { flex-direction: row; align-items: center; gap: 2px; height: 16px; padding: 0 5px; }
+.c-tab small { font-size: 7px; color: var(--letters-black); }
+.c-tab:hover { background: var(--s2); }
+.c-tab[selected] small { color: var(--letters); }
+.c-tab-line { position: absolute; left: 5px; right: 5px; bottom: 0px; height: 2px; }
+.c-tab[selected] .c-tab-line { background: var(--secondary-light); enter: scale(0) 4t ease-out; }
+.c-tab.success[selected] .c-tab-line { background: var(--success); }
+.c-tab.info[selected] .c-tab-line { background: var(--info); }
+.c-tab.warning[selected] .c-tab-line { background: var(--warning); }
+.c-tab.highlight[selected] .c-tab-line { background: var(--highlight); }
+.c-tab.accent[selected] .c-tab-line { background: var(--accent); }
+.c-tab .c-tab-badge { font-size: 6px; color: var(--success); }
+.c-tab .c-tab-badge.gold { color: var(--highlight); }
+.c-tab .c-tab-badge.info { color: var(--info); }
+.c-seg { flex-direction: row; gap: 0; padding: 4px 0 0 0; }
+.c-seg-item { flex-direction: row; align-items: center; height: 11px; padding: 0 6px; }
+.c-seg-item small { font-size: 6px; color: var(--letters-black); }
+.c-seg-item:hover { background: var(--s2); }
+.c-seg-item[selected] { background: var(--s3); }
+.c-seg-item[selected] small { color: var(--letters); }
+.c-back { flex-direction: row; align-items: center; gap: 2px; height: 11px; padding: 0 5px; }
+.c-back small { font-size: 7px; }
+.c-back:hover { background: var(--s2); }
+
+/* Components */
+.c-hero { align-items: center; gap: 2px; enter: scale(0.6) 6t back; }
+.c-hero-item { width: 48px; height: 48px; }
+.c-hero.s .c-hero-item { width: 32px; height: 32px; }
+.c-hero.l .c-hero-item { width: 64px; height: 64px; }
+.c-hero.xl .c-hero-item { width: 80px; height: 80px; }
+.c-plinth { width: 40px; height: 3px; background: var(--primary)40; }
+.c-stat { flex-direction: row; align-items: center; gap: 3px; }
+.c-stat.big { flex-direction: column; align-items: start; gap: 0; }
+.c-chip { flex-direction: row; align-items: center; gap: 3px; height: 13px; padding: 0 5px; background: var(--s2); }
+.c-chip:hover { background: var(--s3); }
+.c-bar { gap: 1px; }
+.c-bar-line { flex-direction: row; align-items: center; }
+.c-bar progress { height: 3px; color: var(--info); }
+.c-bar progress.thick { height: 5px; }
+.c-bar progress.ok { color: var(--success); }
+.c-bar progress.warn { color: var(--warning); }
+.c-bar progress.bad { color: var(--error); }
+.c-bar progress.gold { color: var(--highlight); }
+.c-pip { width: 4px; height: 4px; background: var(--letters-black)40; }
+.c-pip.on { background: var(--info); }
+.c-badge { flex-direction: row; align-items: center; height: 9px; padding: 0 3px; background: var(--letters-black)26; }
+.c-badge small { font-size: 6px; }
+.c-badge.owned, .c-badge.equipped, .c-badge.ready { background: var(--success)30; }
+.c-badge.running, .c-badge.today { background: var(--highlight)30; }
+.c-badge.new { background: var(--accent)30; }
+.c-badge.locked, .c-badge.soldout, .c-badge.maxed { background: var(--neutral)30; }
+.c-act-wrap { gap: 1px; align-items: stretch; }
+.c-act { height: 18px; padding: 0 8px; justify-content: center; align-items: center; font-size: 7px;
+         background: var(--success)38; outline: 1px var(--success)70; }
+.c-act:hover { background: var(--success)70; }
+.c-act.primary { background: var(--primary)40; outline: 1px var(--primary)90; }
+.c-act.primary:hover { background: var(--primary)80; }
+.c-act.highlight { background: var(--highlight)30; outline: 1px var(--highlight)90; }
+.c-act.highlight:hover { background: var(--highlight)60; }
+.c-act.danger { background: var(--error)30; outline: 1px var(--error)90; }
+.c-act.danger:hover { background: var(--error)60; }
+.c-act.ghost { background: none; outline: 1px var(--letters-black)40; }
+.c-act.ghost:hover { background: var(--s3); }
+.c-act[disabled] { background: var(--s2); outline: 1px var(--letters-black)30; color: var(--letters-black); }
+.c-act.main { flex-grow: 0; }
+.c-why { font-size: 6px; color: var(--error); }
+.c-token { align-items: center; gap: 1px; width: 22px; }
+.c-token item { width: 14px; height: 14px; }
+.c-token small { font-size: 6px; }
+.c-card { gap: 1px; padding: 3px; align-items: center; background: var(--s2); }
+.c-card:hover { background: var(--s3); }
+.c-card[selected] { background: var(--s3); outline: 1px var(--primary); transform: translateY(-1px); }
+.c-card.wide { flex-direction: row; gap: 5px; height: 22px; padding: 0 6px; }
+.c-card.big { width: 88px; height: 110px; gap: 3px; padding: 6px; }
+.c-card.dim { color: var(--letters-black); }
+.c-detail { width: 154px; gap: 4px; padding: 8px; background: var(--s1); }
+.c-detail > * { enter: translate(6px, 0) 3t ease-out; }
+.c-track { flex-direction: row; gap: 0; align-items: center; }
+.c-track.v { flex-direction: column; }
+.c-line { position: absolute; left: 8px; right: 8px; top: 8px; height: 1px; background: var(--hair); }
+.c-track.v .c-line { left: 8px; right: auto; top: 8px; bottom: 8px; width: 1px; height: auto; }
+.c-node { width: 32px; align-items: center; gap: 1px; color: var(--letters-black); }
+.c-node.done { color: var(--success); }
+.c-node.now { color: var(--letters); outline: 1px var(--primary); background: var(--s3); }
+.c-node.next { color: var(--letters); }
+.c-node.later { color: var(--letters-black); }
+.c-empty { flex-grow: 1; align-items: center; justify-content: center; gap: 3px; }
+.c-empty-icon { width: 24px; height: 24px; }
+.c-hint { flex-direction: row; }
+.c-hint small { font-size: 6px; color: var(--letters-black); }
+/* ==== end Kit ==== */
