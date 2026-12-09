@@ -143,4 +143,15 @@ public interface CombatBridge {
     default @NotNull Optional<CombatStats> statsOf(@NotNull Player player) {
         return Optional.empty();
     }
+
+    /**
+     * Returns whether this plugin judges every PvP kill (kill farming, alts, new players) and fires
+     * {@link KillJudgedEvent} once for each, so other plugins can pay or charge only for kills it lets through.
+     *
+     * @return {@code true} when a {@link KillJudgedEvent} follows every player kill
+     * @since 1.724.0
+     */
+    default boolean judgesKills() {
+        return false;
+    }
 }

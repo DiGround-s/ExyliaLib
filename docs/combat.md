@@ -35,6 +35,7 @@ returned `true` from `canAttack` unconditionally, with a `TODO` above it.
 | `canAttack(attacker, defender)` | whether the hit is allowed |
 | `statsOf(player)` | kills, deaths, streaks, points — when anybody counts them |
 | `manage(plugin, rule)` / `isManaged(player)` / `managedBy(player)` | a match or arena that runs its players' fights itself (since 1.662.0) |
+| `judgesKills()` | whether the combat plugin judges every PvP kill and fires `KillJudgedEvent` (since 1.724.0) |
 
 ## A fight a plugin runs: `manage` (since 1.662.0)
 
@@ -98,6 +99,7 @@ combat plugin constructs and calls them; a listener only listens.
 | `CombatTagEvent` | before a tag applies or renews | yes: the player stays as they were | `getPlayer()`, `getAttacker()` (nullable), `getDuration()`/`setDuration(...)`, `getCause()` (`DAMAGED`, `ATTACKED`, `MOB`, `ADMIN`, `API`, `OTHER`), `isRefresh()` |
 | `CombatUntagEvent` | after the tag is gone | no | `getPlayer()`, `getReason()` (`EXPIRED`, `KILLED`, `DIED`, `LOGOUT`, `KICKED`, `ADMIN`, `API`, `OTHER`) |
 | `CombatLogEvent` | a tagged player quits, before the punishment | yes: no punishment | `getPlayer()`, `getOpponent()` (nullable), `getRemaining()` |
+| `KillJudgedEvent` (1.724.0) | once per PvP kill, after the death, when `judgesKills()` | no | `getKiller()`, `getVictim()`, `counts()`, `getReason()` (nullable) |
 
 ```java
 @EventHandler
@@ -111,6 +113,10 @@ Bukkit.getPluginManager().callEvent(event);
 if (event.isCancelled()) return;
 tag(target, attacker, event.getDuration());
 ```
+
+A plugin that pays or charges for kills (hearts, money) and finds `Combat.judgesKills()` true waits for the
+`KillJudgedEvent` of a death instead of running anti-farm checks of its own, so the server keeps one set of
+rules. ExyliaCombat judges kills while its `kill-abuse` module is on.
 
 `KILLED` means the player killed their opponent; `DIED` means they died. A
 logout fires `CombatLogEvent` first, then `CombatUntagEvent` with `LOGOUT`.

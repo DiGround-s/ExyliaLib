@@ -67,4 +67,9 @@ public interface CombatProvider {
     interface Factory {
         CombatProvider tryCreate();
     }
+
+    /** Whether this plugin judges PvP kills and fires {@code KillJudgedEvent} for each one. Since 1.724.0. */
+    default boolean judgesKills() {
+        return false;
+    }
 }

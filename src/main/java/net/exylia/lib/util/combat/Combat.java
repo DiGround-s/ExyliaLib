@@ -281,6 +281,18 @@ public final class Combat {
     }
 
     /**
+     * Returns whether the combat plugin judges PvP kills: when it does, a {@link KillJudgedEvent} follows every
+     * player kill and says whether the kill counts. A plugin that pays or charges for kills (hearts, money) waits
+     * for it instead of running anti-farm checks of its own.
+     *
+     * @return {@code true} when kills are judged; {@code false} with no combat plugin
+     * @since 1.724.0
+     */
+    public static boolean judgesKills() {
+        return CombatRuntime.judgesKills();
+    }
+
+    /**
      * Registers an integration for a combat plugin this library does not know.
      *
      * <p>The highest priority wins, and any bridge beats automatic detection.
