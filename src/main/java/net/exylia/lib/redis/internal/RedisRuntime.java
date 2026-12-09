@@ -273,6 +273,11 @@ public final class RedisRuntime {
                 opened = existing;
             } else {
                 opened = connect(plugin, settings, bus, key);
+                // Channels subscribed while this was opening (a plugin's enable, on the server thread, never waits)
+                // get their wire now rather than on the next minute's retry: messages sent meanwhile were lost.
+                if (opened != null) {
+                    net.exylia.lib.redis.Channels.reconnect();
+                }
             }
         } finally {
             OPENING.remove(key, mine);

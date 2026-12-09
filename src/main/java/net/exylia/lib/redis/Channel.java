@@ -90,6 +90,11 @@ public final class Channel {
         // the moment it comes back, without a reload.
         RedisClient client = clients.get();
         if (client != null) {
+            // A subscriber that came before the connection has no wire yet: open it first, or this server's own
+            // handlers would miss the message (it goes out over Redis, not to them).
+            if (wire == null && !handlers.isEmpty()) {
+                openWire();
+            }
             try {
                 client.publish(key, serverId + SEPARATOR + payload);
                 return;

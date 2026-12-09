@@ -206,6 +206,24 @@ class ChannelsTest {
     }
 
     @Test
+    @DisplayName("\"a subscriber from before the connection hears this server's own message\"")
+    void publishOpensAMissingWire() {
+        MemoryClient client = new MemoryClient(redis);
+        java.util.concurrent.atomic.AtomicReference<MemoryClient> live =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        PluginChannels arena = new PluginChannels(plugin, "exylia", "arena-1", live::get);
+        List<Message> seen = new ArrayList<>();
+        arena.channel("alerts").subscribe(seen::add);
+
+        // The connection opens after the subscribe, and nothing has retried yet.
+        live.set(client);
+        arena.channel("alerts").publish("start");
+
+        assertEquals(List.of(new Message("arena-1", "start", true)), seen);
+        arena.close();
+    }
+
+    @Test
     @DisplayName("\"an unreachable Redis still delivers locally, once\"")
     void unreachableFallsBackLocally() {
         MemoryClient broken = new MemoryClient(redis);
