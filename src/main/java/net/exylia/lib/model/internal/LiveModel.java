@@ -113,6 +113,11 @@ final class LiveModel implements ModelInstance {
     private static final Rotation ITEM_FACING = Rotation.around(Rotation.Axis.Y, Math.PI);
     /** How far a head item sits below its centre, per block of its size. */
     private static final float HEAD_LIFT = 0.25f;
+    /**
+     * How much wider than its {@code @helmet} cube a hat is drawn: an item's picture leaves a few pixels clear
+     * round it, so a sprite's visible width is about the cube's.
+     */
+    private static final float HAT_SIZE = 1.6f;
 
     private static final DisplayModel ROOT = DisplayModel.item(new ItemStack(Material.AIR));
     private static final DisplayKeyframe STILL = new DisplayKeyframe(0, 0f, 0f, 0f, Rotation.NONE, 1f, 1f, 1f);
@@ -1502,6 +1507,16 @@ final class LiveModel implements ModelInstance {
             tx += lift[0];
             ty += lift[1];
             tz += lift[2];
+            turn = ITEM_FACING.then(turn);
+        } else if (look.kind() == Look.Kind.EQUIPMENT && look.slot() == EquipmentSlot.HEAD) {
+            // A hat: the item at its own size (a sprite stands upright, a block is a block), HAT_SIZE times the
+            // cube's width, resting on the cube's floor (the head's top) a pixel deep, its front to the model's.
+            float size = HAT_SIZE * Math.max(sx, sz);
+            float[] up = turn.apply(new float[]{0f, (size * 7 / 8 - sy) / 2, 0f});
+            tx += up[0];
+            ty += up[1];
+            tz += up[2];
+            sx = sy = sz = size;
             turn = ITEM_FACING.then(turn);
         }
         return new DisplayKeyframe(0, tx, ty, tz, turn, sx, sy, sz);
