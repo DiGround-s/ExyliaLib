@@ -239,18 +239,34 @@ public abstract class PreviewPlayer {
             }
             case SpatialPreview.ModelShown shown -> {
                 // No entity: a packet body for the viewer alone; an unknown model or an unsupported server shows nothing.
-                if (net.exylia.lib.model.Models.isSupported()) {
+                net.exylia.lib.model.PluginModels models = net.exylia.lib.model.Models.isSupported()
+                        ? net.exylia.lib.model.Models.of(shown.owner()) : null;
+                net.exylia.lib.model.Model found = models == null ? null : models.model(shown.model());
+                if (found != null) {
                     java.util.UUID id = viewer.getUniqueId();
-                    shownModel = net.exylia.lib.model.Models.of(shown.owner()).spawn(stand, shown.model(),
-                            net.exylia.lib.model.ModelOptions.DEFAULT.withScale(look.scale() * shown.scale())
+                    shownModel = models.spawn(stand, shown.model(),
+                            net.exylia.lib.model.ModelOptions.DEFAULT.withScale(look.scale() * shown.scale() * fit(found))
                                     .withState("idle", shown.animation())
                                     .withHitboxes(false).withNametag(false).withViewRange(64)
                                     .withAudience(p -> p.getUniqueId().equals(id)));
+                    // On the stage's floor, which is a display: the world's ground below must not pull it down.
+                    if (shownModel != null && shownModel.body() != null) shownModel.body().pinned(true);
                 }
                 nextGlance = System.currentTimeMillis() + 1500L;
             }
             case SpatialPreview.None none -> { }
         }
+    }
+
+    /** How tall a model on show stands at scale 1: a body's height, as a mob or a mannequin fills the stage. */
+    private static final double MODEL_TALL = 1.8;
+
+    /** What a model's own size is multiplied by to stand {@link #MODEL_TALL} tall, and not much wider. */
+    static double fit(net.exylia.lib.model.Model model) {
+        double tall = model.height(), wide = model.width();
+        if (tall <= 0.05) return 1;
+        double fit = MODEL_TALL / tall;
+        return wide > 0.05 ? Math.min(fit, 1.4 * MODEL_TALL / wide) : fit;
     }
 
     /** Where a mob on show looks in turn: at the viewer, to its left, at the viewer, to its right. */

@@ -57,6 +57,8 @@ final class Body implements ModelBody {
     private volatile Location shown;
 
     private boolean walking;
+    /** Held where it was put: no ground read, no gravity (a preview on a display floor). */
+    private boolean pinned;
     private double tx;
     private double ty;
     private double tz;
@@ -216,6 +218,11 @@ final class Body implements ModelBody {
     }
 
     @Override
+    public void pinned(boolean pinned) {
+        asked.add(() -> this.pinned = pinned);
+    }
+
+    @Override
     public void onClick(@Nullable BiConsumer<Player, Boolean> handler) {
         click = handler;
     }
@@ -272,8 +279,12 @@ final class Body implements ModelBody {
         double fromX = physics.x;
         double fromZ = physics.z;
         boolean resting = !walking && physics.onGround && physics.vy == 0 && !physics.inWater && !physics.flying;
-        // A body at rest reads the ground under it only now and then, in case it went.
-        if (!resting || ticks % 10 == 0) {
+        if (pinned) {
+            physics.onGround = true;
+            physics.vy = 0;
+            physics.inWater = false;
+        } else if (!resting || ticks % 10 == 0) {
+            // A body at rest reads the ground under it only now and then, in case it went.
             physics.step(walking ? tx : physics.x, walking ? tz : physics.z, walking ? perTick : 0, ground);
         }
         double dx = physics.x - fromX;

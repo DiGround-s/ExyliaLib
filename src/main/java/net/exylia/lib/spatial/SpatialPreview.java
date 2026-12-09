@@ -159,7 +159,8 @@ public sealed interface SpatialPreview {
     /**
      * A Blockbench model of {@code owner}'s on the pedestal facing the viewer, for the viewer alone, playing
      * {@code idle} in a loop and glancing about now and then: a body with no entity (see
-     * {@code Models.of(owner).spawn}). A missing model, or a server that cannot draw models, shows nothing, as
+     * {@code Models.of(owner).spawn}), sized to stand about as tall as a body there (since 1.726.0; a small pet
+     * no longer shows tiny) and held on the stage's floor. A missing model, or a server that cannot draw models, shows nothing, as
      * {@link #none()}.
      *
      * @since 1.724.0
@@ -170,7 +171,7 @@ public sealed interface SpatialPreview {
 
     /**
      * {@link #model(Plugin, String)} playing {@code animation} in a loop ({@code null} for {@code idle}), at
-     * {@code scale} times the layout's {@code preview.scale}.
+     * {@code scale} times that fitted size and the layout's {@code preview.scale}.
      *
      * @since 1.724.0
      */

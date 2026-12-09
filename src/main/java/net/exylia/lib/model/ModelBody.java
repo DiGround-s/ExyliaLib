@@ -69,6 +69,14 @@ public interface ModelBody {
     void flying(boolean flying);
 
     /**
+     * Holds it where it is put: no gravity and no ground, standing as if on it. For a body
+     * shown on a floor that is not in the world, as a preview's display floor.
+     *
+     * @since 1.726.0
+     */
+    void pinned(boolean pinned);
+
+    /**
      * What a click on it does: the model's box, or the Bedrock fallback mob.
      * Runs on the clicking player's thread, only within their reach and line
      * of sight, once a tick at most.
