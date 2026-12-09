@@ -316,7 +316,7 @@ Previews: `SpatialPreview.npc(player)` (their skin, wearing what they wear),
 it again and again, for the viewer alone: a kill effect seen for real), `none()`.
 A re-dress sends only the slots whose item changed (since 1.428.0).
 
-`SpatialPreview.model(plugin, "ember_fox")` and `model(plugin, name, animation, scale)` (since 1.724.0) stand a
+`SpatialPreview.model(plugin, "ember_fox")` and `model(plugin, name, animation, scale)` (since 1.728.0) stand a
 Blockbench model of that plugin on the pedestal, for the viewer alone: an entity-less body
 ([models.md](models.md#models-with-no-entity-bodies-since-1724)) facing the viewer, glancing about every few seconds,
 playing `animation` (default `idle`) in a loop, at `scale` times `preview.scale`. A rebuilt equal preview is left

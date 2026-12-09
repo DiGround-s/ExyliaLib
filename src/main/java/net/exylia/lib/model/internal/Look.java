@@ -17,7 +17,7 @@ import java.util.List;
  *                 cannot reach Exylia Skins
  * @param head     its six faces painted as a head, or {@code null}
  * @param slot     the carrier's equipment it shows, for {@link Kind#EQUIPMENT}
- * @param hd       its faces drawn as pictures when HD faces are on (since 1.724.0), or {@code null}
+ * @param hd       its faces drawn as pictures when HD faces are on (since 1.728.0), or {@code null}
  *                 when it has none: then it is drawn as {@code material}, never a head
  * @param skin     its textured faces as the file maps them, for the resource-pack mode, or {@code null} when
  *                 its look does not come from its texture

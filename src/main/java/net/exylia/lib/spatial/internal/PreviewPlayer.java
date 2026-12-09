@@ -71,7 +71,7 @@ public abstract class PreviewPlayer {
     private SpatialPreview current = SpatialPreview.none();
     /** A {@link SpatialPreview.Mob}'s body, and when it next turns its head (1.677.0). */
     private @Nullable net.exylia.lib.clientmob.ClientMob mob;
-    /** A {@link SpatialPreview.ModelShown}'s live model (1.724.0); it glances like a mob. */
+    /** A {@link SpatialPreview.ModelShown}'s live model (1.728.0); it glances like a mob. */
     private @Nullable net.exylia.lib.model.ModelInstance shownModel;
     private long nextGlance;
     private int glances;

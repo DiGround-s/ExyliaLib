@@ -676,7 +676,7 @@ public final class MarkupRender {
             if (el.attr("mob") != null && (preview == null || preview == net.exylia.lib.spatial.SpatialPreview.none())) {
                 preview = net.exylia.lib.spatial.SpatialPreview.mob(fill(el.attr("mob"), scope, false));
             }
-            // <window model="ember_fox" plugin="ExyliaPets" animation="idle">: a Blockbench model there (1.724.0).
+            // <window model="ember_fox" plugin="ExyliaPets" animation="idle">: a Blockbench model there (1.728.0).
             if (el.attr("model") != null && el.attr("plugin") != null && (preview == null || preview == net.exylia.lib.spatial.SpatialPreview.none())) {
                 org.bukkit.plugin.Plugin owner = org.bukkit.Bukkit.getPluginManager().getPlugin(fill(el.attr("plugin"), scope, false));
                 if (owner != null) {

@@ -58,7 +58,7 @@ public final class Models {
     /**
      * The optional resource pack that draws each bone as one item display (see {@link ModelPack}).
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public static @NotNull ModelPack pack() {
         return ModelPack.INSTANCE;

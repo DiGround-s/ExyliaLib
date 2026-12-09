@@ -9,7 +9,7 @@ import net.exylia.lib.config.Key;
  * @param modelPack {@code off}, {@code send} or {@code external}; see {@link ModelPack}
  * @param port      the port the library serves the pack on, for {@code send}
  * @param url       the address players download it from, for {@code send}: {@code http://host:port}
- * @since 1.724.0
+ * @since 1.728.0
  */
 @Comment("How Blockbench models are drawn.")
 @Comment("")

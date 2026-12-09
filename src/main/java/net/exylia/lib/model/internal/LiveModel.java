@@ -83,10 +83,10 @@ final class LiveModel implements ModelInstance {
     static final int NEAR = 0;
     static final int MID = 1;
     static final int FAR = 2;
-    /** A viewer whose budget leaves them only the model's head (since 1.724.0). */
+    /** A viewer whose budget leaves them only the model's head (since 1.728.0). */
     static final int HEAD = 3;
     /**
-     * Added to a tier for a viewer whose client has the resource pack (since 1.724.0): they are drawn a display per
+     * Added to a tier for a viewer whose client has the resource pack (since 1.728.0): they are drawn a display per
      * bone instead of the cubes. {@code NEAR + PACK} is a near viewer with the pack.
      */
     static final int PACK = 4;
@@ -161,7 +161,7 @@ final class LiveModel implements ModelInstance {
     private final int head;
     /** Per cube, what a tweak draws it with instead of its own look, or {@code null}. */
     private final DisplayModel[] tweaked;
-    /** HD faces (1.724.0): pictures laid on detailed faces, near viewers only. */
+    /** HD faces (1.728.0): pictures laid on detailed faces, near viewers only. */
     private final HdFaces hd;
     private final Legs legs;
     private final double[] offset;

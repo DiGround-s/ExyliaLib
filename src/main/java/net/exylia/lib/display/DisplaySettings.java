@@ -25,9 +25,9 @@ import net.exylia.lib.config.Key;
  *                          be drawn before viewers are drawn as if from further
  *                          away (since 1.317.0)
  * @param modelBudgetFull   per viewer, how many of the nearest budgeted models (pets) are drawn
- *                          in full (since 1.724.0)
+ *                          in full (since 1.728.0)
  * @param modelBudgetHead   per viewer, how many budgeted models after those are drawn as only
- *                          their head; the rest are not drawn to them (since 1.724.0)
+ *                          their head; the rest are not drawn to them (since 1.728.0)
  * @since 1.90.0
  */
 @Comment("What display effects are allowed to cost.")

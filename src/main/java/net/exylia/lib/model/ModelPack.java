@@ -23,7 +23,7 @@ import java.util.List;
  * changes. A player is drawn the pack's models only once their client has it; everybody else keeps the cubes. See
  * {@code docs/models.md}, "Resource-pack mode".
  *
- * @since 1.724.0
+ * @since 1.728.0
  */
 public final class ModelPack {
 

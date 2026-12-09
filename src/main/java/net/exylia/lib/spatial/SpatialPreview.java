@@ -163,7 +163,7 @@ public sealed interface SpatialPreview {
      * no longer shows tiny) and held on the stage's floor. A missing model, or a server that cannot draw models, shows nothing, as
      * {@link #none()}.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     static @NotNull SpatialPreview model(@NotNull Plugin owner, @NotNull String model) {
         return model(owner, model, null, 1);
@@ -173,7 +173,7 @@ public sealed interface SpatialPreview {
      * {@link #model(Plugin, String)} playing {@code animation} in a loop ({@code null} for {@code idle}), at
      * {@code scale} times that fitted size and the layout's {@code preview.scale}.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     static @NotNull SpatialPreview model(@NotNull Plugin owner, @NotNull String model, @Nullable String animation,
                                          double scale) {
@@ -233,7 +233,7 @@ public sealed interface SpatialPreview {
     record Mob(@NotNull EntityType type) implements SpatialPreview {
     }
 
-    /** @since 1.724.0; equal by plugin, model, animation and scale, so an unchanged one is never restaged */
+    /** @since 1.728.0; equal by plugin, model, animation and scale, so an unchanged one is never restaged */
     record ModelShown(@NotNull Plugin owner, @NotNull String model, @NotNull String animation, double scale)
             implements SpatialPreview {
     }

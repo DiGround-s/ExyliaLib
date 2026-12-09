@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 /**
- * HD faces (since 1.724.0): a cube face with more detail than a head's eight
+ * HD faces (since 1.728.0): a cube face with more detail than a head's eight
  * texels is drawn as a pixel picture on text displays laid flat on the face,
  * the same full-block glyphs Screens draws {@code Node.image} with
  * ({@link Pictures#build}). The cube under it is its dominant block.

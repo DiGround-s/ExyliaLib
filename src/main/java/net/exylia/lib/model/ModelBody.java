@@ -32,7 +32,7 @@ import java.util.function.BiConsumer;
  * <p>Every method is safe from any thread; changes are applied on the body's
  * next tick.
  *
- * @since 1.724.0
+ * @since 1.728.0
  */
 public interface ModelBody {
 

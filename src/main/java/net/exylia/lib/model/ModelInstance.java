@@ -41,7 +41,7 @@ public interface ModelInstance {
      * The packet body it stands on when it has no entity (see {@link PluginModels#spawn(org.bukkit.Location,
      * String, ModelOptions)}), or {@code null} for a model worn by a carrier.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     default @Nullable ModelBody body() {
         return null;
@@ -67,7 +67,7 @@ public interface ModelInstance {
      * What an {@code @helmet}, {@code @mainhand} or {@code @offhand} cube shows on a model with no carrier,
      * or overrides the carrier's; {@code null} clears. Safe from any thread.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     default void equip(@NotNull EquipmentSlot slot, @Nullable ItemStack item) {
     }
@@ -75,7 +75,7 @@ public interface ModelInstance {
     /**
      * Sets a variable that the animations' Molang reads as {@code variable.<name>} (case-insensitive).
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     default void variable(@NotNull String name, double value) {
     }

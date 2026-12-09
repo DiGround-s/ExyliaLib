@@ -117,7 +117,7 @@ public final class PluginModels {
      * @param options how it is drawn; {@link ModelOptions#withAudience} for a private preview
      * @return the live model, whose {@link ModelInstance#body()} moves it, or {@code null} when there is no such
      *         model or the server cannot draw models
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public @Nullable ModelInstance spawn(@NotNull Location at, @NotNull String model, @NotNull ModelOptions options) {
         return spawn(null, at, model, options);
@@ -128,7 +128,7 @@ public final class PluginModels {
      * its owner lives in the owner's region), and removed when the anchor is (a player: when they leave).
      *
      * @param anchor what it ticks with, or {@code null} for none
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public @Nullable ModelInstance spawn(@Nullable Entity anchor, @NotNull Location at, @NotNull String model,
                                          @NotNull ModelOptions options) {

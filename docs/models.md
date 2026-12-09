@@ -2,7 +2,7 @@
 
 3D models made in Blockbench, worn by living entities, drawn with nothing but
 the blocks and items every client already has. No resource pack needed; an
-optional one (since 1.724.0, see [Resource-pack mode](#resource-pack-mode-since-17240))
+optional one (since 1.728.0, see [Resource-pack mode](#resource-pack-mode-since-17240))
 draws each bone as one display with its real textures.
 Since 1.317.0; feet on the ground, real falls, fitted casts, phases, tweaks and
 their editor since 1.321.0.
@@ -106,7 +106,7 @@ In this order:
    `trim@minecraft:gold_block` are those blocks. `blade@diamond_sword` is that
    item. `grip@mainhand`, `grip@offhand` and `crown@helmet` show whatever the
    carrier holds or wears in that slot, updated when it changes;
-   `live.equip(EquipmentSlot.HEAD, hat)` (since 1.724.0) sets what that slot
+   `live.equip(EquipmentSlot.HEAD, hat)` (since 1.728.0) sets what that slot
    shows instead, on a body with no carrier too (a pet's hat), and `null`
    gives it back to the carrier. `face@head`
    forces the cube's texture onto a head, even a plain one. `pivot@hide` draws
@@ -122,13 +122,13 @@ In this order:
 Blocks come from the same measured palette as ragdoll bodies: concrete,
 powder, terracotta, wool and a few flat stones, compared the way the eye
 compares colours. A head is eight texels to a face, so a cube with finer detail
-than that would be averaged: since 1.724.0 such a cube has **HD faces** instead
+than that would be averaged: since 1.728.0 such a cube has **HD faces** instead
 (see [HD faces](#hd-faces-since-17240)): it is drawn as its dominant block, never
 a head, with its detailed faces laid on it as pictures. Small cubes with a
 design look best as heads; large flat areas look best as blocks; faces with
 eyes, markings or fine fur look best HD.
 
-## HD faces (since 1.724.0)
+## HD faces (since 1.728.0)
 
 A face with more detail than a head's eight texels is drawn as a pixel
 picture: a text display of full-block glyphs, the renderer Screens draws
@@ -164,7 +164,7 @@ Clear texels stay clear and show the block. Glow and flashes outline it, a fade
 shrinks it with its cube, and a model coming apart simply loses its pictures.
 A tweak that hides a bone or draws it in another material does the same to its
 pictures. `ModelOptions.withHdFaces(false)` turns it off and draws every cube as
-before 1.724.0.
+before 1.728.0.
 
 **Authoring for it.** Paint at two or more texels per model pixel (a 16-pixel
 texture at 32x32, or a higher project resolution) and put the detail where it
@@ -187,14 +187,14 @@ ModelInstance live = models.attach(carrier, "wisp", ModelOptions.DEFAULT
 | `states` | none | The animation each state plays; a state left out is matched by name |
 | `lookAt` | on | A bone called `head` (or the first whose name holds it) turns towards the carrier's target, or the nearest player within ten blocks, up to 70° aside and 40° up or down |
 | `heads` | on | Cubes with a design may be textured heads |
-| `hdFaces` | on | Faces with more than eight texels of detail are drawn as pictures over the cube's block (since 1.724.0; see [HD faces](#hd-faces-since-17240)) |
+| `hdFaces` | on | Faces with more than eight texels of detail are drawn as pictures over the cube's block (since 1.728.0; see [HD faces](#hd-faces-since-17240)) |
 | `viewRange` | 48 | How far away it is drawn, in blocks |
 | `hitboxes` | on | A model more than a quarter bigger than its carrier gets boxes of its own |
 | `nametag` | on | The carrier's name is drawn above the model rather than at the carrier's own height |
 | `tweaks` | none | What this wearer changes about the model without touching its file (since 1.321.0; see [Tweaks](#tweaks-since-13210)) |
-| `budgeted` | off | It takes part in each viewer's budget (since 1.724.0; see [A budget per viewer](#a-budget-per-viewer-since-17240)) |
-| `owner` | none | The player who always gets it in full detail (since 1.724.0) |
-| `audience` | everyone | Who may be drawn it at all, within `viewRange`: a private preview for one admin or one player's collection screen. Applies to carriers too. Tested from the model's thread and an async pass, so it must be thread-safe (since 1.724.0) |
+| `budgeted` | off | It takes part in each viewer's budget (since 1.728.0; see [A budget per viewer](#a-budget-per-viewer-since-17240)) |
+| `owner` | none | The player who always gets it in full detail (since 1.728.0) |
+| `audience` | everyone | Who may be drawn it at all, within `viewRange`: a private preview for one admin or one player's collection screen. Applies to carriers too. Tested from the model's thread and an async pass, so it must be thread-safe (since 1.728.0) |
 
 `attach` is called on the carrier's thread. It returns `null` when the plugin
 has no such model or the server has no PacketEvents. A carrier that already
@@ -405,7 +405,7 @@ to what the server holds a hit on any entity to:
 - **Right-clicks** on them are dropped, as a right-click on a mob is: the
   player was clicking the model, not the block behind it.
 
-## Models with no entity (bodies) (since 1.724.0)
+## Models with no entity (bodies) (since 1.728.0)
 
 A pet, a statue, a showcase: a model that needs no AI, no health and no
 server entity at all stands on a **body**, a carrier made of nothing but its
@@ -468,7 +468,7 @@ the way, once a tick. It never becomes an attack.
 **Ending.** `die`, `comeApart`, `fade` and `remove` work as on a carrier: the
 model lets go of its body (walks end, Bedrock mobs go) and dies where it stood.
 
-## A budget per viewer (since 1.724.0)
+## A budget per viewer (since 1.728.0)
 
 A spawn with forty pets would send every player forty full models. A model
 with `withBudgeted(true)` takes part in each viewer's budget instead. Four
@@ -489,7 +489,7 @@ forth. Both keys are in `plugins/ExyliaLib/displays.yml`, beside
 head counts as its own cubes in the ceiling, and nothing about it changes for
 models without `budgeted` (mobs).
 
-## Bedrock players (since 1.724.0)
+## Bedrock players (since 1.728.0)
 
 Bedrock clients (Geyser, `Clients.isBedrock`) draw no display entities, so a
 body sends them no displays at all. With `fallback(type, variant)` each Bedrock
@@ -536,15 +536,15 @@ nothing. A worn model still shows Bedrock players the carrier's own body.
   moves. Standing still with no animation, nothing at all. A middle viewer gets a
   quarter of that and a far viewer a sixteenth, of the larger cubes only. A
   hovering body adds one teleport a tick for its float.
-- **A body (since 1.724.0)** costs no entity on the server, and per viewer the
+- **A body (since 1.728.0)** costs no entity on the server, and per viewer the
   same packets as a worn model plus one box. A budgeted model past a viewer's
   budget costs that viewer nothing; a head costs its own cubes.
-- **Counting (since 1.724.0).** `ModelRuntime.packets()` is the number of model
+- **Counting (since 1.728.0).** `ModelRuntime.packets()` is the number of model
   packets sent since start, each counted once per viewer (a spawn counts two),
   and `ModelRuntime.models()` the models on now. Debris handed to the display
   module and Bedrock fallback mobs are not counted. Read them from a debug
   command to measure many models.
-- **HD faces (since 1.724.0)** are drawn only to viewers within 16 blocks;
+- **HD faces (since 1.728.0)** are drawn only to viewers within 16 blocks;
   further away the cube's block is all there is. Each face is four text
   displays (a glyph is eight font pixels in a nine by ten cell, and four nudged
   copies close the gaps), counted in `max-model-parts` like cubes. Their text
@@ -558,9 +558,18 @@ nothing. A worn model still shows Bedrock players the carrier's own body.
   32 pictures: 57 for a near viewer, 25 further away. The picture is built
   once per texture face, when the file is read, and shared by every wearer. A
   budgeted model's head tier draws no pictures, only its blocks.
-- No benchmark is claimed. Every number here is a design figure.
+- **Measured (2026-12-09, ExyliaPets, Paper 1.21.4 with about 50 plugins, uvideo):**
+  30 mineflayer players wandering within 8 blocks of each other, each with 3
+  pets out (90 bodies, budget 6 full + 10 heads, HD faces on). Server MSPT
+  average over one minute 8.0 ms (TPS 20) against 2.2 ms for the same 30
+  players with no pets: about 0.065 ms of tick per pet. One observer in the
+  middle held about 180 block, 30 item and 140 text displays within 40 blocks
+  (the budget, not 90 pets), receiving about 2 800 metadata, 430 teleport and
+  250 move packets a second against near zero without pets. Bot scripts:
+  `test-servers/bot/pets-load.js` (`PREFIX`, `COUNT`, `PETS`, `HOLD`).
+  Other numbers here are design figures.
 
-## Resource-pack mode (since 1.724.0)
+## Resource-pack mode (since 1.728.0)
 
 Optional, off by default. With it, a player whose client has the pack is drawn
 **one item display per bone** holding all that bone's cubes with their real
@@ -654,7 +663,7 @@ Per model, `exylia:<plugin>/<model>/<piece>` in lower case:
   pieces) and HD faces for viewers without the pack (the pack needs none).
 - Meshes are still left out.
 
-## Molang (since 1.724.0)
+## Molang (since 1.728.0)
 
 A keyframe value may be an expression, in a Blockbench project or a Bedrock
 animation file. It is compiled once and evaluated every time the clip is
@@ -700,8 +709,8 @@ strings, arrays, structs and `geometry.`/`texture.` names.
   other than right angles is drawn with the child's rotation and the scale
   multiplied axis by axis. Blockbench shears there, and a display entity cannot.
 - **Bedrock players** (Geyser) see the carrier's vanilla body: their client has
-  no display entities. A body shows them its fallback mob, or nothing (since 1.724.0).
-- **Bodies do not pathfind** (since 1.724.0). They walk straight, step up one
+  no display entities. A body shows them its fallback mob, or nothing (since 1.728.0).
+- **Bodies do not pathfind** (since 1.728.0). They walk straight, step up one
   block, and are teleported when walled off; they do not collide with entities,
   climb ladders or swim down.
 - **`rideOn` displays on a carrier** are replaced by the model's own passenger
@@ -750,7 +759,7 @@ strings, arrays, structs and `geometry.`/`texture.` names.
   `Legs` (limbs, two-bone IK, planting), `Debris` (the flight integrator), and
   `Poser.bones`/`parts`/`reworld`/`sole`. `effect/internal/LiveBars` keeps the
   boss bars of [mobs](mobs.md).
-- Since 1.724.0: `ModelBody`, `PluginModels.spawn`, `ModelInstance.body`,
+- Since 1.728.0: `ModelBody`, `PluginModels.spawn`, `ModelInstance.body`,
   `ModelOptions.budgeted`/`owner`/`audience`, `DisplaySettings.modelBudgetFull`/
   `modelBudgetHead`, `ModelRuntime.packets`/`models`/`budget`; internal `Body`
   (the body's walking, following, clicks and Bedrock mobs), `BodyPhysics`
@@ -759,7 +768,7 @@ strings, arrays, structs and `geometry.`/`texture.` names.
   slab steps, the one-block jump arc, a two-block wall stalling, falling off a
   ledge, unreadable ground, floating, hovering and the follow distances and
   speeds; `BudgetTest` the ranking, the owner first and the hysteresis.
-- Since 1.724.0 (resource-pack mode): `ModelPack`, `ModelPackSettings`
+- Since 1.728.0 (resource-pack mode): `ModelPack`, `ModelPackSettings`
   (`models.yml`), `Models.pack()`; internal `PackBuilder` (plan, item models,
   zip; pure), `PackRuntime` (build, serving, who has it), `PackItems` (the
   1.21.4 `item_model` item), `Poser.pieces`, `Look.Skin`, `Rig.textures`.

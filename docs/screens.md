@@ -1098,7 +1098,7 @@ screens.markup("effects").value("effect_preview", session -> {
   `%pet_mob%`). Java: `SpatialPreview.mob(EntityType)` (or `mob(String)`), which a spatial menu's pedestal plays too;
   a crate scene shows nothing for it. A type that is not a living mob, or `player`, is `none()`: the children stand
   in. The stage is about three blocks tall, so a ghast or a dragon is cropped.
-- `model="<name>" plugin="<plugin>" animation="idle"` (1.724.0) stands that plugin's Blockbench model there (a packet
+- `model="<name>" plugin="<plugin>" animation="idle"` (1.728.0) stands that plugin's Blockbench model there (a packet
   body, for the viewer alone, facing them and looping `animation`, default `idle`), e.g.
   `<window model="ember_fox" plugin="ExyliaPets" animation="idle">`. Java: `SpatialPreview.model(plugin, name)`. A
   missing model or plugin, or a server without model support, leaves the children standing in.

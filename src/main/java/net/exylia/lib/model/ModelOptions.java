@@ -40,14 +40,14 @@ import java.util.function.Predicate;
  * @param budgeted    whether it takes part in each viewer's budget: full detail only for the
  *                    nearest few budgeted models, a head for the next few, nothing for the rest
  *                    ({@code model-budget-full} and {@code model-budget-head} in
- *                    {@code displays.yml}). Off by default (since 1.724.0)
+ *                    {@code displays.yml}). Off by default (since 1.728.0)
  * @param owner       the player who always gets it in full detail, whatever the budget, or
- *                    {@code null} (since 1.724.0)
+ *                    {@code null} (since 1.728.0)
  * @param audience    who may be drawn it at all, within its view range; everyone by default.
  *                    Tested from the model's thread and from an async pass, so it must be
- *                    thread-safe (since 1.724.0)
+ *                    thread-safe (since 1.728.0)
  * @param hdFaces     whether cube faces with more detail than a head's eight texels are drawn as
- *                    pictures over the cube's dominant block, near viewers only (since 1.724.0)
+ *                    pictures over the cube's dominant block, near viewers only (since 1.728.0)
  * @since 1.317.0
  */
 public record ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
@@ -140,7 +140,7 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     /**
      * The same, taking part in each viewer's budget or not; see {@link #budgeted()}.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public @NotNull ModelOptions withBudgeted(boolean budgeted) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
@@ -150,7 +150,7 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     /**
      * The same, always in full detail for this player; see {@link #owner()}.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public @NotNull ModelOptions withOwner(@Nullable UUID owner) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
@@ -161,7 +161,7 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
      * The same, drawn only to the players this accepts (a private preview); {@code null} for everyone.
      * See {@link #audience()}.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public @NotNull ModelOptions withAudience(@Nullable Predicate<Player> audience) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
@@ -169,9 +169,9 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     }
 
     /**
-     * Whether detailed faces are drawn as pictures; off draws every cube as before 1.724.0.
+     * Whether detailed faces are drawn as pictures; off draws every cube as before 1.728.0.
      *
-     * @since 1.724.0
+     * @since 1.728.0
      */
     public @NotNull ModelOptions withHdFaces(boolean hdFaces) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
