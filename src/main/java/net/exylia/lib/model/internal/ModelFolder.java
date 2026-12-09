@@ -75,6 +75,8 @@ public final class ModelFolder {
         }
         signature = current;
         models = Collections.unmodifiableMap(load());
+        // The resource pack, when there is one, follows the files.
+        PackRuntime.rebuildSoon();
         return models.size();
     }
 

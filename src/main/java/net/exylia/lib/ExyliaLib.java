@@ -607,6 +607,11 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
             net.exylia.lib.model.internal.ModelRuntime.ceiling(settings.maxModelParts());
             net.exylia.lib.model.internal.ModelRuntime.budget(settings.modelBudgetFull(), settings.modelBudgetHead());
         });
+        // models.yml: the optional resource pack that draws each bone of a model as one item display.
+        ConfigFile<net.exylia.lib.model.ModelPackSettings> modelPack =
+                Configs.define(this, "models", net.exylia.lib.model.ModelPackSettings.class).load();
+        net.exylia.lib.model.internal.PackRuntime.apply(this, modelPack.get());
+        modelPack.onReload(settings -> net.exylia.lib.model.internal.PackRuntime.apply(this, settings));
     }
 
     /** Reads {@code screens.yml}, how every plugin's menus open. */
@@ -760,6 +765,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         net.exylia.lib.ability.Abilities.releaseAll();
         net.exylia.lib.util.mob.Mobs.releaseAll();
         net.exylia.lib.model.Models.releaseAll();
+        net.exylia.lib.model.internal.PackRuntime.stop();
         Teleports.releaseAll();
         Sequences.releaseAll();
         // After the sequences that drew them, for the same reason as above.

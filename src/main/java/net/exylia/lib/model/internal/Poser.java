@@ -235,6 +235,48 @@ public final class Poser {
     }
 
     /**
+     * Every resource-pack piece's pose from the bones as {@link #bones} left them, as {@link #parts} poses cubes:
+     * the pivot at the piece's middle, the bone's turn (and the cube's own, for a piece of one cube), and a size
+     * that grows the file's {@code 16} pixels back to the bone's at this scale.
+     *
+     * @param pieces the model's pieces ({@link PackBuilder#plan})
+     * @param out    written from row {@code first} on, one per piece
+     */
+    public void pieces(double scale, double yaw, double tilt, double[] offset, List<PackBuilder.Piece> pieces,
+                       double[][] out, int first) {
+        double[] facing = facing(yaw, tilt);
+        double toBlocks = scale / 16.0;
+        double[] cube = new double[FIELDS];
+        double[] placed = new double[FIELDS];
+        for (int index = 0; index < pieces.size(); index++) {
+            PackBuilder.Piece piece = pieces.get(index);
+            double[] bone = world[piece.bone()];
+            double[] boneOrigin = rig.bones().get(piece.bone()).origin();
+            cube[TX] = piece.pivot()[0] - boneOrigin[0];
+            cube[TY] = piece.pivot()[1] - boneOrigin[1];
+            cube[TZ] = piece.pivot()[2] - boneOrigin[2];
+            euler(Math.toRadians(piece.rotation()[0]), Math.toRadians(piece.rotation()[1]),
+                    Math.toRadians(piece.rotation()[2]), cube);
+            cube[SX] = 1;
+            cube[SY] = 1;
+            cube[SZ] = 1;
+            compose(bone, cube, placed);
+            double[] target = out[first + index];
+            double[] seen = rotate(facing[0], facing[1], facing[2], facing[3], placed[TX] * toBlocks + offset[0],
+                    placed[TY] * toBlocks + offset[1], placed[TZ] * toBlocks + offset[2]);
+            target[TX] = seen[0];
+            target[TY] = seen[1];
+            target[TZ] = seen[2];
+            multiply(facing[0], facing[1], facing[2], facing[3], placed[QX], placed[QY], placed[QZ], placed[QW],
+                    target);
+            // The file holds the piece at shrink x life, 16 pixels to its block: grown back to scale here.
+            target[SX] = placed[SX] * scale / piece.shrink();
+            target[SY] = placed[SY] * scale / piece.shrink();
+            target[SZ] = placed[SZ] * scale / piece.shrink();
+        }
+    }
+
+    /**
      * The lowest corner of a bone's own cubes in the rest pose, in the bone's own
      * space: the point a leg stands on. Its pivot when it has no cubes.
      *

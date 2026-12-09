@@ -19,18 +19,36 @@ import java.util.List;
  * @param slot     the carrier's equipment it shows, for {@link Kind#EQUIPMENT}
  * @param hd       its faces drawn as pictures when HD faces are on (since 1.724.0), or {@code null}
  *                 when it has none: then it is drawn as {@code material}, never a head
+ * @param skin     its textured faces as the file maps them, for the resource-pack mode, or {@code null} when
+ *                 its look does not come from its texture
  */
 @ApiStatus.Internal
 public record Look(Kind kind, @Nullable Material material, SkinCubes.@Nullable Cube head,
-                   @Nullable EquipmentSlot slot, @Nullable List<HdFaces.Picture> hd) {
+                   @Nullable EquipmentSlot slot, @Nullable List<HdFaces.Picture> hd, @Nullable Skin skin) {
 
     Look(Kind kind, @Nullable Material material, SkinCubes.@Nullable Cube head, @Nullable EquipmentSlot slot) {
-        this(kind, material, head, slot, null);
+        this(kind, material, head, slot, null, null);
     }
 
     /** The same look, with HD pictures for when they are on. */
     Look withHd(@Nullable List<HdFaces.Picture> pictures) {
-        return new Look(kind, material, head, slot, pictures);
+        return new Look(kind, material, head, slot, pictures, skin);
+    }
+
+    /** The same look, with its faces as the file maps them. */
+    Look withSkin(@Nullable Skin faces) {
+        return new Look(kind, material, head, slot, hd, faces);
+    }
+
+    /**
+     * A cube's textured faces exactly as the project maps them, for a resource-pack model.
+     *
+     * @param texture per side (up, down, west, south, east, north), the index into {@link Rig#textures()}, or
+     *                {@code -1} for a face with no texture
+     * @param uv      per side, left, top, right and bottom in the pack's 0-16 units (reversed for a mirrored face)
+     * @param turn    per side, the texture's turn on the face: 0, 90, 180 or 270
+     */
+    public record Skin(int[] texture, double[][] uv, int[] turn) {
     }
 
     /** How a cube is drawn. */

@@ -192,7 +192,12 @@ public final class BbModelReader {
             max = new double[3];
             report.say("has no cube to draw");
         }
-        Rig rig = new Rig(List.copyOf(bones), List.copyOf(parts), min, max);
+        List<BufferedImage> images = new ArrayList<>();
+        for (Texture texture : textures) {
+            images.add(texture.embedded() ? texture.image() : null);
+        }
+        Rig rig = new Rig(List.copyOf(bones), List.copyOf(parts), min, max,
+                java.util.Collections.unmodifiableList(images));
         Map<String, Clip> clips = new LinkedHashMap<>();
         boolean unflipped = unflipped(root);
         for (JsonElement element : array(root, "animations")) {
@@ -353,6 +358,7 @@ public final class BbModelReader {
             SkinCubes.Cube head = SkinCubes.painted(faces::head);
             Look look = head.plain() != null && !forceHead ? Look.block(head.plain())
                     : heads || forceHead ? Look.head(head) : Look.block(head.dominant());
+            look = look.withSkin(faces.skin(textures));
             // HD faces are decided here and chosen as it is worn: off, the cube is drawn as above.
             return forceHead || flat ? look : look.withHd(faces.pictures(forceHd));
         }
@@ -473,6 +479,37 @@ public final class BbModelReader {
     /** A cube's six faces in head order; any may be missing. */
     private record Faces(Face[] faces) {
 
+        /** The faces as a resource-pack model maps them, or {@code null} when none has an embedded texture. */
+        Look.@Nullable Skin skin(List<Texture> textures) {
+            int[] index = new int[6];
+            double[][] uv = new double[6][];
+            int[] turn = new int[6];
+            boolean any = false;
+            for (int side = 0; side < 6; side++) {
+                index[side] = -1;
+                Face face = faces[side];
+                if (face == null || !face.texture().embedded()) {
+                    continue;
+                }
+                for (int at = 0; at < textures.size(); at++) {
+                    if (textures.get(at) == face.texture()) {
+                        index[side] = at;
+                    }
+                }
+                if (index[side] < 0) {
+                    continue;
+                }
+                // A pack's UVs run 0-16 across the texture, whatever its size.
+                double across = 16 / face.texture().uvWidth();
+                double down = 16 / face.texture().uvHeight();
+                uv[side] = new double[]{face.uv()[0] * across, face.uv()[1] * down, face.uv()[2] * across,
+                        face.uv()[3] * down};
+                turn[side] = face.turn();
+                any = true;
+            }
+            return any ? new Look.Skin(index, uv, turn) : null;
+        }
+
         /** Its HD pictures ({@link HdFaces#choose}), or {@code null} when it has no HD face. */
         @Nullable List<HdFaces.Picture> pictures(boolean forced) {
             HdFaces.Texels[] sides = new HdFaces.Texels[6];
@@ -521,7 +558,8 @@ public final class BbModelReader {
      * @param uvWidth  how many UV units its width is
      * @param uvHeight how many UV units its height is
      */
-    private record Texture(String id, String uuid, BufferedImage image, double uvWidth, double uvHeight) {
+    private record Texture(String id, String uuid, BufferedImage image, double uvWidth, double uvHeight,
+                           boolean embedded) {
 
         int pixel(double u, double v) {
             int x = (int) Math.floor(u / uvWidth * image.getWidth());
@@ -551,6 +589,7 @@ public final class BbModelReader {
                     image = null;
                 }
             }
+            boolean embedded = image != null;
             if (image == null) {
                 report.say("texture " + string(texture, "name", "?") + " is not embedded in the project;"
                         + " save the project with its textures and its cubes take their colours");
@@ -560,7 +599,8 @@ public final class BbModelReader {
             double uvWidth = number(texture.get("uv_width"), resolutionWidth);
             double uvHeight = number(texture.get("uv_height"), resolutionHeight);
             textures.add(new Texture(string(texture, "id", String.valueOf(textures.size())),
-                    string(texture, "uuid", ""), image, uvWidth <= 0 ? 16 : uvWidth, uvHeight <= 0 ? 16 : uvHeight));
+                    string(texture, "uuid", ""), image, uvWidth <= 0 ? 16 : uvWidth, uvHeight <= 0 ? 16 : uvHeight,
+                    embedded));
         }
         return textures;
     }

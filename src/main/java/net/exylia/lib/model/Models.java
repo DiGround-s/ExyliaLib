@@ -14,7 +14,8 @@ import java.util.function.Consumer;
 
 /**
  * Models made in Blockbench, worn by living entities, drawn with nothing but
- * the blocks and items every client already has: no resource pack, ever.
+ * the blocks and items every client already has: no resource pack needed
+ * (an optional one draws each bone as one display, see {@link #pack()}).
  *
  * <pre>{@code
  * PluginModels models = Models.of(this);
@@ -47,7 +48,28 @@ public final class Models {
     public static @NotNull PluginModels of(@NotNull Plugin plugin) {
         // A plugin that wears textured heads keeps the textures in its own database, as ragdolls do.
         net.exylia.lib.ragdoll.internal.RagdollTextures.register(plugin);
-        return BY_PLUGIN.computeIfAbsent(plugin.getName(), name -> new PluginModels(plugin));
+        return BY_PLUGIN.computeIfAbsent(plugin.getName(), name -> {
+            // A new folder of models: the resource pack, when there is one, takes them in.
+            net.exylia.lib.model.internal.PackRuntime.rebuildSoon();
+            return new PluginModels(plugin);
+        });
+    }
+
+    /**
+     * The optional resource pack that draws each bone as one item display (see {@link ModelPack}).
+     *
+     * @since 1.724.0
+     */
+    public static @NotNull ModelPack pack() {
+        return ModelPack.INSTANCE;
+    }
+
+    /** Every plugin's models, by plugin name: what the resource pack is built from. */
+    @org.jetbrains.annotations.ApiStatus.Internal
+    public static @NotNull Map<String, Map<String, Model>> loaded() {
+        Map<String, Map<String, Model>> all = new java.util.TreeMap<>();
+        BY_PLUGIN.forEach((name, models) -> all.put(name, models.models()));
+        return all;
     }
 
     /** Whether this server can draw models at all. */

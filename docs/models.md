@@ -1,7 +1,9 @@
 # Models
 
 3D models made in Blockbench, worn by living entities, drawn with nothing but
-the blocks and items every client already has. No resource pack, ever.
+the blocks and items every client already has. No resource pack needed; an
+optional one (since 1.724.0, see [Resource-pack mode](#resource-pack-mode-since-17240))
+draws each bone as one display with its real textures.
 Since 1.317.0; feet on the ground, real falls, fitted casts, phases, tweaks and
 their editor since 1.321.0.
 
@@ -54,7 +56,9 @@ already knows how to draw:
 
 The result is not a resource-pack model and does not pretend to be one. It is
 a voxel model with real depth, real light and real colour, shown to anybody
-who joins.
+who joins. A server that wants pixel-perfect models anyway can turn on the
+optional [resource-pack mode](#resource-pack-mode-since-17240): players with the
+pack see Blockbench's own textures, everybody else still sees the cubes.
 
 ## Making a model
 
@@ -556,6 +560,100 @@ nothing. A worn model still shows Bedrock players the carrier's own body.
   budgeted model's head tier draws no pictures, only its blocks.
 - No benchmark is claimed. Every number here is a design figure.
 
+## Resource-pack mode (since 1.724.0)
+
+Optional, off by default. With it, a player whose client has the pack is drawn
+**one item display per bone** holding all that bone's cubes with their real
+textures, exactly as in Blockbench; everybody else (Bedrock, clients older than
+1.21.4, players who declined the pack) keeps the cubes, decided per viewer.
+
+### What it costs
+
+| A 20-cube pet (ember fox) | Entities per near viewer |
+| --- | --- |
+| Without the pack | 21 (cubes and root), plus up to 32 HD pictures |
+| With the pack | 12: 10 bones, the `@helmet` cube, the root |
+
+Plus its click box and nametag either way. A bone is one display at every
+distance, so far viewers are sent every bone (there are few) and only the
+larger of the cubes left outside the pack. Poses cost the same per display as
+cubes, so a walking pet sends about half the packets. The pack is built in the
+background from the models already read; the server pays nothing per tick.
+`max-model-parts` counts pieces like cubes.
+
+### Setting it up
+
+`plugins/ExyliaLib/models.yml` (`ModelPackSettings`, `/exylialib reload` applies it):
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `model-pack` | `off` | `off`, `send` or `external` |
+| `model-pack-port` | `8163` | `send`: the port the library serves the pack on |
+| `model-pack-url` | empty | `send`: the address players download it from, `http://host:port`. Nothing is offered while empty |
+
+- **`send`**: the library serves the zip itself (the JDK's
+  `com.sun.net.httpserver`, two daemon threads, only the pack, at
+  `<url>/<sha1>.zip`) and offers it to every Java 1.21.4+ player as they join
+  with `Player#addResourcePack(id, url, sha1, null, false)`: optional, never
+  forced. A player is drawn the pack's models once their client reports
+  `SUCCESSFULLY_LOADED` for that pack's hash; declining or failing keeps the
+  cubes. Open the port to players.
+- **`external`**: the zip is written to `plugins/ExyliaLib/model-pack.zip` for
+  you to merge into the server's own pack. Every Java client of 1.21.4 or newer
+  (`ClientVersions`; Bedrock never) is then assumed to have it, so merge it
+  again whenever a model changes.
+- Needs a **1.21.4 or newer server** (the `item_model` component); on 1.21.1
+  it reports once and stays off.
+
+The pack holds every model in every plugin's `models` folder. It is built a
+couple of seconds after the last change (a plugin registering its models, a
+`.bbmodel` saved in Blockbench) and, when its hash changed, offered again to
+everyone (`send`, replacing the old one by its id) or written again
+(`external`). Each live model compares a fingerprint of its own files with the
+pack's: a model saved again is cubes for everybody until the new pack reaches
+them, never a missing model. Models put on before the mode was turned on keep
+their cubes until they are put on again.
+
+`Models.pack()` (`ModelPack`): `mode()`, `isReady()`, `hash()`, `models()`,
+`pieces()`, `report()` (what each model could not put in the pack), `has(player)`,
+`rebuild()`, `file()`.
+
+### The files
+
+Per model, `exylia:<plugin>/<model>/<piece>` in lower case:
+
+- `assets/exylia/items/<plugin>/<model>/<piece>.json`, the 1.21.4 item
+  definition the display's `item_model` names;
+- `assets/exylia/models/model/<plugin>/<model>/<piece>.json`, the bone's cubes
+  in the bone's own space, Blockbench's UVs (scaled to 0-16), face turns and
+  inflate kept;
+- `assets/exylia/textures/item/model/<plugin>/<model>/<index>.png`, the
+  project's embedded textures. Under `item/` because the blocks atlas already
+  reads every namespace's `textures/item`; no atlas file to merge.
+- `pack.mcmeta`: `pack_format` 46 with `supported_formats` 46-99 and
+  `min_format`/`max_format` for 1.21.9+. Entries are sorted and time-stamped
+  alike, so the same models always make the same bytes and hash.
+
+### Limits
+
+- **Coordinates.** Minecraft keeps an element within -16..32. A bone is laid
+  out about its pivot at the model's middle; one that reaches more than 24
+  pixels from its pivot is written smaller and its display grows it back.
+- **Turns.** An element turns about one axis in 22.5° steps up to 45°. A cube
+  turned any other way (30°, or about two axes) gets an item model of its own,
+  laid out about its own pivot, and its display carries the turn: one display
+  more, still textured. `report()` counts them per model.
+- **What stays a display of its own**: named cubes (`@stone`,
+  `@diamond_sword`), equipment (`@mainhand`, `@helmet`), untextured cubes and
+  faces whose texture is not embedded. `@hide` draws nothing, as ever.
+- **Tweaks.** A bone a tweak hides or draws in another material is not drawn
+  from the pack: its cubes are drawn as the tweak says, for everybody.
+- **Everything else works the same**: animations, feet, the head, glow and
+  flashes (the outline is the display's), equipment, fading, coming apart (a
+  bone flies as one piece), the budget's head tier (only the head bone's
+  pieces) and HD faces for viewers without the pack (the pack needs none).
+- Meshes are still left out.
+
 ## Molang (since 1.724.0)
 
 A keyframe value may be an expression, in a Blockbench project or a Bedrock
@@ -588,8 +686,8 @@ strings, arrays, structs and `geometry.`/`texture.` names.
 
 ## What it does not do
 
-- **No meshes.** A mesh element cannot be drawn without a resource pack. It is
-  reported once and left out. Locators and null objects are left out silently.
+- **No meshes.** A mesh element is reported once and left out, in the
+  resource-pack mode too. Locators and null objects are left out silently.
 - **Only a Molang subset** (see below). A keyframe whose expression uses
   anything else reads 0 for that part and is reported once. `anim_time_update`,
   `blend_weight` and the loop and start delays are reported and ignored. Ragdoll
@@ -661,6 +759,16 @@ strings, arrays, structs and `geometry.`/`texture.` names.
   slab steps, the one-block jump arc, a two-block wall stalling, falling off a
   ledge, unreadable ground, floating, hovering and the follow distances and
   speeds; `BudgetTest` the ranking, the owner first and the hysteresis.
+- Since 1.724.0 (resource-pack mode): `ModelPack`, `ModelPackSettings`
+  (`models.yml`), `Models.pack()`; internal `PackBuilder` (plan, item models,
+  zip; pure), `PackRuntime` (build, serving, who has it), `PackItems` (the
+  1.21.4 `item_model` item), `Poser.pieces`, `Look.Skin`, `Rig.textures`.
+  `PackBuilderTest` covers the plan (bones, turned cubes, named cubes left out),
+  the 22.5° rule, UV scaling and turns, a golden item model, the -16..32 limit
+  with shrinking, that a piece's display puts every cube exactly where its own
+  display goes (an animated, turned, scaled model), zip determinism and
+  `pack.mcmeta`, and every ExyliaPets model (skipped when that checkout is
+  absent; it writes `build/model-pack/pets-pack.zip`).
 - Tests: `LegsTest` covers leg names, the two-bone solve (reach, bone lengths,
   knee direction, out of reach), flat ground changing nothing, a step under one
   foot and a planted foot staying put while the body walks on. `DebrisTest`

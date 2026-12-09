@@ -17,9 +17,16 @@ import java.util.Locale;
  * @param parts the cubes, in the file's order
  * @param min   the corner of the rest pose's bounds with the smallest coordinates, in pixels
  * @param max   the opposite corner
+ * @param textures the project's textures, by index; {@code null} for one that is not embedded
  */
 @ApiStatus.Internal
-public record Rig(List<Bone> bones, List<Part> parts, double[] min, double[] max) {
+public record Rig(List<Bone> bones, List<Part> parts, double[] min, double[] max,
+                  List<java.awt.image.BufferedImage> textures) {
+
+    /** A rig with no textures of its own. */
+    public Rig(List<Bone> bones, List<Part> parts, double[] min, double[] max) {
+        this(bones, parts, min, max, List.of());
+    }
 
     /**
      * A group of the outliner.

@@ -85,8 +85,13 @@ final class LiveModel implements ModelInstance {
     static final int FAR = 2;
     /** A viewer whose budget leaves them only the model's head (since 1.724.0). */
     static final int HEAD = 3;
-    /** Ticks between poses at each distance, and for a head. */
-    static final int[] PERIOD = {2, 4, 8, 4};
+    /**
+     * Added to a tier for a viewer whose client has the resource pack (since 1.724.0): they are drawn a display per
+     * bone instead of the cubes. {@code NEAR + PACK} is a near viewer with the pack.
+     */
+    static final int PACK = 4;
+    /** Ticks between poses at each distance, and for a head; the same again for viewers with the pack. */
+    static final int[] PERIOD = {2, 4, 8, 4, 2, 4, 8, 4};
     static final double NEAR_RANGE = ModelRuntime.NEAR_RANGE;
     static final double MID_RANGE = ModelRuntime.MID_RANGE;
     /** How often who is watching is read again. */
@@ -141,7 +146,13 @@ final class LiveModel implements ModelInstance {
     private final boolean[] waitingHead;
     private final double[][] offsets;
     private final double[][] poses;
-    private final float[][][] sent = new float[4][][];
+    private final float[][][] sent = new float[8][][];
+    /** How many cubes it has: the rows of {@link #ids} past them are its resource-pack pieces. */
+    private final int cubes;
+    /** Its resource-pack pieces, or {@code null} when the pack is off or draws none of it. */
+    private final PackRuntime.@Nullable Live pack;
+    /** Per cube, whether a viewer with the pack sees it in a piece rather than as its own display. */
+    private final boolean[] packed;
     private final int head;
     /** Per cube, what a tweak draws it with instead of its own look, or {@code null}. */
     private final DisplayModel[] tweaked;
@@ -165,7 +176,8 @@ final class LiveModel implements ModelInstance {
      */
     @SuppressWarnings("unchecked")
     private final List<Player>[] tiers = new List[]{new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>(),
-            new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>()};
+            new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>(),
+            new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>()};
     private final Map<UUID, Integer> tierOf = new ConcurrentHashMap<>();
     private int cost;
 
@@ -246,7 +258,11 @@ final class LiveModel implements ModelInstance {
         this.carrierUuid = carrier == null ? UUID.randomUUID() : carrier.getUniqueId();
         this.wasInvisible = carrier != null && carrier.isInvisible();
 
-        int count = rig.parts().size();
+        this.cubes = rig.parts().size();
+        this.pack = PackRuntime.live(owner, model);
+        int pieceCount = pack == null ? 0 : pack.plan().pieces().size();
+        int count = cubes + pieceCount;
+        this.packed = new boolean[cubes];
         this.rootId = DisplayRuntime.nextEntityId();
         AttributeInstance grown = carrier == null ? null : scaleOf(carrier);
         this.carrierScale = grown == null ? 1 : grown.getValue();
@@ -268,7 +284,7 @@ final class LiveModel implements ModelInstance {
         this.head = options.lookAt() ? rig.head() : -1;
         ModelTweaks tweaks = options.tweaks();
         this.offset = new double[]{tweaks.offsetX(), tweaks.offsetY(), tweaks.offsetZ()};
-        this.tweaked = new DisplayModel[count];
+        this.tweaked = new DisplayModel[cubes];
         this.legs = Legs.of(rig, poser);
 
         // What a tweak does to a bone it does to every bone below it that says nothing of its own.
@@ -280,8 +296,8 @@ final class LiveModel implements ModelInstance {
             byBone[bone] = own != null ? own : parent >= 0 ? byBone[parent] : null;
         }
 
-        Integer[] byVolume = new Integer[count];
-        for (int index = 0; index < count; index++) {
+        Integer[] byVolume = new Integer[cubes];
+        for (int index = 0; index < cubes; index++) {
             byVolume[index] = index;
             Look look = HdFaces.look(rig.parts().get(index).look(), options); // HD: a cube with HD faces is its block
             ModelTweaks.Bone tweak = byBone[rig.parts().get(index).bone()];
@@ -295,14 +311,30 @@ final class LiveModel implements ModelInstance {
                     && drawn[index].kind() == DisplayModel.Kind.BLOCK;
             anyWaitingHead |= waitingHead[index];
         }
-        this.hd = HdFaces.of(rig, options, ids, tweaked); // HD
+        this.hd = HdFaces.of(rig, options, Arrays.copyOf(ids, cubes), tweaked); // HD
         // The larger cubes are what a model looks like from afar.
         Arrays.sort(byVolume, Comparator.comparingDouble(index -> -rig.parts().get(index).volume()));
-        int keep = Math.max(6, (count + 2) / 3);
-        for (int rank = 0; rank < count && rank < keep; rank++) {
+        int keep = Math.max(6, (cubes + 2) / 3);
+        for (int rank = 0; rank < cubes && rank < keep; rank++) {
             major[byVolume[rank]] = true;
         }
-        this.headPart = headParts(rig, byVolume);
+        this.headPart = Arrays.copyOf(headParts(rig, byVolume), count);
+        // Resource pack: a piece per bone, unless a tweak hides that bone or draws it in another material; then its
+        // cubes stay displays of their own for everybody.
+        for (int piece = 0; piece < pieceCount; piece++) {
+            PackBuilder.Piece drawnAs = pack.plan().pieces().get(piece);
+            if (byBone[drawnAs.bone()] != null) {
+                continue;
+            }
+            int row = cubes + piece;
+            ids[row] = DisplayRuntime.nextEntityId();
+            drawn[row] = DisplayModel.item(pack.items()[piece]);
+            major[row] = true;
+            for (int cube : drawnAs.cubes()) {
+                packed[cube] = true;
+                headPart[row] |= headPart[cube];
+            }
+        }
         if (anyWaitingHead) {
             askForHeads();
         }
@@ -1023,9 +1055,22 @@ final class LiveModel implements ModelInstance {
         return drawing;
     }
 
-    /** Whether a tier draws a cube: a far viewer only the larger ones, a head-only viewer only the head. */
+    /**
+     * Whether a tier draws a cube: a far viewer only the larger ones, a head-only viewer only the head. A viewer with
+     * the pack is drawn the pieces instead of the cubes they hold, and every piece at any distance.
+     */
     private boolean draws(int part, int tier) {
-        return tier == HEAD ? headPart[part] : tier != FAR || major[part];
+        boolean withPack = tier >= PACK;
+        if (part >= cubes ? !withPack : withPack && packed[part]) {
+            return false;
+        }
+        int distance = tier & 3;
+        return distance == HEAD ? headPart[part] : distance != FAR || major[part];
+    }
+
+    /** Whether anybody watches from near enough to see its feet, with the pack or without. */
+    private boolean anyoneNear() {
+        return !tiers[NEAR].isEmpty() || !tiers[NEAR + PACK].isEmpty();
     }
 
     private boolean drawsAt(int part, int tier) {
@@ -1127,6 +1172,9 @@ final class LiveModel implements ModelInstance {
             int near = ModelRuntime.tier(distance, was == null ? -1 : was);
             distanceOf.put(viewer.getUniqueId(), near);
             int tier = level == Budget.HEAD ? HEAD : Math.min(FAR, near + pressure);
+            if (pack != null && PackRuntime.draws(viewer, pack)) {
+                tier += PACK;
+            }
             if (now == null) {
                 show(viewer, tier);
             } else if (now != tier) {
@@ -1267,17 +1315,20 @@ final class LiveModel implements ModelInstance {
             poser.bones(offsets, head, headYaw, headPitch, 0, 0, 0);
         } else if (tilt > 4.5) {
             // Up a wall its feet stand on the wall: ground found along its own up, in its own frame.
-            boolean stand = !detached && !tiers[NEAR].isEmpty();
+            boolean stand = !detached && anyoneNear();
             Legs.Ground wall = Surfaces.frame(Poser.facing(poseYaw, tilt), x, y, z, this::probe);
             legs.pose(poser, offsets, head, headYaw, headPitch, stand, speed, scale / 16.0, 0, 0, 0, 0, offset,
                     wall);
         } else {
             // Feet on the ground only where somebody is near enough to see them.
-            boolean stand = !detached && onGround && !tiers[NEAR].isEmpty();
+            boolean stand = !detached && onGround && anyoneNear();
             legs.pose(poser, offsets, head, headYaw, headPitch, stand, speed, scale / 16.0, poseYaw, x, y, z, offset,
                     this::groundTop);
         }
         poser.parts(scale, poseYaw, tilt, offset, poses);
+        if (pack != null) {
+            poser.pieces(scale, poseYaw, tilt, offset, pack.plan().pieces(), poses, cubes);
+        }
         posed = true;
     }
 
@@ -1436,6 +1487,10 @@ final class LiveModel implements ModelInstance {
         float tz = (float) pose[Poser.TZ];
         if (fading) {
             sx = sy = sz = 0.001f;
+        }
+        if (part >= cubes) {
+            // A piece: an item display draws its model half turned, so it is turned back first.
+            return new DisplayKeyframe(0, tx, ty, tz, ITEM_FACING.then(turn), sx, sy, sz);
         }
         Look look = rig.parts().get(part).look();
         if (look.kind() == Look.Kind.HEAD && drawn[part].kind() == DisplayModel.Kind.ITEM) {
