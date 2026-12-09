@@ -68,34 +68,43 @@ public record LibraryMessages(
         @NotNull Tables tables,
 
         @Comment("What /party says: invitations, members coming and going, party chat and ready checks.")
-        @NotNull net.exylia.lib.party.PartyMessages parties
+        @NotNull net.exylia.lib.party.PartyMessages parties,
+
+        @Comment("What a command says about a value it does not accept, in every plugin.")
+        @NotNull Arguments arguments
 ) {
 
     /** The Exylia defaults. */
     public LibraryMessages() {
         this(new Wizard(), new Selection(), new Players(), new Purchase(), new Logs(), new Tables(),
-                new net.exylia.lib.party.PartyMessages());
+                new net.exylia.lib.party.PartyMessages(), new Arguments());
+    }
+
+    /** The messages before command arguments had any, with their defaults. */
+    public LibraryMessages(Wizard wizard, Selection selection, Players players, Purchase purchase, Logs logs,
+                           Tables tables, net.exylia.lib.party.PartyMessages parties) {
+        this(wizard, selection, players, purchase, logs, tables, parties, null);
     }
 
     /** The messages before parties had any, with their defaults. */
     public LibraryMessages(Wizard wizard, Selection selection, Players players, Purchase purchase, Logs logs,
                            Tables tables) {
-        this(wizard, selection, players, purchase, logs, tables, null);
+        this(wizard, selection, players, purchase, logs, tables, null, null);
     }
 
     /** The messages before tables had any, with their defaults. */
     public LibraryMessages(Wizard wizard, Selection selection, Players players, Purchase purchase, Logs logs) {
-        this(wizard, selection, players, purchase, logs, null, null);
+        this(wizard, selection, players, purchase, logs, null, null, null);
     }
 
     /** The messages before the staff log had any, with its defaults. */
     public LibraryMessages(Wizard wizard, Selection selection, Players players, Purchase purchase) {
-        this(wizard, selection, players, purchase, null, null, null);
+        this(wizard, selection, players, purchase, null, null, null, null);
     }
 
     /** The messages before purchases had any, with the purchase defaults. */
     public LibraryMessages(Wizard wizard, Selection selection, Players players) {
-        this(wizard, selection, players, null, null, null, null);
+        this(wizard, selection, players, null, null, null, null, null);
     }
 
     public LibraryMessages {
@@ -119,6 +128,49 @@ public record LibraryMessages(
         }
         if (parties == null) {
             parties = new net.exylia.lib.party.PartyMessages();
+        }
+        if (arguments == null) {
+            arguments = new Arguments();
+        }
+    }
+
+    /**
+     * What a command says about a value it does not accept.
+     *
+     * <p>Sent by the {@code @Ids} arguments of {@link net.exylia.lib.command.lamp.ExyliaLamp}, so a plugin
+     * declaring "this argument is one of these" writes no message of its own. {@code %value%} is what was typed,
+     * {@code %matches%} the closest accepted values.
+     *
+     * @param unknown   the value is not one of the accepted ones
+     * @param didYouMean added under it when some accepted values are close
+     * @since 1.730.0
+     */
+    public record Arguments(
+            @Key("unknown")
+            @Comment("Sent when a value is not one the argument accepts. %value% is what was typed.")
+            @NotNull String unknown,
+
+            @Key("did-you-mean")
+            @Comment("Sent under it when some accepted values are close. %matches% lists them.")
+            @NotNull String didYouMean
+    ) {
+
+        /** The value is not accepted. */
+        public static final String DEFAULT_UNKNOWN =
+                "[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}is not a valid option.";
+
+        /** Close values. */
+        public static final String DEFAULT_DID_YOU_MEAN =
+                "{letters_black}Did you mean {highlight}%matches%{letters_black}?";
+
+        /** The Exylia defaults. */
+        public Arguments() {
+            this(DEFAULT_UNKNOWN, DEFAULT_DID_YOU_MEAN);
+        }
+
+        public Arguments {
+            unknown = orDefault(unknown, DEFAULT_UNKNOWN);
+            didYouMean = orDefault(didYouMean, DEFAULT_DID_YOU_MEAN);
         }
     }
 

@@ -43,6 +43,9 @@ softdepend: [packetevents, PlaceholderAPI, Vault, PlayerPoints, ExcellentEconomy
 libraries:
   - 'io.github.revxrsal:lamp.common:4.0.0-rc.17'
   - 'io.github.revxrsal:lamp.bukkit:4.0.0-rc.17'
+  # Also what lamp.bukkit pulls in; named so the shared copy plugins compile
+  # against through ExyliaLamp is written down here.
+  - 'io.github.revxrsal:lamp.brigadier:4.0.0-rc.17'
   # Caches in TextEngine, TemplateCache, Effects and ClanRuntime. TextEngine is
   # touched from onEnable, so a missing Caffeine kills startup outright.
   - 'com.github.ben-manes.caffeine:caffeine:3.2.4'

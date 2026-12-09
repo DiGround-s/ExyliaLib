@@ -147,33 +147,18 @@ resolvable without a single lookup.
 
 ## In a command
 
-Copy `PlayerArguments.java` from any Exylia plugin — ExyliaStaff's
-`command/PlayerArguments.java` is the reference — into your own command
-package, and install it on your builder:
+Build the plugin's Lamp with `ExyliaLamp` and these types are registered for
+you (guide: [commands.md](commands.md)):
 
 ```java
-Lamp<BukkitCommandActor> lamp = PlayerArguments.install(BukkitLamp.builder(plugin))
-        .build();
+Lamp<BukkitCommandActor> lamp = ExyliaLamp.of(plugin).build();
 ```
 
-**The parameter types cannot come from this library, and that is not an
-oversight.** Lamp is declared in `libraries:`, and the server's library loader
-builds one of those per plugin, so this library's `ParameterType` and yours are
-different classes with the same name. A factory built here and handed to a
-builder there does not link:
-
-```
-LinkageError: loader constraint violation ...
-  addParameterTypeFactory(ParameterType$Factory)
-  ... have different Class objects for the type ParameterType$Factory
-```
-
-What does cross the boundary is everything that is not a Lamp type:
-`ExyliaPlayer` and `PlayerTarget` are library classes, of which there is one
-copy, and `ExyliaPlayers.cached`, `names()`, `notFound(...)` and
-`Suggestions.matching` take and return nothing but those, Bukkit and the JDK.
-`PlayerArguments` is twenty lines of glue over them, and it is the same twenty
-lines in every plugin.
+That needs the plugin to use ExyliaLib's copy of Lamp: no `io.github.revxrsal`
+line in its own `libraries:`. A plugin that still declares Lamp itself cannot
+take Lamp objects from this library (`LinkageError: loader constraint
+violation`), and until it is migrated it keeps a copy of `PlayerArguments`
+(ExyliaStaff's `command/PlayerArguments.java`) installed on its own builder.
 
 Then declare the parameter and the library resolves it:
 
@@ -195,11 +180,11 @@ public void punish(Player staff, PlayerTarget target, String reason) {
 | --- | --- | --- |
 | `ExyliaPlayer` | Tiers 1–3, while parsing | The common case: anybody who has played here |
 | `PlayerTarget` | Tiers 1–5, in the handler | The target may be on another backend, or new to the network |
-| `Player` | Lamp's own, online here | The command genuinely needs a live player |
+| `Player` | Online here, exact name in any casing or id (with `ExyliaLamp`) | The command genuinely needs a live player |
 
 Both suggest this server's players and the network's, filtered to what is
 being typed. Nothing else is needed: the not-found line is sent by the
-exception in `PlayerArguments` itself, reading the library's own
+argument itself, reading the library's own
 `messages.yml`, so a plugin adopting these types registers no exception
 handler and writes no message of its own.
 

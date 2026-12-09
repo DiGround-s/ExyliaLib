@@ -165,3 +165,6 @@ parties:
   ready-timed-out: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Herkes zamanında yanıt vermedi.'
   ready-offline: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Başlamak için tüm üyeler çevrimiçi olmalı.'
   no-check: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Yanıtlanacak bir hazırlık kontrolü yok.'
+arguments:
+  unknown: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}geçerli bir seçenek değil.'
+  did-you-mean: '{letters_black}Bunu mu demek istediniz: {highlight}%matches%{letters_black}?'

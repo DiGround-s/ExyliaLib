@@ -165,3 +165,6 @@ parties:
   ready-timed-out: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Nem todos responderam a tempo.'
   ready-offline: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Todos os membros precisam estar online para começar.'
   no-check: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Não há nenhuma verificação para responder.'
+arguments:
+  unknown: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}não é uma opção válida.'
+  did-you-mean: '{letters_black}Você quis dizer {highlight}%matches%{letters_black}?'

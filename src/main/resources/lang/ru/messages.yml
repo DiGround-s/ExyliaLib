@@ -165,3 +165,6 @@ parties:
   ready-timed-out: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Не все ответили вовремя.'
   ready-offline: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Для начала все участники должны быть в сети.'
   no-check: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Нет проверки готовности, на которую можно ответить.'
+arguments:
+  unknown: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}— недопустимое значение.'
+  did-you-mean: '{letters_black}Возможно, вы имели в виду {highlight}%matches%{letters_black}?'

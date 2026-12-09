@@ -1,9 +1,8 @@
 package net.exylia.lib.internal;
 
 import net.exylia.lib.ExyliaLib;
-import net.exylia.lib.command.lamp.Suggestions;
+import net.exylia.lib.command.lamp.ExyliaLamp;
 import revxrsal.commands.Lamp;
-import revxrsal.commands.bukkit.BukkitLamp;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 /**
@@ -25,9 +24,7 @@ public final class LibCommands {
      */
     public static void register(ExyliaLib plugin) {
         ExecuteRun.install(plugin);
-        Lamp<BukkitCommandActor> lamp = BukkitLamp.builder(plugin)
-                .suggestionProviders(providers -> providers.addProviderFactory(Suggestions.filtering()))
-                .build();
+        Lamp<BukkitCommandActor> lamp = ExyliaLamp.of(plugin).build();
         lamp.register(new ReloadCommand(plugin));
         lamp.register(new EditorCommand());
         lamp.register(new ConfigCommand());
