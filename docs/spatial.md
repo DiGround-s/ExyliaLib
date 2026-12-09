@@ -316,6 +316,13 @@ Previews: `SpatialPreview.npc(player)` (their skin, wearing what they wear),
 it again and again, for the viewer alone: a kill effect seen for real), `none()`.
 A re-dress sends only the slots whose item changed (since 1.428.0).
 
+`SpatialPreview.model(plugin, "ember_fox")` and `model(plugin, name, animation, scale)` (since 1.724.0) stand a
+Blockbench model of that plugin on the pedestal, for the viewer alone: an entity-less body
+([models.md](models.md#models-with-no-entity-bodies-since-1724)) facing the viewer, glancing about every few seconds,
+playing `animation` (default `idle`) in a loop, at `scale` times `preview.scale`. A rebuilt equal preview is left
+alone; it is removed when the preview changes or the menu closes. A missing model, or a server that cannot draw
+models, shows nothing (as `none()`); a crate scene shows nothing for it.
+
 `npc(player, () -> equipment)` (since 1.428.0) is read again every poll (two
 ticks) while the menu is open, so an animated skin or trim moves with no timer
 and no `refresh()`; only changed slots are sent. Two with the same skin are the

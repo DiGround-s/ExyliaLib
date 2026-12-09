@@ -68,7 +68,7 @@ public final class Compile {
             // 1.672.0: hold to confirm, small tooltips
             "action-hold", "hold-label", "tooltip-style", "tooltips",
             // 1.677.0: free cells, a mob in a window, tinted sprites
-            "layout", "mob", "tint", "count");
+            "layout", "mob", "tint", "count", "model", "plugin", "animation");
 
     private static final Pattern PROP = Pattern.compile("\\$\\{\\s*([A-Za-z_][\\w-]*)\\s*}");
     private static final Pattern EACH = Pattern.compile("\\s*([A-Za-z_]\\w*)\\s+in\\s+(.+?)\\s*");
@@ -394,6 +394,10 @@ public final class Compile {
             if (!tag.equals("window")) problem(el.pos(), "mob=\"...\" belongs on a <window>");
             else if (!Interp.dynamic(mob) && net.exylia.lib.spatial.SpatialPreview.mob(mob) == net.exylia.lib.spatial.SpatialPreview.none())
                 problem(el.pos(), "mob=\"" + mob + "\" is not a living entity type (zombie, wolf, iron_golem...)");
+        }
+        if (el.attr("model") != null) {
+            if (!tag.equals("window")) problem(el.pos(), "model=\"...\" belongs on a <window>");
+            else if (el.attr("plugin") == null) problem(el.pos(), "model=\"...\" needs plugin=\"<plugin name>\"");
         }
         String tint = el.attr("tint");
         if (tint != null) {

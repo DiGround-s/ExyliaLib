@@ -71,6 +71,8 @@ public abstract class PreviewPlayer {
     private SpatialPreview current = SpatialPreview.none();
     /** A {@link SpatialPreview.Mob}'s body, and when it next turns its head (1.677.0). */
     private @Nullable net.exylia.lib.clientmob.ClientMob mob;
+    /** A {@link SpatialPreview.ModelShown}'s live model (1.724.0); it glances like a mob. */
+    private @Nullable net.exylia.lib.model.ModelInstance shownModel;
     private long nextGlance;
     private int glances;
     private @Nullable SequenceRun run;
@@ -235,6 +237,18 @@ public abstract class PreviewPlayer {
                 }
                 nextGlance = System.currentTimeMillis() + 1500L;
             }
+            case SpatialPreview.ModelShown shown -> {
+                // No entity: a packet body for the viewer alone; an unknown model or an unsupported server shows nothing.
+                if (net.exylia.lib.model.Models.isSupported()) {
+                    java.util.UUID id = viewer.getUniqueId();
+                    shownModel = net.exylia.lib.model.Models.of(shown.owner()).spawn(stand, shown.model(),
+                            net.exylia.lib.model.ModelOptions.DEFAULT.withScale(look.scale() * shown.scale())
+                                    .withState("idle", shown.animation())
+                                    .withHitboxes(false).withNametag(false).withViewRange(64)
+                                    .withAudience(p -> p.getUniqueId().equals(id)));
+                }
+                nextGlance = System.currentTimeMillis() + 1500L;
+            }
             case SpatialPreview.None none -> { }
         }
     }
@@ -244,9 +258,11 @@ public abstract class PreviewPlayer {
 
     /** A mob's idle head turn, every two to three and a half seconds. */
     private void glance(long now) {
-        if (mob == null || now < nextGlance) return;
+        if ((mob == null && shownModel == null) || now < nextGlance) return;
         glances++;
-        mob.lookAt(plane.point(GLANCES[glances % GLANCES.length], 1.6, 4));
+        Location at = plane.point(GLANCES[glances % GLANCES.length], 1.6, 4);
+        if (mob != null) mob.lookAt(at);
+        else if (shownModel.body() != null) shownModel.body().lookAt(at);
         nextGlance = now + 2000L + java.util.concurrent.ThreadLocalRandom.current().nextLong(1500L);
     }
 
@@ -481,7 +497,7 @@ public abstract class PreviewPlayer {
             perform(act, now);
             return;
         }
-        if (current instanceof SpatialPreview.Mob) {
+        if (current instanceof SpatialPreview.Mob || current instanceof SpatialPreview.ModelShown) {
             glance(now);
             return;
         }
@@ -554,6 +570,8 @@ public abstract class PreviewPlayer {
         npc = null;
         if (mob != null) mob.remove();
         mob = null;
+        if (shownModel != null) shownModel.remove();
+        shownModel = null;
         glances = 0;
         drop(item);
         item = null;

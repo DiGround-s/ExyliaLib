@@ -37,4 +37,21 @@ class SpatialPreviewTest {
         assertEquals(List.of("viewer"), new PreviewSettings.Mannequin(List.of(), 30, 12, false, 1, List.of("viewer")).skins());
         assertTrue(new PreviewSettings.Mannequin(List.of(), 30, 12, false, 1).skins().contains("others"));
     }
+
+    @Test
+    void modelPreviewsAreKeyedByWhatTheyShow() {
+        org.bukkit.plugin.Plugin plugin = (org.bukkit.plugin.Plugin) Proxy.newProxyInstance(
+                org.bukkit.plugin.Plugin.class.getClassLoader(), new Class<?>[]{org.bukkit.plugin.Plugin.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "equals" -> proxy == args[0];
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    default -> null;
+                });
+        // Rebuilt on every redraw, equal: the model is not respawned.
+        assertEquals(SpatialPreview.model(plugin, "fox"), SpatialPreview.model(plugin, "fox", "idle", 1));
+        assertEquals(SpatialPreview.model(plugin, "fox"), SpatialPreview.model(plugin, " fox ", " ", Double.NaN));
+        assertFalse(SpatialPreview.model(plugin, "fox").equals(SpatialPreview.model(plugin, "fox", "walk", 1)));
+        assertFalse(SpatialPreview.model(plugin, "fox").equals(SpatialPreview.model(plugin, "fox", null, 2)));
+        assertEquals(SpatialPreview.none(), SpatialPreview.model(plugin, " "));
+    }
 }

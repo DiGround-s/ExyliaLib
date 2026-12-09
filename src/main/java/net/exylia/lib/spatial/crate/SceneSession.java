@@ -780,6 +780,7 @@ final class SceneSession {
                 case SpatialPreview.LiveNpc live -> { }
                 // A crate prize is an item or a body; a mob (1.677.0) is not one, so the plinth stays empty.
                 case SpatialPreview.Mob shownMob -> { }
+                case SpatialPreview.ModelShown shownModel -> { }
                 case SpatialPreview.Flight flight -> { }
                 case SpatialPreview.None none -> { }
             }

@@ -5,6 +5,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -155,6 +156,31 @@ public sealed interface SpatialPreview {
         }
     }
 
+    /**
+     * A Blockbench model of {@code owner}'s on the pedestal facing the viewer, for the viewer alone, playing
+     * {@code idle} in a loop and glancing about now and then: a body with no entity (see
+     * {@code Models.of(owner).spawn}). A missing model, or a server that cannot draw models, shows nothing, as
+     * {@link #none()}.
+     *
+     * @since 1.724.0
+     */
+    static @NotNull SpatialPreview model(@NotNull Plugin owner, @NotNull String model) {
+        return model(owner, model, null, 1);
+    }
+
+    /**
+     * {@link #model(Plugin, String)} playing {@code animation} in a loop ({@code null} for {@code idle}), at
+     * {@code scale} times the layout's {@code preview.scale}.
+     *
+     * @since 1.724.0
+     */
+    static @NotNull SpatialPreview model(@NotNull Plugin owner, @NotNull String model, @Nullable String animation,
+                                         double scale) {
+        if (model.isBlank()) return none();
+        String clip = animation == null || animation.isBlank() ? "idle" : animation.trim();
+        return new ModelShown(owner, model.trim(), clip, Double.isFinite(scale) && scale > 0 ? scale : 1);
+    }
+
     /** No preview. */
     enum None implements SpatialPreview { NONE }
 
@@ -204,6 +230,11 @@ public sealed interface SpatialPreview {
 
     /** @since 1.677.0 */
     record Mob(@NotNull EntityType type) implements SpatialPreview {
+    }
+
+    /** @since 1.724.0; equal by plugin, model, animation and scale, so an unchanged one is never restaged */
+    record ModelShown(@NotNull Plugin owner, @NotNull String model, @NotNull String animation, double scale)
+            implements SpatialPreview {
     }
 
     /** {@code everyMillis}: how often it plays again, never cutting a play short; 0 for the default pace. */
