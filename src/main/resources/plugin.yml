@@ -34,7 +34,7 @@ permissions:
 # say so in the console, and a plugin whose product is packets declares it as its
 # own hard depend. With load: STARTUP the first placeholder render can otherwise
 # happen before PlaceholderAPI enables; the bridge re-checks availability anyway.
-softdepend: [packetevents, PlaceholderAPI, Vault, PlayerPoints]
+softdepend: [packetevents, PlaceholderAPI, Vault, PlayerPoints, ExcellentEconomy, CoinsEngine]
 # Runtime dependencies the server's library loader fetches from Maven Central,
 # exactly as every consumer plugin declares its own. Everything else ExyliaLib
 # touches is either shaded into the jar (scoreboard-library, jfiglet), provided

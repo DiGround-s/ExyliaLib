@@ -62,7 +62,8 @@ public final class EconomyWatcher implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onServiceRegister(ServiceRegisterEvent event) {
-        if (!VAULT_ECONOMY.equals(event.getProvider().getService().getName())) {
+        String service = event.getProvider().getService().getName();
+        if (!VAULT_ECONOMY.equals(service) && !ExcellentEconomyCurrency.API_CLASS.equals(service)) {
             return;
         }
         CurrencyRegistry.detect(plugin);

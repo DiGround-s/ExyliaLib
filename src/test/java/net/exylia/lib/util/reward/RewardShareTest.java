@@ -21,13 +21,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RewardShareTest {
 
     private RewardDescriptor descriptor;
+    private RewardDescriptor independent;
 
     @BeforeEach
     void setUp() {
         FakeServer.install();
         FakeServer.reset();
         Plugin plugin = FakeServer.newPlugin("RewardShareTest");
-        descriptor = new RewardDescriptor(plugin);
+        descriptor = new RewardDescriptor(plugin, true, (entry, siblings) -> List.of());
+        independent = new RewardDescriptor(plugin);
     }
 
     @AfterEach
@@ -85,6 +87,16 @@ class RewardShareTest {
         assertEquals("50", RewardDescriptor.share(heavy, list, true));
         assertEquals("5", RewardDescriptor.share(light, list, true));
         assertEquals(RewardDescriptor.share(heavy, list, false), RewardDescriptor.share(light, list, false));
+    }
+
+    @Test
+    @DisplayName("where every reward rolls on its own, no weight and no share are shown")
+    void independentListHasNoDraw() {
+        RewardEntry candy = RewardEntry.command("give candy").build();
+        List<RewardEntry> list = List.of(candy, RewardEntry.economy("100").build());
+        List<String> lore = independent.lore(candy, list);
+        assertTrue(lore.stream().noneMatch(line -> line.contains("Real") || line.contains("Weight")), lore.toString());
+        assertTrue(lore.stream().anyMatch(line -> line.contains("Chance")), lore.toString());
     }
 
     @Test

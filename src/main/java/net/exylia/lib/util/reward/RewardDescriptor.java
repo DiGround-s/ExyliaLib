@@ -192,11 +192,15 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
         if (asksChance(entry)) {
             lore.add(Phrases.tr("  {letters_black}· {letters}Chance{letters_black}: {0}", chance(entry)));
         }
-        lore.add(Phrases.tr("  {letters_black}· {letters}Weight 🎲{letters_black}: {info}{0}", number(entry.weight())));
-        String share = share(entry, siblings, weighted);
-        if (share != null) {
-            lore.add(Phrases.tr("  {letters_black}· {letters}Real{letters_black}: {success}{0}% {muted}of all drops",
-                    share));
+        // Where every reward rolls on its own, the weight does nothing and a
+        // share of all drops reads as "one of these", which it is not.
+        if (weighted) {
+            lore.add(Phrases.tr("  {letters_black}· {letters}Weight 🎲{letters_black}: {info}{0}", number(entry.weight())));
+            String share = share(entry, siblings, true);
+            if (share != null) {
+                lore.add(Phrases.tr("  {letters_black}· {letters}Real{letters_black}: {success}{0}% {muted}of all drops",
+                        share));
+            }
         }
         if (entry.permission() != null || entry.condition() != null) {
             lore.add("");
@@ -333,11 +337,14 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
     public @NotNull CompletionStage<Optional<List<RewardEntry>>> editAll(@NotNull Player viewer,
                                                                          @NotNull List<RewardEntry> entries) {
         String clearHint = Phrases.tr("blank keeps each one; {0} removes it from all", CLEAR);
-        return EditorForm.of(plugin, viewer, Phrases.tr("{primary}&lEDIT ALL {0} REWARDS", entries.size()))
+        EditorForm form = EditorForm.of(plugin, viewer, Phrases.tr("{primary}&lEDIT ALL {0} REWARDS", entries.size()))
                 .field(CHANCE, FormField.decimal(CHANCE, Phrases.tr("Chance out of 100")).optional())
-                .hint(Phrases.tr("blank keeps each one's own"))
-                .field(WEIGHT, FormField.decimal(WEIGHT, Phrases.tr("Weight against its siblings")).optional())
-                .hint(Phrases.tr("blank keeps each one's own"))
+                .hint(Phrases.tr("blank keeps each one's own"));
+        if (weighted) {
+            form.field(WEIGHT, FormField.decimal(WEIGHT, Phrases.tr("Weight against its siblings")).optional())
+                    .hint(Phrases.tr("blank keeps each one's own"));
+        }
+        return form
                 .text(PERMISSION, Phrases.tr("Permission needed"), null)
                 .hint(clearHint)
                 .text(CONDITION, Phrases.tr("Condition"), null, 2)
@@ -521,8 +528,10 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
         if (asksChance(entry)) {
             form.decimal(CHANCE, Phrases.tr("Chance out of 100"), BigDecimal.valueOf(entry.chance()));
         }
-        form.decimal(WEIGHT, Phrases.tr("Weight against its siblings"), BigDecimal.valueOf(entry.weight()))
-                .text(PERMISSION, Phrases.tr("Permission needed (blank for none)"), entry.permission())
+        if (weighted) {
+            form.decimal(WEIGHT, Phrases.tr("Weight against its siblings"), BigDecimal.valueOf(entry.weight()));
+        }
+        form.text(PERMISSION, Phrases.tr("Permission needed (blank for none)"), entry.permission())
                 .text(CONDITION, Phrases.tr("Condition (blank for none)"), entry.condition(), 2)
                 .text(MESSAGE, Phrases.tr("Message when it lands (blank for none)"), entry.deliveryMessage(), 3)
                 .hint(textHint());
@@ -590,12 +599,14 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
                                        boolean payload, boolean amounts, boolean currency) {
         RewardEntry.Builder builder = entry.toBuilder()
                 .name(blankToNull(values.getText(NAME)))
-                .weight(values.getDecimal(WEIGHT).doubleValue())
                 .permission(blankToNull(values.getText(PERMISSION)))
                 .condition(blankToNull(values.getText(CONDITION)))
                 .deliveryMessage(blankToNull(values.getText(MESSAGE)));
         if (values.has(CHANCE)) {
             builder.chance(values.getDecimal(CHANCE).doubleValue());
+        }
+        if (values.has(WEIGHT)) {
+            builder.weight(values.getDecimal(WEIGHT).doubleValue());
         }
 
         if (payload) {

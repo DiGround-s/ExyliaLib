@@ -13,11 +13,18 @@ Economy.transfer(sender, target, amount);   // move between players
 Economy.of("points").balance(player);       // a named currency
 ```
 
-Every amount is a `BigDecimal` and every player is a `UUID`. Vault and
-PlayerPoints are adapted by reflection, so neither is needed at compile time and
-either can be absent without consequence.
+Every amount is a `BigDecimal` and every player is a `UUID`. Vault,
+PlayerPoints and ExcellentEconomy are adapted by reflection, so none is needed at
+compile time and any can be absent without consequence.
 
 Since 1.26.0.
+
+**ExcellentEconomy (formerly CoinsEngine, 1.727.0+).** Every currency it holds is
+registered under its own id (`Economy.of("gems")`), so a reward or a price can pay
+a currency Vault never sees. The one ExcellentEconomy hands to Vault answers to
+`vault` too. Online balances are read from its cache; an offline player waits up to
+3 seconds for its async calls. A plugin that registers its own currency under the
+same id takes the id over.
 
 ---
 
@@ -618,7 +625,7 @@ reading it is a map lookup, safe from any thread.
 | | |
 | --- | --- |
 | Public API | `economy/Economy` (with `Economy.CurrencyView`), `CurrencyProvider`, `EconomyResponse`, `TransferResult`, `EconomySettings`, `EconomyException`, `ItemCurrency`, `ExperienceCurrency` |
-| Internal | `economy/internal/CurrencyRegistry`, `BalanceCache`, `VaultCurrency`, `PlayerPointsCurrency`, `PlayerThreadBalances` |
+| Internal | `economy/internal/CurrencyRegistry`, `BalanceCache`, `VaultCurrency`, `PlayerPointsCurrency`, `ExcellentEconomyCurrency`, `PlayerThreadBalances` |
 | Lifecycle | `ExyliaLib` — `economy.yml` read, settings applied, providers detected at enable; re-applied on `/exylialib reload` |
 | Tests | `src/test/java/net/exylia/lib/economy/internal/` — `EconomyTest`, `PrecisionTest`, `EconomyFileTest`; `economy/ExperienceCurrencyTest` |
 

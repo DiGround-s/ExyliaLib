@@ -97,6 +97,25 @@ public final class CurrencyRegistry {
     public static void detect(@NotNull Plugin libPlugin) {
         detectOne(VAULT_HOOK_CLASS, "Vault", VAULT_ADAPTER);
         detectOne(POINTS_HOOK_CLASS, "PlayerPoints", POINTS_ADAPTER);
+        detectExcellentEconomy();
+    }
+
+    /**
+     * Every ExcellentEconomy currency under its own id. One whose id is already taken is left
+     * out; one a plugin registers itself later takes the id from it (see {@link #register}).
+     */
+    private static void detectExcellentEconomy() {
+        try {
+            for (ExcellentEconomyCurrency currency : ExcellentEconomyCurrency.tryCreateAll()) {
+                synchronized (LOCK) {
+                    if (providers.containsKey(currency.id())) continue;
+                    providers.put(currency.id(), currency);
+                }
+                logger.info("Economy: detected '" + currency.id() + "' (ExcellentEconomy).");
+            }
+        } catch (Throwable t) {
+            logger.warning("Economy: ExcellentEconomy was found but its adapter failed: " + t);
+        }
     }
 
     private static void detectOne(String hookClass, String pluginName, String adapterClass) {
@@ -186,6 +205,12 @@ public final class CurrencyRegistry {
     public static void register(@NotNull CurrencyProvider provider) {
         synchronized (LOCK) {
             CurrencyProvider existing = providers.get(provider.id());
+            if (existing instanceof ExcellentEconomyCurrency) {
+                // Found by detection, not chosen: a plugin naming its own currency so wins the id.
+                logger.info("Economy: '" + provider.id() + "' is now " + provider.displayName()
+                        + "; the ExcellentEconomy currency of that id is no longer reachable here.");
+                existing = null;
+            }
             if (existing != null) {
                 throw new EconomyException("Currency id '" + provider.id() + "' is already "
                         + "registered by " + existing.displayName() + " ("
