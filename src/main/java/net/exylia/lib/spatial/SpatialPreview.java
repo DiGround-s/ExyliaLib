@@ -177,9 +177,20 @@ public sealed interface SpatialPreview {
      */
     static @NotNull SpatialPreview model(@NotNull Plugin owner, @NotNull String model, @Nullable String animation,
                                          double scale) {
+        return model(owner, model, animation, scale, null);
+    }
+
+    /**
+     * {@link #model(Plugin, String, String, double)} with {@code head} worn on the model's {@code @helmet} cube,
+     * as {@code ModelInstance#equip(EquipmentSlot, ItemStack)} does on a live model ({@code null}: none).
+     *
+     * @since 1.728.1
+     */
+    static @NotNull SpatialPreview model(@NotNull Plugin owner, @NotNull String model, @Nullable String animation,
+                                         double scale, @Nullable ItemStack head) {
         if (model.isBlank()) return none();
         String clip = animation == null || animation.isBlank() ? "idle" : animation.trim();
-        return new ModelShown(owner, model.trim(), clip, Double.isFinite(scale) && scale > 0 ? scale : 1);
+        return new ModelShown(owner, model.trim(), clip, Double.isFinite(scale) && scale > 0 ? scale : 1, head);
     }
 
     /** No preview. */
@@ -234,8 +245,12 @@ public sealed interface SpatialPreview {
     }
 
     /** @since 1.728.0; equal by plugin, model, animation and scale, so an unchanged one is never restaged */
-    record ModelShown(@NotNull Plugin owner, @NotNull String model, @NotNull String animation, double scale)
-            implements SpatialPreview {
+    record ModelShown(@NotNull Plugin owner, @NotNull String model, @NotNull String animation, double scale,
+                      @Nullable ItemStack head) implements SpatialPreview {
+        /** The shape this record had before 1.728.1: no hat. */
+        public ModelShown(@NotNull Plugin owner, @NotNull String model, @NotNull String animation, double scale) {
+            this(owner, model, animation, scale, null);
+        }
     }
 
     /** {@code everyMillis}: how often it plays again, never cutting a play short; 0 for the default pace. */

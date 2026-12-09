@@ -251,6 +251,7 @@ public abstract class PreviewPlayer {
                                     .withAudience(p -> p.getUniqueId().equals(id)));
                     // On the stage's floor, which is a display: the world's ground below must not pull it down.
                     if (shownModel != null && shownModel.body() != null) shownModel.body().pinned(true);
+                    if (shownModel != null && shown.head() != null) shownModel.equip(org.bukkit.inventory.EquipmentSlot.HEAD, shown.head());
                 }
                 nextGlance = System.currentTimeMillis() + 1500L;
             }
