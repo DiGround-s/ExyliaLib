@@ -82,8 +82,10 @@ final class LiveModel implements ModelInstance {
     static final int NEAR = 0;
     static final int MID = 1;
     static final int FAR = 2;
-    /** Ticks between poses at each distance. */
-    static final int[] PERIOD = {2, 4, 8};
+    /** A viewer whose budget leaves them only the model's head (since 1.724.0). */
+    static final int HEAD = 3;
+    /** Ticks between poses at each distance, and for a head. */
+    static final int[] PERIOD = {2, 4, 8, 4};
     static final double NEAR_RANGE = ModelRuntime.NEAR_RANGE;
     static final double MID_RANGE = ModelRuntime.MID_RANGE;
     /** How often who is watching is read again. */
@@ -138,12 +140,18 @@ final class LiveModel implements ModelInstance {
     private final boolean[] waitingHead;
     private final double[][] offsets;
     private final double[][] poses;
-    private final float[][][] sent = new float[3][][];
+    private final float[][][] sent = new float[4][][];
     private final int head;
     /** Per cube, what a tweak draws it with instead of its own look, or {@code null}. */
     private final DisplayModel[] tweaked;
     private final Legs legs;
     private final double[] offset;
+    /** Per cube, whether a viewer the budget leaves only a head is drawn it. */
+    private final boolean[] headPart;
+    /** The packet body it stands on when it has no entity. */
+    private final @Nullable Body pet;
+    /** Per viewer, what the budget draws them of it ({@link Budget}); written by the runtime's ranking. */
+    private final Map<UUID, Integer> budget = new ConcurrentHashMap<>();
     /** Blocks of ground read this pose and the last few, by column and height. */
     private final Map<Long, Double> grounds = new HashMap<>();
 
@@ -154,7 +162,7 @@ final class LiveModel implements ModelInstance {
      */
     @SuppressWarnings("unchecked")
     private final List<Player>[] tiers = new List[]{new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>(),
-            new CopyOnWriteArrayList<>()};
+            new CopyOnWriteArrayList<>(), new CopyOnWriteArrayList<>()};
     private final Map<UUID, Integer> tierOf = new ConcurrentHashMap<>();
     private int cost;
 
@@ -211,7 +219,12 @@ final class LiveModel implements ModelInstance {
     private long endsAt = Long.MAX_VALUE;
     private boolean apartAtEnd;
 
-    LiveModel(Plugin plugin, LivingEntity carrier, Model model, ModelOptions options, DisplaySink sink) {
+    /**
+     * @param carrier what wears it, or {@code null} for a body
+     * @param pet     the body it stands on when it has no carrier
+     */
+    LiveModel(Plugin plugin, @Nullable LivingEntity carrier, @Nullable Body pet, Model model, ModelOptions options,
+              DisplaySink sink) {
         this.owner = plugin.getName();
         this.plugin = plugin;
         this.tasks = Tasks.of(plugin);
@@ -221,15 +234,16 @@ final class LiveModel implements ModelInstance {
         this.poser = new Poser(rig);
         this.controller = new Controller(rig.bones().size(), state -> model.clipFor(state, options, phase),
                 state -> options.tweaks().speed(state));
-        this.sink = sink;
+        this.sink = ModelRuntime.counted(sink);
         this.carrier = carrier;
-        this.carrierId = carrier.getEntityId();
-        this.carrierUuid = carrier.getUniqueId();
-        this.wasInvisible = carrier.isInvisible();
+        this.pet = pet;
+        this.carrierId = carrier == null ? 0 : carrier.getEntityId();
+        this.carrierUuid = carrier == null ? UUID.randomUUID() : carrier.getUniqueId();
+        this.wasInvisible = carrier != null && carrier.isInvisible();
 
         int count = rig.parts().size();
         this.rootId = DisplayRuntime.nextEntityId();
-        AttributeInstance grown = scaleOf(carrier);
+        AttributeInstance grown = carrier == null ? null : scaleOf(carrier);
         this.carrierScale = grown == null ? 1 : grown.getValue();
         this.boxBase = carrierScale;
         // How big it is drawn: its own size, times what the carrier was grown to.
@@ -243,7 +257,7 @@ final class LiveModel implements ModelInstance {
         this.waitingHead = new boolean[count];
         this.offsets = new double[rig.bones().size()][Clip.CHANNELS];
         this.poses = new double[count][Poser.FIELDS];
-        for (int tier = 0; tier < 3; tier++) {
+        for (int tier = 0; tier < sent.length; tier++) {
             sent[tier] = new float[count][];
         }
         this.head = options.lookAt() ? rig.head() : -1;
@@ -282,6 +296,7 @@ final class LiveModel implements ModelInstance {
         for (int rank = 0; rank < count && rank < keep; rank++) {
             major[byVolume[rank]] = true;
         }
+        this.headPart = headParts(rig, byVolume);
         if (anyWaitingHead) {
             askForHeads();
         }
@@ -291,8 +306,17 @@ final class LiveModel implements ModelInstance {
         double height = rig.height() * asDrawn;
         double spanX = (rig.max()[0] - rig.min()[0]) / 16.0 * asDrawn;
         double spanZ = (rig.max()[2] - rig.min()[2]) / 16.0 * asDrawn;
-        boolean bigger = width > carrier.getWidth() * 1.25 || height > carrier.getHeight() * 1.25;
-        if (options.hitboxes() && tweaks.hasHitbox()) {
+        boolean bigger = carrier != null
+                && (width > carrier.getWidth() * 1.25 || height > carrier.getHeight() * 1.25);
+        if (pet != null) {
+            // A body has nothing else to click: always one box, the model's size or the tweak's.
+            boxesAlongForward = true;
+            boxIds = new int[]{DisplayRuntime.nextEntityId()};
+            boxAlong = new double[]{(rig.max()[2] + rig.min()[2]) / 32.0 * asDrawn};
+            ModelRuntime.box(boxIds[0], this);
+            boxWidth = (float) (tweaks.hasHitbox() ? tweaks.hitboxWidth() : Math.max(0.3, width));
+            boxHeight = (float) (tweaks.hasHitbox() ? tweaks.hitboxHeight() : Math.max(0.3, height));
+        } else if (options.hitboxes() && tweaks.hasHitbox()) {
             // Sized by hand: one box, centred on the model.
             boxesAlongForward = true;
             boxIds = new int[]{DisplayRuntime.nextEntityId()};
@@ -323,9 +347,51 @@ final class LiveModel implements ModelInstance {
         }
     }
 
+    /**
+     * The cubes a head-only viewer is drawn: those of the bone called head and every bone below it,
+     * or the six largest when there is no such bone.
+     */
+    private static boolean[] headParts(Rig rig, Integer[] byVolume) {
+        int count = rig.parts().size();
+        boolean[] parts = new boolean[count];
+        int head = rig.head();
+        if (head >= 0) {
+            List<Rig.Bone> bones = rig.bones();
+            boolean[] under = new boolean[bones.size()];
+            for (int bone = 0; bone < bones.size(); bone++) {
+                int up = bone;
+                for (int depth = 0; up >= 0 && depth <= bones.size(); depth++) {
+                    if (up == head) {
+                        under[bone] = true;
+                        break;
+                    }
+                    up = bones.get(up).parent();
+                }
+            }
+            boolean any = false;
+            for (int part = 0; part < count; part++) {
+                parts[part] = under[rig.parts().get(part).bone()];
+                any |= parts[part];
+            }
+            if (any) {
+                return parts;
+            }
+        }
+        for (int rank = 0; rank < count && rank < 6; rank++) {
+            parts[byVolume[rank]] = true;
+        }
+        return parts;
+    }
+
     // ------------------------------------------------------------------ lifecycle
 
     void start() {
+        if (pet != null) {
+            readPet();
+            controller.play(ModelState.SPAWN, System.currentTimeMillis());
+            timer = pet.schedule(this::tick);
+            return;
+        }
         LivingEntity body = carrier;
         if (body == null) {
             return;
@@ -350,6 +416,30 @@ final class LiveModel implements ModelInstance {
 
     int[] boxIds() {
         return boxIds;
+    }
+
+    ModelOptions options() {
+        return options;
+    }
+
+    @Nullable World world() {
+        return world;
+    }
+
+    double distanceSquared(Location at) {
+        double dx = at.getX() - x;
+        double dy = at.getY() - y;
+        double dz = at.getZ() - z;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    Map<UUID, Integer> budget() {
+        return budget;
+    }
+
+    @Override
+    public @Nullable net.exylia.lib.model.ModelBody body() {
+        return pet;
     }
 
     boolean stale(long now) {
@@ -526,6 +616,10 @@ final class LiveModel implements ModelInstance {
         }
         tierOf.clear();
         distanceOf.clear();
+        budget.clear();
+        if (pet != null) {
+            pet.removed();
+        }
         LivingEntity body = carrier;
         if (body != null && !detached) {
             Runnable show = () -> {
@@ -587,7 +681,12 @@ final class LiveModel implements ModelInstance {
             }
             if (!detached) {
                 LivingEntity body = carrier;
-                if (body == null || !body.isValid()) {
+                if (pet != null) {
+                    if (!pet.tick(ticks)) {
+                        remove();
+                        return;
+                    }
+                } else if (body == null || !body.isValid()) {
                     if (body != null && body.isDead()) {
                         dieNow(true);
                     } else {
@@ -600,7 +699,11 @@ final class LiveModel implements ModelInstance {
                 double fromZ = z;
                 float fromYaw = yaw;
                 World before = world;
-                read(body);
+                if (pet != null) {
+                    readPet();
+                } else {
+                    read(body);
+                }
                 boolean jumped = before != world;
                 double moved = jumped ? 0 : Math.hypot(x - fromX, z - fromZ);
                 double rose = jumped ? 0 : y - fromY;
@@ -610,8 +713,13 @@ final class LiveModel implements ModelInstance {
                     moved = 0;
                     rose = 0;
                 }
-                onGround = body.isOnGround();
-                motion = motionOf(body, rose);
+                if (pet != null) {
+                    onGround = pet.physics.onGround;
+                    motion = motionOf(pet.physics.inWater, false, !pet.physics.flying, rose);
+                } else {
+                    onGround = body.isOnGround();
+                    motion = motionOf(body.isInWater(), body.isClimbing(), body.hasGravity(), rose);
+                }
                 // Up a wall, through water or the air, the way it goes counts, not only along the ground.
                 double travelled = motion == Controller.Motion.GROUND || motion == Controller.Motion.JUMP
                         || motion == Controller.Motion.FALL ? moved : Math.hypot(moved, rose);
@@ -620,7 +728,14 @@ final class LiveModel implements ModelInstance {
                 double wanted = motion == Controller.Motion.CLIMB && body instanceof org.bukkit.entity.Spider ? 1 : 0;
                 climb += (wanted - climb) * 0.25;
                 if (Math.abs(climb - wanted) < 0.01) climb = wanted;
-                look(body);
+                if (pet != null) {
+                    lookPet();
+                    if (ticks % 20 == 0) {
+                        rehome();
+                    }
+                } else {
+                    look(body);
+                }
             } else {
                 speed = 0;
                 if (now >= endsAt) {
@@ -658,9 +773,11 @@ final class LiveModel implements ModelInstance {
                 moveNametag();
             }
             send(now);
-            if (!detached && carrier != null) {
+            if (!detached) {
                 resizeBoxes();
-                catchProjectiles(carrier);
+                if (carrier != null) {
+                    catchProjectiles(carrier);
+                }
             }
             ticks++;
         } catch (RuntimeException failure) {
@@ -671,17 +788,17 @@ final class LiveModel implements ModelInstance {
     }
 
     /** How the carrier is moving: on its feet, up a wall, in water, in the air. */
-    private Controller.Motion motionOf(LivingEntity body, double rose) {
-        if (body.isInWater() && !onGround) {
+    private Controller.Motion motionOf(boolean inWater, boolean climbing, boolean gravity, double rose) {
+        if (inWater && !onGround) {
             return Controller.Motion.SWIM;
         }
-        if (body.isClimbing() && !onGround) {
+        if (climbing && !onGround) {
             return Controller.Motion.CLIMB;
         }
         if (onGround) {
             return Controller.Motion.GROUND;
         }
-        if (!body.hasGravity()) {
+        if (!gravity) {
             return Controller.Motion.FLY;
         }
         // A step down a slab is no fall; the controller waits a moment before it lands.
@@ -696,21 +813,62 @@ final class LiveModel implements ModelInstance {
 
     private void read(LivingEntity body) {
         Location at = body.getLocation();
-        if (world != at.getWorld() && world != null) {
-            // Taken to another world: everybody who saw it here no longer can.
-            dropEveryone();
-        }
-        world = at.getWorld();
-        x = at.getX();
-        y = at.getY();
-        z = at.getZ();
         float body2;
         try {
             body2 = body.getBodyYaw();
         } catch (NoSuchMethodError spigot) {
             body2 = at.getYaw();
         }
-        yaw = body2;
+        place(at.getWorld(), at.getX(), at.getY(), at.getZ(), body2);
+    }
+
+    private void readPet() {
+        Body on = pet;
+        if (on != null) {
+            place(on.world(), on.physics.x, on.physics.y, on.physics.z, on.yaw);
+        }
+    }
+
+    private void place(World where, double atX, double atY, double atZ, float facing) {
+        if (world != where && world != null) {
+            // Taken to another world: everybody who saw it here no longer can.
+            dropEveryone();
+        }
+        world = where;
+        x = atX;
+        y = atY;
+        z = atZ;
+        yaw = facing;
+    }
+
+    /** A body with no anchor ticks in the region it stands in: when it walks out, its ticks follow it. */
+    private void rehome() {
+        Body on = pet;
+        if (on == null || on.anchored() || world == null) {
+            return;
+        }
+        Location at = new Location(world, x, y, z);
+        if (tasks.isOwnedBy(at)) {
+            return;
+        }
+        TaskHandle running = timer;
+        if (running != null) {
+            running.cancel();
+        }
+        timer = tasks.runAtLocationTimer(at, 1L, 1L, this::tick);
+    }
+
+    /** A body's head looks where it is told, at its leader while it stands, else at the nearest viewer. */
+    private void lookPet() {
+        if (head < 0 || pet == null) {
+            return;
+        }
+        Location target = pet.lookTarget();
+        if (target != null && target.getWorld() != world) {
+            target = null;
+        }
+        double eyeY = y + rig.height() * options.scale() * size * 0.85;
+        turnHead(target != null ? target : nearestViewer(), x, eyeY, z);
     }
 
     /** Turns the head towards what the carrier is looking at, a little at a time. */
@@ -718,31 +876,43 @@ final class LiveModel implements ModelInstance {
         if (head < 0) {
             return;
         }
-        Location target = null;
+        Location target;
         if (body instanceof Mob mob && mob.getTarget() != null && mob.getTarget().getWorld() == body.getWorld()) {
             target = mob.getTarget().getEyeLocation();
         } else {
-            double best = 10 * 10;
-            for (List<Player> tier : tiers) {
-                for (Player viewer : tier) {
-                    if (viewer.getWorld() != world) {
-                        continue;
-                    }
-                    double distance = viewer.getLocation().distanceSquared(body.getLocation());
-                    if (distance < best) {
-                        best = distance;
-                        target = viewer.getEyeLocation();
-                    }
+            target = nearestViewer();
+        }
+        Location eye = target == null ? null : body.getEyeLocation();
+        turnHead(target, eye == null ? 0 : eye.getX(), eye == null ? 0 : eye.getY(), eye == null ? 0 : eye.getZ());
+    }
+
+    /** The eyes of the nearest viewer within ten blocks, or {@code null}. */
+    private @Nullable Location nearestViewer() {
+        Location target = null;
+        double best = 10 * 10;
+        for (List<Player> tier : tiers) {
+            for (Player viewer : tier) {
+                if (viewer.getWorld() != world) {
+                    continue;
+                }
+                double distance = distanceSquared(viewer.getLocation());
+                if (distance < best) {
+                    best = distance;
+                    target = viewer.getEyeLocation();
                 }
             }
         }
+        return target;
+    }
+
+    /** Turns the head a little towards a point, from eyes at this place; back to straight ahead with none. */
+    private void turnHead(@Nullable Location target, double eyeX, double eyeY, double eyeZ) {
         double wantYaw = 0;
         double wantPitch = 0;
         if (target != null) {
-            Location eye = body.getEyeLocation();
-            double dx = target.getX() - eye.getX();
-            double dy = target.getY() - eye.getY();
-            double dz = target.getZ() - eye.getZ();
+            double dx = target.getX() - eyeX;
+            double dy = target.getY() - eyeY;
+            double dz = target.getZ() - eyeZ;
             double facing = Math.toDegrees(Math.atan2(-dx, dz));
             wantYaw = Math.clamp(wrap(facing - yaw), -70, 70);
             wantPitch = Math.clamp(-Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))), -40, 40);
@@ -760,6 +930,14 @@ final class LiveModel implements ModelInstance {
 
     /** Name, scale and held items: whatever the carrier changes about itself. */
     private void refreshCarrier() {
+        if (pet != null) {
+            Component named = pet.name;
+            if (nametagId != 0 && !java.util.Objects.equals(named, name)) {
+                name = named;
+                sink.restyle(viewers(), nametagId, nametag());
+            }
+            return;
+        }
         LivingEntity body = carrier;
         if (body == null) {
             return;
@@ -801,25 +979,40 @@ final class LiveModel implements ModelInstance {
     // ------------------------------------------------------------------ who watches
 
     private List<Player> viewers() {
-        List<Player> all = new ArrayList<>(tiers[0].size() + tiers[1].size() + tiers[2].size());
+        List<Player> all = new ArrayList<>(tiers[0].size() + tiers[1].size() + tiers[2].size() + tiers[3].size());
         for (List<Player> tier : tiers) {
             all.addAll(tier);
         }
         return all;
     }
 
-    /** The viewers drawing one cube: every tier for a large cube, the near two for a small one. */
+    /** The viewers drawing one cube: every tier that draws it. */
     private List<Player> viewersOf(int part) {
-        if (major[part]) {
-            return viewers();
+        List<Player> drawing = new ArrayList<>();
+        for (int tier = 0; tier < tiers.length; tier++) {
+            if (draws(part, tier)) {
+                drawing.addAll(tiers[tier]);
+            }
         }
-        List<Player> near = new ArrayList<>(tiers[NEAR]);
-        near.addAll(tiers[MID]);
-        return near;
+        return drawing;
+    }
+
+    /** Whether a tier draws a cube: a far viewer only the larger ones, a head-only viewer only the head. */
+    private boolean draws(int part, int tier) {
+        return tier == HEAD ? headPart[part] : tier != FAR || major[part];
     }
 
     private boolean drawsAt(int part, int tier) {
-        return ids[part] != 0 && (tier != FAR || major[part]);
+        return ids[part] != 0 && draws(part, tier);
+    }
+
+    /** What the budget draws a viewer of it: in full, a head, or nothing. */
+    private int level(Player viewer) {
+        if (!options.budgeted() || viewer.getUniqueId().equals(options.owner())) {
+            return Budget.FULL;
+        }
+        Integer level = budget.get(viewer.getUniqueId());
+        return level == null ? Budget.NONE : level;
     }
 
     private int costAt(int tier) {
@@ -850,8 +1043,9 @@ final class LiveModel implements ModelInstance {
             }
         }
         Iterable<Player> candidates = tracked != null ? tracked : world.getPlayers();
+        List<Player> bedrock = pet != null ? new ArrayList<>(0) : null;
         for (Player player : candidates) {
-            if (!player.isOnline() || player.getWorld() != world) {
+            if (!player.isOnline() || player.getWorld() != world || !options.audience().test(player)) {
                 continue;
             }
             Location at = player.getLocation();
@@ -859,9 +1053,18 @@ final class LiveModel implements ModelInstance {
             double dy = at.getY() - y;
             double dz = at.getZ() - z;
             double distance = dx * dx + dy * dy + dz * dz;
-            if (distance <= (tierOf.containsKey(player.getUniqueId()) ? keep : limit)) {
-                wanted.put(player.getUniqueId(), player);
+            boolean watching = tierOf.containsKey(player.getUniqueId()) || pet != null && pet.shows(player);
+            if (distance <= (watching ? keep : limit)) {
+                if (bedrock != null && net.exylia.lib.client.Clients.isBedrock(player)) {
+                    // No display entities on Bedrock: the body's fallback mob, if it has one, instead.
+                    bedrock.add(player);
+                } else {
+                    wanted.put(player.getUniqueId(), player);
+                }
             }
+        }
+        if (bedrock != null && !detached) {
+            pet.bedrock(bedrock);
         }
         // A dying model keeps whoever saw it fall: the carrier is gone from their trackers, not from their screen.
         if (detached) {
@@ -874,7 +1077,7 @@ final class LiveModel implements ModelInstance {
             }
         }
         int pressure = ModelRuntime.pressure();
-        for (int tier = 0; tier < 3; tier++) {
+        for (int tier = 0; tier < tiers.length; tier++) {
             for (Player viewer : new ArrayList<>(tiers[tier])) {
                 if (!wanted.containsKey(viewer.getUniqueId())) {
                     drop(viewer, tier);
@@ -885,11 +1088,19 @@ final class LiveModel implements ModelInstance {
             Location at = viewer.getLocation();
             double distance = Math.sqrt(Math.pow(at.getX() - x, 2) + Math.pow(at.getY() - y, 2)
                     + Math.pow(at.getZ() - z, 2));
+            int level = level(viewer);
+            Integer now = tierOf.get(viewer.getUniqueId());
+            if (level == Budget.NONE) {
+                // Past this viewer's budget: off their screen until it ranks again.
+                if (now != null) {
+                    drop(viewer, now);
+                }
+                continue;
+            }
             Integer was = distanceOf.get(viewer.getUniqueId());
             int near = ModelRuntime.tier(distance, was == null ? -1 : was);
             distanceOf.put(viewer.getUniqueId(), near);
-            int tier = Math.min(FAR, near + pressure);
-            Integer now = tierOf.get(viewer.getUniqueId());
+            int tier = level == Budget.HEAD ? HEAD : Math.min(FAR, near + pressure);
             if (now == null) {
                 show(viewer, tier);
             } else if (now != tier) {
@@ -899,7 +1110,7 @@ final class LiveModel implements ModelInstance {
     }
 
     private void dropEveryone() {
-        for (int tier = 0; tier < 3; tier++) {
+        for (int tier = 0; tier < tiers.length; tier++) {
             for (Player viewer : new ArrayList<>(tiers[tier])) {
                 drop(viewer, tier);
             }
@@ -954,26 +1165,25 @@ final class LiveModel implements ModelInstance {
         }
     }
 
-    /** A viewer nearer or further than they were: the small cubes come or go. */
+    /** A viewer nearer or further than they were, or given more or less by the budget: cubes come or go. */
     private void move(Player viewer, int from, int to) {
         List<Player> one = List.of(viewer);
-        boolean wasFar = from == FAR;
-        boolean isFar = to == FAR;
-        if (wasFar != isFar) {
-            Location seat = new Location(world, x, y, z);
-            List<Integer> minor = new ArrayList<>();
-            for (int part = 0; part < ids.length; part++) {
-                if (ids[part] != 0 && !major[part]) {
-                    minor.add(part);
-                }
+        Location seat = new Location(world, x, y, z);
+        List<Integer> gone = new ArrayList<>();
+        boolean changed = false;
+        for (int part = 0; part < ids.length; part++) {
+            boolean was = drawsAt(part, from);
+            boolean is = drawsAt(part, to);
+            if (was && !is) {
+                gone.add(ids[part]);
+                changed = true;
+            } else if (is && !was) {
+                sink.spawn(one, ids[part], drawn[part], seat, keyframe(part));
+                changed = true;
             }
-            if (isFar) {
-                ModelPackets.destroy(one, minor.stream().mapToInt(part -> ids[part]).toArray());
-            } else {
-                for (int part : minor) {
-                    sink.spawn(one, ids[part], drawn[part], seat, keyframe(part));
-                }
-            }
+        }
+        if (changed) {
+            ModelPackets.destroy(one, gone.stream().mapToInt(Integer::intValue).toArray());
             sink.mount(one, rootId, passengers(to));
         }
         tiers[from].remove(viewer);
@@ -1106,7 +1316,7 @@ final class LiveModel implements ModelInstance {
 
     private void send(long now) {
         boolean due = false;
-        for (int tier = 0; tier < 3; tier++) {
+        for (int tier = 0; tier < tiers.length; tier++) {
             if (!tiers[tier].isEmpty() && ticks % PERIOD[tier] == 0) {
                 due = true;
             }
@@ -1137,7 +1347,7 @@ final class LiveModel implements ModelInstance {
             return;
         }
         pose(now);
-        for (int tier = 0; tier < 3; tier++) {
+        for (int tier = 0; tier < tiers.length; tier++) {
             List<Player> watching = tiers[tier];
             if (watching.isEmpty() || ticks % PERIOD[tier] != 0) {
                 continue;
@@ -1287,7 +1497,7 @@ final class LiveModel implements ModelInstance {
                 sink.spawn(watching, ids[part], drawn[part], seat, keyframe(part));
                 ModelPackets.destroy(watching, new int[]{old});
             }
-            for (int tier = 0; tier < 3; tier++) {
+            for (int tier = 0; tier < tiers.length; tier++) {
                 sent[tier][part] = null;
                 if (!tiers[tier].isEmpty()) {
                     sink.mount(tiers[tier], rootId, passengers(tier));
@@ -1419,6 +1629,35 @@ final class LiveModel implements ModelInstance {
      * the way, once a tick at most. The vanilla attack then weighs the
      * player's attack cooldown as it always does.
      */
+    /** A click on one of its boxes, from the network thread: a body's handler, or a hit on the carrier. */
+    void clicked(Player player, int boxId, boolean attack) {
+        if (pet == null) {
+            if (attack) {
+                hitBy(player, boxId);
+            }
+            return;
+        }
+        if (detached || removed) {
+            return;
+        }
+        // A body's click is the player's own business: told on their thread, held to the same reach as a hit.
+        tasks.runAtEntity(player, () -> {
+            if (detached || removed || !player.isOnline() || player.getWorld() != world) {
+                return;
+            }
+            Long last = lastHit.put(player.getUniqueId(), ticks);
+            if (last != null && last == ticks) {
+                return;
+            }
+            org.bukkit.util.BoundingBox bounds = bounds(0);
+            if (!tasks.isOwnedBy(new Location(world, bounds.getCenterX(), bounds.getCenterY(), bounds.getCenterZ()))
+                    || !reaches(player, bounds)) {
+                return;
+            }
+            pet.clicked(player, attack);
+        });
+    }
+
     void hitBy(Player player, int boxId) {
         LivingEntity body = carrier;
         if (body == null || detached || removed) {
@@ -1441,25 +1680,29 @@ final class LiveModel implements ModelInstance {
             if (last != null && last == ticks) {
                 return;
             }
-            org.bukkit.util.BoundingBox bounds = bounds(box);
-            Location eye = player.getEyeLocation();
-            if (!tasks.isOwnedBy(eye)) {
-                // Folia: a player in another region cannot be checked from here, nor reach this far.
-                return;
-            }
-            AttributeInstance range = interactionRange(player);
-            if (!Boxes.reaches(bounds, eye.toVector(), range == null ? 3 : range.getValue())) {
-                return;
-            }
-            org.bukkit.util.Vector to = Boxes.nearest(bounds, eye.getX(), eye.getY(), eye.getZ())
-                    .subtract(eye.toVector());
-            double length = to.length();
-            if (length > 1.0E-3 && eye.getWorld().rayTraceBlocks(eye, to.multiply(1 / length), length,
-                    org.bukkit.FluidCollisionMode.NEVER, true) != null) {
+            if (!reaches(player, bounds(box))) {
                 return;
             }
             player.attack(body);
         });
+    }
+
+    /** Whether a player could reach a box: their interaction range, nothing solid in the way. */
+    private boolean reaches(Player player, org.bukkit.util.BoundingBox bounds) {
+        Location eye = player.getEyeLocation();
+        if (!tasks.isOwnedBy(eye)) {
+            // Folia: a player in another region cannot be checked from here, nor reach this far.
+            return false;
+        }
+        AttributeInstance range = interactionRange(player);
+        if (!Boxes.reaches(bounds, eye.toVector(), range == null ? 3 : range.getValue())) {
+            return false;
+        }
+        org.bukkit.util.Vector to = Boxes.nearest(bounds, eye.getX(), eye.getY(), eye.getZ())
+                .subtract(eye.toVector());
+        double length = to.length();
+        return length <= 1.0E-3 || eye.getWorld().rayTraceBlocks(eye, to.multiply(1 / length), length,
+                org.bukkit.FluidCollisionMode.NEVER, true) == null;
     }
 
     private static @Nullable AttributeInstance interactionRange(Player player) {
@@ -1536,6 +1779,9 @@ final class LiveModel implements ModelInstance {
         }
         detached = true;
         ModelRuntime.letGo(this);
+        if (pet != null) {
+            pet.removed();
+        }
         for (int box : boxIds) {
             ModelPackets.destroy(viewers(), new int[]{box});
         }
@@ -1552,7 +1798,7 @@ final class LiveModel implements ModelInstance {
     /** Shrinks every cube to nothing over a moment, then takes the model off. */
     private void fade() {
         fading = true;
-        for (int tier = 0; tier < 3; tier++) {
+        for (int tier = 0; tier < tiers.length; tier++) {
             List<Player> watching = tiers[tier];
             if (watching.isEmpty()) {
                 continue;

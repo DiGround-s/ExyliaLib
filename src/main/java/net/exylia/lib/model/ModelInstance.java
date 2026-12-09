@@ -32,8 +32,18 @@ public interface ModelInstance {
     /** What it wears. */
     @NotNull Model model();
 
-    /** What wears it, or {@code null} once it has let go of it (dying, or removed). */
+    /** What wears it, or {@code null} once it has let go of it (dying, or removed), and always for a body. */
     @Nullable LivingEntity carrier();
+
+    /**
+     * The packet body it stands on when it has no entity (see {@link PluginModels#spawn(org.bukkit.Location,
+     * String, ModelOptions)}), or {@code null} for a model worn by a carrier.
+     *
+     * @since 1.724.0
+     */
+    default @Nullable ModelBody body() {
+        return null;
+    }
 
     /** Whether it is still on anybody's screen, or could be. */
     boolean isActive();

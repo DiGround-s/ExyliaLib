@@ -2,6 +2,7 @@ package net.exylia.lib.model;
 
 import net.exylia.lib.model.internal.ModelFolder;
 import net.exylia.lib.model.internal.ModelRuntime;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.plugin.Plugin;
@@ -104,6 +105,35 @@ public final class PluginModels {
     public @Nullable ModelInstance attach(@NotNull LivingEntity carrier, @NotNull Model model,
                                           @NotNull ModelOptions options) {
         return ModelRuntime.attach(plugin, carrier, model, options);
+    }
+
+    /**
+     * Stands a model where no entity is: a packet body the library moves (see {@link ModelBody}), ticking in the
+     * region of where it stands. Costs the server no entity; clients get only the model and its click box.
+     * Safe from any thread.
+     *
+     * @param at      where it stands, facing its yaw
+     * @param model   the model's name in this plugin's folder
+     * @param options how it is drawn; {@link ModelOptions#withAudience} for a private preview
+     * @return the live model, whose {@link ModelInstance#body()} moves it, or {@code null} when there is no such
+     *         model or the server cannot draw models
+     * @since 1.724.0
+     */
+    public @Nullable ModelInstance spawn(@NotNull Location at, @NotNull String model, @NotNull ModelOptions options) {
+        return spawn(null, at, model, options);
+    }
+
+    /**
+     * {@link #spawn(Location, String, ModelOptions)} ticking with an anchor: on the anchor's thread (a pet near
+     * its owner lives in the owner's region), and removed when the anchor is (a player: when they leave).
+     *
+     * @param anchor what it ticks with, or {@code null} for none
+     * @since 1.724.0
+     */
+    public @Nullable ModelInstance spawn(@Nullable Entity anchor, @NotNull Location at, @NotNull String model,
+                                         @NotNull ModelOptions options) {
+        Model found = model(model);
+        return found == null ? null : ModelRuntime.spawn(plugin, anchor, at, found, options);
     }
 
     /**

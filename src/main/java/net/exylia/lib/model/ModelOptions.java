@@ -1,10 +1,14 @@
 package net.exylia.lib.model;
 
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * How one model is worn.
@@ -33,14 +37,33 @@ import java.util.Map;
  *                    than at the carrier's own height
  * @param tweaks      what this wearer changes about the model: where it sits, bones, speeds,
  *                    its box (since 1.321.0)
+ * @param budgeted    whether it takes part in each viewer's budget: full detail only for the
+ *                    nearest few budgeted models, a head for the next few, nothing for the rest
+ *                    ({@code model-budget-full} and {@code model-budget-head} in
+ *                    {@code displays.yml}). Off by default (since 1.724.0)
+ * @param owner       the player who always gets it in full detail, whatever the budget, or
+ *                    {@code null} (since 1.724.0)
+ * @param audience    who may be drawn it at all, within its view range; everyone by default.
+ *                    Tested from the model's thread and from an async pass, so it must be
+ *                    thread-safe (since 1.724.0)
  * @since 1.317.0
  */
 public record ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
-                           double viewRange, boolean hitboxes, boolean nametag, @NotNull ModelTweaks tweaks) {
+                           double viewRange, boolean hitboxes, boolean nametag, @NotNull ModelTweaks tweaks,
+                           boolean budgeted, @Nullable UUID owner, @NotNull Predicate<Player> audience) {
+
+    /** Everyone within range. */
+    private static final Predicate<Player> EVERYONE = player -> true;
 
     /** Modelled size, matched animations, a head that looks, textured heads, 48 blocks. */
     public static final ModelOptions DEFAULT = new ModelOptions(1, Map.of(), true, true, 48, true, true,
             ModelTweaks.NONE);
+
+    /** The options without a budget or an audience, as 1.321.0 had them. */
+    public ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
+                        double viewRange, boolean hitboxes, boolean nametag, @NotNull ModelTweaks tweaks) {
+        this(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, false, null, EVERYONE);
+    }
 
     /** The options without tweaks, as 1.317.0 had them. */
     public ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
@@ -50,6 +73,7 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
 
     public ModelOptions {
         tweaks = tweaks == null ? ModelTweaks.NONE : tweaks;
+        audience = audience == null ? EVERYONE : audience;
         scale = Double.isFinite(scale) && scale > 0 ? Math.min(scale, 16) : 1;
         Map<String, String> copy = new LinkedHashMap<>();
         if (states != null) {
@@ -64,11 +88,11 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     }
 
     public @NotNull ModelOptions withScale(double scale) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     public @NotNull ModelOptions withStates(@NotNull Map<String, String> states) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     /** The same, with one state playing a named animation. */
@@ -79,27 +103,58 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     }
 
     public @NotNull ModelOptions withLookAt(boolean lookAt) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     public @NotNull ModelOptions withHeads(boolean heads) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     public @NotNull ModelOptions withViewRange(double viewRange) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     public @NotNull ModelOptions withHitboxes(boolean hitboxes) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     public @NotNull ModelOptions withNametag(boolean nametag) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
     }
 
     /** @since 1.321.0 */
     public @NotNull ModelOptions withTweaks(@NotNull ModelTweaks tweaks) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+    }
+
+    /**
+     * The same, taking part in each viewer's budget or not; see {@link #budgeted()}.
+     *
+     * @since 1.724.0
+     */
+    public @NotNull ModelOptions withBudgeted(boolean budgeted) {
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
+                audience);
+    }
+
+    /**
+     * The same, always in full detail for this player; see {@link #owner()}.
+     *
+     * @since 1.724.0
+     */
+    public @NotNull ModelOptions withOwner(@Nullable UUID owner) {
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
+                audience);
+    }
+
+    /**
+     * The same, drawn only to the players this accepts (a private preview); {@code null} for everyone.
+     * See {@link #audience()}.
+     *
+     * @since 1.724.0
+     */
+    public @NotNull ModelOptions withAudience(@Nullable Predicate<Player> audience) {
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
+                audience);
     }
 }

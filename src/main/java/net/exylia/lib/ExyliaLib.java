@@ -600,9 +600,12 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         displays = Configs.define(this, "displays", DisplaySettings.class).load();
         DisplayRuntime.apply(displays.get());
         net.exylia.lib.model.internal.ModelRuntime.ceiling(displays.get().maxModelParts());
+        net.exylia.lib.model.internal.ModelRuntime.budget(displays.get().modelBudgetFull(),
+                displays.get().modelBudgetHead());
         displays.onReload(settings -> {
             DisplayRuntime.apply(settings);
             net.exylia.lib.model.internal.ModelRuntime.ceiling(settings.maxModelParts());
+            net.exylia.lib.model.internal.ModelRuntime.budget(settings.modelBudgetFull(), settings.modelBudgetHead());
         });
     }
 

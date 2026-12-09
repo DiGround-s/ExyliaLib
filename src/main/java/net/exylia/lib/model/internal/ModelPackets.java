@@ -155,17 +155,20 @@ final class ModelPackets {
 
     /** Tells a display to glide over this many ticks whenever it is teleported. */
     static void glide(List<Player> viewers, int entityId, int ticks) {
+        ModelRuntime.sent(viewers.size());
         Broadcast.send(viewers, new WrapperPlayServerEntityMetadata(entityId,
                 List.of(new EntityData<>(MOVE_DURATION, EntityDataTypes.INT, ticks))));
     }
 
     static void teleport(List<Player> viewers, int entityId, double x, double y, double z) {
+        ModelRuntime.sent(viewers.size());
         Broadcast.send(viewers, new WrapperPlayServerEntityTeleport(entityId, new Vector3d(x, y, z), 0f, 0f,
                 false));
     }
 
     /** A box that can be hit, of the size given, standing at its bottom centre. */
     static void box(List<Player> viewers, int entityId, double x, double y, double z, float width, float height) {
+        ModelRuntime.sent(2L * viewers.size());
         Broadcast.send(viewers, new WrapperPlayServerSpawnEntity(entityId, Optional.of(UUID.randomUUID()),
                 EntityTypes.INTERACTION, new Vector3d(x, y, z), 0f, 0f, 0f, 0, Optional.empty()));
         Broadcast.send(viewers, new WrapperPlayServerEntityMetadata(entityId, List.of(
@@ -176,6 +179,7 @@ final class ModelPackets {
 
     /** A box's new size. */
     static void boxSize(List<Player> viewers, int entityId, float width, float height) {
+        ModelRuntime.sent(viewers.size());
         Broadcast.send(viewers, new WrapperPlayServerEntityMetadata(entityId, List.of(
                 new EntityData<>(WIDTH, EntityDataTypes.FLOAT, width),
                 new EntityData<>(HEIGHT, EntityDataTypes.FLOAT, height))));
@@ -184,6 +188,7 @@ final class ModelPackets {
     /** Takes many entities off clients in one packet. */
     static void destroy(List<Player> viewers, int[] entityIds) {
         if (entityIds.length > 0) {
+            ModelRuntime.sent(viewers.size());
             Broadcast.send(viewers, new WrapperPlayServerDestroyEntities(entityIds));
         }
     }

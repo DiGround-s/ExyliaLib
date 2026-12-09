@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.logging.Logger;
 
 /**
@@ -64,6 +65,16 @@ public final class ModelRuntime {
     private static final Map<Integer, LiveModel> CARRIERS = new ConcurrentHashMap<>();
     private static final Map<Integer, LiveModel> BOXES = new ConcurrentHashMap<>();
     private static final Map<java.util.UUID, LiveModel> BY_UUID = new ConcurrentHashMap<>();
+    /** Models in each viewer's budget. */
+    private static final java.util.Set<LiveModel> BUDGETED = ConcurrentHashMap.newKeySet();
+    /** The mob a Bedrock player sees for a body, to the body: where a click on it goes. */
+    private static final Map<net.exylia.lib.clientmob.ClientMob, Body> FALLBACKS = new ConcurrentHashMap<>();
+    /** Model packets sent since start, one per packet per viewer. */
+    private static final LongAdder PACKETS = new LongAdder();
+
+    private static volatile int budgetFull = 6;
+    private static volatile int budgetHead = 10;
+    private static TaskHandle ranking;
 
     private static volatile int ceiling = 30_000;
     private static volatile Logger logger = Logger.getLogger("ExyliaLib");
@@ -95,6 +106,139 @@ public final class ModelRuntime {
             sweep.cancel();
         }
         sweep = Tasks.of(library).runAsyncTimer(20L, 20L, ModelRuntime::sweep);
+        if (ranking != null) {
+            ranking.cancel();
+        }
+        ranking = Tasks.of(library).runAsyncTimer(5L, 5L, ModelRuntime::rank);
+        // Bedrock players click a body's mob; the library's own client mobs carry it to the body.
+        net.exylia.lib.clientmob.ClientMobs.of(library).range(128).onClick((viewer, mob, click) -> {
+            Body body = FALLBACKS.get(mob);
+            if (body != null) {
+                body.clicked(viewer, click.isLeft());
+            }
+        });
+    }
+
+    static @Nullable Plugin library() {
+        return library;
+    }
+
+    static void fallback(net.exylia.lib.clientmob.ClientMob mob, @Nullable Body body) {
+        if (body == null) {
+            FALLBACKS.remove(mob);
+        } else {
+            FALLBACKS.put(mob, body);
+        }
+    }
+
+    /**
+     * How many budgeted models each viewer gets in full, and how many after those as a head.
+     *
+     * @param full {@code model-budget-full}
+     * @param head {@code model-budget-head}
+     */
+    public static void budget(int full, int head) {
+        budgetFull = Math.max(0, full);
+        budgetHead = Math.max(0, head);
+    }
+
+    /** Model packets sent since the server started, each counted once per viewer it went to. */
+    public static long packets() {
+        return PACKETS.sum();
+    }
+
+    /** Models on now: worn, bodies and dying. */
+    public static int models() {
+        return BY_UUID.size() + LiveModel.DETACHED.size();
+    }
+
+    static void sent(long packets) {
+        if (packets > 0) {
+            PACKETS.add(packets);
+        }
+    }
+
+    /** A sink that counts what it sends, for {@link #packets()}. */
+    static DisplaySink counted(DisplaySink sink) {
+        return new DisplaySink() {
+            @Override
+            public void spawn(List<Player> viewers, int entityId, net.exylia.lib.display.DisplayModel model,
+                              org.bukkit.Location at, net.exylia.lib.display.DisplayKeyframe pose) {
+                sent(2L * viewers.size());
+                sink.spawn(viewers, entityId, model, at, pose);
+            }
+
+            @Override
+            public void pose(List<Player> viewers, int entityId, net.exylia.lib.display.DisplayModel model,
+                             net.exylia.lib.display.DisplayKeyframe pose, int overTicks) {
+                sent(viewers.size());
+                sink.pose(viewers, entityId, model, pose, overTicks);
+            }
+
+            @Override
+            public void mount(List<Player> viewers, int vehicleId, int[] passengers) {
+                sent(viewers.size());
+                sink.mount(viewers, vehicleId, passengers);
+            }
+
+            @Override
+            public void restyle(List<Player> viewers, int entityId, net.exylia.lib.display.DisplayModel model) {
+                sent(viewers.size());
+                sink.restyle(viewers, entityId, model);
+            }
+
+            @Override
+            public void destroy(List<Player> viewers, int entityId) {
+                sent(viewers.size());
+                sink.destroy(viewers, entityId);
+            }
+        };
+    }
+
+    /**
+     * Ranks every budgeted model for every viewer: what each is drawn of it
+     * ({@link Budget}). Async, on the retrack cadence; the models read the
+     * result on their next retrack.
+     */
+    private static void rank() {
+        if (BUDGETED.isEmpty()) {
+            return;
+        }
+        java.util.Set<java.util.UUID> online = new java.util.HashSet<>();
+        List<LiveModel> near = new ArrayList<>();
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            java.util.UUID id = viewer.getUniqueId();
+            online.add(id);
+            org.bukkit.Location at = viewer.getLocation();
+            near.clear();
+            for (LiveModel live : BUDGETED) {
+                double range = live.options().viewRange() + LiveModel.KEEP_MARGIN;
+                if (live.isActive() && live.world() == at.getWorld() && live.distanceSquared(at) <= range * range
+                        && live.options().audience().test(viewer)) {
+                    near.add(live);
+                } else {
+                    live.budget().remove(id);
+                }
+            }
+            int count = near.size();
+            double[] distance = new double[count];
+            boolean[] own = new boolean[count];
+            int[] previous = new int[count];
+            for (int index = 0; index < count; index++) {
+                LiveModel live = near.get(index);
+                distance[index] = Math.sqrt(live.distanceSquared(at));
+                own[index] = id.equals(live.options().owner());
+                Integer was = live.budget().get(id);
+                previous[index] = was == null ? -1 : was;
+            }
+            int[] levels = Budget.levels(distance, own, previous, budgetFull, budgetHead);
+            for (int index = 0; index < count; index++) {
+                near.get(index).budget().put(id, levels[index]);
+            }
+        }
+        for (LiveModel live : BUDGETED) {
+            live.budget().keySet().retainAll(online);
+        }
     }
 
     /**
@@ -169,11 +313,37 @@ public final class ModelRuntime {
         if (old != null) {
             old.remove();
         }
-        LiveModel live = new LiveModel(owner, carrier, model, options, sink);
+        LiveModel live = new LiveModel(owner, carrier, null, model, options, sink);
         BY_UUID.put(carrier.getUniqueId(), live);
         CARRIERS.put(carrier.getEntityId(), live);
+        if (options.budgeted()) {
+            BUDGETED.add(live);
+        }
         // The carrier may have reached a see-through client before it carried anything.
         ModelPackets.destroy(seeThrough(), new int[]{carrier.getEntityId()});
+        live.start();
+        return live;
+    }
+
+    /**
+     * A model on a packet body, with no entity under it.
+     *
+     * @param anchor what it ticks with (its thread, and it goes when the anchor does), or {@code null} to tick
+     *               where it stands
+     * @return the live model, or {@code null} when models cannot be drawn
+     */
+    public static @Nullable ModelInstance spawn(Plugin owner, @Nullable Entity anchor, org.bukkit.Location at,
+                                                Model model, ModelOptions options) {
+        DisplaySink sink = DisplayRuntime.sink();
+        if (sink == null || at.getWorld() == null) {
+            return null;
+        }
+        Body body = new Body(Tasks.of(owner), anchor, at);
+        LiveModel live = new LiveModel(owner, null, body, model, options, sink);
+        BY_UUID.put(live.carrierUuid(), live);
+        if (options.budgeted()) {
+            BUDGETED.add(live);
+        }
         live.start();
         return live;
     }
@@ -241,6 +411,7 @@ public final class ModelRuntime {
     static void forget(LiveModel live) {
         CARRIERS.remove(live.carrierId(), live);
         BY_UUID.remove(live.carrierUuid(), live);
+        BUDGETED.remove(live);
         for (int id : live.boxIds()) {
             BOXES.remove(id, live);
         }
@@ -254,8 +425,8 @@ public final class ModelRuntime {
 
     private static void clicked(Player player, int entityId, boolean attack) {
         LiveModel live = BOXES.get(entityId);
-        if (live != null && attack) {
-            live.hitBy(player, entityId);
+        if (live != null) {
+            live.clicked(player, entityId, attack);
         }
     }
 
@@ -306,6 +477,10 @@ public final class ModelRuntime {
         if (sweep != null) {
             sweep.cancel();
             sweep = null;
+        }
+        if (ranking != null) {
+            ranking.cancel();
+            ranking = null;
         }
         if (listener != null) {
             ModelPackets.stop(listener);

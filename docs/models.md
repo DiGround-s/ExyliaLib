@@ -137,6 +137,9 @@ ModelInstance live = models.attach(carrier, "wisp", ModelOptions.DEFAULT
 | `hitboxes` | on | A model more than a quarter bigger than its carrier gets boxes of its own |
 | `nametag` | on | The carrier's name is drawn above the model rather than at the carrier's own height |
 | `tweaks` | none | What this wearer changes about the model without touching its file (since 1.321.0; see [Tweaks](#tweaks-since-13210)) |
+| `budgeted` | off | It takes part in each viewer's budget (since 1.724.0; see [A budget per viewer](#a-budget-per-viewer-since-17240)) |
+| `owner` | none | The player who always gets it in full detail (since 1.724.0) |
+| `audience` | everyone | Who may be drawn it at all, within `viewRange`: a private preview for one admin or one player's collection screen. Applies to carriers too. Tested from the model's thread and an async pass, so it must be thread-safe (since 1.724.0) |
 
 `attach` is called on the carrier's thread. It returns `null` when the plugin
 has no such model or the server has no PacketEvents. A carrier that already
@@ -347,6 +350,102 @@ to what the server holds a hit on any entity to:
 - **Right-clicks** on them are dropped, as a right-click on a mob is: the
   player was clicking the model, not the block behind it.
 
+## Models with no entity (bodies) (since 1.724.0)
+
+A pet, a statue, a showcase: a model that needs no AI, no health and no
+server entity at all stands on a **body**, a carrier made of nothing but its
+position, which the library moves. Hundreds of them cost the server no entity.
+
+```java
+ModelInstance pet = models.spawn(owner, owner.getLocation(), "fox", ModelOptions.DEFAULT
+        .withBudgeted(true).withOwner(owner.getUniqueId()));
+if (pet != null) {
+    ModelBody body = pet.body();
+    body.follow(owner);
+    body.name(Component.text(owner.getName() + "'s fox"));
+    body.onClick((player, left) -> openPetMenu(player));
+    body.fallback(EntityType.FOX, "baby/snow");
+}
+```
+
+| `PluginModels` | Contract |
+| --- | --- |
+| `spawn(at, model, options)` | a model on a body standing at `at`, facing its yaw; it ticks in the region where it stands (following itself into the next region on Folia). `null` without such a model, PacketEvents or displays |
+| `spawn(anchor, at, model, options)` | the same, ticking on the anchor's thread, so a pet near its owner lives in the owner's Folia region; removed when the anchor is (a player: when they leave) |
+
+`ModelInstance.body()` returns the `ModelBody` (`null` for a worn model), and
+`carrier()` is `null` for a body. Every `ModelBody` method is safe from any
+thread; changes apply on the body's next tick.
+
+| `ModelBody` | Contract |
+| --- | --- |
+| `location()` | where it stands, facing its body's yaw |
+| `teleport(to)` | there at once, ending any walk |
+| `moveTo(target, blocksPerSecond)` | a straight walk; the future completes on arrival or when a newer walk, a teleport or a removal replaces it, on the body's thread |
+| `follow(leader)` | a companion, like a tamed wolf: past 4 blocks it walks after the leader (faster the further behind, up to 10 blocks a second) and stops 2-3 blocks short, each body a little different; standing, it strolls a little every 4-8 s and its head watches the leader; it is teleported behind the leader past 12 blocks, in another world, or after 3 s without getting closer. `null` stops. A `moveTo` takes over until it ends |
+| `lookAt(point)` | the head turns there; `null` goes back to the leader or the nearest player |
+| `face(yaw)` | turns its body there, 10° a tick, while it stands |
+| `flying(true)` | no gravity: it hovers about 1.2 blocks over the ground and glides as the ground rises and falls (base `fly`) |
+| `onClick(handler)` | `(player, leftClick)`, on the player's thread |
+| `fallback(type, variant)` | what Bedrock players see (see [Bedrock players](#bedrock-players-since-17240)) |
+| `name(component)` | the nametag above it, when its options draw one |
+
+**How it moves.** Each tick, on its own thread: it steers in a straight line
+towards its target and turns its body that way, 20° a tick. It follows the
+ground under it, steps onto anything up to 0.6 of a block (a slab, a stair)
+and jumps a full block with vanilla's arc (a jump of 0.42, gravity 0.08, drag
+0.98), so the model plays `jump`, `fall` and `land` as a mob would. It falls
+off ledges under gravity and floats on water (`swim`). Its speed, motion and
+turn rate reach the model exactly as an entity carrier's do, so walk, idle,
+jump, fall, feet on the ground and the head all work. There is no
+pathfinding: a wall taller than a block stops it, and a walk that gets no
+closer for 3 s ends with a teleport to where it was going. Blocks are read
+only where the thread owns them (Folia); where the ground cannot be read it
+neither falls nor climbs. A body at rest reads the ground under it twice a
+second.
+
+**Clicks.** A body always has one packet box, the model's size (or the tweak
+`hitbox`), so it can be clicked even with `hitboxes` off. A left or right
+click on it goes to `onClick` on the player's thread, held to the same checks
+as a hit on a carrier's box: the player's interaction range, nothing solid in
+the way, once a tick. It never becomes an attack.
+
+**Ending.** `die`, `comeApart`, `fade` and `remove` work as on a carrier: the
+model lets go of its body (walks end, Bedrock mobs go) and dies where it stood.
+
+## A budget per viewer (since 1.724.0)
+
+A spawn with forty pets would send every player forty full models. A model
+with `withBudgeted(true)` takes part in each viewer's budget instead. Four
+times a second (one async pass), per viewer, the budgeted models within their
+view range are ranked by distance, the viewer's own (`withOwner`) first:
+
+| Rank | Drawn |
+| --- | --- |
+| the first `model-budget-full` (default 6) | in full, at their distances, as any model |
+| the next `model-budget-head` (default 10) | only the head: the cubes of the bone called `head` and every bone below it, or the 6 largest cubes when there is none, a pose every fourth tick |
+| the rest | not at all, for that viewer |
+
+A player's own model is always in full, even with `model-budget-full: 0`. A
+model keeps the level it holds against one up to 2 blocks nearer per level
+(4 to stay in full), so two at about the same distance do not swap back and
+forth. Both keys are in `plugins/ExyliaLib/displays.yml`, beside
+`max-model-parts`; servers with the file gain them with these defaults. A
+head counts as its own cubes in the ceiling, and nothing about it changes for
+models without `budgeted` (mobs).
+
+## Bedrock players (since 1.724.0)
+
+Bedrock clients (Geyser, `Clients.isBedrock`) draw no display entities, so a
+body sends them no displays at all. With `fallback(type, variant)` each Bedrock
+viewer in range is sent a [client mob](clientmobs.md) of that vanilla type
+instead, which walks after the body (the client gliding it), turns to its
+facing when it stops, and is teleported when it falls 6 blocks behind. The
+variant is Minecraft's own name as in `ClientMob.variant`; a part `baby`
+(`"baby/snow"`) draws it as a baby; the body's name is its name. A click on
+it goes to the body's `onClick`. With no fallback type Bedrock players see
+nothing. A worn model still shows Bedrock players the carrier's own body.
+
 ## What it costs
 
 - **One teleport a tick for the whole model, while it moves.** Every cube rides
@@ -382,6 +481,14 @@ to what the server holds a hit on any entity to:
   moves. Standing still with no animation, nothing at all. A middle viewer gets a
   quarter of that and a far viewer a sixteenth, of the larger cubes only. A
   hovering body adds one teleport a tick for its float.
+- **A body (since 1.724.0)** costs no entity on the server, and per viewer the
+  same packets as a worn model plus one box. A budgeted model past a viewer's
+  budget costs that viewer nothing; a head costs its own cubes.
+- **Counting (since 1.724.0).** `ModelRuntime.packets()` is the number of model
+  packets sent since start, each counted once per viewer (a spawn counts two),
+  and `ModelRuntime.models()` the models on now. Debris handed to the display
+  module and Bedrock fallback mobs are not counted. Read them from a debug
+  command to measure many models.
 - No benchmark is claimed. Every number here is a design figure.
 
 ## What it does not do
@@ -401,7 +508,10 @@ to what the server holds a hit on any entity to:
 - **No per-face textures beyond eight texels.** A head has eight texels to a
   face; more detail is averaged.
 - **Bedrock players** (Geyser) see the carrier's vanilla body: their client has
-  no display entities.
+  no display entities. A body shows them its fallback mob, or nothing (since 1.724.0).
+- **Bodies do not pathfind** (since 1.724.0). They walk straight, step up one
+  block, and are teleported when walled off; they do not collide with entities,
+  climb ladders or swim down.
 - **`rideOn` displays on a carrier** are replaced by the model's own passenger
   list for that carrier.
 
@@ -409,7 +519,8 @@ to what the server holds a hit on any entity to:
 
 - `Models.of`, `model`, `names` and `reload` are safe from any thread. The
   folder is read on whichever thread asks first after it changed.
-- `attach` runs on the carrier's thread.
+- `attach` runs on the carrier's thread. `spawn` is safe from any thread; a body
+  ticks on its anchor's scheduler, or at the place it stands.
 - Every `ModelInstance` method is safe from any thread. Requests are queued and
   done on the carrier's next tick.
 - Each model ticks on its carrier's scheduler. Once it lets go of the carrier,
@@ -447,6 +558,15 @@ to what the server holds a hit on any entity to:
   `Legs` (limbs, two-bone IK, planting), `Debris` (the flight integrator), and
   `Poser.bones`/`parts`/`reworld`/`sole`. `effect/internal/LiveBars` keeps the
   boss bars of [mobs](mobs.md).
+- Since 1.724.0: `ModelBody`, `PluginModels.spawn`, `ModelInstance.body`,
+  `ModelOptions.budgeted`/`owner`/`audience`, `DisplaySettings.modelBudgetFull`/
+  `modelBudgetHead`, `ModelRuntime.packets`/`models`/`budget`; internal `Body`
+  (the body's walking, following, clicks and Bedrock mobs), `BodyPhysics`
+  (ground, steps, jumps, falls, water, hover, the follow rules) and `Budget`
+  (the per-viewer ranking). `BodyPhysicsTest` covers flat walking, arriving,
+  slab steps, the one-block jump arc, a two-block wall stalling, falling off a
+  ledge, unreadable ground, floating, hovering and the follow distances and
+  speeds; `BudgetTest` the ranking, the owner first and the hysteresis.
 - Tests: `LegsTest` covers leg names, the two-bone solve (reach, bone lengths,
   knee direction, out of reach), flat ground changing nothing, a step under one
   foot and a planted foot staying put while the body walks on. `DebrisTest`

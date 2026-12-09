@@ -24,6 +24,10 @@ import net.exylia.lib.config.Key;
  * @param maxModelParts     how many model cubes multiplied by their viewers may
  *                          be drawn before viewers are drawn as if from further
  *                          away (since 1.317.0)
+ * @param modelBudgetFull   per viewer, how many of the nearest budgeted models (pets) are drawn
+ *                          in full (since 1.724.0)
+ * @param modelBudgetHead   per viewer, how many budgeted models after those are drawn as only
+ *                          their head; the rest are not drawn to them (since 1.724.0)
  * @since 1.90.0
  */
 @Comment("What display effects are allowed to cost.")
@@ -56,7 +60,17 @@ public record DisplaySettings(
         @Comment("them. Past three quarters of it every viewer is drawn as if")
         @Comment("further away: fewer cubes, fewer poses. Nothing is refused.")
         @Comment("Set it to 0 to remove the ceiling entirely.")
-        int maxModelParts
+        int maxModelParts,
+
+        @Key("model-budget-full")
+        @Comment("Models that take part in a budget (pets): each player sees")
+        @Comment("their own and the nearest ones in full, up to this many.")
+        int modelBudgetFull,
+
+        @Key("model-budget-head")
+        @Comment("After those, this many more are drawn as only their head.")
+        @Comment("Any further are not drawn to that player at all.")
+        int modelBudgetHead
 ) {
 
     /**
@@ -68,7 +82,18 @@ public record DisplaySettings(
      * ships and below anything that could be meant seriously.
      */
     public DisplaySettings() {
-        this(20_000, 128, 30_000);
+        this(20_000, 128, 30_000, 6, 10);
+    }
+
+    /**
+     * The three limits before models had a budget per viewer.
+     *
+     * @param maxViewerDisplays how many display-viewer pairs may exist at once
+     * @param maxPerEffect      how many displays one shape may put on screen
+     * @param maxModelParts     how many model cubes multiplied by their viewers may be drawn
+     */
+    public DisplaySettings(int maxViewerDisplays, int maxPerEffect, int maxModelParts) {
+        this(maxViewerDisplays, maxPerEffect, maxModelParts, 6, 10);
     }
 
     /**
