@@ -88,6 +88,36 @@ huds.show(player, HudWidget.layout("boss", HudAnchor.TOP, p -> Node.column(...))
   spawned back to front. A change of shape (a bar that empties, a line that appears) spawns the widget's displays
   again in order. Measured on real 1.21.4 and 26.2 clients.
 
+## Timing (1.725.0)
+
+`HudTiming` is a quick-time event that never takes the player's controls: a marker sweeping a bar, a zone on it, and
+one click to land it.
+
+```java
+HudTiming.of("bite").zone(0.62, 0.18).perfect(0.05).sweep(26).limit(60)
+        .label(Text.of("{info}Reel!").build())
+        .answers()                         // none: the plugin owns the click (a fishing reel)
+        .start(plugin, player)
+        .future().thenAccept(result -> { if (result.landed()) land(result.perfect(), result.accuracy()); });
+
+HudTiming.running(player).press();          // from the plugin's own input
+```
+
+- **Judged as the player saw it.** A press is judged where the marker stood one ping earlier (at most 300 ms), so a
+  laggy player is not punished for the round trip. `position(ticks)` and `judge(at)` are pure, for tests.
+- **Outcomes:** `PERFECT` (inside `perfect`, a share of the bar in the zone's middle), `HIT`, `MISS`, `TIMEOUT` after
+  `limit` ticks, `CANCELLED` (another run for the player, quit, `release`). `accuracy` is 1 on the zone's middle and 0
+  at its edge.
+- **Answers:** left and right clicks by default (`PlayerInteractEvent`, main hand); `answers()` with nothing leaves the
+  input to the plugin, which calls `Run#press()`. One run per player across plugins.
+- **Drawn** as a designed widget redrawn every two ticks with a two-tick glide (below), so the marker moves smoothly at
+  one metadata packet every two ticks; the zone turns green or red on the result and the widget leaves half a second
+  later. A player who cannot see the HUD still plays the same run; show them something else from `Huds.visible`.
+- `HudTiming.release(plugin)` on disable cancels what the plugin started.
+
+**Glide** (`HudWidget#glide(ticks)`, 1.725.0): layers of a designed widget whose place changed glide there over that many
+ticks instead of jumping. Words that change still jump.
+
 ## Notices
 
 `HudNotice.of(text)` pops in at the top right, stays three seconds and shrinks

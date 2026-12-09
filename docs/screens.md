@@ -235,6 +235,9 @@ on close. From code: `net.exylia.lib.input.Links.open(player, url, title)` and `
 
 - **Keys** (1.492.0): W, A, S, D and Space click the box bound to them (`key=`, `pager keys=`). Show the bindings in
   the screen itself: a short row of key hints under the content is the house style.
+- **Pointer** (1.725.0): `session.pointer("pond")` is where the cursor is over the box with that id (a `<canvas id>`
+  included), as `{x, y, width, height}` in layout pixels from its top left, or `null` when no such box is on screen.
+  Memory only, any thread: a game reads it every tick for something the cursor must stay on.
 - **Hold to confirm** (1.672.0): `action-hold="24t"` next to `action` (Java: `Node#hold(ticks, label, colour)`)
   makes the click a hold. The box's `key=` (or Space while the cursor is on it, in any key mode) must stay down for
   that long: a 2 px bar grows along the box's bottom edge in its `color` (else its outline's, opaque; else `{primary}`) and `hold-label`

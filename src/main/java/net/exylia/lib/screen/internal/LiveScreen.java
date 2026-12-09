@@ -1325,6 +1325,14 @@ final class LiveScreen implements ScreenSession {
     }
 
     @Override
+    public double @Nullable [] pointer(@NotNull String id) {
+        for (Layout.Placed box : placed) {
+            if (id.equals(box.node().id())) return new double[]{px() - box.x(), py() - box.y(), box.w(), box.h()};
+        }
+        return null;
+    }
+
+    @Override
     public net.exylia.lib.screen.@NotNull ScreenScene scene(@NotNull String id) {
         return scenes.computeIfAbsent(id, name -> new net.exylia.lib.screen.ScreenScene(name, sceneHost));
     }

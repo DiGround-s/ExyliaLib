@@ -125,6 +125,19 @@ public interface ScreenSession {
     }
 
     /**
+     * Where the cursor is over the box whose id is {@code id} (a {@code <canvas id="pond">}, any box given an id):
+     * {@code {x, y, width, height}} in layout pixels, {@code x} and {@code y} measured from the box's top left (outside
+     * it when they are below 0 or past its size). {@code null} when no box on screen has that id, or the session cannot
+     * tell (a test double). Memory only and safe from any thread: a game reads it every tick, for something the cursor
+     * has to stay on.
+     *
+     * @since 1.725.0
+     */
+    default double @Nullable [] pointer(@NotNull String id) {
+        return null;
+    }
+
+    /**
      * The sprite layer drawn by the {@code <canvas id="...">} of that id (or placed by a Java screen with
      * {@link ScreenScene#node}): made empty the first time, kept for as long as the session. A game moves its
      * sprites from Java and the client glides them. A session that cannot draw (a test double) answers a scene

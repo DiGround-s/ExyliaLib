@@ -634,6 +634,11 @@ public final class LiveHud extends Piece {
 
         abstract HudAnchor anchor();
 
+        /** Ticks a moved layer glides over; none by default. */
+        int glide() {
+            return 0;
+        }
+
         boolean has() {
             return text != null || drawn != null;
         }
@@ -769,8 +774,9 @@ public final class LiveHud extends Piece {
                 boolean reflag = flags != part.sentFlags;
                 if (!(entering || moved || reseat || changed || reflag || redepth || k != sentK)) continue;
                 boolean retext = !look.text().equals(part.sent.text());
-                // New words jump to their own new place: cleaner than gliding the old ones there.
-                int t = redepth || changed && !moved && !entering ? 0 : ticks;
+                // New words jump to their own new place: cleaner than gliding the old ones there. A widget that asks
+                // for a glide has its moved layers glide, a marker along a bar (1.725.0).
+                int t = redepth ? 0 : changed && !moved && !entering ? (retext ? 0 : glide()) : ticks;
                 double f = nearer(i) * depth;
                 GuidePackets.riderTransform(player, part.id, at(spot, look, k, f), (float) (look.sx() * k * f * widen),
                         (float) (look.sy() * k * f * widen), t, retext ? look.text() : null,
@@ -813,6 +819,11 @@ public final class LiveHud extends Piece {
         @Override
         HudAnchor anchor() {
             return spec.anchor();
+        }
+
+        @Override
+        int glide() {
+            return spec.glide();
         }
 
         /** Takes over the displays of the widget it replaces, so a replacement changes in place. */
