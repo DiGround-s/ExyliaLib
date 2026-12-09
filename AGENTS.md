@@ -1261,8 +1261,9 @@ written.
 
 Every command is written with **Lamp** (`io.github.revxrsal:lamp.*`), the
 ecosystem's baseline: `compileOnly` in Gradle, built with
-`command.lamp.ExyliaLamp.of(plugin)` and loaded from this library's
-`libraries:` (a plugin lists none of its own; see `docs/commands.md`). Never `onCommand`, never a
+`command.lamp.ExyliaLamp.of(plugin)`, which works with whichever copy of Lamp
+the plugin loads (ideally this library's: a plugin lists none in its own
+`libraries:`; see `docs/commands.md`). Never `onCommand`, never a
 `CommandExecutor` of your own, never a version other than the one the rest of the
 plugins use.
 
@@ -1315,16 +1316,17 @@ private `resolve(String)` in a plugin, and never `Bukkit.getOfflinePlayer(String
   a `SendableException` that reads it, so a plugin registers no handler to make
   it appear. Eleven plugins had eleven wordings, several saying "is not online"
   about somebody who had simply never played there.
-- **A Lamp object crosses only into a plugin that uses this library's Lamp.**
+- **No public method names a Lamp type in its compiled signature.**
   The server's library loader builds one Lamp per plugin that lists it in
-  `libraries:`, so a plugin that lists it has its own `ParameterType` class and
-  a factory from here throws `LinkageError: loader constraint violation`. A
-  plugin that drops Lamp from its `libraries:` (keeping it `compileOnly`) loads
-  this library's copy through Paper's shared class loader group, and then
-  `command.lamp.ExyliaLamp` gives it every argument type directly (since
-  1.730.0, guide `docs/commands.md`). Anything else in `command/lamp/` whose
-  signature names a Lamp type has the same condition; `Choices`, `KeyArgument`
-  and `TokenArgument` name none and work from anywhere.
+  `libraries:` (and a server keeps an old Lukittu loader that still does), so a
+  descriptor naming Lamp throws `LinkageError: loader constraint violation` in
+  such a plugin. `ExyliaLamp` returns its builder and Lamp through generic
+  methods (`<L> L build()`) and runs everything that names Lamp
+  (`command/lamp/internal/`) in a per-plugin loader that reads `revxrsal.*`
+  from the plugin (since 1.731.0). Code in that package uses only public
+  library API and is never named from outside it. `Choices`, `KeyArgument`
+  and `TokenArgument` name no Lamp type and work from anywhere;
+  `Suggestions.filtering()` is for this library's own Lamp only.
 - **A directory entry is not a suggestion.** Tab completions are this server's
   players and the network's. An established server's user cache is a hundred
   thousand names.

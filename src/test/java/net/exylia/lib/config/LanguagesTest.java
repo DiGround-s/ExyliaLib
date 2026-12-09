@@ -70,7 +70,12 @@ class LanguagesTest {
         Path file = folder.resolve(path);
         Files.createDirectories(file.getParent());
         Files.writeString(file, text);
+        // Languages caches config.yml by size and time; "language: es" and "language: en" share a size, and two
+        // writes in one tick of a coarse clock (CI) would read as the same file.
+        file.toFile().setLastModified(writes += 1000);
     }
+
+    private static long writes = System.currentTimeMillis();
 
     private String read(String path) throws Exception {
         return Files.readString(folder.resolve(path));

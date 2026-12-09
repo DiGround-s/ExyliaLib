@@ -1,14 +1,9 @@
 package net.exylia.lib.command.lamp;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import revxrsal.commands.Lamp;
-import revxrsal.commands.annotation.list.AnnotationList;
-import revxrsal.commands.autocomplete.AsyncSuggestionProvider;
 import revxrsal.commands.autocomplete.SuggestionProvider;
 import revxrsal.commands.command.CommandActor;
 
-import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.List;
 
@@ -70,7 +65,7 @@ public final class Suggestions {
      */
     @org.jetbrains.annotations.ApiStatus.Internal
     public static <A extends CommandActor> SuggestionProvider.@NotNull Factory<A> filtering() {
-        return new Filtering<>();
+        return new net.exylia.lib.command.lamp.internal.Filtering<>();
     }
 
     /**
@@ -88,30 +83,5 @@ public final class Suggestions {
         return values.stream()
                 .filter(value -> value.regionMatches(true, 0, typed, 0, typed.length()))
                 .toList();
-    }
-
-    private static final class Filtering<A extends CommandActor> implements SuggestionProvider.Factory<A> {
-
-        @Override
-        public @Nullable SuggestionProvider<A> create(@NotNull Type type,
-                                                      @NotNull AnnotationList annotations,
-                                                      @NotNull Lamp<A> lamp) {
-            SuggestionProvider<A> source = lamp.findNextSuggestionProvider(type, annotations, this, lamp);
-            // Nothing behind this factory suggests anything for this argument,
-            // so it is left alone: Brigadier's own argument type goes on
-            // suggesting — and filtering — the way the client expects.
-            if (source.equals(SuggestionProvider.empty())) {
-                return null;
-            }
-            if (source instanceof AsyncSuggestionProvider<?>) {
-                @SuppressWarnings("unchecked")
-                AsyncSuggestionProvider<A> async = (AsyncSuggestionProvider<A>) source;
-                // Still answered off the main thread: a provider that reads a
-                // database must not start doing it inside the tab key.
-                return SuggestionProvider.fromAsync(context -> async.getSuggestionsAsync(context)
-                        .thenApply(values -> matching(context.input().source(), values)));
-            }
-            return context -> matching(context.input().source(), source.getSuggestions(context));
-        }
     }
 }

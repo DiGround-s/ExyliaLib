@@ -1,37 +1,23 @@
 package net.exylia.lib.command.lamp;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import net.exylia.lib.player.ExyliaPlayer;
-import net.exylia.lib.player.ExyliaPlayers;
 import net.exylia.lib.player.PlayerTarget;
-import net.exylia.lib.text.LibraryMessages;
-import net.exylia.lib.text.Text;
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import revxrsal.commands.Lamp;
-import revxrsal.commands.annotation.list.AnnotationList;
-import revxrsal.commands.autocomplete.SuggestionProvider;
-import revxrsal.commands.bukkit.BukkitLamp;
-import revxrsal.commands.bukkit.BukkitLampConfig;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
-import revxrsal.commands.command.CommandActor;
-import revxrsal.commands.exception.SendableException;
-import revxrsal.commands.node.ExecutionContext;
-import revxrsal.commands.node.ParameterNode;
-import revxrsal.commands.parameter.ParameterType;
-import revxrsal.commands.stream.MutableStringStream;
 
-import java.lang.reflect.Type;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -60,26 +46,29 @@ import java.util.function.Supplier;
  *   <li>Every suggestion provider is filtered to what is typed ({@link Suggestions}).</li>
  * </ul>
  *
- * <h2>Lamp must be this library's</h2>
- * This class names Lamp types, so the plugin calling it must use the Lamp this library's {@code libraries:}
- * loads: <b>remove the {@code io.github.revxrsal} lines from the plugin's own {@code libraries:}</b> (its
- * {@code plugin.yml} and its loader's), keeping Lamp {@code compileOnly}. Paper then finds Lamp through
- * ExyliaLib, one copy for both. A plugin that still declares its own Lamp gets a {@code LinkageError} here; it keeps
- * {@code BukkitLamp.builder} and its {@code PlayerArguments} until it is migrated.
+ * <h2>Any copy of Lamp</h2>
+ * No method here names a Lamp type in its compiled signature ({@link #build()} and {@link #builder()} are generic),
+ * and the code that builds Lamp is defined again for each plugin against the Lamp that plugin's class loader sees.
+ * So it works whether the plugin finds Lamp through this library or still lists it in its own {@code libraries:}
+ * (a Lukittu loader jar a server installed before 1.730.0 keeps doing so), and no {@code LinkageError} can follow.
  *
  * @since 1.730.0
  */
 public final class ExyliaLamp {
 
-    /** Read to the next space, drawn by the client as a name: never red, never a selector list. */
-    private static final ArgumentType<?> WORD = new TokenArgument();
+    private static final String GLUE = "net.exylia.lib.command.lamp.internal.";
+    private static final StackWalker STACK = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     private final JavaPlugin plugin;
-    private final Map<String, IdSet> sets = new LinkedHashMap<>();
-    private final List<Consumer<Lamp.Builder<BukkitCommandActor>>> tweaks = new ArrayList<>();
+    /** Where the calling plugin's code finds Lamp. */
+    private final ClassLoader lampLoader;
+    private final Map<String, Function<CommandSender, ? extends Collection<String>>> sets = new LinkedHashMap<>();
+    private final Set<String> loose = new HashSet<>();
+    private final List<Consumer<Object>> tweaks = new ArrayList<>();
 
-    private ExyliaLamp(JavaPlugin plugin) {
+    private ExyliaLamp(JavaPlugin plugin, ClassLoader lampLoader) {
         this.plugin = plugin;
+        this.lampLoader = lampLoader;
     }
 
     /**
@@ -89,7 +78,12 @@ public final class ExyliaLamp {
      * @return a builder
      */
     public static @NotNull ExyliaLamp of(@NotNull JavaPlugin plugin) {
-        return new ExyliaLamp(plugin);
+        return new ExyliaLamp(plugin, STACK.getCallerClass().getClassLoader());
+    }
+
+    /** For tests: as if called from code whose Lamp comes from {@code lampLoader}. */
+    static @NotNull ExyliaLamp of(@NotNull JavaPlugin plugin, @NotNull ClassLoader lampLoader) {
+        return new ExyliaLamp(plugin, lampLoader);
     }
 
     /**
@@ -112,7 +106,8 @@ public final class ExyliaLamp {
      */
     public @NotNull ExyliaLamp ids(@NotNull String name,
                                    @NotNull Function<CommandSender, ? extends Collection<String>> ids) {
-        sets.put(name, new IdSet(ids, true));
+        sets.put(name, ids);
+        loose.remove(name);
         return this;
     }
 
@@ -126,7 +121,8 @@ public final class ExyliaLamp {
      */
     public @NotNull ExyliaLamp suggest(@NotNull String name,
                                        @NotNull Function<CommandSender, ? extends Collection<String>> values) {
-        sets.put(name, new IdSet(values, false));
+        sets.put(name, values);
+        loose.add(name);
         return this;
     }
 
@@ -136,240 +132,124 @@ public final class ExyliaLamp {
      * @param tweak run on the builder before it is built
      * @return this
      */
+    @SuppressWarnings("unchecked")
     public @NotNull ExyliaLamp configure(@NotNull Consumer<Lamp.Builder<BukkitCommandActor>> tweak) {
-        tweaks.add(tweak);
+        tweaks.add((Consumer<Object>) (Consumer<?>) tweak);
         return this;
     }
 
     /**
-     * Lamp's builder with everything above installed, for a plugin that keeps building it itself.
+     * Lamp's builder with everything above installed, for a plugin that keeps building it itself:
+     * {@code Lamp.Builder<BukkitCommandActor> builder = ExyliaLamp.of(plugin).builder();}
      *
+     * @param <B> {@code Lamp.Builder<BukkitCommandActor>}
      * @return the builder
      */
-    public @NotNull Lamp.Builder<BukkitCommandActor> builder() {
-        BukkitLampConfig<BukkitCommandActor> config = BukkitLampConfig.<BukkitCommandActor>builder(plugin)
-                // BukkitLamp.builder(plugin) answers completions asynchronously too.
-                .enableAsyncCompletion()
-                .argumentTypes(types -> types.addTypeFactory(ExyliaLamp::brigadierType))
-                .build();
-        Map<String, IdSet> ids = Map.copyOf(sets);
-        Lamp.Builder<BukkitCommandActor> builder = BukkitLamp.builder(config)
-                .parameterTypes(types -> types
-                        .addParameterType(Player.class, new Online())
-                        .addParameterType(OfflinePlayer.class, new Offline())
-                        .addParameterType(ExyliaPlayer.class, new Known())
-                        .addParameterType(PlayerTarget.class, new Target())
-                        .addParameterTypeFactory(new IdsFactory(ids)))
-                .suggestionProviders(providers -> providers.addProviderFactory(Suggestions.filtering()));
-        tweaks.forEach(tweak -> tweak.accept(builder));
-        return builder;
+    @SuppressWarnings("unchecked")
+    public <B> @NotNull B builder() {
+        try {
+            return (B) glue().getMethod("builder", JavaPlugin.class, Map.class, Set.class, List.class)
+                    .invoke(null, plugin, sets, loose, tweaks);
+        } catch (InvocationTargetException failed) {
+            throw rethrow(failed);
+        } catch (ReflectiveOperationException broken) {
+            throw new IllegalStateException("ExyliaLamp could not reach its Lamp glue", broken);
+        }
     }
 
     /**
-     * Builds the plugin's Lamp.
+     * Builds the plugin's Lamp: {@code Lamp<BukkitCommandActor> lamp = ExyliaLamp.of(plugin).build();}
      *
+     * @param <L> {@code Lamp<BukkitCommandActor>}
      * @return the Lamp to register commands on
      */
-    public @NotNull Lamp<BukkitCommandActor> build() {
-        return builder().build();
+    public <L> @NotNull L build() {
+        return call(builder(), "build", new Class<?>[0]);
     }
 
-    private static @Nullable ArgumentType<?> brigadierType(@NotNull ParameterNode<BukkitCommandActor, ?> parameter) {
-        Class<?> type = parameter.type();
-        if (type == Player.class || type == OfflinePlayer.class
-                || type == ExyliaPlayer.class || type == PlayerTarget.class) {
-            return WORD;
+    /**
+     * Builds the plugin's Lamp and registers these command handlers on it, for a plugin that needs no more of it.
+     *
+     * @param handlers what {@code Lamp#register} takes
+     * @param <L>      {@code Lamp<BukkitCommandActor>}
+     * @return the Lamp
+     */
+    public <L> @NotNull L register(@NotNull Object... handlers) {
+        L lamp = build();
+        call(lamp, "register", new Class<?>[]{Object[].class}, (Object) handlers);
+        return lamp;
+    }
+
+    /** The glue class linked against the caller's Lamp: this library's own when the caller shares it. */
+    private Class<?> glue() throws ClassNotFoundException {
+        if (Class.forName("revxrsal.commands.Lamp", false, lampLoader) == Lamp.class) {
+            return Class.forName(GLUE + "LampGlue", true, ExyliaLamp.class.getClassLoader());
         }
-        return type == String.class && !parameter.isGreedy() ? WORD : null;
+        return new GlueLoader(ExyliaLamp.class.getClassLoader(), lampLoader).loadClass(GLUE + "LampGlue");
     }
 
-    private static CommandSender sender(ExecutionContext<BukkitCommandActor> context) {
-        return context.actor().sender();
+    @SuppressWarnings("unchecked")
+    private static <T> T call(Object target, String method, Class<?>[] types, Object... args) {
+        try {
+            return (T) target.getClass().getMethod(method, types).invoke(target, args);
+        } catch (InvocationTargetException failed) {
+            throw rethrow(failed);
+        } catch (ReflectiveOperationException broken) {
+            throw new IllegalStateException("Lamp has no " + method + " here", broken);
+        }
     }
 
-    private static List<String> online(CommandSender viewer) {
-        List<String> names = new ArrayList<>();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!(viewer instanceof Player looking) || looking.canSee(player)) {
-                names.add(Choices.quoted(player.getName()));
+    private static RuntimeException rethrow(InvocationTargetException failed) {
+        Throwable cause = failed.getCause();
+        if (cause instanceof RuntimeException runtime) {
+            throw runtime;
+        }
+        if (cause instanceof Error error) {
+            throw error;
+        }
+        throw new IllegalStateException(cause);
+    }
+
+    /**
+     * Defines the glue classes again, resolving {@code revxrsal.*} through the plugin and everything else through
+     * this library, so the glue and the plugin agree on which Lamp they mean.
+     */
+    private static final class GlueLoader extends ClassLoader {
+
+        static {
+            registerAsParallelCapable();
+        }
+
+        private final ClassLoader lamp;
+
+        GlueLoader(ClassLoader library, ClassLoader lamp) {
+            super("ExyliaLamp-glue", library);
+            this.lamp = lamp;
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            if (name.startsWith("revxrsal.")) {
+                return lamp.loadClass(name);
+            }
+            if (!name.startsWith(GLUE)) {
+                return super.loadClass(name, resolve);
+            }
+            synchronized (getClassLoadingLock(name)) {
+                Class<?> loaded = findLoadedClass(name);
+                return loaded != null ? loaded : define(name);
             }
         }
-        return names;
-    }
 
-    private static List<String> network() {
-        return ExyliaPlayers.names().stream().map(Choices::quoted).toList();
-    }
-
-    /** A player online on this server. */
-    private static final class Online implements ParameterType<BukkitCommandActor, Player> {
-
-        @Override
-        public Player parse(@NotNull MutableStringStream input, @NotNull ExecutionContext<BukkitCommandActor> context) {
-            String typed = input.readString();
-            Player found = Choices.player(typed, Bukkit::getPlayerExact, Bukkit::getPlayer);
-            if (found != null) {
-                return found;
-            }
-            boolean known = !typed.isBlank() && !Choices.isSelector(typed) && ExyliaPlayers.cached(typed) != null;
-            throw new PlayerMissing(typed, known);
-        }
-
-        @Override
-        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
-            return context -> Suggestions.matching(context.input().source(), online(sender(context)));
-        }
-    }
-
-    /** Somebody this server knows, online or not; never a lookup to Mojang. */
-    private static final class Offline implements ParameterType<BukkitCommandActor, OfflinePlayer> {
-
-        @Override
-        public OfflinePlayer parse(@NotNull MutableStringStream input,
-                                   @NotNull ExecutionContext<BukkitCommandActor> context) {
-            return Bukkit.getOfflinePlayer(Known.find(input.readString()).id());
-        }
-
-        @Override
-        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
-            return context -> Suggestions.matching(context.input().source(), network());
-        }
-    }
-
-    /** Somebody this server or the network knows, from memory. */
-    private static final class Known implements ParameterType<BukkitCommandActor, ExyliaPlayer> {
-
-        static ExyliaPlayer find(String typed) {
-            ExyliaPlayer found = typed.isBlank() || Choices.isSelector(typed) ? null : ExyliaPlayers.cached(typed);
-            if (found == null) {
-                throw new PlayerMissing(typed, false);
-            }
-            return found;
-        }
-
-        @Override
-        public ExyliaPlayer parse(@NotNull MutableStringStream input,
-                                  @NotNull ExecutionContext<BukkitCommandActor> context) {
-            return find(input.readString());
-        }
-
-        @Override
-        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
-            return context -> Suggestions.matching(context.input().source(), network());
-        }
-    }
-
-    /** Anybody; resolved by the handler. */
-    private static final class Target implements ParameterType<BukkitCommandActor, PlayerTarget> {
-
-        @Override
-        public PlayerTarget parse(@NotNull MutableStringStream input,
-                                  @NotNull ExecutionContext<BukkitCommandActor> context) {
-            String typed = input.readString();
-            if (typed.isBlank() || Choices.isSelector(typed)) {
-                throw new PlayerMissing(typed, false);
-            }
-            return new PlayerTarget(typed);
-        }
-
-        @Override
-        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
-            return context -> Suggestions.matching(context.input().source(), network());
-        }
-    }
-
-    private record IdSet(Function<CommandSender, ? extends Collection<String>> values, boolean strict) {
-    }
-
-    private record IdsFactory(Map<String, IdSet> sets) implements ParameterType.Factory<BukkitCommandActor> {
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public <T> @Nullable ParameterType<BukkitCommandActor, T> create(@NotNull Type parameterType,
-                                                                         @NotNull AnnotationList annotations,
-                                                                         @NotNull Lamp<BukkitCommandActor> lamp) {
-            Ids ids = annotations.get(Ids.class);
-            if (ids == null || parameterType != String.class) {
-                return null;
-            }
-            IdSet set = sets.get(ids.value());
-            if (set == null) {
-                throw new IllegalStateException("@Ids(\"" + ids.value() + "\") has no set: register it with "
-                        + "ExyliaLamp.ids(\"" + ids.value() + "\", ...) before building");
-            }
-            return (ParameterType<BukkitCommandActor, T>) new IdType(set);
-        }
-    }
-
-    private record IdType(IdSet set) implements ParameterType<BukkitCommandActor, String> {
-
-        @Override
-        public String parse(@NotNull MutableStringStream input, @NotNull ExecutionContext<BukkitCommandActor> context) {
-            String typed = input.readString();
-            if (!set.strict()) {
-                return typed;
-            }
-            Collection<String> accepted = set.values().apply(sender(context));
-            String found = Choices.canonical(typed, accepted);
-            if (found == null) {
-                throw new UnknownValue(typed, Choices.closest(typed, accepted, 5));
-            }
-            return found;
-        }
-
-        @Override
-        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
-            return context -> Suggestions.matching(context.input().source(),
-                    set.values().apply(sender(context)).stream().map(Choices::quoted).toList());
-        }
-    }
-
-    /** No player answers to what was typed; the library's line says so. */
-    private static final class PlayerMissing extends SendableException {
-
-        private final String name;
-        private final boolean elsewhere;
-
-        PlayerMissing(String name, boolean elsewhere) {
-            super(name);
-            this.name = name;
-            this.elsewhere = elsewhere;
-        }
-
-        @Override
-        public void sendTo(@NotNull CommandActor actor) {
-            if (!(actor instanceof BukkitCommandActor bukkit)) {
-                actor.reply("No player named " + name + " was found.");
-            } else if (elsewhere) {
-                Text.of(LibraryMessages.get().players().notHere()).with("%player%", name).send(bukkit.sender());
-            } else {
-                ExyliaPlayers.notFound(bukkit.sender(), name);
-            }
-        }
-    }
-
-    /** A value outside an {@code @Ids} set. */
-    private static final class UnknownValue extends SendableException {
-
-        private final String typed;
-        private final List<String> close;
-
-        UnknownValue(String typed, List<String> close) {
-            super(typed);
-            this.typed = typed;
-            this.close = close;
-        }
-
-        @Override
-        public void sendTo(@NotNull CommandActor actor) {
-            if (!(actor instanceof BukkitCommandActor bukkit)) {
-                actor.reply(typed + " is not a valid option.");
-                return;
-            }
-            LibraryMessages.Arguments lines = LibraryMessages.get().arguments();
-            Text.of(lines.unknown()).with("%value%", typed).send(bukkit.sender());
-            if (!close.isEmpty()) {
-                Text.of(lines.didYouMean()).with("%matches%", String.join(", ", close)).send(bukkit.sender());
+        private Class<?> define(String name) throws ClassNotFoundException {
+            try (InputStream in = getParent().getResourceAsStream(name.replace('.', '/') + ".class")) {
+                if (in == null) {
+                    throw new ClassNotFoundException(name);
+                }
+                byte[] bytes = in.readAllBytes();
+                return defineClass(name, bytes, 0, bytes.length, ExyliaLamp.class.getProtectionDomain());
+            } catch (IOException unreadable) {
+                throw new ClassNotFoundException(name, unreadable);
             }
         }
     }

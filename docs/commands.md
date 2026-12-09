@@ -15,21 +15,39 @@ Lamp<BukkitCommandActor> lamp = ExyliaLamp.of(plugin)
 lamp.register(new PetsCommand(core), new PetsAdminCommand(core));
 ```
 
-## One step first: Lamp comes from ExyliaLib
+## Whichever Lamp the plugin loads
 
-`ExyliaLamp` hands Lamp objects to the plugin, so both must use **one** copy of
-Lamp. Remove every `io.github.revxrsal` line from the plugin's `libraries:`
-(`src/main/resources/plugin.yml` **and** the Lukittu loader's
-`src/loader/resources/plugin.yml`), and keep Lamp `compileOnly` in Gradle
-(`lamp.common`, `lamp.bukkit`, `lamp.brigadier`, all `4.0.0-rc.17`). Paper then
-finds Lamp in ExyliaLib's `libraries:` (its plugin class loaders look into each
-other's libraries), the same way ExyliaPets, Clicker, Jobs and Spawners already
-load it.
+`ExyliaLamp` works with any copy of Lamp the calling plugin sees (since 1.731.0).
+No method of it names a Lamp type in its compiled signature (`build()` and
+`builder()` are generic: assign them to `Lamp<BukkitCommandActor>` /
+`Lamp.Builder<BukkitCommandActor>`), and the code that builds Lamp
+(`command/lamp/internal/`) is defined again for each plugin whose Lamp is not
+this library's, against the plugin's own copy. Nothing links across two copies,
+so there is no `LinkageError`.
 
-A plugin that still declares its own Lamp and calls `ExyliaLamp` fails with
-`LinkageError: loader constraint violation` on enable. Until a plugin is
-migrated it keeps `BukkitLamp.builder` and its copied `PlayerArguments`; both
-keep working.
+That matters for premium plugins: a server keeps the Lukittu loader jar it
+installed, and a loader built before the migration still lists Lamp in its
+`libraries:` (or downloads it in its `loader:`), so the plugin it loads keeps
+its own copy even after the plugin itself updates.
+
+Recommended, not required: drop the `io.github.revxrsal` lines from the
+plugin's `libraries:` (both `plugin.yml`s) and keep Lamp `compileOnly`
+(`lamp.common`, `lamp.bukkit`, `lamp.brigadier`, all `4.0.0-rc.17`); Paper then
+finds ExyliaLib's copy and nothing is defined twice.
+
+Because `build()` is generic, give the variable its type (never `var`, which
+makes it an `Object`) and do not chain on the call:
+
+```java
+Lamp<BukkitCommandActor> lamp = ExyliaLamp.of(plugin).build();
+lamp.register(new PetsCommand(core));
+// or, when nothing else is needed from Lamp:
+ExyliaLamp.of(plugin).ids(...).register(new PetsCommand(core));
+```
+
+Inside `configure(builder -> ...)` the builder is the plugin's own Lamp's, so
+anything the plugin adds there (its parameter types, exception handlers) just
+works.
 
 ## What each argument type does
 
