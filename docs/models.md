@@ -101,7 +101,10 @@ In this order:
 1. **A name ending in `@something`.** `body@stone` and
    `trim@minecraft:gold_block` are those blocks. `blade@diamond_sword` is that
    item. `grip@mainhand`, `grip@offhand` and `crown@helmet` show whatever the
-   carrier holds or wears in that slot, updated when it changes. `face@head`
+   carrier holds or wears in that slot, updated when it changes;
+   `live.equip(EquipmentSlot.HEAD, hat)` (since 1.724.0) sets what that slot
+   shows instead, on a body with no carrier too (a pet's hat), and `null`
+   gives it back to the carrier. `face@head`
    forces the cube's texture onto a head, even a plain one. `pivot@hide` draws
    nothing. A group's `@` applies to every cube in it that has none of its own.
    A name that is no block or item is reported, and the cube is drawn from its
@@ -115,8 +118,55 @@ In this order:
 Blocks come from the same measured palette as ragdoll bodies: concrete,
 powder, terracotta, wool and a few flat stones, compared the way the eye
 compares colours. A head is eight texels to a face, so a cube with finer detail
-than that is averaged. Small cubes with a design look best as heads; large flat
-areas look best as blocks.
+than that would be averaged: since 1.724.0 such a cube has **HD faces** instead
+(see [HD faces](#hd-faces-since-17240)): it is drawn as its dominant block, never
+a head, with its detailed faces laid on it as pictures. Small cubes with a
+design look best as heads; large flat areas look best as blocks; faces with
+eyes, markings or fine fur look best HD.
+
+## HD faces (since 1.724.0)
+
+A face with more detail than a head's eight texels is drawn as a pixel
+picture: a text display of full-block glyphs, the renderer Screens draws
+`Node.image` with, laid flat on the face. Pets and small mobs are seen up close,
+so their eyes and markings stay sharp, and the model needs no skin upload at
+all.
+
+**Which faces.** A textured face is HD when its texel rectangle is wider or
+taller than 8 and at least two of its texels differ (by more than 48 in RGB
+distance) from the mean of their cell when the face is cut into 8 by 8 cells:
+what an eight-texel head would have averaged away. Flat or gently noisy faces
+stay blocks. The `down` face is never HD on its own (it is rarely seen). A cube
+with any HD face becomes its dominant block, and every face of it with a design
+(two texels or more that stray from the face's mean, small faces too) gets a
+picture; plain faces just show the block. Cubes without an HD face are drawn
+exactly as before.
+
+| Marker | Effect |
+| --- | --- |
+| `eye@hd` (cube or group) | every textured face of it is a picture, `down` included |
+| `fur@flat` (cube or group) | never HD: drawn as before (block or head) |
+| `face@head` | a head, as before; never HD |
+
+**How it is drawn.** Each picture rides the root with its cube and is posed
+with the cube's own transform: on the face, a hundredth of a block out (scaled
+with the model) so it never flickers into the block, turned to face out, and
+stretched so the glyph grid covers the face exactly, following the cube's
+rotation, inflate, the model's scale and Blockbench's face UV (mirrored and
+turned UVs included). It is lit by the world, so it darkens at night with the
+blocks around it, and Minecraft's face shade (up 1.0, down 0.5, north and south
+0.8, east and west 0.6) is baked into its colours, since text is lit flat.
+Clear texels stay clear and show the block. Glow and flashes outline it, a fade
+shrinks it with its cube, and a model coming apart simply loses its pictures.
+A tweak that hides a bone or draws it in another material does the same to its
+pictures. `ModelOptions.withHdFaces(false)` turns it off and draws every cube as
+before 1.724.0.
+
+**Authoring for it.** Paint at two or more texels per model pixel (a 16-pixel
+texture at 32x32, or a higher project resolution) and put the detail where it
+matters: eyes, noses, markings. Keep large fur areas flat or softly shaded so
+they stay plain blocks. Up to 96 texels a side are drawn; larger faces are box
+filtered down. Mark a cube `@hd` to force it, `@flat` to keep it a block.
 
 ## Wearing one
 
@@ -133,6 +183,7 @@ ModelInstance live = models.attach(carrier, "wisp", ModelOptions.DEFAULT
 | `states` | none | The animation each state plays; a state left out is matched by name |
 | `lookAt` | on | A bone called `head` (or the first whose name holds it) turns towards the carrier's target, or the nearest player within ten blocks, up to 70° aside and 40° up or down |
 | `heads` | on | Cubes with a design may be textured heads |
+| `hdFaces` | on | Faces with more than eight texels of detail are drawn as pictures over the cube's block (since 1.724.0; see [HD faces](#hd-faces-since-17240)) |
 | `viewRange` | 48 | How far away it is drawn, in blocks |
 | `hitboxes` | on | A model more than a quarter bigger than its carrier gets boxes of its own |
 | `nametag` | on | The carrier's name is drawn above the model rather than at the carrier's own height |
@@ -489,6 +540,20 @@ nothing. A worn model still shows Bedrock players the carrier's own body.
   and `ModelRuntime.models()` the models on now. Debris handed to the display
   module and Bedrock fallback mobs are not counted. Read them from a debug
   command to measure many models.
+- **HD faces (since 1.724.0)** are drawn only to viewers within 16 blocks;
+  further away the cube's block is all there is. Each face is four text
+  displays (a glyph is eight font pixels in a nine by ten cell, and four nudged
+  copies close the gaps), counted in `max-model-parts` like cubes. Their text
+  is sent once, when they spawn for a viewer: about 30 bytes a run of one
+  colour (texels within a hair of their run's colour join it, so fur noise does
+  not cost a run each). The ember fox's 14x12 face is 45 runs, about 2 KB a
+  copy and 8 KB a face; its whole HD head (four faces) about 26 KB, once per
+  viewer who comes within 16 blocks. Every pose after that is transform only,
+  about 70 bytes per copy, sent with its cube and only when its cube moved.
+  A typical 24-cube pet with 8 HD faces is 25 displays (cubes plus root) and
+  32 pictures: 57 for a near viewer, 25 further away. The picture is built
+  once per texture face, when the file is read, and shared by every wearer. A
+  budgeted model's head tier draws no pictures, only its blocks.
 - No benchmark is claimed. Every number here is a design figure.
 
 ## Molang (since 1.724.0)
@@ -536,8 +601,6 @@ strings, arrays, structs and `geometry.`/`texture.` names.
 - **No shear.** A bone scaled unevenly that also turns a child by something
   other than right angles is drawn with the child's rotation and the scale
   multiplied axis by axis. Blockbench shears there, and a display entity cannot.
-- **No per-face textures beyond eight texels.** A head has eight texels to a
-  face; more detail is averaged.
 - **Bedrock players** (Geyser) see the carrier's vanilla body: their client has
   no display entities. A body shows them its fallback mob, or nothing (since 1.724.0).
 - **Bodies do not pathfind** (since 1.724.0). They walk straight, step up one

@@ -46,23 +46,33 @@ import java.util.function.Predicate;
  * @param audience    who may be drawn it at all, within its view range; everyone by default.
  *                    Tested from the model's thread and from an async pass, so it must be
  *                    thread-safe (since 1.724.0)
+ * @param hdFaces     whether cube faces with more detail than a head's eight texels are drawn as
+ *                    pictures over the cube's dominant block, near viewers only (since 1.724.0)
  * @since 1.317.0
  */
 public record ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
                            double viewRange, boolean hitboxes, boolean nametag, @NotNull ModelTweaks tweaks,
-                           boolean budgeted, @Nullable UUID owner, @NotNull Predicate<Player> audience) {
+                           boolean budgeted, @Nullable UUID owner, @NotNull Predicate<Player> audience,
+                           boolean hdFaces) {
 
     /** Everyone within range. */
     private static final Predicate<Player> EVERYONE = player -> true;
 
-    /** Modelled size, matched animations, a head that looks, textured heads, 48 blocks. */
+    /** Modelled size, matched animations, a head that looks, textured heads, HD faces, 48 blocks. */
     public static final ModelOptions DEFAULT = new ModelOptions(1, Map.of(), true, true, 48, true, true,
             ModelTweaks.NONE);
+
+    /** The options without HD faces' switch: HD faces on. */
+    public ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
+                        double viewRange, boolean hitboxes, boolean nametag, @NotNull ModelTweaks tweaks,
+                        boolean budgeted, @Nullable UUID owner, @Nullable Predicate<Player> audience) {
+        this(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, true);
+    }
 
     /** The options without a budget or an audience, as 1.321.0 had them. */
     public ModelOptions(double scale, @NotNull Map<String, String> states, boolean lookAt, boolean heads,
                         double viewRange, boolean hitboxes, boolean nametag, @NotNull ModelTweaks tweaks) {
-        this(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, false, null, EVERYONE);
+        this(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, false, null, EVERYONE, true);
     }
 
     /** The options without tweaks, as 1.317.0 had them. */
@@ -88,11 +98,11 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     }
 
     public @NotNull ModelOptions withScale(double scale) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     public @NotNull ModelOptions withStates(@NotNull Map<String, String> states) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     /** The same, with one state playing a named animation. */
@@ -103,28 +113,28 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
     }
 
     public @NotNull ModelOptions withLookAt(boolean lookAt) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     public @NotNull ModelOptions withHeads(boolean heads) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     public @NotNull ModelOptions withViewRange(double viewRange) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     public @NotNull ModelOptions withHitboxes(boolean hitboxes) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     public @NotNull ModelOptions withNametag(boolean nametag) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     /** @since 1.321.0 */
     public @NotNull ModelOptions withTweaks(@NotNull ModelTweaks tweaks) {
-        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience);
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner, audience, hdFaces);
     }
 
     /**
@@ -134,7 +144,7 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
      */
     public @NotNull ModelOptions withBudgeted(boolean budgeted) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
-                audience);
+                audience, hdFaces);
     }
 
     /**
@@ -144,7 +154,7 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
      */
     public @NotNull ModelOptions withOwner(@Nullable UUID owner) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
-                audience);
+                audience, hdFaces);
     }
 
     /**
@@ -155,6 +165,16 @@ public record ModelOptions(double scale, @NotNull Map<String, String> states, bo
      */
     public @NotNull ModelOptions withAudience(@Nullable Predicate<Player> audience) {
         return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
-                audience);
+                audience, hdFaces);
+    }
+
+    /**
+     * Whether detailed faces are drawn as pictures; off draws every cube as before 1.724.0.
+     *
+     * @since 1.724.0
+     */
+    public @NotNull ModelOptions withHdFaces(boolean hdFaces) {
+        return new ModelOptions(scale, states, lookAt, heads, viewRange, hitboxes, nametag, tweaks, budgeted, owner,
+                audience, hdFaces);
     }
 }

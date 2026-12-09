@@ -31,6 +31,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus;
@@ -144,6 +145,8 @@ final class LiveModel implements ModelInstance {
     private final int head;
     /** Per cube, what a tweak draws it with instead of its own look, or {@code null}. */
     private final DisplayModel[] tweaked;
+    /** HD faces (1.724.0): pictures laid on detailed faces, near viewers only. */
+    private final HdFaces hd;
     private final Legs legs;
     private final double[] offset;
     /** Per cube, whether a viewer the budget leaves only a head is drawn it. */
@@ -185,6 +188,8 @@ final class LiveModel implements ModelInstance {
     });
 
     private final ConcurrentLinkedQueue<Runnable> asked = new ConcurrentLinkedQueue<>();
+    /** What {@link #equip} set per slot, over the carrier's own; the model's thread only. */
+    private final Map<EquipmentSlot, ItemStack> equipped = new java.util.EnumMap<>(EquipmentSlot.class);
     private final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
 
     private @Nullable World world;
@@ -278,7 +283,7 @@ final class LiveModel implements ModelInstance {
         Integer[] byVolume = new Integer[count];
         for (int index = 0; index < count; index++) {
             byVolume[index] = index;
-            Look look = rig.parts().get(index).look();
+            Look look = HdFaces.look(rig.parts().get(index).look(), options); // HD: a cube with HD faces is its block
             ModelTweaks.Bone tweak = byBone[rig.parts().get(index).bone()];
             if (look.kind() == Look.Kind.HIDDEN || tweak != null && tweak.hidden()) {
                 continue;
@@ -290,6 +295,7 @@ final class LiveModel implements ModelInstance {
                     && drawn[index].kind() == DisplayModel.Kind.BLOCK;
             anyWaitingHead |= waitingHead[index];
         }
+        this.hd = HdFaces.of(rig, options, ids, tweaked); // HD
         // The larger cubes are what a model looks like from afar.
         Arrays.sort(byVolume, Comparator.comparingDouble(index -> -rig.parts().get(index).volume()));
         int keep = Math.max(6, (count + 2) / 3);
@@ -459,6 +465,16 @@ final class LiveModel implements ModelInstance {
     @Override
     public boolean isActive() {
         return !removed;
+    }
+
+    @Override
+    public void equip(@NotNull EquipmentSlot slot, @Nullable ItemStack item) {
+        ItemStack copy = item == null ? null : item.clone();
+        asked.add(() -> {
+            if (copy == null) equipped.remove(slot);
+            else equipped.put(slot, copy);
+            restyleEquipment(pet != null ? null : carrier);
+        });
     }
 
     @Override
@@ -958,6 +974,11 @@ final class LiveModel implements ModelInstance {
             name = named;
             sink.restyle(viewers(), nametagId, nametag());
         }
+        restyleEquipment(body);
+    }
+
+    /** Redraws the {@code @helmet}/{@code @mainhand}/{@code @offhand} cubes whose item changed. */
+    private void restyleEquipment(@Nullable LivingEntity body) {
         List<Rig.Part> parts = rig.parts();
         for (int index = 0; index < parts.size(); index++) {
             if (parts.get(index).look().kind() != Look.Kind.EQUIPMENT || tweaked[index] != null || ids[index] == 0) {
@@ -1025,7 +1046,7 @@ final class LiveModel implements ModelInstance {
         for (int part = 0; part < ids.length; part++) {
             if (drawsAt(part, tier)) total++;
         }
-        return total;
+        return total + (tier == NEAR ? hd.count() : 0); // HD
     }
 
     /** Reads who should see it, and tells the clients that changed. */
@@ -1138,6 +1159,7 @@ final class LiveModel implements ModelInstance {
                 sink.spawn(one, ids[part], drawn[part], seat, keyframe(part));
             }
         }
+        if (tier == NEAR) hd.spawn(sink, one, seat, this::keyframe, hdPush()); // HD
         if (nametagId != 0) {
             sink.spawn(one, nametagId, nametag(), seat, nametagPose());
         }
@@ -1187,7 +1209,14 @@ final class LiveModel implements ModelInstance {
                 changed = true;
             }
         }
-        if (changed) {
+        // HD: the overlays come and go at the near distance's edge.
+        boolean hdChanged = hd.count() > 0 && (from == NEAR) != (to == NEAR);
+        if (hdChanged && to == NEAR) {
+            hd.spawn(sink, one, seat, this::keyframe, hdPush());
+        } else if (hdChanged) {
+            gone.addAll(Arrays.stream(hd.ids()).boxed().toList());
+        }
+        if (changed || hdChanged) {
             ModelPackets.destroy(one, gone.stream().mapToInt(Integer::intValue).toArray());
             sink.mount(one, rootId, passengers(to));
         }
@@ -1205,6 +1234,7 @@ final class LiveModel implements ModelInstance {
         for (int part = 0; part < ids.length; part++) {
             if (drawsAt(part, tier)) riding.add(ids[part]);
         }
+        if (tier == NEAR) hd.ids(riding); // HD
         if (nametagId != 0) riding.add(nametagId);
         return riding.stream().mapToInt(Integer::intValue).toArray();
     }
@@ -1218,6 +1248,7 @@ final class LiveModel implements ModelInstance {
             if (id != 0) all.add(id);
         }
         for (int id : boxIds) all.add(id);
+        hd.ids(all); // HD
         return all.stream().mapToInt(Integer::intValue).toArray();
     }
 
@@ -1366,6 +1397,7 @@ final class LiveModel implements ModelInstance {
                     continue;
                 }
                 sink.pose(watching, ids[part], drawn[part], pose, PERIOD[tier]);
+                if (tier == NEAR) hd.pose(sink, watching, part, pose, PERIOD[tier], hdPush()); // HD
             }
         }
     }
@@ -1442,8 +1474,8 @@ final class LiveModel implements ModelInstance {
                     ? DisplayModel.block(look.material().createBlockData())
                     : DisplayModel.item(new ItemStack(look.material()));
             case EQUIPMENT -> {
-                ItemStack item = null;
-                EntityEquipment equipment = body == null ? null : body.getEquipment();
+                ItemStack item = look.slot() == null ? null : equipped.get(look.slot());
+                EntityEquipment equipment = item != null || body == null ? null : body.getEquipment();
                 if (equipment != null && look.slot() != null) {
                     try {
                         item = equipment.getItem(look.slot());
@@ -1523,6 +1555,12 @@ final class LiveModel implements ModelInstance {
                 sink.restyle(watching, ids[part], drawn[part]);
             }
         }
+        hd.restyle(sink, tiers[NEAR], rgb); // HD
+    }
+
+    /** HD: how far a face's picture stands off its face, a hair that grows with the model. */
+    private double hdPush() {
+        return 0.01 * options.scale() * carrierScale * size;
     }
 
     private DisplayModel nametag() {
@@ -1811,6 +1849,7 @@ final class LiveModel implements ModelInstance {
             for (int part = 0; part < ids.length; part++) {
                 if (drawsAt(part, tier)) {
                     sink.pose(watching, ids[part], drawn[part], keyframe(part), (int) (FADE_MS / 50));
+                    if (tier == NEAR) hd.pose(sink, watching, part, keyframe(part), (int) (FADE_MS / 50), hdPush()); // HD
                 }
             }
         }

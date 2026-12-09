@@ -6,6 +6,8 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * What one cube is drawn with, decided once as the file is read.
  *
@@ -15,10 +17,21 @@ import org.jetbrains.annotations.Nullable;
  *                 cannot reach Exylia Skins
  * @param head     its six faces painted as a head, or {@code null}
  * @param slot     the carrier's equipment it shows, for {@link Kind#EQUIPMENT}
+ * @param hd       its faces drawn as pictures when HD faces are on (since 1.724.0), or {@code null}
+ *                 when it has none: then it is drawn as {@code material}, never a head
  */
 @ApiStatus.Internal
 public record Look(Kind kind, @Nullable Material material, SkinCubes.@Nullable Cube head,
-                   @Nullable EquipmentSlot slot) {
+                   @Nullable EquipmentSlot slot, @Nullable List<HdFaces.Picture> hd) {
+
+    Look(Kind kind, @Nullable Material material, SkinCubes.@Nullable Cube head, @Nullable EquipmentSlot slot) {
+        this(kind, material, head, slot, null);
+    }
+
+    /** The same look, with HD pictures for when they are on. */
+    Look withHd(@Nullable List<HdFaces.Picture> pictures) {
+        return new Look(kind, material, head, slot, pictures);
+    }
 
     /** How a cube is drawn. */
     public enum Kind {

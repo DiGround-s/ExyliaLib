@@ -53,7 +53,9 @@ import java.util.function.Consumer;
  *   <li>Its texture: one block when every texel is the same block, a textured
  *       head (drawn as its dominant block until the head is ready) when it has a
  *       design and textured heads are allowed, else the block most of its
- *       texels are.</li>
+ *       texels are. A cube with HD faces ({@link HdFaces}; {@code @hd} forces,
+ *       {@code @flat} forbids) also carries their pictures, which a wearer draws
+ *       over its dominant block instead of a head.</li>
  *   <li>No texture at all: light grey concrete.</li>
  * </ol>
  *
@@ -312,6 +314,8 @@ public final class BbModelReader {
 
         private Look look(JsonObject cube, @Nullable String marker, double[] from, double[] to) {
             boolean forceHead = false;
+            boolean forceHd = false;
+            boolean flat = false;
             if (marker != null) {
                 String word = marker.toLowerCase(Locale.ROOT).replace("minecraft:", "");
                 switch (word) {
@@ -328,6 +332,8 @@ public final class BbModelReader {
                         return Look.equipment(EquipmentSlot.HEAD);
                     }
                     case "head", "skin" -> forceHead = true;
+                    case "hd" -> forceHd = true;
+                    case "flat" -> flat = true;
                     default -> {
                         Material material = Material.matchMaterial(word);
                         if (material == null || material == Material.AIR || material == Material.CAVE_AIR
@@ -345,13 +351,10 @@ public final class BbModelReader {
                 return Look.block(UNTEXTURED);
             }
             SkinCubes.Cube head = SkinCubes.painted(faces::head);
-            if (head.plain() != null && !forceHead) {
-                return Look.block(head.plain());
-            }
-            if (heads || forceHead) {
-                return Look.head(head);
-            }
-            return Look.block(head.dominant());
+            Look look = head.plain() != null && !forceHead ? Look.block(head.plain())
+                    : heads || forceHead ? Look.head(head) : Look.block(head.dominant());
+            // HD faces are decided here and chosen as it is worn: off, the cube is drawn as above.
+            return forceHead || flat ? look : look.withHd(faces.pictures(forceHd));
         }
 
         /** The cube's faces, each with its texture and UV rectangle; {@code null} when none is textured. */
@@ -469,6 +472,28 @@ public final class BbModelReader {
 
     /** A cube's six faces in head order; any may be missing. */
     private record Faces(Face[] faces) {
+
+        /** Its HD pictures ({@link HdFaces#choose}), or {@code null} when it has no HD face. */
+        @Nullable List<HdFaces.Picture> pictures(boolean forced) {
+            HdFaces.Texels[] sides = new HdFaces.Texels[6];
+            int[] across = new int[6];
+            int[] down = new int[6];
+            for (int side = 0; side < 6; side++) {
+                Face face = faces[side];
+                if (face == null) {
+                    continue;
+                }
+                sides[side] = face::at;
+                double u = Math.abs(face.uv()[2] - face.uv()[0]) / face.texture().uvWidth()
+                        * face.texture().image().getWidth();
+                double v = Math.abs(face.uv()[3] - face.uv()[1]) / face.texture().uvHeight()
+                        * face.texture().image().getHeight();
+                boolean turned = face.turn() % 180 != 0;
+                across[side] = (int) Math.round(turned ? v : u);
+                down[side] = (int) Math.round(turned ? u : v);
+            }
+            return HdFaces.choose(sides, across, down, forced);
+        }
 
         /** One texel of the head the cube is painted as. */
         int head(int side, int column, int row) {

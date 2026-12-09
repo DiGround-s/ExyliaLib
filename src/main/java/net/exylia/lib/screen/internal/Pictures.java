@@ -115,7 +115,8 @@ public final class Pictures {
         return GLYPHS.get(new Glyphs(argb, w, behind), key -> build(argb, w, h, behind));
     }
 
-    private static net.kyori.adventure.text.Component build(int[] argb, int w, int h, int behind) {
+    /** {@link #glyphs} without the cache: for a caller that keeps the component itself (model HD faces). */
+    public static net.kyori.adventure.text.Component build(int[] argb, int w, int h, int behind) {
         net.kyori.adventure.text.TextComponent.Builder out = net.kyori.adventure.text.Component.text();
         for (int y = 0; y < h; y++) {
             if (y > 0) out.append(net.kyori.adventure.text.Component.newline());

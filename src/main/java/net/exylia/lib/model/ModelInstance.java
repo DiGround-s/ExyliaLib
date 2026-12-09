@@ -1,6 +1,8 @@
 package net.exylia.lib.model;
 
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,6 +62,15 @@ public interface ModelInstance {
      * @return whether the model had an animation for it
      */
     boolean play(@NotNull String stateOrAnimation);
+
+    /**
+     * What an {@code @helmet}, {@code @mainhand} or {@code @offhand} cube shows on a model with no carrier,
+     * or overrides the carrier's; {@code null} clears. Safe from any thread.
+     *
+     * @since 1.724.0
+     */
+    default void equip(@NotNull EquipmentSlot slot, @Nullable ItemStack item) {
+    }
 
     /**
      * Sets a variable that the animations' Molang reads as {@code variable.<name>} (case-insensitive).
