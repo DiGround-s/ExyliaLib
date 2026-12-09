@@ -81,7 +81,10 @@ or farmed mobs is each subscriber's choice.
 Objectives.fire(player, "exylia:mines:break", "gold", 1);   // any thread
 ```
 
-Subscribers of `CUSTOM` get it on the player's thread. Match the type with
+Subscribers of `CUSTOM` get it on the player's thread.
+
+A plugin that does a vanilla action its own way fires the built-in type instead (1.726.0), once, in place of the
+cancelled vanilla event: `Objectives.fire(player, ObjectiveType.FISH, "COD", 1)` when it delivers its own catch. Match the type with
 `Objectives.key(expected, fired)`: the fired key may be more specific than the
 expected one, never less, so `exylia:mines:break` counts
 `exylia:mines:break:gold`.

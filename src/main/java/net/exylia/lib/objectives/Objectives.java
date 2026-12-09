@@ -65,6 +65,23 @@ public final class Objectives {
     }
 
     /**
+     * Fires a built-in objective type for something a plugin did its own way, so subscribers count it as if vanilla
+     * had: a fishing plugin that delivers its own catch fires {@link ObjectiveType#FISH}. From any thread; subscribers
+     * get it on the player's thread. A plugin that cancels the vanilla event fires this once instead, never both.
+     *
+     * @param type   any type but {@link ObjectiveType#CUSTOM} (use {@link #fire(Player, String, String, int)})
+     * @param thing  what it was about, as the vanilla listener names it ({@code COD}, {@code ZOMBIE})
+     * @param amount how many, at least 1
+     * @since 1.726.0
+     */
+    public static void fire(@NotNull Player player, @NotNull ObjectiveType type, @NotNull String thing, int amount) {
+        Objects.requireNonNull(player, "player");
+        Objects.requireNonNull(thing, "thing");
+        if (type == ObjectiveType.CUSTOM) throw new IllegalArgumentException("CUSTOM objectives take a custom type");
+        ObjectiveRuntime.fire(player, type, thing, amount);
+    }
+
+    /**
      * Whether a filter accepts a thing, ignoring case and a {@code minecraft:}
      * prefix on either side.
      *

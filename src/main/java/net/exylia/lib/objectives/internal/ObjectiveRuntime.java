@@ -109,6 +109,12 @@ public final class ObjectiveRuntime {
                 amount, false, null, null, customType));
     }
 
+    public static void fire(Player player, ObjectiveType type, String thing, int amount) {
+        if (!any(type)) return;
+        deliverOn(player, () -> new ObjectiveProgress(player, type, thing, player.getLocation(),
+                Math.max(1, amount), false, null, null, null));
+    }
+
     private static boolean wants(Sub sub, Player player) {
         try {
             return sub.wants().test(player);

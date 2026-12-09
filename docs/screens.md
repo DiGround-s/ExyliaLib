@@ -116,7 +116,7 @@ screen is drawn larger by `tan(fov/2) / tan(35°)` so it fills the same share of
 shrinks to fit), and the HUD's corners land on the window's corners. The card says that a changed FOV or window needs a
 new fit; the settings panel's *Fit to window* row starts it again. A player who chose *Later* is not asked again on
 that server. A HUD asks only at a quiet moment (on the ground, not hurt, not falling, no vehicle, no screen open), with
-a screen of its own. Wheel screens never show it: they keep the player's FOV effects, which would spoil the measure.
+a screen of its own. Wheel screens never show it: they keep the player's FOV effects, which would spoil the measure. Nor does a screen built with `.fit(false)` (1.726.0), for a timed game the card would interrupt.
 Since 1.586.0 no camera-view screen is drawn wider or taller than 96% of the fitted window, whatever `screen-size` says. Since 1.670.0 a fitted player's screen fills that 96% (`screen-size` is then a share of it: 100 fills it, 80
 draws it at 80%, more than 100 changes nothing) and the cursor reaches the window's edges; a player who never fitted keeps
 the three quarters and the cursor stops just past the layout. `first-screen-setup: false` in `screens.yml` turns the asking off; the settings row stays.

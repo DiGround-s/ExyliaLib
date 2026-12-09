@@ -44,6 +44,7 @@ public final class Screen {
     private double height = HEIGHT;
     private String backdrop = BACKDROP;
     private boolean wheel;
+    private boolean fit = true;
     private Consumer<ScreenSession> onClose;
     private Map<String, Object> state = Map.of();
     private boolean navigate;
@@ -184,6 +185,22 @@ public final class Screen {
 
     public boolean wheel() {
         return wheel;
+    }
+
+    /**
+     * Off, this screen never stops to ask the player to fit their window ("Fit to your window"): for a timed game,
+     * where the card would cover play while the clock runs. Players not fitted yet see it at its usual size; the
+     * next screen that allows it asks. On by default.
+     *
+     * @since 1.726.0
+     */
+    public @NotNull Screen fit(boolean fit) {
+        this.fit = fit;
+        return this;
+    }
+
+    public boolean fit() {
+        return fit;
     }
 
     /**

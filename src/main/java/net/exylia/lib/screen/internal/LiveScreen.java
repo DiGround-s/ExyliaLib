@@ -498,7 +498,7 @@ final class LiveScreen implements ScreenSession {
         this.wire = wire;
         this.ids = ids;
         this.fullUnit = (screen.wheel() ? SPAN : SPAN * CAMERA_VIEW_SCALE) / Screen.WIDTH;
-        this.fitStep = !screen.wheel() && (FitPanel.SCREEN.equals(screen.name()) || ScreenPreferences.askFit(player)) ? 1 : 0;
+        this.fitStep = !screen.wheel() && screen.fit() && (FitPanel.SCREEN.equals(screen.name()) || ScreenPreferences.askFit(player)) ? 1 : 0;
         this.unit = targetUnit();
         this.viewUnit = Math.max(unit, fullUnit);
         this.serverSlot = player.getInventory().getHeldItemSlot();
