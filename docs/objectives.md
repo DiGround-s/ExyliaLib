@@ -89,6 +89,44 @@ cancelled vanilla event: `Objectives.fire(player, ObjectiveType.FISH, "COD", 1)`
 expected one, never less, so `exylia:mines:break` counts
 `exylia:mines:break:gold`.
 
+### Exylia plugins, without code (1.732.0)
+
+The library turns the public events of the other Exylia plugins into `CUSTOM`
+objectives itself, so a Journey step or a Rewards mission counts them with no
+hook of its own. The type is `exylia:<plugin>:<action>` and the thing is what it
+happened to, lower case; a subscriber that joins them as `<type>:<thing>` gets
+keys like `exylia:mines:break:gold`. `Objectives.bridgesExyliaEvents()` says the
+running library does this: a subscriber that used to bridge these events must
+stop, or each one counts twice.
+
+| Type | Thing | Fired for |
+| --- | --- | --- |
+| `exylia:mines:break` | mine id | a block broken in a mine |
+| `exylia:crates:open` | crate id | a crate opened |
+| `exylia:clans:create` / `join` / `claim` | | a clan created, joined, land claimed |
+| `exylia:classes:equip` / `ability` | class id | a class equipped, an ability used |
+| `exylia:ffa:join` / `kill` | arena id | an FFA joined (not spectating), a kill |
+| `exylia:ffa:streak` | the streak (`5`) | each kill streak reached |
+| `exylia:events:join` / `win` | event config id | an event joined, won (each winner) |
+| `exylia:practice:queue:ranked` / `unranked` | kit id | a practice queue joined |
+| `exylia:practice:win` / `match` | | a practice match won, played |
+| `exylia:practicebot:win` | `<mode>:<difficulty>` | a practice bot beaten |
+| `exylia:survival:kit` / `rankup` / `warp` | kit, rank, warp id | a kit claimed, a rank up, a warp used |
+| `exylia:survival:sethome` / `bounty` | | a home set, a bounty claimed |
+| `exylia:market:buy` / `sell` | source | a market deal, for the buyer and the seller |
+| `exylia:sandbox:join` | | a sandbox joined |
+| `exylia:specials:use` / `duel-win` | item id / | a special item used, a 1v1 won |
+| `exylia:totems:save` | | a totem saved the player |
+| `exylia:tabletop:win` | | a table game won |
+| `exylia:capture:zone` / `win` | / capture id | a zone captured, a capture event won |
+| `exylia:aimtrainer:drill` | drill id | a drill completed |
+| `exylia:aimtrainer:duel` / `duel-win` | drill id | an aim duel played, won |
+| `exylia:totemtrainer:training` / `duel-win` | mode id | a totem drill completed, a totem duel won |
+| `exylia:jobs:levelup` / `prestige` / `order` | job id | a job level, a prestige, a work order filled |
+
+A plugin with no API events fires its own the same way, with
+`Objectives.fire(player, "exylia:<plugin>:<action>", thing, 1)`.
+
 ## Matching
 
 | Helper | Matches |

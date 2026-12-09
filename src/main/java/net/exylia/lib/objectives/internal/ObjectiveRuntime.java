@@ -132,6 +132,7 @@ public final class ObjectiveRuntime {
         listener = created;
         try {
             Bukkit.getPluginManager().registerEvents(created, host);
+            ApiEventBridge.register(host);
         } catch (RuntimeException | LinkageError noServer) {
             // A test without a plugin manager: handlers are called directly.
         }

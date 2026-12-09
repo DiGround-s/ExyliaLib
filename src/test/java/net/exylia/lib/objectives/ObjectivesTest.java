@@ -170,4 +170,25 @@ class ObjectivesTest {
         index.remove(b);
         assertFalse(index.any(ObjectiveType.CHAT));
     }
+
+    @Test
+    void exyliaPluginEventsArriveAsCustomObjectives() {
+        assertTrue(Objectives.bridgesExyliaEvents());
+        List<ObjectiveProgress> got = new ArrayList<>();
+        Objectives.of(plugin).listen(ObjectiveType.CUSTOM, p -> true, got::add);
+
+        FakeServer.dispatchToExecutors(new net.exylia.lib.api.crates.event.CrateOpenEvent(player, "Vote", 1, List.of()));
+        FakeServer.dispatchToExecutors(new net.exylia.lib.api.ffa.event.FfaKillStreakEvent(player, "arena", 5));
+        net.exylia.lib.api.ffa.event.FfaKillStreakEvent cancelled =
+                new net.exylia.lib.api.ffa.event.FfaKillStreakEvent(player, "arena", 6);
+        cancelled.setCancelled(true);
+        FakeServer.dispatchToExecutors(cancelled);
+        FakeServer.tick(1);
+
+        assertEquals(2, got.size());
+        assertEquals("exylia:crates:open", got.get(0).customType());
+        assertEquals("vote", got.get(0).thing());
+        assertEquals("exylia:ffa:streak", got.get(1).customType());
+        assertEquals("5", got.get(1).thing());
+    }
 }

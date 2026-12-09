@@ -264,6 +264,7 @@ public final class FakeServer {
         WORLDS.clear();
         EVENTS.clear();
         LISTENERS.clear();
+        EXECUTORS.clear();
         CONSOLE_MESSAGES.clear();
         CONSOLE_COMMANDS.clear();
         consoleAcceptsCommands = true;
@@ -483,6 +484,12 @@ public final class FakeServer {
     }
 
     /** Listeners the code under test registered, for opt-in dispatch. */
+    /** One {@code registerEvent} call: the event class, its listener and the executor that handles it. */
+    private record Registered(Class<?> type, org.bukkit.event.Listener listener, org.bukkit.plugin.EventExecutor executor) {
+    }
+
+    private static final List<Registered> EXECUTORS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private static final List<org.bukkit.event.Listener> LISTENERS =
             new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -510,6 +517,11 @@ public final class FakeServer {
                                 // actually gets to answer it.
                                 dispatch((org.bukkit.event.Event) args[0]);
                             }
+                            return null;
+                        }
+                        if (method.getName().equals("registerEvent") && args.length >= 4
+                                && args[3] instanceof org.bukkit.plugin.EventExecutor executor) {
+                            EXECUTORS.add(new Registered((Class<?>) args[0], (org.bukkit.event.Listener) args[1], executor));
                             return null;
                         }
                         if (method.getName().equals("registerEvents")) {
@@ -573,6 +585,21 @@ public final class FakeServer {
                             "A listener threw while handling " + event.getClass().getSimpleName(),
                             failed.getCause() != null ? failed.getCause() : failed);
                 }
+            }
+        }
+    }
+
+    /**
+     * Delivers one event to the executors registered with {@code registerEvent(type, listener, priority, executor,
+     * plugin)}. Separate from {@link #dispatch} so tests written before executors were recorded keep their behaviour.
+     */
+    public static void dispatchToExecutors(org.bukkit.event.Event event) {
+        for (Registered registered : List.copyOf(EXECUTORS)) {
+            if (!registered.type().isInstance(event)) continue;
+            try {
+                registered.executor().execute(registered.listener(), event);
+            } catch (org.bukkit.event.EventException failed) {
+                throw new IllegalStateException("An executor threw on " + event.getClass().getSimpleName(), failed);
             }
         }
     }

@@ -144,6 +144,17 @@ public final class Objectives {
         return got.equals(want) || got.endsWith(":" + want) || want.endsWith(":" + got);
     }
 
+    /**
+     * Whether this library turns the other Exylia plugins' public events (a mine broken, a crate opened, an FFA
+     * kill, a drill finished) into {@link ObjectiveType#CUSTOM} objectives on its own, so a subscriber that used
+     * to bridge them itself must stop, or each one counts twice. The keys are listed in {@code docs/objectives.md}.
+     *
+     * @since 1.732.0
+     */
+    public static boolean bridgesExyliaEvents() {
+        return true;
+    }
+
     /** Drops a disabled plugin's subscriptions. Called by the library. */
     public static void release(@NotNull String pluginName) {
         BY_PLUGIN.remove(pluginName);
