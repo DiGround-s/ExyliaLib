@@ -65,6 +65,27 @@ class NativeEngineTest {
     }
 
     @Test
+    @DisplayName("a fill writes only what differs from its source, inside the chunk and the box")
+    void fillDiffKeepsOnlyChanges() {
+        Map<String, String> world = new HashMap<>();
+        world.put("15:64:0", "minecraft:stone");
+        world.put("15:65:0", "minecraft:glass");
+        world.put("14:65:0", "minecraft:air");
+        List<String> palette = new ArrayList<>();
+        // The box runs x 14..17, y 64..65, z 0..0; stone below, air above.
+        int[] changes = ChunkDiff.diff((x, y, z) -> y == 64 ? "minecraft:stone" : "minecraft:air", palette,
+                0, 0, 14, 64, 0, 17, 65, 0, -64, 320,
+                (x, y, z) -> world.getOrDefault(x + ":" + y + ":" + z, "minecraft:air"));
+        List<String> written = new ArrayList<>();
+        for (int i = 0; i < changes.length; i += 2) {
+            int packed = changes[i];
+            written.add((packed & 15) + ":" + ((packed >>> 8) - 64) + ":" + ((packed >>> 4) & 15) + "=" + palette.get(changes[i + 1]));
+        }
+        assertEquals(List.of("14:64:0=minecraft:stone", "15:65:0=minecraft:air"), written);
+        assertEquals(List.of("minecraft:stone", "minecraft:air"), palette);
+    }
+
+    @Test
     @DisplayName("a box straddling chunks is split along their borders")
     void diffStaysInsideItsChunk() {
         SpongeSchematic schematic = box(4, 1, 1, (x, y, z) -> 1, "minecraft:air", "minecraft:stone");

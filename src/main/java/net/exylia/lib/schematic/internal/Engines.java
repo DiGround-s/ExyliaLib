@@ -60,6 +60,9 @@ public final class Engines {
     /** Whether FAWE is bound, which makes the choice final. */
     private static volatile boolean faweBound;
 
+    /** The built-in engine fills run on when FAWE is the bound one; made on first use. */
+    private static volatile NativeEngine filler;
+
     /** Whether a test installed the engine, which no lookup may replace. */
     private static volatile boolean pinned;
 
@@ -106,6 +109,19 @@ public final class Engines {
             resolve();
         }
         return reason;
+    }
+
+    /**
+     * The built-in engine, for fills: they compare with a source rather than a
+     * file, which only the built-in engine does. The bound one when it is
+     * built in, else one kept for fills alone.
+     */
+    static synchronized @Nullable NativeEngine filler() {
+        SchematicEngine bound = engine();
+        if (bound instanceof NativeEngine own) return own;
+        if (library == null) return null;
+        if (filler == null) filler = new NativeEngine(library);
+        return filler;
     }
 
     /** Whether the bound engine is the built-in one. */
@@ -166,6 +182,10 @@ public final class Engines {
             current.releaseAll();
         }
         engine = null;
+        if (filler != null) {
+            filler.releaseAll();
+            filler = null;
+        }
         library = null;
         faweBound = false;
         pinned = false;

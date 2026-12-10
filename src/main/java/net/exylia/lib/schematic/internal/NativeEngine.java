@@ -194,6 +194,28 @@ final class NativeEngine implements SchematicEngine {
         }
     }
 
+    /**
+     * Makes a box hold what a source says, with the paste's machinery: a
+     * snapshot per chunk, the comparison off the server threads, and writes
+     * under the shared budget. Blocks the calling thread like {@link #paste}.
+     */
+    public void fill(World world, Bounds bounds, net.exylia.lib.schematic.BlockSource source) throws Exception {
+        int minY = world.getMinHeight();
+        int maxY = world.getMaxHeight();
+        Job job = new Job();
+        List<CompletableFuture<Void>> chunks = new ArrayList<>();
+        for (int chunkX = bounds.minX() >> 4; chunkX <= bounds.maxX() >> 4; chunkX++) {
+            for (int chunkZ = bounds.minZ() >> 4; chunkZ <= bounds.maxZ() >> 4; chunkZ++) {
+                ChunkPaste work = new ChunkPaste(job, world, chunkX, chunkZ, null, null,
+                        0, 0, 0, 0, minY, maxY, List.of(), List.of());
+                work.fill(bounds, source);
+                chunks.add(work.done);
+                withChunk(job, world, chunkX, chunkZ, work.done, work::snapshot);
+            }
+        }
+        await(job, chunks);
+    }
+
     /** One chunk of a paste, from snapshot to the last write. */
     private final class ChunkPaste {
 
@@ -202,8 +224,11 @@ final class NativeEngine implements SchematicEngine {
         private final int chunkX;
         private final int chunkZ;
         private final SpongeSchematic schematic;
-        private final BlockData[] palette;
+        private BlockData[] palette;
         private final int dataVersion;
+        /** Set for a fill: the box and what it should hold, in place of a schematic. */
+        private Bounds fillBounds;
+        private net.exylia.lib.schematic.BlockSource fillSource;
         private final int originX;
         private final int originY;
         private final int originZ;
@@ -241,14 +266,31 @@ final class NativeEngine implements SchematicEngine {
             this.at = centre(world, chunkX, chunkZ);
         }
 
+        private void fill(Bounds bounds, net.exylia.lib.schematic.BlockSource source) {
+            this.fillBounds = bounds;
+            this.fillSource = source;
+        }
+
+        private int[] diff(ChunkSnapshot snapshot) {
+            if (fillSource == null) {
+                return ChunkDiff.diff(schematic, palette, chunkX, chunkZ, originX, originY,
+                        originZ, minY, maxY, snapshot::getBlockData);
+            }
+            List<BlockData> states = new ArrayList<>();
+            int[] found = ChunkDiff.diff(fillSource::at, states, chunkX, chunkZ, fillBounds.minX(), fillBounds.minY(),
+                    fillBounds.minZ(), fillBounds.maxX(), fillBounds.maxY(), fillBounds.maxZ(), minY, maxY,
+                    snapshot::getBlockData);
+            palette = states.toArray(BlockData[]::new);
+            return found;
+        }
+
         /** On the owning thread: the chunk is loaded and ticketed. */
         private void snapshot(Chunk loaded) {
             this.chunk = loaded;
             ChunkSnapshot snapshot = loaded.getChunkSnapshot(false, false, false);
             tasks.runAsync(() -> {
                 try {
-                    changes = ChunkDiff.diff(schematic, palette, chunkX, chunkZ, originX, originY,
-                            originZ, minY, maxY, snapshot::getBlockData);
+                    changes = diff(snapshot);
                     job.progress();
                     tasks.runAtLocation(at, this::write);
                 } catch (Throwable failure) {

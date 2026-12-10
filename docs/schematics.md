@@ -125,6 +125,25 @@ there.
 FAWE is `compileOnly` and is never shaded. It is a plugin: a second copy of
 WorldEdit on one server is a classloading accident waiting to happen.
 
+## Filling a box from a source
+
+Since 1.744.0. `fill` makes a box hold what a function says, with no file: a
+plot cleared back to its generator, an island or a mine reset to its layout.
+
+```java
+schematics.fill("plot-ab12", box, world, (x, y, z) -> layout.blockAt(x, y, z),
+        RegenerateOptions.defaults());
+```
+
+It runs on the built-in engine even when FAWE is bound, because comparing with a
+source is what that engine does: each chunk is snapshotted on its own thread,
+compared with the source off the server threads, and only the blocks that differ
+are written under the shared per-tick budget. A 64×64 plot that is mostly air
+costs what was built on it, not its 1.5 million blocks. The source is asked off
+the server threads, so it reads memory only. `null` leaves a block as it is.
+`RegenerateOptions` works as it does for `regenerate`: loose entities first,
+buried players after.
+
 ## What it does not do
 
 **Entities, by default.** Loose entities are opt-in:

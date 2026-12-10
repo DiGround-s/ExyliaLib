@@ -76,6 +76,57 @@ final class ChunkDiff {
         return Arrays.copyOf(changes, size);
     }
 
+    /** What a box should hold, at world coordinates; {@code null} leaves the block. */
+    @FunctionalInterface
+    interface Target<T> {
+        T at(int x, int y, int z);
+    }
+
+    /**
+     * Compares what a box should hold with one chunk, collecting the target
+     * states into {@code palette} as they are met.
+     *
+     * @param palette receives each distinct target state once; the second int
+     *                of a change is its index here
+     * @return the changes, two ints each, as {@link #diff} returns them
+     */
+    static <T> int @NotNull [] diff(Target<T> target, java.util.List<T> palette, int chunkX, int chunkZ,
+                                    int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
+                                    int worldMinY, int worldMaxY, Live<T> live) {
+        int fromX = Math.max(minX, chunkX << 4);
+        int toX = Math.min(maxX, (chunkX << 4) + 15);
+        int fromZ = Math.max(minZ, chunkZ << 4);
+        int toZ = Math.min(maxZ, (chunkZ << 4) + 15);
+        int fromY = Math.max(minY, worldMinY);
+        int toY = Math.min(maxY, worldMaxY - 1);
+        java.util.Map<T, Integer> ids = new java.util.HashMap<>();
+        for (int i = 0; i < palette.size(); i++) ids.put(palette.get(i), i);
+        int[] changes = new int[64];
+        int size = 0;
+        for (int y = fromY; y <= toY; y++) {
+            for (int z = fromZ; z <= toZ; z++) {
+                for (int x = fromX; x <= toX; x++) {
+                    T wanted = target.at(x, y, z);
+                    if (wanted == null || wanted.equals(live.at(x & 15, y, z & 15))) {
+                        continue;
+                    }
+                    Integer id = ids.get(wanted);
+                    if (id == null) {
+                        id = palette.size();
+                        palette.add(wanted);
+                        ids.put(wanted, id);
+                    }
+                    if (size == changes.length) {
+                        changes = Arrays.copyOf(changes, size * 2);
+                    }
+                    changes[size++] = (x & 15) | (z & 15) << 4 | (y - worldMinY) << 8;
+                    changes[size++] = id;
+                }
+            }
+        }
+        return Arrays.copyOf(changes, size);
+    }
+
     /** One long per chunk, for grouping block entities and entities by chunk. */
     static long key(int chunkX, int chunkZ) {
         return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);

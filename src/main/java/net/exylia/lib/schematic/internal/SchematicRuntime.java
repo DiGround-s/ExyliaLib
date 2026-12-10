@@ -286,6 +286,61 @@ public final class SchematicRuntime {
     }
 
     /**
+     * Makes a box hold what a source says: clears its loose entities first when
+     * asked, writes only the blocks that differ, then moves anyone buried.
+     * Always on the built-in engine, which is the one that compares with a source.
+     *
+     * @param plugin  the owner
+     * @param label   what logs and the result call this fill
+     * @param bounds  the box
+     * @param world   the world it is in
+     * @param source  what each block should be
+     * @param options which of the two side stages run
+     * @return how it ended
+     */
+    public static @NotNull CompletableFuture<SchematicResult> fill(
+            @NotNull Plugin plugin, @NotNull String label, @NotNull Cuboid bounds, @NotNull WorldIdentity world,
+            @NotNull net.exylia.lib.schematic.BlockSource source, @NotNull RegenerateOptions options) {
+
+        Owner owner = owner(plugin);
+        CompletableFuture<SchematicResult> future = owner.begin(label);
+        if (!Engines.isSupported()) {
+            return owner.finish(future, SchematicResult.unsupported(label, Engines.reason()));
+        }
+        if (!plugin.isEnabled()) {
+            return owner.finish(future, stopping(plugin, label));
+        }
+        World target = resolve(world);
+        if (target == null) {
+            return owner.finish(future,
+                    SchematicResult.failed(label, "world " + world.fallbackName() + " is not loaded"));
+        }
+        Bounds box = Bounds.of(bounds);
+        Location origin = centre(target, box);
+        Stage write = () -> {
+            NativeEngine engine = Engines.filler();
+            if (engine == null) throw new IllegalStateException(Engines.reason());
+            ReplayRuntime.rewriting(target, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(),
+                    () -> {
+                        engine.fill(target, box, source);
+                        return null;
+                    });
+            if (options.moveTrappedPlayers()) {
+                owner.scheduler().runAtLocation(origin, () -> rescue(owner, target, box));
+            }
+            owner.finish(future, SchematicResult.success(label));
+        };
+        owner.scheduler().runAsync(() -> stage(owner, future, label, () -> {
+            if (options.clearEntities()) {
+                clear(owner, target, box, () -> owner.scheduler().runAsync(() -> stage(owner, future, label, write)));
+                return;
+            }
+            write.run();
+        }));
+        return future;
+    }
+
+    /**
      * Deletes a schematic from both folders.
      *
      * @param plugin the owner

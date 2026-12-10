@@ -194,6 +194,37 @@ public final class PluginSchematics {
     }
 
     // ------------------------------------------------------------------
+    // Filling
+    // ------------------------------------------------------------------
+
+    /**
+     * Makes a box hold what a source says, block by block: a plot cleared back
+     * to its generator, an island or a mine reset to its layout, with no file.
+     * <p>Runs like a paste on the built-in engine, whichever engine is bound:
+     * each chunk is compared off the server threads and only the blocks that
+     * differ are written, under the same per-tick budget, so a mostly empty box
+     * costs what changed in it. Folia-safe.
+     * <pre>{@code
+     * schematics.fill("plot-ab12", box, world, (x, y, z) -> layout.blockAt(x, y, z),
+     *         RegenerateOptions.defaults());
+     * }</pre>
+     * @param label   what logs and the result call this fill
+     * @param bounds  the box, inclusive
+     * @param world   the world it is in
+     * @param source  what each block should be; asked off the server threads
+     * @param options whether loose entities are cleared first and buried players moved after
+     * @return how it ended
+     * @since 1.744.0
+     */
+    public @NotNull CompletableFuture<SchematicResult> fill(@NotNull String label,
+                                                            @NotNull Cuboid bounds,
+                                                            @NotNull WorldIdentity world,
+                                                            @NotNull BlockSource source,
+                                                            @NotNull RegenerateOptions options) {
+        return SchematicRuntime.fill(plugin, label, bounds, world, source, options);
+    }
+
+    // ------------------------------------------------------------------
     // Regenerating
     // ------------------------------------------------------------------
 
