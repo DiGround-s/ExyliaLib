@@ -29,7 +29,7 @@ import java.util.zip.GZIPOutputStream;
  * <pre>{@code
  * HeightGrid grid = new HeightGrid(1000);
  * // in the pregeneration's per-chunk step, on the chunk's thread:
- * grid.record(chunk.getChunkSnapshot(), world.getMinHeight());
+ * grid.record(chunk.getChunkSnapshot(true, false, false), world.getMinHeight());
  * // afterwards, from any thread:
  * int y = grid.flat(x, z, 12, 3);                          // MIN_VALUE when not flat and safe
  * List<int[]> spawns = grid.spots(random, 40, 64, 100, 900);
@@ -104,6 +104,7 @@ public final class HeightGrid {
                 int z = baseZ + lz;
                 if (!isSample(x, z)) continue;
                 int top = snap.getHighestBlockYAt(lx, lz);
+                if (top < minY) continue; // an empty column (the End's void)
                 while (top > minY && snap.getBlockType(lx, top, lz).isAir()) top--;
                 int g = ground(snap, lx, lz, top, minY);
                 set(x, z, g, colour(snap.getBlockData(lx, top, lz)), kindOf(snap.getBlockType(lx, g, lz)));
@@ -207,6 +208,7 @@ public final class HeightGrid {
             out.writeInt(radius);
             for (short g : ground) out.writeShort(g);
             out.write(kind);
+            for (int c : colour) out.writeInt(c);
         }
     }
 
@@ -216,6 +218,12 @@ public final class HeightGrid {
             HeightGrid grid = new HeightGrid(in.readInt());
             for (int i = 0; i < grid.ground.length; i++) grid.ground[i] = in.readShort();
             in.readFully(grid.kind);
+            // Colours follow the kinds; a file from before they were stored simply ends here.
+            try {
+                for (int i = 0; i < grid.colour.length; i++) grid.colour[i] = in.readInt();
+            } catch (java.io.EOFException ignored) {
+                // preview stays dark
+            }
             return grid;
         }
     }
