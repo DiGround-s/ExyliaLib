@@ -252,12 +252,13 @@ final class BoardImpl implements Board {
 
     private void renderTitle(boolean sendAll) {
         Template current = titleFrames[frame % titleFrames.length];
-        String text = current.render(player, data);
+        List<String> pairs = pairs(current);
+        String text = text(current, pairs);
         frame = (frame + 1) % titleFrames.length;
 
         boolean changed = sendAll || !text.equals(lastTitle);
         if (changed || TextEffects.moves(text)) {
-            Component title = componentFor(current, text);
+            Component title = componentFor(current, pairs, text);
             if (changed || !title.equals(lastTitleShown)) {
                 sidebar.title(title);
             }
@@ -271,15 +272,21 @@ final class BoardImpl implements Board {
         // Which configured line produced each output line. A line that came
         // out of an expansion has none (-1): its text only exists as a string.
         List<Integer> sources = new ArrayList<>(lineTemplates.length);
+        // Each configured line's values, resolved once for both the change check and the component.
+        List<List<String>> resolved = new ArrayList<>(lineTemplates.length);
 
         for (int t = 0; t < lineTemplates.length; t++) {
-            String text = lineTemplates[t].render(player, data);
+            List<String> pairs = pairs(lineTemplates[t]);
+            resolved.add(pairs);
+            String text = text(lineTemplates[t], pairs);
             if (text.indexOf('\n') < 0) {
                 rendered.add(text);
                 sources.add(t);
             } else {
                 int before = rendered.size();
-                appendExpanded(text, rendered);
+                // Expanded lines are parsed as text: their values keep only their colours.
+                appendExpanded(pairs.isEmpty() ? text : fill(lineTemplates[t].raw(), pairs, BoardImpl::safeLines),
+                        rendered);
                 for (int i = before; i < rendered.size(); i++) {
                     sources.add(-1);
                 }
@@ -298,7 +305,8 @@ final class BoardImpl implements Board {
             origin[i] = sources.get(i);
             boolean changed = sendAll || i >= previous || !text.equals(lastLines[i]);
             built[i] = changed || TextEffects.moves(text) || lastLinesBuilt[i] == null
-                    ? componentFor(origin[i] < 0 ? null : lineTemplates[origin[i]], text)
+                    ? origin[i] < 0 ? Text.component(text)
+                    : componentFor(lineTemplates[origin[i]], resolved.get(origin[i]), text)
                     : lastLinesBuilt[i];
         }
         // Laid out together: one line growing can move the padding of another.
@@ -339,17 +347,68 @@ final class BoardImpl implements Board {
      *               line came out of an expansion and only exists as text
      * @param text   the resolved line
      */
-    private Component componentFor(Template source, String text) {
-        if (source == null || !source.isDynamic()) {
-            return Text.component(text);
-        }
-        List<String> pairs = Placeholders.resolvePairs(source,
-                new Request(player, player, List.of(), data));
+    private Component componentFor(Template source, List<String> pairs, String text) {
         if (pairs.isEmpty()) {
             return Text.component(text);
         }
-
         return Text.component(source.raw(), pairs);
+    }
+
+    /** A template's values for this render, resolved once: placeholder as written, then its value. */
+    private List<String> pairs(Template template) {
+        if (!template.isDynamic()) {
+            return List.of();
+        }
+        return Placeholders.resolvePairs(template, new Request(player, player, List.of(), data));
+    }
+
+    /** The resolved line, from the values already resolved. */
+    private String text(Template template, List<String> pairs) {
+        if (pairs.isEmpty()) {
+            // Static, or a template the pairs cannot express: render it the usual way.
+            return template.isDynamic() ? template.render(player, data) : template.raw();
+        }
+        return fill(template.raw(), pairs, value -> value);
+    }
+
+    /**
+     * Writes each value in place of the placeholder it answered, in one pass over the template, so a value that
+     * happens to read like another placeholder stays as it is.
+     */
+    static String fill(String raw, List<String> pairs, java.util.function.UnaryOperator<String> filter) {
+        StringBuilder out = new StringBuilder(raw.length() + 16);
+        int i = 0;
+        scan:
+        while (i < raw.length()) {
+            for (int p = 0; p < pairs.size(); p += 2) {
+                String original = pairs.get(p);
+                if (!original.isEmpty() && raw.startsWith(original, i)) {
+                    out.append(filter.apply(pairs.get(p + 1)));
+                    i += original.length();
+                    continue scan;
+                }
+            }
+            if (raw.startsWith("%%", i)) {
+                // An escaped percent sign, as the template compiler reads it.
+                out.append('%');
+                i += 2;
+                continue;
+            }
+            out.append(raw.charAt(i++));
+        }
+        return out.toString();
+    }
+
+    /** A value that fills several lines: each of its lines keeps only its colours. */
+    static String safeLines(String value) {
+        if (value.indexOf('\n') < 0) {
+            return Text.safe(value);
+        }
+        String[] lines = value.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            lines[i] = Text.safe(lines[i]);
+        }
+        return String.join("\n", lines);
     }
 
     /**
