@@ -59,6 +59,32 @@ class ChatsTest {
     }
 
     @Test
+    @DisplayName("a speaker on another server is asked about through each rule's remote answer")
+    void remoteSpeaker() {
+        java.util.UUID remote = java.util.UUID.randomUUID();
+        Chats.rule(events, (listener, speaker) -> false);
+        assertTrue(Chats.canHear(alice, remote), "a rule without a remote answer has no say");
+        assertFalse(Chats.canHear(alice, bob.getUniqueId()), "a speaker online here is asked about as a player");
+
+        Chats.rule(ffa, new ChatRule() {
+            @Override
+            public boolean canHear(Player listener, Player speaker) {
+                return true;
+            }
+
+            @Override
+            public boolean canHearRemote(Player listener, java.util.UUID speaker) {
+                return listener != alice;
+            }
+        });
+        assertFalse(Chats.canHear(alice, remote));
+        assertTrue(Chats.canHear(bob, remote));
+        Chats.bypass(alice, true);
+        assertTrue(Chats.canHear(alice, remote));
+        Chats.bypass(alice, false);
+    }
+
+    @Test
     @DisplayName("with no rules everybody reads everybody")
     void openByDefault() {
         assertTrue(Chats.canHear(alice, bob));

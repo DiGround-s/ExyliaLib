@@ -121,6 +121,29 @@ public final class ChatRuntime {
      * take chat down with it: a server whose chat plugin works must keep
      * talking even when somebody's rule does not.
      */
+    /** {@link #canHear(Player, Player)} for a speaker on another server: each rule's remote answer. */
+    public static boolean canHearRemote(Player listener, UUID speaker) {
+        if (listener.getUniqueId().equals(speaker)) {
+            return true;
+        }
+        if (!BYPASS.isEmpty() && (BYPASS.contains(listener.getUniqueId()) || BYPASS.contains(speaker))) {
+            return true;
+        }
+        for (Map.Entry<String, ChatRule> entry : RULES.entrySet()) {
+            try {
+                if (!entry.getValue().canHearRemote(listener, speaker)) {
+                    return false;
+                }
+            } catch (Throwable error) {
+                if (BROKEN.add(entry.getKey()) && lib != null) {
+                    Debug.of(lib).error("Chat rule of " + entry.getKey()
+                            + " threw and is ignored: " + error);
+                }
+            }
+        }
+        return true;
+    }
+
     public static boolean canHear(Player listener, Player speaker) {
         if (listener.equals(speaker)) {
             return true;

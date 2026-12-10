@@ -50,11 +50,17 @@ Chats.tag(this, player -> {
 | `tag(plugin, player -> component)` | puts this plugin's tag before each chat line of a player (1.638.0) |
 | `untag(plugin)` | drops this plugin's tag |
 | `canHear(listener, speaker)` | the answer every rule agrees on, for text a plugin delivers itself |
+| `canHear(listener, UUID speaker)` | the same for a speaker who may be on another server (1.786.0): one online here is asked about as a player, anyone else through each rule's `canHearRemote` |
 | `bypass(player, bypass)` | puts a player above every rule, or back under them |
 | `bypassing(uuid)` | whether they are above the rules right now |
 
 `ChatRule` is a functional interface: `boolean canHear(Player listener, Player
-speaker)`.
+speaker)`. Since 1.786.0 it also has `default boolean canHearRemote(Player
+listener, UUID speaker)`, asked for a line written on another server. The
+speaker is in no arena, match or event here, so an isolating rule usually
+answers from the listener alone (`!inMatch(listener)`). The default is `true`:
+a rule that does not override it has no say over remote lines, which is how
+cross-server chat behaved before.
 
 ## Behavior
 
@@ -101,7 +107,8 @@ working, isolation does not apply.
 Chat, and only chat. Join and quit lines, death messages, broadcasts and
 private messages are not chat events and are not touched. Neither is a message
 that arrives from another server through Redis, because it never was a chat
-event here — filter it where it is delivered, with `Chats.canHear`.
+event here — filter it where it is delivered, with
+`Chats.canHear(listener, speakerUuid)`.
 
 ## Threads
 

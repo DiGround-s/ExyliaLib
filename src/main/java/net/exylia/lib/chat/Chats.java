@@ -47,7 +47,8 @@ import java.util.function.Function;
  * Chat, and only chat. Join and quit lines, death messages, broadcasts and
  * private messages are not chat and are not touched. Neither is a message that
  * arrives from another server through Redis, because it never was a chat event
- * here — filter those where they are delivered, with {@link #canHear}.
+ * here — filter those where they are delivered, with
+ * {@link #canHear(Player, UUID)}.
  *
  * <h2>Threading</h2>
  * Rules are asked on the chat thread. Read shared state, and nothing else.
@@ -119,6 +120,25 @@ public final class Chats {
      */
     public static boolean canHear(@NotNull Player listener, @NotNull Player speaker) {
         return ChatRuntime.canHear(listener, speaker);
+    }
+
+    /**
+     * {@link #canHear(Player, Player)} for a speaker who may be on another
+     * server, such as the writer of a line that arrived through Redis.
+     *
+     * <p>A speaker online here is asked about as a player. Anyone else is
+     * asked about through each rule's {@link ChatRule#canHearRemote}, which
+     * lets a remote line through unless the rule says otherwise. A listener
+     * who {@link #bypass bypasses} reads everything, as locally.
+     *
+     * @param listener the player who would read the message
+     * @param speaker  who wrote it
+     * @return {@code false} when some rule keeps them apart
+     * @since 1.786.0
+     */
+    public static boolean canHear(@NotNull Player listener, @NotNull UUID speaker) {
+        Player online = org.bukkit.Bukkit.getPlayer(speaker);
+        return online != null ? ChatRuntime.canHear(listener, online) : ChatRuntime.canHearRemote(listener, speaker);
     }
 
     /**
