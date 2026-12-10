@@ -17,3 +17,21 @@ trims set up in game pass untouched.
 
 `watch` registers one listener on `InventoryCreativeEvent` for the plugin's
 lifetime and cleans what the player takes while the predicate holds.
+
+## Edit limits
+
+Since 1.753.0. `EditLimits` keeps WorldEdit and FastAsyncWorldEdit inside the
+area a player may build in.
+
+```java
+EditLimits.register(plugin, (player, world) -> {
+    if (!isPlotWorld(world) || player == null || bypass(player)) return EditLimits.UNLIMITED;
+    return (x, y, z) -> canBuild(player, world, x, z);
+});
+```
+
+The rule is asked once per edit session; the area it returns is asked for every
+block on whatever thread WorldEdit or FAWE writes from, so it reads memory only.
+Blocks, biomes and entities outside the area are dropped; bulk writes
+(`setBlocks`) are walked block by block so a fast path cannot skip the check.
+Returns `false` and does nothing when neither WorldEdit nor FAWE is enabled.

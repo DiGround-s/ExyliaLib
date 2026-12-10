@@ -86,7 +86,7 @@ against the source — rules and routes are in `AGENTS.md` under
 | [Wipes](wipes.md) | New season, player data, one plugin or one player wiped by what tables hold (`DataKind`, `@Owner`), with backup, network lock and `Wipes.onPlayerReset` hooks | 1.439.0 |
 | [Stockpiles](stockpiles.md) | Virtual storage per id: capped counters plus one extra counter, written behind, taken by per-id transactions with compare-and-set and request-id replay protection (moved from ExyliaSpawners) | 1.747.0 |
 | [Imports](imports.md) | Bringing a server over from another plugin: a reader per source, and the library's sources screen, preview, confirm, async write, backups, report and audit around it | 1.706.0 |
-| [Creative guard](creative.md) | Hand-crafted creative items reset to plain ones — spawn eggs with entities, pre-filled block entities, oversized items | 1.746.0 |
+| [Creative guard](creative.md) | Hand-crafted creative items reset to plain ones, and WorldEdit or FAWE kept inside where a player may build — spawn eggs with entities, pre-filled block entities, oversized items | 1.746.0 |
 | [Schematics](schematics.md) | Saving a box of the world and pasting it back — arenas regenerated between matches, with their chests still full; FastAsyncWorldEdit, or a built-in engine where it cannot run; pastes turned, flipped and recoloured (`PasteOptions`, 1.745.0) | 1.48.0 |
 | [Arenas](arenas.md) | Arenas handed out one match at a time: the original when it is free, else a copy pasted into the temporary world, regenerated and reused on release | 1.346.0 |
 | [Map packs](map-packs.md) | Ready-made maps carried in a plugin's jar, pasted into their own void world on the first start, handed to the plugin and remembered so a deleted map is not brought back | 1.745.0 |
