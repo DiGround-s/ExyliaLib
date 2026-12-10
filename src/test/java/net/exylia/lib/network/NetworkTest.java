@@ -80,6 +80,34 @@ class NetworkTest {
     }
 
     @Test
+    @DisplayName("\"a large payload waits in Redis, travels as a key and is taken once by the addressed server\"")
+    void largePayload() {
+        withRedis("lobby-1");
+        PluginNetwork network = Network.of(plugin);
+        List<Message> seen = new ArrayList<>();
+        network.on("plot-move", seen::add);
+        String big = "x".repeat(200_000);
+
+        assertEquals(Delivery.SENT, network.sendLarge("arena-1", "plot-move", big));
+        assertTrue(seen.isEmpty(), "addressed to another server");
+
+        net.exylia.lib.redis.RedisKeys keys = net.exylia.lib.redis.RedisKeys.of(plugin);
+        String key = network.stage(keys, big);
+        Channels.of(plugin).channel("net:plot-move").publish(PluginNetwork.stagedFrame("lobby-1", key));
+        assertEquals(List.of(new Message("lobby-1", big, false)), seen.stream()
+                .map(m -> new Message(m.sender(), m.payload(), false)).toList());
+        assertEquals(null, keys.get(key), "taken once");
+
+        Channels.of(plugin).channel("net:plot-move").publish(PluginNetwork.stagedFrame("lobby-1", key));
+        assertEquals(1, seen.size(), "an expired or taken key is dropped");
+
+        assertEquals(Delivery.SENT, network.sendLarge("LOBBY-1", "plot-move", "here"));
+        assertEquals("here", seen.get(1).payload());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> network.sendLarge("arena-1", "plot-move", "y".repeat(PluginNetwork.MAX_LARGE + 1)));
+    }
+
+    @Test
     @DisplayName("\"without Redis, this server is still reachable and another one is not\"")
     void withoutRedis() {
         PluginNetwork network = Network.of(plugin);
@@ -88,6 +116,7 @@ class NetworkTest {
 
         assertEquals(Delivery.SENT, network.send(network.serverId(), "match", "here"));
         assertEquals(Delivery.NO_NETWORK, network.send("arena-1", "match", "there"));
+        assertEquals(Delivery.NO_NETWORK, network.sendLarge("arena-1", "match", "there"));
         assertEquals(1, seen.size());
     }
 

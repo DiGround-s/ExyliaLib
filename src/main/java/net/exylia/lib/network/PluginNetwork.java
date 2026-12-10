@@ -6,6 +6,8 @@ import net.exylia.lib.redis.Channel;
 import net.exylia.lib.redis.Channels;
 import net.exylia.lib.redis.Message;
 import net.exylia.lib.redis.Redis;
+import net.exylia.lib.redis.RedisKeys;
+import net.exylia.lib.debug.Debug;
 import net.exylia.lib.task.Tasks;
 import net.exylia.lib.util.teleport.internal.CrossServer;
 import org.bukkit.Bukkit;
@@ -33,6 +35,12 @@ public final class PluginNetwork {
 
     /** Between the target and the payload; a server name never holds one. */
     private static final char SEPARATOR = '|';
+    /** In front of a frame whose payload waits in Redis; a server name never starts with it. */
+    private static final char STAGED = '\u0001';
+    /** How long a staged payload waits to be fetched. */
+    static final Duration STAGE_TTL = Duration.ofMinutes(5);
+    /** The largest payload {@link #sendLarge} accepts, in characters. */
+    public static final int MAX_LARGE = 64 * 1024 * 1024;
 
     private final Plugin plugin;
 
@@ -92,6 +100,56 @@ public final class PluginNetwork {
     }
 
     /**
+     * {@link #send(String, String, String)} for a payload too large for one
+     * pub/sub message, such as a schematic.
+     *
+     * <p>The payload is written to a Redis key that expires after five minutes
+     * and only a reference travels: every server subscribed to the channel
+     * gets a few bytes, and the addressed one fetches the payload (and deletes
+     * the key) before its {@link #on} handlers run. The same handlers receive
+     * it, with the full payload. Delivered here directly when the target is
+     * this server, and sent inline when the plugin's network has no Redis
+     * keys (the {@code cross-server: database} transport).
+     *
+     * <p>Two Redis round trips on the calling thread: call it from an async task.
+     *
+     * @param server  the target server's name
+     * @param channel the channel name
+     * @param payload the payload, at most {@link #MAX_LARGE} characters
+     * @return what {@link #send(String, String, String)} reports
+     * @throws IllegalArgumentException for a payload over {@link #MAX_LARGE}
+     * @since 1.786.0
+     */
+    public @NotNull Delivery sendLarge(@NotNull String server, @NotNull String channel, @NotNull String payload) {
+        if (payload.length() > MAX_LARGE) {
+            throw new IllegalArgumentException("A network payload holds at most " + MAX_LARGE
+                    + " characters, this one has " + payload.length() + ".");
+        }
+        RedisKeys keys = RedisKeys.of(plugin);
+        if (isHere(server) || !keys.available()) {
+            return send(server, channel, payload);
+        }
+        if (server.isBlank() || server.indexOf(SEPARATOR) >= 0) {
+            throw new IllegalArgumentException("Not a server name: \"" + server + "\".");
+        }
+        wire(channel).publish(stagedFrame(server, stage(keys, payload)));
+        return Delivery.SENT;
+    }
+
+    /** Writes a payload to a fresh key that expires after {@link #STAGE_TTL}, and returns the key. */
+    @NotNull String stage(@NotNull RedisKeys keys, @NotNull String payload) {
+        String key = keys.prefix() + ":net:" + plugin.getName().toLowerCase(java.util.Locale.ROOT)
+                + ":staged:" + UUID.randomUUID();
+        keys.set(key, payload, System.currentTimeMillis() + STAGE_TTL.toMillis());
+        return key;
+    }
+
+    /** A frame for {@code server} whose payload waits under {@code key}. */
+    static @NotNull String stagedFrame(@NotNull String server, @NotNull String key) {
+        return STAGED + frame(server, key);
+    }
+
+    /**
      * Sends a payload to this plugin's handlers of {@code channel} on the
      * server the player is on.
      *
@@ -137,6 +195,9 @@ public final class PluginNetwork {
     public @NotNull Channel.Subscription on(@NotNull String channel, @NotNull Consumer<Message> handler) {
         return wire(channel).subscribe(message -> {
             String payload = payloadFor(message.payload());
+            if (payload != null && message.payload().charAt(0) == STAGED) {
+                payload = fetchStaged(payload, channel);
+            }
             if (payload != null) {
                 handler.accept(new Message(message.sender(), payload, message.local()));
             }
@@ -189,7 +250,29 @@ public final class PluginNetwork {
 
     /** The payload of a frame addressed to this server, or {@code null} for another or a broken one. */
     private @Nullable String payloadFor(String frame) {
+        int start = !frame.isEmpty() && frame.charAt(0) == STAGED ? 1 : 0;
         int split = frame.indexOf(SEPARATOR);
-        return split > 0 && isHere(frame.substring(0, split)) ? frame.substring(split + 1) : null;
+        return split > start && isHere(frame.substring(start, split)) ? frame.substring(split + 1) : null;
+    }
+
+    /**
+     * The payload a {@link #sendLarge} staged, taken off Redis, or {@code null} when it expired or Redis
+     * is unreachable. Each staged key is read by the one server it was addressed to, so it is deleted at once.
+     */
+    private @Nullable String fetchStaged(String key, String channel) {
+        try {
+            RedisKeys keys = RedisKeys.of(plugin);
+            String payload = keys.get(key);
+            keys.delete(key);
+            if (payload == null) {
+                Debug.of(plugin).warn("A large message on network channel \"" + channel
+                        + "\" expired before it was read; dropped.");
+            }
+            return payload;
+        } catch (RuntimeException unreachable) {
+            Debug.of(plugin).warn("A large message on network channel \"" + channel
+                    + "\" could not be read from Redis (" + unreachable.getMessage() + "); dropped.");
+            return null;
+        }
     }
 }

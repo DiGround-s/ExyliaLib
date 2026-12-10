@@ -130,6 +130,12 @@ public final class MemoryClient implements RedisClient {
     }
 
     @Override
+    public void setUntil(@NotNull String key, @NotNull String value, long expireAtMillis) {
+        set(key, value, expireAtMillis == 0 ? Integer.MAX_VALUE
+                : (int) Math.max(1, (expireAtMillis - System.currentTimeMillis()) / 1000));
+    }
+
+    @Override
     public void delete(@NotNull Collection<String> keys) {
         check();
         keys.forEach(network.values::remove);
