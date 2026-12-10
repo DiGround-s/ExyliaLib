@@ -7,6 +7,10 @@ mid-play. One table per player, server-wide. Since 1.356.0.
 
 Entry point: `net.exylia.lib.lobby.Lobby`.
 
+A request between two players that seats nobody (a teleport, a duel, a party
+invitation) is [Requests](requests.md): the same centred block and buttons
+(the lobby draws its buttons through `Requests.button`), without tables.
+
 ## Using
 
 ```java

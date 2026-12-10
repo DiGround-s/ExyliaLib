@@ -159,6 +159,40 @@ chunk of the box loaded, asked without loading any) and `playersInside`. A
 shape with no height limit takes the world's build height.
 
 
+## Rows written by ExyliaCommons: `StoredRegion` (since 1.785.0)
+
+`RegionCodec` writes its own shape, keyed by world UUID. Rows on live servers
+were written by Commons' `RegionSerializer`: a whole region bean with a nested
+`selection` (one world name, two corners in click order), a tri-state `flags`
+block (`ALLOW`, `DENY`, `DEFAULT`), owners, members and metadata.
+`net.exylia.lib.region.StoredRegion` reads both that and its own compact shape
+(`world`, `minX`…`maxZ`, `flags` as booleans, `allowedBlocks`,
+`temporaryBlocksSeconds`), and always writes the compact one, so a row converts
+the first time its module saves it.
+
+```java
+Databases.codec(StoredRegion.class, Codec.of(StoredRegion::encode, StoredRegion::decode)); // before the first repository
+StoredRegion area = StoredRegion.from(selection);              // a wizard's selection, corners sorted
+regions.register(regions.region(key, WorldIdentity.from(world), area.shape(), 0, area.policies()));
+```
+
+- `DEFAULT` is not stored: a region silent about a flag lets whatever contains
+  it decide. Owners, members, description and metadata are dropped.
+- Flags are stored by their Commons name. `CommonRegionPolicies.commonsNames()`
+  maps every shared boolean policy by that name (the id in upper case);
+  `byCommonsName(name)` looks one up, any casing.
+- A plugin with its own flag (`KEEP_INVENTORY`) passes its lookup:
+  `policies(name -> ...)`, `editable(name -> ...)` and
+  `withEdited(edited, offeredFlags)`; a stored flag not in `offeredFlags` is
+  dropped on save, which is how a plugin retires one.
+- `TEMPORARY_BLOCKS` declares `TEMPORARY_BLOCKS_SECONDS` beside it; the block
+  list goes to `ALLOWED_BLOCKS` or `BREAKABLE_BLOCKS` only beside the flag that
+  turns it on.
+- A row that cannot describe an area (no world, a corner missing, not JSON)
+  decodes to `null` instead of throwing, so one bad row does not stop the rest.
+
+Moved from ExyliaSurvivalCore and ExyliaWarzone. Test: `region/StoredRegionTest`.
+
 ## Registering
 
 ```java

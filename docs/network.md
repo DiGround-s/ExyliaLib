@@ -157,6 +157,53 @@ Contracts:
   Player data stored as deltas under `RowLocks` should be saved before the
   handover, so the arriving server reads it current.
 
+## Seats: a lobby sends a group to a match with held seats (since 1.785.0)
+
+The protocol every lobby-and-game-server core needs, on top of `Instances`:
+the lobby picks the server whose forming match of the mode is fullest, asks it
+to hold the group's seats, waits up to five seconds for the yes, then moves
+everyone through the proxy; the game server holds the seats, waits for the
+group with `awaitArrival` and hands the plugin whoever arrived.
+
+```java
+PluginInstances pool = Instances.of(plugin, "skywars").publish(this::status);
+Seats seats = Seats.of(plugin, pool, this::seatSettings, () -> messages.get().network())
+        .onReserve(reservation -> {                   // game side, global thread
+            Match held = matches.reserve(reservation.mode(), reservation.players().size());
+            if (held == null) return null;            // refused: the lobby tells the group
+            return here -> {                          // once the wait ends, global thread
+                matches.unreserve(held, reservation.players().size());
+                if (!here.isEmpty()) matches.place(here, reservation.mode(), held);
+            };
+        });
+
+// status(): per mode, the forming queue (queued plus held seats) against the mode's max
+parts.put(Seats.queue(mode.id()), new Instance.Load(matches.queued(mode.id()), mode.maxPlayers()));
+
+// lobby side, /skywars join
+if (seats.route(leader, mode.id(), mode.name(), group, null)) return;  // handled: sent, or told why
+matches.join(group, mode);                                             // plays here
+```
+
+- `SeatSettings(lobby, game, returnHome, arrivalWait)` is the server's role;
+  the plugin keeps it in its own `network.yml`, worded for its game, and passes
+  a supplier so a reload applies. `SeatMessages` holds the four lobby lines
+  (`sending`, `noServer`, `failed`, `busy`), embedded in the plugin's messages.
+- `route` returns `false` when the group plays here: not a lobby, this server
+  is the best choice, or no other server is known. A second `route` for a
+  leader already being placed is refused with `busy`.
+- `Seats.pick` (pure): the fullest forming queue that still fits the whole
+  group; else the emptiest accepting server with room; ties by TPS, then name.
+- The `Reservation` carries an optional `note` (a role preference); it may not
+  contain `|`.
+- `expecting(uuid)` tells a join listener not to move a player who is on their
+  way to a match; `sendHome(player)` returns them to the lobby that sent them
+  when `returnHome` is on. Both forget a player who quits.
+- Channels: `seats:reserve` and `seats:reserved` on the plugin's network.
+
+Generalised from the `network/` packages of SkyWarsCore, UhcCore and
+ManhuntCore. Test: `network/SeatsTest`.
+
 ## Groups: which servers share what (since 1.576.0)
 
 A network is rarely one game: two survivals share their money and their
@@ -247,7 +294,7 @@ setup keeps the old name in `redis.previous-ids`.
 
 | | |
 | --- | --- |
-| Public | `network/Network`, `PluginNetwork`, `Delivery`, `Arrival`, `Instances`, `PluginInstances`, `Instance` |
+| Public | `network/Network`, `PluginNetwork`, `Delivery`, `Arrival`, `Instances`, `PluginInstances`, `Instance`, `Seats`, `SeatSettings`, `SeatMessages`, `Reservation` |
 | Transport | `redis/Channels`, channel `net:<name>` per plugin, frame `<target server>` + pipe + payload |
 | Transport (instances) | channel `instances:<group>` for heartbeats (tab-separated lines), network channel `instances-arrive:<group>` for notes |
-| Tests | `network/NetworkTest` — addressing, case, payload pipes, no Redis, no bridge, the arrival split; `network/InstancesTest` — picking per mode, caps, parts, staleness and ties, the heartbeat wire form; `network/InstanceNoteTest` — notes and their withdrawal |
+| Tests | `network/NetworkTest` — addressing, case, payload pipes, no Redis, no bridge, the arrival split; `network/InstancesTest` — picking per mode, caps, parts, staleness and ties, the heartbeat wire form; `network/InstanceNoteTest` — notes and their withdrawal; `network/SeatsTest` — picking a server for a group, the reservation wire form, holding seats and handing over arrivals |

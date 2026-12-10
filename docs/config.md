@@ -483,6 +483,29 @@ A typo in the user's file never crashes the plugin: each problem becomes a
 `ConfigIssue` (`type`, file, path, expected, actual, `describe()`) and the
 default value is used.
 
+## Files with owner-made keys: `YamlStore` (since 1.785.0)
+
+A few files cannot be records: a map of blocks named whatever the owner chose
+(`default`, `vip`, `resource_drop`) or a price per material. The config module
+removes keys no record declares, so a record over such a file would empty it.
+`YamlStore` reads them by hand under the same promise: defaults are written
+once, when the file does not exist, and never over an owner's edits.
+
+```java
+YamlStore store = YamlStore.of(plugin);
+store.writeDefaults("worth", List.of("Price per material."), yaml -> yaml.set("prices.DIAMOND", 100));
+ConfigurationSection prices = store.sections("worth", "prices");   // null when absent
+store.update("worth", yaml -> {                                     // carry a changed shipped default
+    if (yaml.getInt("prices.DIAMOND") != 100) return false;          // the owner changed it: keep theirs
+    yaml.set("prices.DIAMOND", 120);
+    return true;
+});
+```
+
+Names are paths under the data folder without `.yml`. Write failures are logged
+through the plugin. Use it only for such files; everything else is a record.
+Moved from ExyliaMarket and ExyliaSurvivalCore. Test: `config/YamlStoreTest`.
+
 ## Source and tests
 
 - Public: `config/Configs`, `ConfigFile`, `MutableConfig`, `Key`, `Comment`,

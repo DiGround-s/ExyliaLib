@@ -725,12 +725,34 @@ if (SpawnOrigin.of(entity).playerMade()) return;   // SPAWNER, EGG or BREEDING
   1.21.4 is read without breaking older servers.
 - Ask from the thread that owns the entity.
 
+## Elo — ratings for duels, free-for-alls and tables (since 1.785.0)
+
+Pure arithmetic; the plugin stores ratings and adds its own rules (caps,
+placement games, loss protection) on top.
+
+```java
+double change = Elo.delta(1200, 1100, 1, 32);                       // one-on-one: 1 win, 0.5 draw, 0 loss
+List<Elo.Team> field = List.of(new Elo.Team(1, 1200, 1), new Elo.Team(2, 1000, 2), new Elo.Team(3, 1100, 2));
+int next = Elo.apply(1200, Elo.delta(field.get(0), field, 32));      // placement: ahead 1, same place 0.5
+int[] table = Elo.deltas(new int[]{1000, 1080}, Set.of(0), new double[]{Elo.k(3, 10, 40, 20), 20}); // winners vs the rest
+int season = Elo.softReset(next, 1000, 0.5);                         // keep half the distance from 1000
+int tier = Elo.tier(season, 1000, 1200, 1500);                       // 0 below 1000, 3 from 1500
+```
+
+- `delta(team, field, k)` averages over the opponents, so a big field moves a
+  rating no more than a duel; a field of one is 0.
+- `deltas` scores each winner against each loser only (teammates are not
+  scored), every pair as a draw when nobody won, averaged over every other seat.
+- `apply` rounds and never goes below 0, or below the floor passed.
+
+Replaces the copies in SkyWarsCore, UhcCore, Tabletop and PracticeCore.
+
 ## Source and tests
 
 - Public: `util/Effects.java`, `util/TimeFormats.java`,
-  `util/Expressions.java`, `util/Formula.java`, `util/Condition.java`, `util/Weighted.java`, `util/FairRoll.java`, `util/CommandLabels.java`, `util/PeriodClock.java`, `util/upgrade/Upgrade.java`, `Upgrades.java`, `Purchase.java`, `util/PlayerStates.java`, `util/PvpZones.java` (and `util/BuildZones.java`, on its [own page](build-zones.md)), `util/Totp.java`, `util/QrCodes.java`, `util/DecayingCounter.java`, `util/SpawnOrigin.java`, `util/CarriedItems.java` (plus the cooldown classes on their own page).
+  `util/Expressions.java`, `util/Formula.java`, `util/Condition.java`, `util/Weighted.java`, `util/FairRoll.java`, `util/CommandLabels.java`, `util/PeriodClock.java`, `util/upgrade/Upgrade.java`, `Upgrades.java`, `Purchase.java`, `util/PlayerStates.java`, `util/PvpZones.java` (and `util/BuildZones.java`, on its [own page](build-zones.md)), `util/Totp.java`, `util/QrCodes.java`, `util/DecayingCounter.java`, `util/SpawnOrigin.java`, `util/CarriedItems.java`, `util/Elo.java` (plus the cooldown classes on their own page).
 - Internal: `util/internal/CooldownStore.java`, `util/internal/ClaimPvp.java` (the claim plugins), `util/internal/ClaimHooks.java` (their hook cache, shared with `ClaimBuild`), `util/worldguard/internal/WorldGuardAccess.pvpDenied`, `util/internal/SpawnOriginListener.java` (origin carried over transforms).
 - Tests: `src/test/java/net/exylia/lib/util/EffectsTest.java`,
   `TimeFormatsTest.java`, `ExpressionsTest.java`, `ConditionTest.java`, `WeightedTest.java`, `FairRollTest.java`, `CommandLabelsTest.java`, `PeriodClockTest.java`, `upgrade/UpgradesTest.java`, `TotpTest.java`,
   `DecayingCounterTest.java`, `SpawnOriginTest.java`, `CarriedItemsTest.java`,
-  `QrCodesTest.java` (scans the map pixels back with ZXing's reader).
+  `QrCodesTest.java` (scans the map pixels back with ZXing's reader), `EloTest.java`.

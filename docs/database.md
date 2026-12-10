@@ -416,6 +416,31 @@ Worth knowing if a server runs it:
   `DELETE ... LIMIT`.
 - Deep pagination is slow, because `skip(n)` is O(n).
 
+## Writes that may have landed: `Rows` (since 1.785.0)
+
+A save that failed with a timeout may still have committed. A plugin that reads
+"failed" as "not there" and hands the contents back (a listing's items, a
+grave's loot) has then duplicated them. `net.exylia.lib.database.Rows` encodes
+the rule: remove the row first, hand back only once the removal answered.
+
+```java
+listings.save(listing).exceptionally(failure -> null).thenCompose(saved -> saved != null
+        ? CompletableFuture.completedFuture(Rows.Written.YES)
+        : Rows.discard(plugin, listings, listing.id(), "listing"))
+    .thenAccept(written -> { if (written == Rows.Written.NO) giveBack(player, listing.items()); });
+```
+
+- `Rows.discard(plugin, repo, id, what)` answers `NO` once the row is surely
+  gone (removed, or never written) and `UNKNOWN` when the delete itself failed;
+  `UNKNOWN` is logged as severe and nothing is handed back.
+- `Rows.readBack(repo, id)` reads a row a failed write may have changed, a
+  second apart, up to five times, for a caller still holding the row's lock.
+- The residual race: a row another server claimed between the two calls looks
+  like one that was never written. It needs a database failure and a buyer in
+  the same milliseconds.
+
+Moved from ExyliaMarket and ExyliaSurvivalCore. Test: `database/RowsTest`.
+
 ## Reading data ExyliaCommons wrote
 
 Every stored format is byte for byte what Commons produced, because there are
