@@ -914,3 +914,20 @@ keys written as `minecraft:max_health` or `generic.max_health` read as
 | Editor | `util/mob/MobSkillDescriptor`, `MobPhaseDescriptor` |
 | Runtime | `util/mob/internal/MobEngine` (listeners, spawn, what each type does, hits mode, look, wander, leash), `MobCaster` (conditions, rotation groups, staged casts, aimed impacts, chains, phases), `MobAim` (aim geometry, no server), `MobReactions` (entrances, hits, heals, deaths, the low look; what AUTO picks; the large-effect cap), `MobBodies` (humanoid skins and heads, block palettes, vanish), `MobStyle` (every style's wind-up and impact), `MobShows` (plays them, the over-time parts, the preview, the cap), `MobMoves` (dash, chain, shield, zone, barrage, a hard landing), `Stage` (one cast: where, at whom, who is watching, what it reached), `Shapes` (models, colours, sounds, shared shapes), `LiveMob` (cooldowns, groups, global cooldown, cast under way, phase, damage ledger, hits, lifetime, leash) |
 | Tests | `util/mob/MobCodecTest`, `util/mob/RandomTemplateTest`, `util/mob/MobSkillDescriptorTest`, `util/mob/GateTest`, `util/mob/internal/LiveMobTest`, `util/mob/internal/MobEngineTest`, `util/mob/internal/MobAimTest`, `util/mob/internal/RotationTest`, `util/mob/internal/MobCasterTest`, `util/mob/internal/MobBodiesTest`, `util/mob/internal/MobReactionsTest`, `util/mob/MobSkillsTest`, `util/mob/internal/MobStylesTest` (every style within budget at both levels of detail, the counts, real sounds), `util/mob/internal/MobMovesTest` (zones end on unload and death, shields) |
+
+## Routes: patrols, posts and following (1.742.0)
+
+`MobRoutes` walks any `Mob` (vanilla or a template's) when it has nobody to fight, on Paper's pathfinder,
+from the mob's own scheduler (its region on Folia):
+
+```java
+MobRoutes.Route route = MobRoutes.patrol(plugin, guard, nodes).speed(0.9).start();  // loops over the nodes
+MobRoutes.guard(plugin, guard, post, 6).start();                                     // stays near a post, faces its yaw
+MobRoutes.follow(plugin, hostage, () -> captor, 2.5).start();                       // keeps close to a leader
+route.stop();
+```
+
+- While the mob has a target its own AI fights and the route waits, then resumes from the nearest node.
+- A mob that has not moved for `stuckAfter` periods (12 by default) is put on its goal; one more than 24 blocks
+  behind its leader is brought up.
+- The route ends by itself when the mob dies or is removed. The leader supplier runs on the mob's thread.
