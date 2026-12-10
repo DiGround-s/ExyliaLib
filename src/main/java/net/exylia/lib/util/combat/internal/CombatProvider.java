@@ -83,4 +83,9 @@ public interface CombatProvider {
     default boolean judgesKills() {
         return false;
     }
+
+    /** Whether this plugin pays for PvP kills itself. Since 1.777.0. */
+    default boolean paysKills() {
+        return false;
+    }
 }

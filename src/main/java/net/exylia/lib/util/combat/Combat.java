@@ -330,6 +330,17 @@ public final class Combat {
     }
 
     /**
+     * Returns whether the combat plugin pays for PvP kills itself (money, items or commands per kill or streak).
+     * A gamemode with kill rewards of its own steps aside while this is {@code true}, so a kill never pays twice.
+     *
+     * @return {@code true} when the combat plugin rewards kills; {@code false} with no combat plugin
+     * @since 1.777.0
+     */
+    public static boolean paysKills() {
+        return CombatRuntime.paysKills();
+    }
+
+    /**
      * Registers an integration for a combat plugin this library does not know.
      *
      * <p>The highest priority wins, and any bridge beats automatic detection.

@@ -294,6 +294,11 @@ public final class CombatRuntime {
         return provider != null && ask(provider::judgesKills, false);
     }
 
+    public static boolean paysKills() {
+        CombatProvider provider = active;
+        return provider != null && ask(provider::paysKills, false);
+    }
+
     /**
      * Asks the combat plugin, falling back when it throws.
      *
@@ -356,6 +361,11 @@ public final class CombatRuntime {
         @Override
         public boolean judgesKills() {
             return bridge.judgesKills();
+        }
+
+        @Override
+        public boolean paysKills() {
+            return bridge.paysKills();
         }
 
         @Override

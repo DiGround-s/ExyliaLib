@@ -186,4 +186,14 @@ public interface CombatBridge {
     default boolean judgesKills() {
         return false;
     }
+
+    /**
+     * Returns whether this plugin pays for PvP kills itself, so a gamemode with kill rewards of its own steps aside.
+     *
+     * @return {@code true} when kills are rewarded by this plugin
+     * @since 1.777.0
+     */
+    default boolean paysKills() {
+        return false;
+    }
 }

@@ -37,6 +37,7 @@ returned `true` from `canAttack` unconditionally, with a `TODO` above it.
 | `statsOf(player)` | kills, deaths, streaks, points — when anybody counts them |
 | `manage(plugin, rule)` / `isManaged(player)` / `managedBy(player)` | a match or arena that runs its players' fights itself (since 1.662.0) |
 | `judgesKills()` | whether the combat plugin judges every PvP kill and fires `KillJudgedEvent` (since 1.724.0) |
+| `paysKills()` | whether the combat plugin pays for PvP kills itself; a gamemode with its own kill rewards steps aside (since 1.777.0) |
 
 ## A fight a plugin runs: `manage` (since 1.662.0)
 
