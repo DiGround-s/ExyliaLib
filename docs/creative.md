@@ -11,9 +11,35 @@ ItemStack safe = CreativeGuard.clean(item);   // anywhere else an item arrives
 A creative client can put any item it wants in its inventory, with any data.
 `clean` resets an item to a plain stack of its type when it carries data the
 creative inventory never gives on its own (`entity_data`, `block_entity_data`,
-`attribute_modifiers`) or serialises to more than 8 KB,
-and clamps stacks to the item's own stack size. Names, lore, dyes, banners and
+`attribute_modifiers`, and since 1.783.0 `bees`, `food`, `consumable`,
+`use_remainder`, `death_protection`) or goes past one of its limits, and
+clamps stacks to the item's own stack size. Names, lore, dyes, banners and
 trims set up in game pass untouched.
+
+Since 1.783.0 the limits are `CreativeGuard.Limits`, and items inside bundles,
+containers (shulker boxes) and crossbows are held to them too:
+
+| Limit | Default | Why |
+| --- | --- | --- |
+| `maxSize` | 16384 | characters of the item's data, uncompressed (the old 8 KB was measured gzipped, so repetitive books, names and lore slipped through) |
+| `maxDepth` | 4 | items nested inside items (bundle in a bundle in a shulker) |
+| `maxEnchantLevel` | 0 | 0 means each enchantment's own maximum |
+| `maxEffectAmplifier` | 1 | custom potion, arrow and stew effects up to level II |
+| `maxEffectTicks` | 9600 | 8 minutes, the longest brewable; infinite effects never pass |
+| `maxFlight` / `maxExplosions` | 3 / 7 | what a crafting table can make |
+| `clickEvents` | false | click events in names, lore and written book pages run with the reader's permissions |
+
+Everything survival can make fits the defaults, so the guard resets the item
+rather than trimming it. A game that hands out stronger items changes only what
+it needs:
+
+```java
+CreativeGuard.watch(plugin, applies, CreativeGuard.Limits.DEFAULT.withMaxEnchantLevel(10));
+ItemStack safe = CreativeGuard.clean(item, limits);
+```
+
+A book written in game longer than 16 KB is reset too; raise `maxSize` where
+long books matter.
 
 `watch` registers one listener on `InventoryCreativeEvent` for the plugin's
 lifetime and cleans what the player takes while the predicate holds.
