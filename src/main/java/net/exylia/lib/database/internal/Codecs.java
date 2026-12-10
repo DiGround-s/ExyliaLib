@@ -151,6 +151,19 @@ public final class Codecs {
     }
 
     /**
+     * The only classes an inventory column may contain.
+     *
+     * <p>What {@code BukkitObjectOutputStream} writes for an item is a Bukkit
+     * {@code Wrapper} around a map of plain values (strings, numbers, lists,
+     * maps, Guava's immutable collections, nested Bukkit serializables). Anyone
+     * who can write the column (a shared database, an imported dump) must not
+     * get to instantiate anything else on this classpath.
+     */
+    static final java.io.ObjectInputFilter ITEMS_FILTER = java.io.ObjectInputFilter.Config.createFilter(
+            "maxdepth=64;maxrefs=100000;maxbytes=16777216;"
+                    + "java.lang.*;java.util.*;java.math.*;com.google.common.collect.*;org.bukkit.**;!*");
+
+    /**
      * Reads an inventory back.
      *
      * <p>A slot that will not read becomes empty rather than taking the whole
@@ -162,6 +175,7 @@ public final class Codecs {
         try (ByteArrayInputStream bytes = new ByteArrayInputStream(Base64.getDecoder().decode(stored));
              org.bukkit.util.io.BukkitObjectInputStream in =
                      new org.bukkit.util.io.BukkitObjectInputStream(bytes)) {
+            in.setObjectInputFilter(ITEMS_FILTER);
             int length = in.readInt();
             if (length < 0 || length > 1024) {
                 return null;
