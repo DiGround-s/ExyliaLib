@@ -365,6 +365,21 @@ class ScreenMarkupTest {
     }
 
     @Test
+    void loadWithWordsGivesAKeyItsWordSoALongOneChangesTheLayout(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        java.nio.file.Path html = dir.resolve("hub.html");
+        java.nio.file.Files.writeString(html, "<screen><row><small id=\"hint\" t=\"a.hint\"/></row></screen>");
+        java.nio.file.Path words = dir.resolve("hub.yml");
+        java.nio.file.Files.writeString(words, "a:\n  hint: 'Short'\n");
+        Node shortRoot = new Fake(ScreenMarkup.loadWithWords(html, words).screen()).render();
+        java.nio.file.Files.writeString(words, "a:\n  hint: 'A much longer hint than the short one was'\n");
+        Node longRoot = new Fake(ScreenMarkup.loadWithWords(html, words).screen()).render();
+        double shortW = net.exylia.lib.text.Centering.pixelWidth((net.kyori.adventure.text.Component) find(shortRoot, "hint").text());
+        double longW = net.exylia.lib.text.Centering.pixelWidth((net.kyori.adventure.text.Component) find(longRoot, "hint").text());
+        assertTrue(shortW > 0 && longW > shortW * 3, shortW + " vs " + longW);
+    }
+
+    @Test
     void anEmptyValueIsEmptyTextNotThePlaceholder() {
         ScreenMarkup markup = ScreenMarkup.parse("t", """
                 <screen><list source="rows"><text id="name">%who%</text></list></screen>""")

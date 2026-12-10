@@ -146,6 +146,32 @@ public final class ScreenMarkup {
         return read(file, reader);
     }
 
+    /**
+     * Like {@link #load}, with the screen's words file ({@code lang/<code>/screens/<id>.yml}) read the way the
+     * server reads it, so every {@code t="key"} shows its word. For offline layout tests: lay a screen out once per
+     * language to measure translated labels and hints. A words file that does not exist gives no words.
+     *
+     * @since 1.735.0
+     */
+    public static @NotNull ScreenMarkup loadWithWords(@NotNull Path markup, @NotNull Path words, @NotNull Path... sheets)
+            throws IOException {
+        Path folder = markup.toAbsolutePath().getParent();
+        String file = markup.getFileName().toString();
+        Reader reader = () -> {
+            List<String[]> list = new ArrayList<>();
+            for (Path sheet : sheets) {
+                if (Files.isRegularFile(sheet)) {
+                    list.add(new String[]{Files.readString(sheet, StandardCharsets.UTF_8), sheet.getFileName().toString()});
+                }
+            }
+            Map<String, String> flat = new java.util.HashMap<>();
+            ScreenSet.read(words, flat);
+            return compile(file, Files.readString(markup, StandardCharsets.UTF_8), list, components(folder),
+                    relative -> readInside(folder, relative), flat::get, folder);
+        };
+        return read(file, reader);
+    }
+
     private static List<String[]> loadLibrary() {
         try (InputStream in = ScreenMarkup.class.getResourceAsStream("/screens/components/library.html")) {
             if (in == null) return List.of();

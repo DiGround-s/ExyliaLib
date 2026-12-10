@@ -294,7 +294,8 @@ public final class ScreenSet {
         return out;
     }
 
-    private static void read(Path file, Map<String, String> into) {
+    /** Reads a words file into {@code into}, nested keys joined with dots: the keys {@code t="key"} looks up. */
+    static void read(Path file, Map<String, String> into) {
         if (!Files.isRegularFile(file)) return;
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
         for (String key : yaml.getKeys(true)) {

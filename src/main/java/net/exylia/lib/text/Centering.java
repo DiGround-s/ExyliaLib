@@ -249,6 +249,7 @@ public final class Centering {
         }
         String content = component instanceof net.kyori.adventure.text.TextComponent text ? text.content()
                 : isSprite(component) ? ""
+                : component instanceof net.kyori.adventure.text.KeybindComponent ? "Left Shift"
                 : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(component.children(List.of()));
         for (int i = 0; i < content.length(); i++) {

@@ -672,6 +672,18 @@ An element with `t` holds only text (words replace its children).
 the named icon's), in the colour around it. Write a sprite, never a bare Unicode symbol (`⌕`, `⇅`, `▤`): those are
 not in the game's pixel font and are drawn thin and mismatched from the fallback font.
 
+**Words in offline layout tests (1.735.0).** `ScreenMarkup.load` compiles without words, so a `t="key"` with no
+inline text lays out empty. `ScreenMarkup.loadWithWords(markup, words, sheets...)` reads the words file the way the
+server does (nested keys joined with dots), so a test lays the screen out once per language and measures long hints:
+
+```java
+for (String code : List.of("en", "de", "ru")) {
+    ScreenMarkup hub = ScreenMarkup.loadWithWords(screens.resolve("hub.html"),
+            lang.resolve(code).resolve("screens/hub.yml"), screens.resolve("theme.css"));
+    // render it and assert each text fits its box
+}
+```
+
 ### Expressions (1.494.0)
 
 `${...}` in any text or attribute, and the whole of `if`, `else if` and `switch on`, is an expression:
