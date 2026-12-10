@@ -250,4 +250,47 @@ class ClanTest {
         assertEquals("TestBridge", Clans.providerName());
         assertTrue(Clans.clanOf(alpha.player()).isPresent());
     }
+
+    @Test
+    @DisplayName("a registered bridge answers the bank and the nation")
+    void bridgeForwardsBankAndNation() {
+        double[] bank = {100.0};
+        ClanBridge bridge = new ClanBridge() {
+            @Override public String name() { return "BankBridge"; }
+            @Override public boolean available() { return true; }
+            @Override public ClanBridge.Snapshot of(UUID player) { return null; }
+            @Override public ClanBridge.Snapshot byTag(String tag) { return null; }
+            @Override public ClanBridge.Snapshot byId(String id) { return null; }
+            @Override public java.util.Collection<ClanBridge.Snapshot> all() { return List.of(); }
+            @Override public boolean hasClan(UUID player) { return false; }
+            @Override public java.util.Set<String> alliesOf(String clanId) { return Set.of(); }
+            @Override public java.util.Set<String> rivalsOf(String clanId) { return Set.of(); }
+            @Override public boolean sameClan(UUID player, UUID other) { return false; }
+            @Override public boolean hasBank() { return true; }
+            @Override public java.util.OptionalDouble balance(String clanId) { return java.util.OptionalDouble.of(bank[0]); }
+            @Override public boolean withdraw(String clanId, double amount) {
+                if (bank[0] < amount) return false;
+                bank[0] -= amount;
+                return true;
+            }
+            @Override public net.exylia.lib.clan.Nation nationOf(String clanId) {
+                return "R".equals(clanId) ? new net.exylia.lib.clan.Nation("N", "North", "R") : null;
+            }
+        };
+
+        Clans.registerBridge(bridge, 10);
+
+        assertTrue(Clans.hasBank());
+        assertTrue(Clans.withdraw("R", 40));
+        assertFalse(Clans.withdraw("R", 100));
+        assertEquals(60.0, Clans.balance("R").orElseThrow());
+        assertEquals("North", Clans.nationOf("R").orElseThrow().name());
+        assertTrue(Clans.nationOf("B").isEmpty());
+    }
+
+    @Test
+    @DisplayName("a provider without nations answers none")
+    void noNations() {
+        assertTrue(Clans.nationOf(redId.toString()).isEmpty());
+    }
 }

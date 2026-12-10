@@ -221,6 +221,11 @@ public final class ClanRuntime {
         return provider != null && amount > 0 && Double.isFinite(amount) && provider.withdraw(clanId, amount);
     }
 
+    public static Optional<net.exylia.lib.clan.Nation> nationOf(String clanId) {
+        ClanProvider provider = active;
+        return provider == null ? Optional.empty() : provider.nationOf(clanId);
+    }
+
     public static Collection<UUID> onlineMembersOf(UUID player) {
         ClanProvider provider = active;
         return provider == null ? List.of() : provider.onlineMembersOf(player);

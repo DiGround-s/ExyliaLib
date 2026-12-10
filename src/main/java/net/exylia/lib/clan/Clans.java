@@ -157,6 +157,18 @@ public final class Clans {
         return ClanRuntime.onlineMembersOf(player);
     }
 
+    /**
+     * Returns the nation a clan belongs to, empty when it has none or the
+     * provider has no nations (only ExyliaClans has them). Nations are already
+     * part of {@link #areAllied} and {@link #areRivals}: two clans of one nation
+     * are allied, and a nation's allies and enemies are every one of its clans'.
+     *
+     * @since 1.780.0
+     */
+    public static @NotNull Optional<Nation> nationOf(@NotNull String clanId) {
+        return ClanRuntime.nationOf(clanId);
+    }
+
     // ------------------------------------------------------------------
     // Bank (optional)
     // ------------------------------------------------------------------

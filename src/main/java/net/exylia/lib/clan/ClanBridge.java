@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -63,6 +64,51 @@ public interface ClanBridge {
      * Returns whether two players share a clan.
      */
     boolean sameClan(@NotNull UUID player, @NotNull UUID other);
+
+    // ------------------------------------------------------------------
+    // Optional: bank and nations
+    // ------------------------------------------------------------------
+
+    /** Returns whether this plugin's clans have a bank. Default: no. @since 1.780.0 */
+    default boolean hasBank() {
+        return false;
+    }
+
+    /** Returns a clan's bank balance, empty without a bank or such a clan. @since 1.780.0 */
+    default @NotNull OptionalDouble balance(@NotNull String clanId) {
+        return OptionalDouble.empty();
+    }
+
+    /**
+     * Pays money into a clan's bank, from nothing. False when there is no bank,
+     * no such clan or the amount is not a finite number above zero.
+     *
+     * @since 1.780.0
+     */
+    default boolean deposit(@NotNull String clanId, double amount) {
+        return false;
+    }
+
+    /**
+     * Takes money out of a clan's bank, to nowhere. All or nothing: false, taking
+     * nothing, when there is no bank, no such clan, a bad amount or too little in it.
+     *
+     * @since 1.780.0
+     */
+    default boolean withdraw(@NotNull String clanId, double amount) {
+        return false;
+    }
+
+    /**
+     * Returns the nation a clan belongs to, or {@code null} when it has none or
+     * the plugin has no nations. A bridge that has nations also answers
+     * {@link #alliesOf} and {@link #rivalsOf} with them already applied.
+     *
+     * @since 1.780.0
+     */
+    default @Nullable Nation nationOf(@NotNull String clanId) {
+        return null;
+    }
 
     // ------------------------------------------------------------------
     // Snapshot

@@ -86,6 +86,31 @@ final class BridgeAdapter implements ClanProvider {
     }
 
     @Override
+    public boolean hasBank() {
+        return bridge.hasBank();
+    }
+
+    @Override
+    public java.util.OptionalDouble balance(String clanId) {
+        return bridge.balance(clanId);
+    }
+
+    @Override
+    public boolean deposit(String clanId, double amount) {
+        return bridge.deposit(clanId, amount);
+    }
+
+    @Override
+    public boolean withdraw(String clanId, double amount) {
+        return bridge.withdraw(clanId, amount);
+    }
+
+    @Override
+    public Optional<net.exylia.lib.clan.Nation> nationOf(String clanId) {
+        return Optional.ofNullable(bridge.nationOf(clanId));
+    }
+
+    @Override
     public Collection<UUID> onlineMembersOf(UUID player) {
         Optional<Clan> found = clanOf(player);
         if (found.isEmpty()) {

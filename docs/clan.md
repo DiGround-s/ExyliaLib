@@ -27,13 +27,16 @@ Entry point: `net.exylia.lib.clan.Clans`.
 
 `ClanBridge` — the SPI: `name()`, `available()`, `all()` (snapshots),
 `hasClan(player)`, `alliesOf(clanId)`, `rivalsOf(clanId)`,
-`sameClan(a, b)`.
+`sameClan(a, b)`, plus optional defaults for the bank (`hasBank`, `balance`,
+`deposit`, `withdraw`) and `nationOf(clanId)` (1.780.0).
 
 ## Clan bank (optional)
 
 Some clan plugins keep a bank; `Clans.hasBank()` says whether the active one
-does (ExyliaClans: yes; every other built-in provider and every `ClanBridge`:
-no, they answer "no bank").
+does (ExyliaClans: yes; every other built-in provider: no, they answer "no
+bank"). A `ClanBridge` opts in by overriding its bank defaults (1.780.0):
+before that the bridge ExyliaClans registers hid its bank, so `hasBank()` was
+`false` on every server running it.
 
 ```java
 if (Clans.hasBank() && Clans.deposit(clanId, 500.0)) {
@@ -57,6 +60,19 @@ if (Clans.withdraw(clanId, 120.0)) {
   `Clan#balance()`, which is a snapshot up to 3 seconds old.
 - A provider opts in by overriding `ClanProvider#hasBank`, `balance`,
   `deposit` and `withdraw`; the defaults mean "no bank".
+
+## Nations (optional, 1.780.0)
+
+ExyliaClans groups clans (towns) into nations: a capital clan, whose leader is
+the king, and member clans. `Clans.nationOf(clanId)` answers the clan's
+`Nation(id, name, capitalClanId)`, empty when it has none or the provider has
+no nations (every provider but ExyliaClans).
+
+Nations need nothing from a caller: `areAllied` and `areRivals` already apply
+them. Two clans of one nation are allied; when both clans are in nations and
+those nations are allied or enemies, that decides; otherwise the clans' own
+relation does. A provider (or bridge) with nations answers `alliesOf` /
+`rivalsOf` with this already applied, and overrides `nationOf`.
 
 ## Behavior
 

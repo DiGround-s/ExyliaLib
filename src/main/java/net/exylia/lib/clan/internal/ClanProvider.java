@@ -148,6 +148,11 @@ public interface ClanProvider {
         return false;
     }
 
+    /** Returns the nation a clan belongs to, empty when it has none or the plugin has no nations. */
+    default @NotNull Optional<net.exylia.lib.clan.Nation> nationOf(@NotNull String clanId) {
+        return Optional.empty();
+    }
+
     // ------------------------------------------------------------------
     // Maintenance
     // ------------------------------------------------------------------
