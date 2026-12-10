@@ -162,7 +162,8 @@ public final class FoliaTaskScheduler extends AbstractTaskScheduler {
 
         ScheduledTask scheduled = entity.getScheduler().run(plugin, ignored -> body.run(), onRetired);
         if (scheduled == null) {
-            // The entity was already removed; Folia ran the retired callback itself.
+            // Folia returns null for an already retired entity without running the retired callback.
+            onRetired.run();
             return handle;
         }
         bind(handle, canceller(scheduled));
