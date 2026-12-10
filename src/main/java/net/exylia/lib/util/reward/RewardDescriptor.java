@@ -71,6 +71,7 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
     private static final FormKey<Long> MAXIMUM = FormKey.integer("maximum");
     private static final FormKey<BigDecimal> CHANCE = FormKey.decimal("chance");
     private static final FormKey<BigDecimal> WEIGHT = FormKey.decimal("weight");
+    private static final FormKey<Long> LIMIT = FormKey.integer("limit");
     private static final FormKey<String> PERMISSION = FormKey.text("permission");
     private static final FormKey<String> CONDITION = FormKey.text("condition");
     private static final FormKey<String> MESSAGE = FormKey.text("message");
@@ -92,14 +93,23 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
     /** The owning plugin's own lines under each row, drawn fresh every redraw. */
     private final BiFunction<RewardEntry, List<RewardEntry>, List<String>> extraLore;
 
+    /** Whether the form asks for {@link RewardEntry#limit()}, for a plugin that counts it. */
+    private final boolean limits;
+
     RewardDescriptor(Plugin plugin) {
         this(plugin, false, (entry, siblings) -> List.of());
     }
 
     RewardDescriptor(Plugin plugin, boolean weighted, BiFunction<RewardEntry, List<RewardEntry>, List<String>> extraLore) {
+        this(plugin, weighted, extraLore, false);
+    }
+
+    RewardDescriptor(Plugin plugin, boolean weighted, BiFunction<RewardEntry, List<RewardEntry>, List<String>> extraLore,
+                     boolean limits) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.weighted = weighted;
         this.extraLore = Objects.requireNonNull(extraLore, "extraLore");
+        this.limits = limits;
     }
 
     @Override
@@ -531,6 +541,9 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
         if (weighted) {
             form.decimal(WEIGHT, Phrases.tr("Weight against its siblings"), BigDecimal.valueOf(entry.weight()));
         }
+        if (limits) {
+            form.integer(LIMIT, Phrases.tr("Copies in total, every player (0 for no limit)"), entry.limit());
+        }
         form.text(PERMISSION, Phrases.tr("Permission needed (blank for none)"), entry.permission())
                 .text(CONDITION, Phrases.tr("Condition (blank for none)"), entry.condition(), 2)
                 .text(MESSAGE, Phrases.tr("Message when it lands (blank for none)"), entry.deliveryMessage(), 3)
@@ -607,6 +620,9 @@ public final class RewardDescriptor implements EditorDescriptor<RewardEntry> {
         }
         if (values.has(WEIGHT)) {
             builder.weight(values.getDecimal(WEIGHT).doubleValue());
+        }
+        if (values.has(LIMIT)) {
+            builder.limit((int) Math.max(0, Math.min(Integer.MAX_VALUE, values.getLong(LIMIT))));
         }
 
         if (payload) {

@@ -327,6 +327,22 @@ public final class PluginRewards {
                 .button(RewardDescriptor.sortByWeight());
     }
 
+    /**
+     * The same, also asking each reward's {@link RewardEntry#limit() total copies},
+     * for a plugin that counts what it hands out (a crate with a reward that only
+     * so many players may ever win).
+     *
+     * @param rewards   what is being edited; copied, never held
+     * @param extraLore the row and every row in the editor, asked on every redraw
+     * @return the editor, ready to open
+     * @since 1.740.0
+     */
+    public @NotNull ListEditor<RewardEntry> limitedEditor(@NotNull List<RewardEntry> rewards,
+                                                          @NotNull java.util.function.BiFunction<RewardEntry, List<RewardEntry>, List<String>> extraLore) {
+        return Editors.of(plugin()).list(new RewardDescriptor(plugin(), true, extraLore, true), RewardEntry.class, rewards)
+                .button(RewardDescriptor.sortByWeight());
+    }
+
     public @NotNull RewardDelivery give(@NotNull Player player,
                                         @NotNull List<RewardEntry> rewards) {
         if (rewards.isEmpty()) {

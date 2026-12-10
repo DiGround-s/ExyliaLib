@@ -83,6 +83,7 @@ public final class RewardCodec {
     private static final String MIN_AMOUNT = "minAmount";
     private static final String MAX_AMOUNT = "maxAmount";
     private static final String WEIGHT = "weight";
+    private static final String LIMIT = "limit";
 
     /** Ignores what it cannot read, which is what a stored row deserves. */
     private static final BiConsumer<String, String> SILENT = (where, problem) -> { };
@@ -144,6 +145,9 @@ public final class RewardCodec {
         }
         if (entry.weight() != 1.0) {
             json.addProperty(WEIGHT, entry.weight());
+        }
+        if (entry.isLimited()) {
+            json.addProperty(LIMIT, entry.limit());
         }
         return json;
     }
@@ -277,6 +281,7 @@ public final class RewardCodec {
         builder.chance(number(json, CHANCE, RewardEntry.ALWAYS));
         builder.weight(number(json, WEIGHT, 1.0));
         builder.priority(integer(json, PRIORITY, 0));
+        builder.limit(integer(json, LIMIT, 0));
 
         Integer min = boxedInteger(json, MIN_AMOUNT);
         Integer max = boxedInteger(json, MAX_AMOUNT);

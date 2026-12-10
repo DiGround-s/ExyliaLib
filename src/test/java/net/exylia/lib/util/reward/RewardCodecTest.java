@@ -346,4 +346,17 @@ class RewardCodecTest {
         assertTrue(RewardCodec.decodeLegacyCommands("not json").isEmpty());
         assertTrue(RewardCodec.decodeLegacyCommands("{}").isEmpty());
     }
+
+    @Test
+    @DisplayName("a reward's total copies round-trip, and an unlimited one writes no key")
+    void limitRoundTrips() {
+        RewardEntry limited = RewardEntry.of(RewardType.COMMAND).command("say hi").limit(3).build();
+        RewardEntry back = decode(RewardCodec.encode(List.of(limited))).get(0);
+        assertEquals(3, back.limit());
+        assertTrue(back.isLimited());
+
+        RewardEntry open = RewardEntry.of(RewardType.COMMAND).command("say hi").build();
+        assertFalse(RewardCodec.encode(List.of(open)).contains("limit"));
+        assertEquals(0, decode(RewardCodec.encode(List.of(open))).get(0).limit());
+    }
 }

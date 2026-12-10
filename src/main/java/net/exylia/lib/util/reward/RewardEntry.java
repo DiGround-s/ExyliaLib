@@ -63,6 +63,7 @@ public final class RewardEntry {
     private final String deliveryMessage;
 
     private final int priority;
+    private final int limit;
 
     private RewardEntry(Builder builder) {
         this.id = builder.id;
@@ -83,6 +84,7 @@ public final class RewardEntry {
         this.permission = builder.permission;
         this.deliveryMessage = builder.deliveryMessage;
         this.priority = builder.priority;
+        this.limit = Math.max(0, builder.limit);
     }
 
     // ------------------------------------------------------------- what it is
@@ -245,6 +247,24 @@ public final class RewardEntry {
         return priority;
     }
 
+    /**
+     * How many times this reward may be handed out in total, across every
+     * player and server, or {@code 0} for no limit.
+     *
+     * <p>Stored and edited here; counting what was given is the owning plugin's
+     * job (a crate stops drawing a reward once its copies are gone).
+     *
+     * @since 1.740.0
+     */
+    public int limit() {
+        return limit;
+    }
+
+    /** Whether {@link #limit()} caps this reward. @since 1.740.0 */
+    public boolean isLimited() {
+        return limit > 0;
+    }
+
     // ---------------------------------------------------------------- deriving
 
     /**
@@ -308,6 +328,7 @@ public final class RewardEntry {
         builder.permission = permission;
         builder.deliveryMessage = deliveryMessage;
         builder.priority = priority;
+        builder.limit = limit;
         return builder;
     }
 
@@ -414,6 +435,7 @@ public final class RewardEntry {
         private String permission;
         private String deliveryMessage;
         private int priority;
+        private int limit;
 
         private Builder(RewardType type) {
             this.type = type;
@@ -605,6 +627,12 @@ public final class RewardEntry {
         }
 
         /** The finished reward. */
+        /** The total copies it may be handed out, {@code 0} for none. @since 1.740.0 */
+        public @NotNull Builder limit(int limit) {
+            this.limit = limit;
+            return this;
+        }
+
         public @NotNull RewardEntry build() {
             return new RewardEntry(this);
         }

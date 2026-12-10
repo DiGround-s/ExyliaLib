@@ -487,6 +487,7 @@ Watch it from a stand-in four blocks ahead.: 'Dört blok öndeki bir dubleden iz
 Wears what they died in: 'Öldüğünde giydiklerini giyer'
 Weight: 'Ağırlık'
 Weight against its siblings: 'Kardeşlerine karşı ağırlık'
+'Copies in total, every player (0 for no limit)': 'Tüm oyuncular için toplam kopya (sınırsız için 0)'
 Weight in its group: 'Grubundaki ağırlık'
 What a sign body spells: 'Bir tabela gövdesinin yazdığı'
 What another skill's Then calls it by. NONE for none.: 'Başka bir yeteneğin Sonra alanının onu çağırdığı ad. Hiçbiri için NONE.'
