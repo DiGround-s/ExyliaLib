@@ -146,20 +146,27 @@ public final class Footing {
     private static CompletableFuture<Boolean> waitForLanding(Plugin plugin, Player player) {
         if (settled(player)) return CompletableFuture.completedFuture(true);
         CompletableFuture<Boolean> landed = new CompletableFuture<>();
-        long[] waited = {0};
-        Tasks.of(plugin).runAtEntityTimer(player, 1L, 1L, task -> {
+        checkLanding(plugin, player, landed, 0);
+        return landed;
+    }
+
+    /**
+     * One look per tick, each a one-shot task with a retired path: an entity timer is
+     * dropped without running its body once the player quits, which left the future
+     * pending forever and the caller's reward unpaid.
+     */
+    private static void checkLanding(Plugin plugin, Player player, CompletableFuture<Boolean> landed, int waited) {
+        Tasks.of(plugin).runAtEntityLater(player, 1L, () -> {
             if (!player.isOnline() || player.isDead()) {
                 // Gone, or the fall killed them: nothing opens where they fell, nor where they respawn.
-                task.cancel();
                 landed.complete(false);
             } else if (settled(player)) {
-                task.cancel();
                 landed.complete(true);
-            } else if (++waited[0] >= WAIT_TICKS) {
-                task.cancel();
+            } else if (waited + 1 >= WAIT_TICKS) {
                 landed.complete(false);
+            } else {
+                checkLanding(plugin, player, landed, waited + 1);
             }
-        });
-        return landed;
+        }, () -> landed.complete(false));
     }
 }

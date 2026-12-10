@@ -8,13 +8,20 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import org.bukkit.plugin.Plugin;
+import net.exylia.lib.task.TaskScheduler;
+import net.exylia.lib.task.Tasks;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class FootingTest {
@@ -70,5 +77,32 @@ class FootingTest {
         assertNull(Footing.floorUnder(player(world(64.0, false), 65.2, Map.of("isFlying", true))), "flying");
         assertNull(Footing.floorUnder(player(world(64.0, false), 65.2, Map.of("isGliding", true))), "gliding");
         assertNull(Footing.floorUnder(player(world(64.0, false), 65.2, Map.of("getGameMode", GameMode.CREATIVE))), "creative");
+    }
+
+    /** A player who quits mid-air: the scheduler drops their task and runs its retired path instead. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aPlayerWhoQuitsMidAirEndsTheWait() throws Exception {
+        String name = "footing-quit-test";
+        TaskScheduler gone = (TaskScheduler) Proxy.newProxyInstance(TaskScheduler.class.getClassLoader(),
+                new Class<?>[]{TaskScheduler.class}, (p, m, a) -> {
+                    if (m.getName().equals("runAtEntityLater") && a.length == 4) {
+                        ((Runnable) a[3]).run();
+                        return null;
+                    }
+                    return null;
+                });
+        var field = Tasks.class.getDeclaredField("SCHEDULERS");
+        field.setAccessible(true);
+        ((ConcurrentHashMap<String, TaskScheduler>) field.get(null)).put(name, gone);
+        Plugin plugin = (Plugin) Proxy.newProxyInstance(Plugin.class.getClassLoader(), new Class<?>[]{Plugin.class},
+                (p, m, a) -> m.getName().equals("getName") ? name : null);
+        try {
+            CompletableFuture<Boolean> landed = Footing.landed(plugin, player(world(null, false), 65.2, Map.of()));
+            assertTrue(landed.isDone(), "the caller's reward path must run");
+            assertFalse(landed.join());
+        } finally {
+            Tasks.release(name);
+        }
     }
 }
