@@ -217,6 +217,25 @@ public final class Placeholders {
     }
 
     /**
+     * {@link #applyRelational} with each value inserted like
+     * {@link #applySafe(String, Player)}: values are resolved for
+     * {@code target} (and, where a placeholder reads its viewer, for
+     * {@code viewer}) and keep only their colours and styles. For a chat
+     * format, where a nickname or clan tag of the speaker must not add clicks
+     * or hovers to the line every reader sees.
+     *
+     * @param text   the text to fill in
+     * @param viewer who reads it, may be {@code null}
+     * @param target who the text is about, may be {@code null}
+     * @return the finished text
+     * @since 1.786.0
+     */
+    public static @NotNull String applySafe(@NotNull String text, @Nullable Player viewer,
+                                            @Nullable OfflinePlayer target) {
+        return TemplateCache.get(text, Loggers.get()).renderSafe(viewer, target);
+    }
+
+    /**
      * Resolves the PlaceholderAPI values these templates need for these
      * players on each player's own thread, and waits for them, so the next
      * render off the main thread shows current values.

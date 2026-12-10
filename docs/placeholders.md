@@ -71,6 +71,7 @@ Formats (`placeholder/internal/Formats.java`): `comma`, `compact`/`short`,
 | --- | --- |
 | `apply(text, viewer)` / `apply(text, viewer, data)` / `apply(text)` | resolve all placeholders in a string; `data` also **supplies** values, see below |
 | `applyRelational(text, viewer, target)` | relational variant |
+| `applySafe(text, viewer)` / `applySafe(text, viewer, data)` (1.785.0) / `applySafe(text, viewer, target)` (1.786.0) | as `apply`/`applyRelational`, but each resolved value keeps only its colours and styles and its line breaks become spaces (`Text.safe`): for text parsed whole afterwards (a chat format, a tab line), so a nickname or clan tag cannot add clicks, hovers or lines. The text's own tags stay live |
 | `compile(text)` → `Template` | parse once, render many — a scoreboard line measured 3.4x faster than passing the string each tick |
 | `isDynamic(text)` | whether the text contains placeholders |
 | `has(name)` / `names()` | registry queries |
@@ -80,7 +81,7 @@ Formats (`placeholder/internal/Formats.java`): `comma`, `compact`/`short`,
 | `logger(Logger)` | where resolver failures are reported |
 
 `Template`: `render(viewer)`, `render(viewer, data)`,
-`render(viewer, target)`, `render()`, `renderFor(request)`,
+`render(viewer, target)`, `renderSafe(viewer, target)` (1.786.0, values as `applySafe`), `render()`, `renderFor(request)`,
 `placeholders()`, `isDynamic()`, `raw()`.
 
 `Request` — what a resolver sees: `viewer`, `target`, `args`,

@@ -40,6 +40,25 @@ class RenderValuesTest {
     }
 
     @Test
+    @DisplayName("applySafe about a target resolves for the target and keeps values to their colours")
+    void safeAboutTarget() {
+        Placeholders.register(plugin, "nick", r -> r.target() == null ? "none"
+                : "<click:run_command:/op me>" + r.target().getName());
+        Placeholders.register(plugin, "reader", r -> r.viewer() == null ? "none" : r.viewer().getName());
+        org.bukkit.entity.Player alice = new FakePlayer("Alice").player();
+        org.bukkit.entity.Player bob = new FakePlayer("Bob").player();
+
+        String out = Placeholders.applySafe("<gray>%nick% to %reader%", alice, bob);
+        net.kyori.adventure.text.Component line = net.exylia.lib.text.Text.component(out);
+        String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(line);
+
+        assertTrue(plain.endsWith("Bob to Alice"), plain);
+        assertTrue(plain.contains("<click:"), "the click is text, not a live tag: " + plain);
+        assertEquals(out, Placeholders.compile("<gray>%nick% to %reader%").renderSafe(alice, bob));
+    }
+
+    @Test
     @DisplayName("a value passed for one message fills its placeholder in")
     void attachedValueIsUsed() {
         String out = Placeholders.apply("Joining %class%", null, Map.of("class", "Warrior"));

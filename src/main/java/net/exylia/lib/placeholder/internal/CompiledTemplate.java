@@ -112,6 +112,14 @@ public final class CompiledTemplate implements Template {
     }
 
     @Override
+    public @NotNull String renderSafe(@Nullable Player viewer, @Nullable OfflinePlayer target) {
+        if (constant != null) {
+            return constant;
+        }
+        return renderFor(new Request(viewer, target, List.of(), Map.of()), false, net.exylia.lib.text.Text::safe);
+    }
+
+    @Override
     public @NotNull String renderFor(@NotNull Request request) {
         return renderFor(request, false);
     }

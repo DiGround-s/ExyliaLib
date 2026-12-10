@@ -70,6 +70,21 @@ public interface Template {
     @NotNull String render(@Nullable Player viewer, @Nullable OfflinePlayer target);
 
     /**
+     * {@link #render(Player, OfflinePlayer)} with every resolved value kept to
+     * its colours and styles, as {@link Placeholders#applySafe(String, Player, OfflinePlayer)}
+     * does: for text parsed whole afterwards, where a value a player chose
+     * must not add clicks, hovers or lines.
+     *
+     * @param viewer who reads it, may be {@code null}
+     * @param target who the text is about, may be {@code null}
+     * @return the finished text
+     * @since 1.786.0
+     */
+    default @NotNull String renderSafe(@Nullable Player viewer, @Nullable OfflinePlayer target) {
+        return Placeholders.applySafe(raw(), viewer, target);
+    }
+
+    /**
      * Renders text with no reader, such as a console message or a log line.
      *
      * @return the finished text
