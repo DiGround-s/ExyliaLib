@@ -57,6 +57,10 @@ import java.util.function.Supplier;
  * lobby.finish(table);         // or lobby.cancel(table)
  * }</pre>
  *
+ * <p>For a plain request between two players (a teleport, a duel, a party invitation) that seats
+ * nobody, use {@link net.exylia.lib.request.Requests}: the same centred block and buttons, without
+ * tables.
+ *
  * <h2>Two ways to fill a table</h2>
  * An <b>open table</b> is listed ({@link #open}) and its seats go to whoever takes them first:
  * taking one is a reservation under the table's lock, so two players taking the last seat cannot
@@ -236,7 +240,7 @@ public final class Lobby<T> {
     }
 
     private static String button(String command, String hover, String label) {
-        return "<click:run_command:'" + command + "'><hover:show_text:'" + hover + "'>" + label + "</hover></click>";
+        return net.exylia.lib.request.Requests.button(command, hover, label);
     }
 
     // ── Joining ───────────────────────────────────────────────────────────
