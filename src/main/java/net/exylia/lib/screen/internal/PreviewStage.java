@@ -252,11 +252,11 @@ final class PreviewStage extends PreviewPlayer {
      */
     synchronized void want(SpatialPreview preview) {
         if (closed || preview.equals(asked)) return;
-        boolean sameBody = asked instanceof SpatialPreview.Npc was && preview instanceof SpatialPreview.Npc now
-                && was.skin().equals(now.skin()) && waiting == null;
+        boolean sameBody = (asked instanceof SpatialPreview.Npc was && preview instanceof SpatialPreview.Npc now
+                && was.skin().equals(now.skin()) || sameModel(asked, preview)) && waiting == null;
         asked = preview;
         if (sameBody) {
-            // Only what the body wears changed: no need to stop it, or to wait.
+            // Only what the body wears, or the clip a model plays, changed: no need to stop it, or to wait.
             update(preview);
             return;
         }

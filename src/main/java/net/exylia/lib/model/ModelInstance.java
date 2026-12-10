@@ -64,6 +64,20 @@ public interface ModelInstance {
     boolean play(@NotNull String stateOrAnimation);
 
     /**
+     * Changes which animation a state plays from now on, as {@code ModelOptions#withState} does at spawn: the base
+     * (idle, walk...) blends straight into it while that state shows, so a preview swaps its looping clip in place
+     * instead of being removed and spawned again.
+     *
+     * @param state     a {@link ModelState}
+     * @param animation the animation's name
+     * @return whether the model has that animation
+     * @since 1.734.1
+     */
+    default boolean animate(@NotNull String state, @NotNull String animation) {
+        return false;
+    }
+
+    /**
      * What an {@code @helmet}, {@code @mainhand} or {@code @offhand} cube shows on a model with no carrier,
      * or overrides the carrier's; {@code null} clears. Safe from any thread.
      *

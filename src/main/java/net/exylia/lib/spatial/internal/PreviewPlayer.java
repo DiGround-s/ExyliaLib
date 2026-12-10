@@ -179,9 +179,22 @@ public abstract class PreviewPlayer {
             dress(now.equipment());
             return;
         }
+        if (sameModel(current, next) && shownModel != null && shownModel.isActive()
+                && shownModel.animate("idle", ((SpatialPreview.ModelShown) next).animation())) {
+            // Only the clip changed: the live model plays the new one in place, never removed and spawned again.
+            current = next;
+            return;
+        }
         remove();
         current = next;
         draw();
+    }
+
+    /** Whether two previews are the same model on show, the clip it plays aside. */
+    protected static boolean sameModel(SpatialPreview was, SpatialPreview now) {
+        return was instanceof SpatialPreview.ModelShown a && now instanceof SpatialPreview.ModelShown b
+                && a.owner().equals(b.owner()) && a.model().equalsIgnoreCase(b.model()) && a.scale() == b.scale()
+                && java.util.Objects.equals(a.head(), b.head());
     }
 
     protected void draw() {

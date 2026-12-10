@@ -130,7 +130,7 @@ final class LiveModel implements ModelInstance {
     private final Plugin plugin;
     private final TaskScheduler tasks;
     private final Model model;
-    private final ModelOptions options;
+    private volatile ModelOptions options;
     private final Rig rig;
     private final Poser poser;
     private final Controller controller;
@@ -535,6 +535,18 @@ final class LiveModel implements ModelInstance {
             long late = System.currentTimeMillis() - asked;
             long fit = strikeInMillis <= 0 ? 0 : Math.max(1, strikeInMillis - late);
             controller.play(stateOrAnimation, System.currentTimeMillis(), fit);
+        });
+        return true;
+    }
+
+    @Override
+    public boolean animate(@NotNull String state, @NotNull String animation) {
+        if (removed || model.clip(animation) == null) {
+            return false;
+        }
+        this.asked.add(() -> {
+            options = options.withState(state, animation);
+            controller.rebase(System.currentTimeMillis());
         });
         return true;
     }

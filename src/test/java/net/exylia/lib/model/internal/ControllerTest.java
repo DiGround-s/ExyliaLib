@@ -271,4 +271,19 @@ class ControllerTest {
         controller.advance(700, 0, Controller.Motion.GROUND, 300);
         assertEquals("turn", controller.baseState(), "turning on the spot");
     }
+
+    @Test
+    void aStateGivenAnotherClipBlendsIntoItInPlace() {
+        Map<String, Clip> clips = new HashMap<>();
+        clips.put("idle", holding("idle", 0, Clip.ROT_X, 0, Clip.Loop.LOOP, 1000, List.of()));
+        Controller controller = controller(clips);
+        controller.advance(0, 0);
+        assertEquals(0, sample(controller, 0)[0][Clip.ROT_X], EPSILON);
+        // The live model's idle now resolves to another animation, as animate() asks.
+        clips.put("idle", holding("hatch", 0, Clip.ROT_X, 40, Clip.Loop.LOOP, 1000, List.of()));
+        controller.rebase(100);
+        controller.advance(100 + Controller.BASE_FADE_MS, 0);
+        assertEquals("idle", controller.baseState());
+        assertEquals(40, sample(controller, 100 + Controller.BASE_FADE_MS)[0][Clip.ROT_X], EPSILON);
+    }
 }

@@ -270,6 +270,19 @@ public final class Controller {
         return motion == Motion.JUMP || motion == Motion.FALL ? baseState : ground;
     }
 
+    /** The current state's clip was chosen again (its animation changed): blends into it from the start. */
+    public void rebase(long now) {
+        Clip next = clips.apply(baseState);
+        if (next == base) {
+            return;
+        }
+        previous = base;
+        previousHead = baseHead;
+        base = next;
+        baseHead = 0;
+        fadeStarted = now;
+    }
+
     private void switchBase(String state, long now) {
         if (state.equals(baseState)) {
             return;
