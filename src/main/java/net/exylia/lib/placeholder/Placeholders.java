@@ -75,7 +75,10 @@ import java.util.Set;
  * <h2>Threading</h2>
  * Registering and rendering are safe from any thread. Whether a specific
  * resolver is safe to run off the main thread is up to that resolver, which is
- * what {@link Group#async()} declares.
+ * what {@link Group#async()} declares. A resolver that does not declare it is
+ * not run by an off-thread render (a scoreboard, a hologram) while its viewer's
+ * own thread answered it in the last {@code 1.5 s}: the render shows that answer,
+ * at most a tick old, and asks for the next (1.785.0).
  *
  * @since 1.3.0
  */

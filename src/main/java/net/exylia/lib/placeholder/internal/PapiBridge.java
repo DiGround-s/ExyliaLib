@@ -233,6 +233,9 @@ public final class PapiBridge {
         if (player == null || refresher == null) {
             return false;
         }
+        if (Deferred.waiting(player)) {
+            return true;
+        }
         Set<String> asked = WANTED.get(player.getUniqueId());
         if (asked == null || asked.isEmpty()) {
             return false;
@@ -352,6 +355,7 @@ public final class PapiBridge {
         }
         WANTED.clear();
         VALUES.clear();
+        Deferred.clear();
     }
 
     /**
@@ -359,6 +363,7 @@ public final class PapiBridge {
      * Folia's global region, which hands each player to their own region.
      */
     static void refreshWanted() {
+        Deferred.refresh(refresherTasks, Loggers.get());
         if (WANTED.isEmpty() && VALUES.isEmpty()) {
             return;
         }
@@ -421,6 +426,7 @@ public final class PapiBridge {
         WANTED.clear();
         VALUES.clear();
         FAILURE_REPORTED.set(false);
+        Deferred.clear();
     }
 
     /**

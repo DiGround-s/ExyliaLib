@@ -346,6 +346,13 @@ public final class Registry {
         if (entry == null) {
             return null;
         }
+        // Not declared async and off its viewer's thread: the answer that thread gave on the last tick.
+        if (!entry.async() && request.viewer() != null && !Deferred.owns(request.viewer())) {
+            Object[] kept = Deferred.remembered(entry, name, request);
+            if (kept != null) {
+                return kept[0];
+            }
+        }
         try {
             return entry.resolver().resolve(request);
         } catch (Throwable throwable) {
