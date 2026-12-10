@@ -39,14 +39,27 @@ import java.util.TreeMap;
  *                       another major one may start; zero for none
  * @param groups         each rotation group's period, by name; a group not here uses
  *                       {@link #DEFAULT_PERIOD}. Sorted by name
+ * <h2>Enrage and arena (since 1.772.0)</h2>
+ * {@link #enrage()} makes a fight that drags on harder; {@link #arena()} is a
+ * radius around where the mob spawned: players outside it earn no damage
+ * credit, and the mob and its minions are put back when they leave it.
+ *
  * @param phases         sorted by {@link MobPhase#below()}, highest first
+ * @param enrage         what happens when the fight drags on; {@link MobEnrage#NONE} for nothing
+ * @param arena          the arena's radius around the spawn, in blocks; {@code 0} for none
  * @since 1.198.0
  */
 public record MobFight(@NotNull Duration globalCooldown, @NotNull Map<String, Duration> groups,
-                       @NotNull List<MobPhase> phases) {
+                       @NotNull List<MobPhase> phases, @NotNull MobEnrage enrage, double arena) {
 
     /** No global cooldown, no group periods, no phases: every skill on its own. */
     public static final MobFight NONE = new MobFight(Duration.ZERO, Map.of(), List.of());
+
+    /** Without an enrage or an arena, as before 1.772.0. */
+    public MobFight(@NotNull Duration globalCooldown, @NotNull Map<String, Duration> groups,
+                    @NotNull List<MobPhase> phases) {
+        this(globalCooldown, groups, phases, MobEnrage.NONE, 0);
+    }
 
     /** The period of a rotation group nobody set one for. */
     public static final Duration DEFAULT_PERIOD = Duration.ofSeconds(10);
@@ -66,6 +79,8 @@ public record MobFight(@NotNull Duration globalCooldown, @NotNull Map<String, Du
         ordered.removeIf(phase -> phase == null || phase.below() <= 0 || phase.below() >= 1);
         ordered.sort(Comparator.comparingDouble(MobPhase::below).reversed());
         phases = List.copyOf(ordered);
+        enrage = enrage == null ? MobEnrage.NONE : enrage;
+        arena = Double.isFinite(arena) && arena > 0 ? arena : 0;
     }
 
     /**
@@ -105,14 +120,24 @@ public record MobFight(@NotNull Duration globalCooldown, @NotNull Map<String, Du
     }
 
     public @NotNull MobFight withGlobalCooldown(@NotNull Duration globalCooldown) {
-        return new MobFight(globalCooldown, groups, phases);
+        return new MobFight(globalCooldown, groups, phases, enrage, arena);
     }
 
     public @NotNull MobFight withGroups(@NotNull Map<String, Duration> groups) {
-        return new MobFight(globalCooldown, groups, phases);
+        return new MobFight(globalCooldown, groups, phases, enrage, arena);
     }
 
     public @NotNull MobFight withPhases(@NotNull List<MobPhase> phases) {
-        return new MobFight(globalCooldown, groups, phases);
+        return new MobFight(globalCooldown, groups, phases, enrage, arena);
+    }
+
+    /** @since 1.772.0 */
+    public @NotNull MobFight withEnrage(@NotNull MobEnrage enrage) {
+        return new MobFight(globalCooldown, groups, phases, enrage, arena);
+    }
+
+    /** @since 1.772.0 */
+    public @NotNull MobFight withArena(double arena) {
+        return new MobFight(globalCooldown, groups, phases, enrage, arena);
     }
 }

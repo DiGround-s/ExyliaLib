@@ -1,6 +1,8 @@
 package net.exylia.lib.util.mob.internal;
 
 import net.exylia.lib.util.mob.MobBehaviour;
+import net.exylia.lib.util.mob.MobEnrage;
+import net.exylia.lib.util.mob.MobFight;
 import net.exylia.lib.util.mob.MobSkill;
 import net.exylia.lib.util.mob.MobTemplate;
 import org.bukkit.entity.EntityType;
@@ -222,5 +224,40 @@ class LiveMobTest {
         assertTrue(mob.ambientDue(14_000, 8, fixed));
         assertFalse(mob.ambientDue(14_050, 8, fixed));
         assertFalse(mob().ambientDue(99_000, 0, fixed), "zero is never");
+    }
+
+    @Test
+    @DisplayName("enrage comes once, after its time from the spawn, and never without one")
+    void enrageTimer() {
+        MobFight fight = MobFight.NONE.withEnrage(new MobEnrage(Duration.ofSeconds(300), 1.5, 1.3));
+        LiveMob boss = new LiveMob(MobTemplate.of("boss", EntityType.ZOMBIE).withFight(fight), null, false, 1_000);
+        assertFalse(boss.enrageDue(300_999));
+        assertTrue(boss.enrageDue(301_000));
+        assertTrue(boss.enraged());
+        assertFalse(boss.enrageDue(400_000), "only once");
+        assertFalse(mob().enrageDue(Long.MAX_VALUE / 2), "off by default");
+        assertEquals(10, new MobEnrage(Duration.ofSeconds(1), 99, 0).damage());
+        assertEquals(0.1, new MobEnrage(Duration.ofSeconds(1), 99, 0).speed());
+    }
+
+    @Test
+    @DisplayName("the arena: inside within its radius in its world, everywhere without one")
+    void arenaInside() {
+        assertTrue(LiveMob.inside(true, 40 * 40, 40));
+        assertFalse(LiveMob.inside(true, 40 * 40 + 1, 40));
+        assertFalse(LiveMob.inside(false, 0, 40), "another world is outside");
+        assertTrue(LiveMob.inside(false, 1e9, 0), "no arena");
+        assertTrue(mob().inArena(new org.bukkit.Location(null, 1e6, 0, 0)));
+    }
+
+    @Test
+    @DisplayName("a hit from outside the arena earns no credit, but still counts as damage taken")
+    void arenaCredit() {
+        LiveMob boss = mob();
+        boss.hurt(LiveMob.credited(ALEX, true), 30);
+        boss.hurt(LiveMob.credited(STEVE, false), 70);
+        assertEquals(Map.of(ALEX, 30.0), boss.damage());
+        assertEquals(ALEX, boss.topDamager());
+        assertEquals(0.3, boss.playerShare(), 1e-9);
     }
 }

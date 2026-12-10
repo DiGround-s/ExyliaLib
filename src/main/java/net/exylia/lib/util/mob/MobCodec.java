@@ -41,6 +41,7 @@ import java.util.function.BiConsumer;
  * behaviour   {"hits":40,"hitCooldown":0.5,"lifetime":300.0,"roam":12.0}
  * look        {"variant":"CREAMY","body":"CYCLE","glow":"RANDOM","aura":"confetti","death":"none","numbers":false}
  * fight       {"gcd":1.5,"groups":{"melee":6.0},"phases":[{"below":0.5,"suffix":" &c⚡","speed":1.3,"size":1.2,"glow":"#ff3b3b"}]}
+ *             since 1.772.0 also "enrage":{"after":300.0,"damage":1.5,"speed":1.3} and "arena":40.0
  * model       {"model":"stone_golem","scale":1.3,"states":{"attack":"smash"},"death":"APART","lookAt":false,
  *              "tweaks":{"offset":[0,-0.2,0],"bones":{"cape":{"hidden":true}},"speeds":{"walk":1.3},"hitbox":[2,3]}}
  * }</pre>
@@ -106,6 +107,9 @@ public final class MobCodec {
     private static final String GCD = "gcd";
     private static final String GROUPS = "groups";
     private static final String PHASES = "phases";
+    private static final String ENRAGE = "enrage";
+    private static final String AFTER = "after";
+    private static final String ARENA = "arena";
     private static final String BELOW = "below";
     private static final String SUFFIX = "suffix";
     private static final String SPEED = "speed";
@@ -313,6 +317,14 @@ public final class MobCodec {
             }
             json.add(PHASES, phases);
         }
+        if (fight.enrage().on()) {
+            JsonObject enrage = new JsonObject();
+            enrage.addProperty(AFTER, seconds(fight.enrage().after()));
+            if (fight.enrage().damage() != 1) enrage.addProperty(DAMAGE, fight.enrage().damage());
+            if (fight.enrage().speed() != 1) enrage.addProperty(SPEED, fight.enrage().speed());
+            json.add(ENRAGE, enrage);
+        }
+        if (fight.arena() > 0) json.addProperty(ARENA, fight.arena());
         return json.toString();
     }
 
@@ -361,7 +373,17 @@ public final class MobCodec {
                         number(phase, SIZE, 1), string(phase, GLOW)));
             }
         }
-        return new MobFight(duration(number(json, GCD, 0)), groups, phases);
+        MobEnrage enrage = MobEnrage.NONE;
+        JsonElement enrageJson = json.get(ENRAGE);
+        if (enrageJson != null) {
+            if (enrageJson.isJsonObject()) {
+                JsonObject each = enrageJson.getAsJsonObject();
+                enrage = new MobEnrage(duration(number(each, AFTER, 0)), number(each, DAMAGE, 1), number(each, SPEED, 1));
+            } else {
+                problems.accept("fight.enrage", "not an object with after, damage and speed");
+            }
+        }
+        return new MobFight(duration(number(json, GCD, 0)), groups, phases, enrage, number(json, ARENA, 0));
     }
 
     // --------------------------------------------------------------- behaviour

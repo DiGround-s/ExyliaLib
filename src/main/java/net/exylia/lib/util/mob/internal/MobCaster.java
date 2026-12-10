@@ -2,6 +2,7 @@ package net.exylia.lib.util.mob.internal;
 
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
+import net.exylia.lib.util.mob.MobEnrage;
 import net.exylia.lib.util.mob.MobFight;
 import net.exylia.lib.util.mob.MobPhase;
 import net.exylia.lib.util.mob.MobSkill;
@@ -46,6 +47,7 @@ final class MobCaster {
 
     private static final NamespacedKey ROOT_KEY = new NamespacedKey("exylialib", "mob_root");
     private static final NamespacedKey PHASE_KEY = new NamespacedKey("exylialib", "mob_phase");
+    private static final NamespacedKey ENRAGE_KEY = new NamespacedKey("exylialib", "mob_enrage");
     /** Stops it where it stands, over whatever its speed is: a modifier stacks with SPEED skills. */
     private static final AttributeModifier ROOT =
             new AttributeModifier(ROOT_KEY, -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
@@ -497,8 +499,8 @@ final class MobCaster {
         if (fight.phases().isEmpty() || !mob.enterPhase(fight.phaseAt(share))) return;
         MobPhase phase = fight.phase(mob.fightPhase());
         if (phase != null) {
-            multiply(entity, "movement_speed", phase.speed());
-            multiply(entity, "attack_damage", phase.damage());
+            multiply(entity, "movement_speed", PHASE_KEY, phase.speed());
+            multiply(entity, "attack_damage", PHASE_KEY, phase.damage());
         }
         engine.phaseModel(mob, mob.fightPhase(), phase);
         engine.name(entity, mob);
@@ -529,14 +531,21 @@ final class MobCaster {
         return phase == null ? damage : damage / phase.resist();
     }
 
-    private static void multiply(LivingEntity entity, String key, double factor) {
+    /** Applies the fight's enrage multipliers, on top of the phase's. */
+    void enrage(LivingEntity entity, LiveMob mob) {
+        MobEnrage enrage = mob.template().fight().enrage();
+        multiply(entity, "movement_speed", ENRAGE_KEY, enrage.speed());
+        multiply(entity, "attack_damage", ENRAGE_KEY, enrage.damage());
+    }
+
+    private static void multiply(LivingEntity entity, String key, NamespacedKey id, double factor) {
         AttributeInstance instance = MobEngine.instance(entity, key);
         if (instance == null) return;
         for (AttributeModifier modifier : List.copyOf(instance.getModifiers())) {
-            if (PHASE_KEY.equals(modifier.getKey())) instance.removeModifier(modifier);
+            if (id.equals(modifier.getKey())) instance.removeModifier(modifier);
         }
         if (factor != 1) {
-            instance.addModifier(new AttributeModifier(PHASE_KEY, factor - 1,
+            instance.addModifier(new AttributeModifier(id, factor - 1,
                     AttributeModifier.Operation.MULTIPLY_SCALAR_1));
         }
     }

@@ -528,6 +528,74 @@ public final class LiveMob {
         return true;
     }
 
+    // ------------------------------------------------------------ enrage, arena
+
+    private volatile boolean enraged;
+    private volatile @Nullable Location arenaAnchor;
+    private volatile double arenaRadius;
+
+    /** Whether it has enraged; for good once it has. */
+    public boolean enraged() {
+        return enraged;
+    }
+
+    /**
+     * Enrages it when its fight's time is up, once.
+     *
+     * @param now the clock, in milliseconds
+     * @return whether it enraged just now
+     */
+    public synchronized boolean enrageDue(long now) {
+        if (enraged || !template.fight().enrage().due(spawnedAt, now)) return false;
+        enraged = true;
+        return true;
+    }
+
+    /**
+     * The arena it is held in: its own spawn for a template with an arena, the
+     * summoner's for a minion.
+     *
+     * @param anchor the arena's centre
+     * @param radius its radius, in blocks; {@code 0} for none
+     */
+    public void arena(@NotNull Location anchor, double radius) {
+        this.arenaAnchor = anchor;
+        this.arenaRadius = radius;
+    }
+
+    /** The arena's centre, or {@code null} when it has none. */
+    public @Nullable Location arenaAnchor() {
+        return arenaRadius > 0 ? arenaAnchor : null;
+    }
+
+    public double arenaRadius() {
+        return arenaRadius;
+    }
+
+    /** Whether a spot is inside its arena; everywhere is when it has none. */
+    public boolean inArena(@NotNull Location at) {
+        Location anchor = arenaAnchor();
+        if (anchor == null) return true;
+        boolean sameWorld = java.util.Objects.equals(anchor.getWorld(), at.getWorld());
+        return inside(sameWorld, sameWorld ? anchor.distanceSquared(at) : 0, arenaRadius);
+    }
+
+    /** Whether a spot so far from the centre is inside a radius; {@code 0} is no arena. */
+    public static boolean inside(boolean sameWorld, double distanceSquared, double radius) {
+        return radius <= 0 || sameWorld && distanceSquared <= radius * radius;
+    }
+
+    /**
+     * Who earns credit for a hit: nobody when the player stood outside the arena.
+     *
+     * @param player who dealt it, or {@code null}
+     * @param inside whether they stood inside
+     * @return the player to credit, or {@code null}
+     */
+    public static @Nullable UUID credited(@Nullable UUID player, boolean inside) {
+        return inside ? player : null;
+    }
+
     // ------------------------------------------------------------------ damage
 
     /**

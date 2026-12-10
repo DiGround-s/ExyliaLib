@@ -138,6 +138,7 @@ call needs a running server.
 | `onDeath(Consumer<MobDeath>)` | told every death, break and expiry, on the mob's thread; a handler that throws is reported and the rest still run |
 | `offDeath(Consumer<MobDeath>)` → `boolean` | since 1.195.0; stops telling that same instance; whether it was listening |
 | `onHit(Consumer<MobHit>)` / `offHit(Consumer<MobHit>)` → `boolean` | since 1.195.0; every counted hit in hits mode, the breaking one included, on the mob's thread |
+| `onEnrage(Consumer<LivingEntity>)` / `offEnrage(Consumer<LivingEntity>)` → `boolean` | since 1.772.0; a mob whose `fight.enrage` time is up, once, on the mob's thread after its multipliers are on; see [Enrage](#enrage-since-17720) |
 | `auras(Map<String, List<String>>)` / `auras()` | since 1.195.0; the named auras a look can wear, replacing the ones before; in order, the first is the fallback; `MobLook.STOCK_AURAS` (since 1.357.0) is the six the library ships (confetti, sparks, galaxy, firestorm, waterworks, ender) |
 | `effectRadius(double)` / `effectRadius()` | since 1.195.0; blocks from which skill effects, effect skills and auras are seen; 32 until set. Entrances and deaths are seen from here too |
 | `visuals(MobVisuals)` / `visuals()` | since 1.199.0; the reactions switch, the numbers' range, the shake multiplier and the cap on large effects at once; `MobVisuals.DEFAULT` until set, see [Reactions](#reactions-since-11990) |
@@ -531,6 +532,50 @@ by `below`, highest first; a phase at 0 or 1 is dropped.
   to `size` (`0.1-4`) and is outlined in `glow` (`#rrggbb` or a named colour,
   blank for none). The phase editor asks for both.
 
+### Enrage (since 1.772.0)
+
+`MobFight.enrage()` is a `MobEnrage(Duration after, double damage, double speed)`,
+`MobEnrage.NONE` (off) by default; `fight.withEnrage(...)`.
+
+- `after` is counted **from the spawn**, like the lifetime: a world boss nobody
+  fights for five minutes is already enraged when players arrive. Checked once a
+  second on the mob's own timer.
+- When it is up the mob's `attack_damage` is multiplied by `damage` and its
+  `movement_speed` by `speed` (attribute modifiers `exylialib:mob_enrage`, on top
+  of the phase's, so the two multiply), each kept within 0.1-10. Skills that read
+  the mob's attack damage hit harder too; fixed amounts in a skill do not change.
+- A `BOSS_BAR` turns red for good, whatever the phase.
+- `mobs.onEnrage(entity -> ...)` is told once, on the mob's thread, to send a
+  message; `mobs.templateOf(entity)` says which one.
+- Only death or removal ends it: nothing calms an enraged mob.
+
+```java
+mobs.register(boss.withFight(boss.fight()
+        .withEnrage(new MobEnrage(Duration.ofMinutes(5), 1.5, 1.3))
+        .withArena(40)));
+mobs.onEnrage(entity -> broadcastNear(entity, "boss-enraged"));
+```
+
+### Arena (since 1.772.0)
+
+`MobFight.arena()`, a radius in blocks around where the mob spawned (its
+anchor); `0`, the default, is none. `fight.withArena(40)`.
+
+- **Damage credit.** A hit from a player standing outside the radius (or in
+  another world) — melee, arrow, tamed wolf or TNT alike, measured where the
+  player stands — still hurts the mob but goes into the ledger as no player's:
+  it is not in `MobDeath.damage()`, cannot make the top damager, lowers
+  `playerShare()`, and is not told to `onHit`. In hits mode such a hit is not
+  counted at all.
+- **Pull back.** Once a second, on the mob's own thread, a mob outside its
+  arena is put back at the anchor through the engine's move (`teleportAsync`
+  on Folia; non-player entities, so not the player teleport module), and lets
+  go of a target standing outside so it does not walk straight back out.
+- **Minions** a `SUMMON` skill spawns are held in their summoner's arena (same
+  anchor and radius) unless their own template has one.
+- Independent of `roam`: a leash walks a mob back inside its roam, the arena
+  puts it back at the centre. Use one or the other.
+
 ## Styles (since 1.200.0)
 
 A style is how a skill looks: a wind-up that tells players what is coming and
@@ -844,6 +889,10 @@ one reads as `Cast.NONE` and writes back byte for byte as it was stored. An
 unknown `aim` is reported and read as `AUTO`. `encodeFight`/`decodeFight` write
 `null` for `NONE`; a group period that is not a number or a phase without a
 `below` costs itself and is reported.
+Since 1.772.0 a fight also writes `"enrage":{"after":300.0,"damage":1.5,"speed":1.3}`
+(only when on; a multiplier of 1 is left out) and `"arena":40.0` (only when
+above 0); a fight stored before reads with neither. The fight editor keeps both
+as they are; they are set in code or in the stored JSON, not in game yet.
 
 A skill writes `"effect"` when it has one; a skill stored before 1.195.0 reads
 with none. `encodeBehaviour`/`decodeBehaviour` and `encodeLook`/`decodeLook`

@@ -197,6 +197,7 @@ public final class MobEngine implements Listener {
     private final Map<UUID, LiveMob> live = new ConcurrentHashMap<>();
     private final List<Consumer<MobDeath>> deaths = new CopyOnWriteArrayList<>();
     private final List<Consumer<MobHit>> hits = new CopyOnWriteArrayList<>();
+    private final List<Consumer<LivingEntity>> enrages = new CopyOnWriteArrayList<>();
     private final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     /** Named auras, in the order they were handed in: the first is what an unknown name wears. */
@@ -310,6 +311,14 @@ public final class MobEngine implements Listener {
 
     public boolean offHit(@NotNull Consumer<MobHit> handler) {
         return hits.remove(handler);
+    }
+
+    public void onEnrage(@NotNull Consumer<LivingEntity> handler) {
+        enrages.add(handler);
+    }
+
+    public boolean offEnrage(@NotNull Consumer<LivingEntity> handler) {
+        return enrages.remove(handler);
     }
 
     public void auras(@NotNull Map<String, List<String>> named) {
@@ -427,6 +436,7 @@ public final class MobEngine implements Listener {
         }
         LiveMob mob = new LiveMob(template, entity, summoned, System.currentTimeMillis());
         mob.home(entity.getLocation());
+        if (template.fight().arena() > 0) mob.arena(entity.getLocation(), template.fight().arena());
         AttributeInstance movement = instance(entity, "movement_speed");
         // The base, not the value: a potion's modifier would otherwise be baked in by a SPEED skill.
         mob.baseSpeed(movement == null ? Double.NaN : movement.getBaseValue());
@@ -618,6 +628,8 @@ public final class MobEngine implements Listener {
             return;
         }
         leash(entity, mob);
+        arena(entity, mob);
+        enrage(entity, mob);
         bar(entity, mob);
         if (mob.model() != null && mob.ambientDue(System.currentTimeMillis(), mob.template().model().sounds().every(),
                 ThreadLocalRandom.current())) {
@@ -689,7 +701,8 @@ public final class MobEngine implements Listener {
         double health = entity.getHealth();
         double dealt = event.getFinalDamage();
         // Capped at what it had left, so an overkill does not buy a bigger share.
-        mob.hurt(damager == null ? null : playerOf(damager), Math.min(dealt, health));
+        UUID credit = creditFor(mob, damager);
+        mob.hurt(credit, Math.min(dealt, health));
         double after = health - dealt;
         reactions.hurt(entity, mob, Math.min(dealt, health), critical(event), damager, after <= 0);
         if (after > 0) flinch(mob);
@@ -704,7 +717,8 @@ public final class MobEngine implements Listener {
         Player player = damager instanceof Player direct ? direct
                 : damager instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter
                 ? shooter : null;
-        if (player != null && dealt > 0) {
+        // A hit from outside the arena is no hit of theirs: no credit, no handler.
+        if (player != null && dealt > 0 && credit != null) {
             tell(new MobHit(mob.template(), entity, player, (int) Math.ceil(Math.max(0, after)),
                     (int) Math.ceil(maxHealth(entity)), Math.min(dealt, health)));
         }
@@ -771,6 +785,8 @@ public final class MobEngine implements Listener {
                 || !(byEntity.getDamager() instanceof Player player)) {
             return;
         }
+        // From outside the arena a hit counts for nothing: it would be credit.
+        if (!mob.inArena(player.getLocation())) return;
         // Behind a shield, a hit is not counted: it only rings off it.
         if (!MobMoves.countsHit(mob, System.currentTimeMillis())) {
             shows.absorbed(entity, mob, player, true);
@@ -1317,6 +1333,10 @@ public final class MobEngine implements Listener {
                     : spot(entity, skill);
             LivingEntity child = spawnHere(minion, spot, true, entrance);
             mob.minion(child.getUniqueId());
+            // A minion is held in its summoner's arena unless its own template has one.
+            LiveMob held = live.get(child.getUniqueId());
+            Location anchor = mob.arenaAnchor();
+            if (held != null && anchor != null && held.arenaAnchor() == null) held.arena(anchor, mob.arenaRadius());
             if (target != null && child instanceof Mob hunter) hunter.setTarget(target);
             spawned.add(child);
         }
@@ -1509,7 +1529,8 @@ public final class MobEngine implements Listener {
                 : (float) (entity.getHealth() / Math.max(1e-6, maxHealth(entity)));
         net.kyori.adventure.text.Component title = entity.customName();
         if (title == null) title = net.kyori.adventure.text.Component.text(mob.template().id());
-        bars.update(entity, title, left, mob.fightPhase());
+        // Enraged is red whatever the phase, as the third phase is.
+        bars.update(entity, title, left, mob.enraged() ? Math.max(3, mob.fightPhase()) : mob.fightPhase());
     }
 
     /** A hit taken: the model flinches and flashes red, since a display is never tinted by the client. */
@@ -1799,6 +1820,43 @@ public final class MobEngine implements Listener {
         } catch (LinkageError spigot) {
             report("pathfinder", "Mob " + mob.template().id() + ": wandering needs Paper's pathfinder; skipped.");
         }
+    }
+
+    /**
+     * Out of its arena it is put back at the centre, and lets go of a target
+     * standing outside it so it does not walk straight out again.
+     */
+    private void arena(LivingEntity entity, LiveMob mob) {
+        Location anchor = mob.arenaAnchor();
+        if (anchor == null || mob.inArena(entity.getLocation())) return;
+        // On its own entity thread, through the engine's move: teleportAsync on
+        // Folia. A non-player entity, so not through the player teleport module.
+        move(entity, anchor.clone());
+        if (entity instanceof Mob hunter && hunter.getTarget() != null
+                && !mob.inArena(hunter.getTarget().getLocation())) {
+            hunter.setTarget(null);
+        }
+    }
+
+    /** Its fight's time is up: harder and faster for good, the bar red, the handlers told. */
+    private void enrage(LivingEntity entity, LiveMob mob) {
+        if (!mob.enrageDue(System.currentTimeMillis())) return;
+        caster.enrage(entity, mob);
+        for (Consumer<LivingEntity> handler : enrages) {
+            try {
+                handler.accept(entity);
+            } catch (RuntimeException | LinkageError failure) {
+                debug.error("A mob enrage handler failed for " + mob.template().id() + ".", failure);
+            }
+        }
+    }
+
+    /** The player to credit for a hit: nobody when they stood outside the mob's arena. */
+    private static @Nullable UUID creditFor(LiveMob mob, @Nullable Entity damager) {
+        UUID player = damager == null ? null : playerOf(damager);
+        if (player == null || mob.arenaAnchor() == null) return player;
+        Player online = Bukkit.getPlayer(player);
+        return LiveMob.credited(player, online != null && mob.inArena(online.getLocation()));
     }
 
     /** Past its roam it walks back; eight blocks further, or in another world, it is put back. */

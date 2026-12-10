@@ -274,6 +274,33 @@ public final class PluginMobs {
         return engine.offHit(Objects.requireNonNull(handler, "handler"));
     }
 
+    /**
+     * Listens for this plugin's mobs enraging ({@link MobFight#enrage()}): to
+     * tell the players nearby, say. {@link #templateOf} says which mob it is.
+     *
+     * <p>A handler that throws is reported and does not stop the others.
+     *
+     * @param handler told the mob, on its own thread, once its multipliers are
+     *                on; its boss bar turns red in the same pass
+     * @return this
+     * @since 1.772.0
+     */
+    public @NotNull PluginMobs onEnrage(@NotNull Consumer<LivingEntity> handler) {
+        engine.onEnrage(Objects.requireNonNull(handler, "handler"));
+        return this;
+    }
+
+    /**
+     * Stops telling an enrage handler.
+     *
+     * @param handler the same instance {@link #onEnrage} was given
+     * @return whether it was listening
+     * @since 1.772.0
+     */
+    public boolean offEnrage(@NotNull Consumer<LivingEntity> handler) {
+        return engine.offEnrage(Objects.requireNonNull(handler, "handler"));
+    }
+
     // ------------------------------------------------------------------- looks
 
     /**
@@ -845,7 +872,7 @@ public final class PluginMobs {
                 periods.put(groups.get(index), values.getOr(FormKey.duration("group_" + index),
                         fight.period(groups.get(index))));
             }
-            return new MobFight(values.getOr(gcd, Duration.ZERO), periods, fight.phases());
+            return fight.withGlobalCooldown(values.getOr(gcd, Duration.ZERO)).withGroups(periods);
         });
     }
 

@@ -384,6 +384,20 @@ class MobCodecTest {
     }
 
     @Test
+    @DisplayName("enrage and arena round-trip, and a fight without them reads as before")
+    void enrageArenaRoundTrip() {
+        MobFight fight = MobFight.NONE.withEnrage(new MobEnrage(Duration.ofSeconds(300), 1.5, 1.3)).withArena(40);
+        String stored = MobCodec.encodeFight(fight);
+        assertEquals(fight, MobCodec.decodeFight(stored, this::problem));
+        assertTrue(stored.contains("\"enrage\":{\"after\":300.0,\"damage\":1.5,\"speed\":1.3}"), stored);
+        assertTrue(stored.contains("\"arena\":40.0"), stored);
+        MobFight old = MobCodec.decodeFight("{\"gcd\":1.5}", this::problem);
+        assertEquals(MobEnrage.NONE, old.enrage());
+        assertEquals(0, old.arena());
+        assertNull(MobCodec.encodeFight(new MobFight(Duration.ZERO, Map.of(), List.of())));
+    }
+
+    @Test
     @DisplayName("a phase's model size and outline round-trip, and old phases keep the model as it is")
     void phaseLookRoundTrip() {
         MobFight fight = new MobFight(Duration.ZERO, Map.of(),
