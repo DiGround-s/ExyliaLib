@@ -26,9 +26,14 @@ TabLists.of(this)
 | --- | --- |
 | `header(Function<Player, String>)` / `footer(...)` | MiniMessage + palette text; `<nl>` or a newline breaks a line; per viewer |
 | `name(Function<Player, String>)` | how a player is listed; one per listed player, not per viewer |
+| `header(String)` / `footer(String)` / `name(String)` (1.785.0) | a template with placeholders, resolved per player; each value keeps only its colours (`Placeholders.applySafe`) |
 | `order(ToIntFunction<Player>)` | rank in the list, **higher first** |
 | `every(Duration)` | re-resolve period, default 1s, minimum one tick |
 | `remove(Player)` | stop managing that player; back to vanilla or another plugin's values |
+
+**Player-chosen values.** A function's text is parsed whole, so a value spliced into it with
+`Placeholders.apply` (a nickname, a clan tag) can add lines or tags to every player's list. Pass a
+template instead, or build the text with `Placeholders.applySafe(text, player)` / `Text.safe(value)`.
 
 ## Behavior
 

@@ -475,6 +475,43 @@ public final class Text {
     }
 
     /**
+     * Makes a value nobody on the server wrote safe to splice into text that
+     * will be parsed, keeping its colours.
+     *
+     * <p>Where {@link #escape} turns everything into plain characters, this
+     * keeps what {@link #colored} honours (palette tokens, legacy codes,
+     * colours, gradients, decorations) and leaves every other tag (newline,
+     * click, hover, font, insertion...) as text; line breaks become spaces.
+     * For values spliced into a string another API parses whole, such as a
+     * tab list line: a player's clan named {@code <newline><red>[OWNER]}
+     * reads as written instead of adding a line.
+     *
+     * @param value what a placeholder answered; {@code null} becomes empty
+     * @return MiniMessage text that draws only the value's colours and letters
+     * @since 1.785.0
+     */
+    public static @NotNull String safe(@Nullable String value) {
+        if (value == null || value.isEmpty()) {
+            return "";
+        }
+        String flat = value.indexOf('\n') < 0 && value.indexOf('\r') < 0 ? value
+                : value.replace('\r', ' ').replace('\n', ' ');
+        if (flat.indexOf('<') < 0 && flat.indexOf('&') < 0 && flat.indexOf('{') < 0
+                && flat.indexOf('\u00a7') < 0 && flat.indexOf('\\') < 0) {
+            return flat;
+        }
+        Component parsed = TextEngine.parseRestricted(flat, true);
+        try {
+            return SAFE_WRITER.serialize(parsed);
+        } catch (RuntimeException unwritable) {
+            return escape(PLAIN.serialize(parsed));
+        }
+    }
+
+    private static final net.kyori.adventure.text.minimessage.MiniMessage SAFE_WRITER =
+            net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
+
+    /**
      * Removes every piece of formatting from text somebody typed, for good.
      *
      * <p>{@link #plain()} is one parse: {@code \<click:...>} is an escaped tag,

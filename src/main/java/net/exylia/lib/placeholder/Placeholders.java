@@ -184,6 +184,36 @@ public final class Placeholders {
     }
 
     /**
+     * {@link #apply(String, Player)} for text that is parsed whole afterwards:
+     * each value keeps only its colours and styles, and its line breaks become
+     * spaces ({@link net.exylia.lib.text.Text#safe}). A nickname or clan tag a
+     * player chose cannot add lines, clicks or other tags to the text.
+     *
+     * @param text   the text to fill in
+     * @param viewer who reads it, may be {@code null}
+     * @return the finished text
+     * @since 1.785.0
+     */
+    public static @NotNull String applySafe(@NotNull String text, @Nullable Player viewer) {
+        return applySafe(text, viewer, Map.of());
+    }
+
+    /**
+     * {@link #applySafe(String, Player)} with extra values attached.
+     *
+     * @param text   the text to fill in
+     * @param viewer who reads it, may be {@code null}
+     * @param data   values resolvers can read with {@link Request#get}
+     * @return the finished text
+     * @since 1.785.0
+     */
+    public static @NotNull String applySafe(@NotNull String text, @Nullable Player viewer,
+                                            @NotNull Map<String, Object> data) {
+        return TemplateCache.get(text, Loggers.get()).renderFor(new Request(viewer, viewer, List.of(), data), false,
+                net.exylia.lib.text.Text::safe);
+    }
+
+    /**
      * Resolves the PlaceholderAPI values these templates need for these
      * players on each player's own thread, and waits for them, so the next
      * render off the main thread shows current values.

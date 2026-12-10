@@ -15,7 +15,11 @@ import java.util.function.ToIntFunction;
  * One plugin's tab list. Obtained from {@link TabLists#of}.
  *
  * <p>Every function returns MiniMessage text with palette tokens ({@code <nl>}
- * or a newline breaks a line) and is resolved per player on that player's
+ * or a newline breaks a line) and is parsed whole, so a value it splices in
+ * must not carry tags a player chose: build it with
+ * {@link net.exylia.lib.placeholder.Placeholders#applySafe}, or pass a
+ * template to {@link #header(String)}, {@link #footer(String)} or
+ * {@link #name(String)}. It is resolved per player on that player's
  * entity thread, so it may read the player freely. Nothing is resent while the
  * rendered text is unchanged. A function that throws is reported once and its
  * field keeps the last value.
@@ -69,6 +73,43 @@ public final class PluginTabList {
     public @NotNull PluginTabList name(@NotNull Function<Player, String> name) {
         this.name = name;
         return changed();
+    }
+
+    /**
+     * Sets the header from a template: its placeholders are resolved for each
+     * viewer and their values keep only their colours
+     * ({@link net.exylia.lib.placeholder.Placeholders#applySafe}). Prefer it to
+     * the function form whenever a placeholder can answer text a player chose.
+     *
+     * @param template MiniMessage text with placeholders
+     * @return this
+     * @since 1.785.0
+     */
+    public @NotNull PluginTabList header(@NotNull String template) {
+        return header(player -> net.exylia.lib.placeholder.Placeholders.applySafe(template, player));
+    }
+
+    /**
+     * Sets the footer from a template, as {@link #header(String)}.
+     *
+     * @param template MiniMessage text with placeholders
+     * @return this
+     * @since 1.785.0
+     */
+    public @NotNull PluginTabList footer(@NotNull String template) {
+        return footer(player -> net.exylia.lib.placeholder.Placeholders.applySafe(template, player));
+    }
+
+    /**
+     * Sets how each player is listed from a template resolved for the listed
+     * player, as {@link #header(String)}. A listed name is seen by everyone.
+     *
+     * @param template MiniMessage text with placeholders
+     * @return this
+     * @since 1.785.0
+     */
+    public @NotNull PluginTabList name(@NotNull String template) {
+        return name(player -> net.exylia.lib.placeholder.Placeholders.applySafe(template, player));
     }
 
     /**
