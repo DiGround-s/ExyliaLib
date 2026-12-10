@@ -89,6 +89,26 @@ without saving: the stored snapshot is still what they had before the game, and
 saving the game inventory they rejoined with would replace it. `leave` gives the
 first snapshot back as usual. Refused like `enter`.
 
+## Bodies left behind (since 1.761.0)
+
+`Loggers.of(plugin)` leaves a killable body where a player disconnects mid-game: a silent zombie wearing their armour, with their health, named by the game every second (`Owner#name`). Mobs never hurt it; lava, fire, falls and the void do; players only when `Owner#canHit` says so.
+
+```java
+Loggers loggers = Loggers.of(plugin);
+// During the quit, on the player's thread.
+loggers.leave(player, Duration.ofMinutes(2), new Loggers.Owner() {
+    public Component name(Loggers.Body body, long secondsLeft) { ... }
+    public boolean canHit(Loggers.Body body, Player attacker) { ... }
+    public void killed(Loggers.Body body, @Nullable Player killer, Location at) { ... }   // body.items() for drops
+    public void timedOut(Loggers.Body body, Location at) { ... }
+    public boolean over(Loggers.Body body) { return game.ended(); }                       // goes quietly
+});
+// During the join: true when a body stood; resume runs on the player's thread.
+loggers.rejoin(player, (body, spot, health) -> { body.restore(player, health); /* move them to spot */ });
+```
+
+Every `Owner` callback runs on the body's thread. `discard(predicate)` removes bodies quietly (a game ended); `Loggers.release(plugin)` on disable. Bodies are never saved with the world.
+
 ## Recovering on join
 
 `recover` reads the database, sends the player home and restores them there;
