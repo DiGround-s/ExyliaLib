@@ -30,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.Predicate;
 
 /**
@@ -310,14 +311,15 @@ public final class PluginSnapshots {
                                                        @Nullable Consumer<Location> wentBack,
                                                        @NotNull Set<SnapshotPart> parts) {
         UUID uuid = player.getUniqueId();
-        return held(uuid, store().thenCompose(repository -> repository.find(SnapshotRow.key(uuid, contextId))
+        return held(uuid, oneAtATime(SnapshotRow.key(uuid, contextId), () -> store()
+                .thenCompose(repository -> repository.find(SnapshotRow.key(uuid, contextId))
                 .thenCompose(found -> {
                     SnapshotRow row = readable(found);
                     if (row == null) {
                         return CompletableFuture.completedFuture(false);
                     }
                     return applyAndDelete(player, repository, row, parts, wentBack);
-                })), Boolean.TRUE::equals);
+                }))), Boolean.TRUE::equals);
     }
 
     /**
@@ -385,7 +387,8 @@ public final class PluginSnapshots {
                                                                 @NotNull Set<SnapshotPart> parts,
                                                                 boolean thisServerOnly) {
         UUID uuid = player.getUniqueId();
-        return held(uuid, store().thenCompose(repository -> repository.find(SnapshotRow.key(uuid, contextId))
+        return held(uuid, oneAtATime(SnapshotRow.key(uuid, contextId), () -> store()
+                .thenCompose(repository -> repository.find(SnapshotRow.key(uuid, contextId))
                 .thenCompose(found -> {
                     SnapshotRow row = readable(found);
                     if (row == null || thisServerOnly && !savedHere(row)) {
@@ -393,7 +396,7 @@ public final class PluginSnapshots {
                     }
                     return goneHome(player, liveHere(row.lastLocation()), goHome)
                             .thenCompose(ignored -> applyAndDelete(player, repository, row, parts, null));
-                })), Boolean.TRUE::equals);
+                }))), Boolean.TRUE::equals);
     }
 
     /**
@@ -431,6 +434,33 @@ public final class PluginSnapshots {
                                                           @NotNull Predicate<T> restored) {
         TransitHolds.during(uuid, work, restored);
         return work;
+    }
+
+    /** The last restore of each snapshot row, so the next one waits for it. */
+    private final java.util.concurrent.ConcurrentHashMap<String, CompletableFuture<?>> restoring =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Runs restores of one snapshot row one after the other.
+     *
+     * <p>Two restores of the same row (a leave and a join handler, a double
+     * command) would both read it before either deleted it and apply it twice,
+     * handing back whatever the player gave away in between. Queued, the second
+     * reads after the first deleted the row and finds nothing.
+     */
+    private <T> @NotNull CompletableFuture<T> oneAtATime(@NotNull String key,
+                                                         @NotNull Supplier<CompletableFuture<T>> work) {
+        CompletableFuture<Object> done = new CompletableFuture<>();
+        CompletableFuture<?> before = restoring.put(key, done);
+        CompletableFuture<?> start = before == null
+                ? CompletableFuture.completedFuture(null)
+                : before.handle((ignored, failure) -> null);
+        CompletableFuture<T> result = start.thenCompose(ignored -> work.get());
+        result.whenComplete((ignored, failure) -> {
+            restoring.remove(key, done);
+            done.complete(null);
+        });
+        return result;
     }
 
     private boolean savedHere(@NotNull SnapshotRow row) {

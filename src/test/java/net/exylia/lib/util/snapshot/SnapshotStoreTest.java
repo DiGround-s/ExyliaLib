@@ -175,6 +175,20 @@ class SnapshotStoreTest {
     }
 
     @Test
+    @DisplayName("two restores of one snapshot at once apply it only once")
+    void concurrentRestoresApplyOnce() {
+        SnapshotPlayer player = geared("DiGround");
+
+        await(snapshots.save(player.player(), "ffa"));
+        CompletableFuture<Boolean> first = snapshots.restore(player.player(), "ffa");
+        CompletableFuture<Boolean> second = snapshots.returnAndRestore(player.player(), "ffa", null);
+
+        assertTrue(await(first));
+        assertFalse(await(second), "the second read the row after the first removed it");
+        assertEquals(1, player.dataSaves());
+    }
+
+    @Test
     @DisplayName("this server only leaves a snapshot saved on another server alone")
     void thisServerOnlySkipsOtherServers() {
         SnapshotPlayer player = geared("DiGround");
