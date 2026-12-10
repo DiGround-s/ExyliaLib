@@ -4,6 +4,8 @@ import net.exylia.lib.schematic.PasteOptions;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Chest;
+import org.bukkit.block.structure.Mirror;
 import org.bukkit.block.structure.StructureRotation;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -107,6 +109,11 @@ final class SchematicTransforms {
                 return key;
             }
             data.mirror(options.mirror());
+            if (options.mirror() != Mirror.NONE && data instanceof Chest chest && chest.getType() != Chest.Type.SINGLE) {
+                // Vanilla turns a mirrored chest but keeps its half, so the
+                // two halves of a double chest would point away from each other.
+                chest.setType(chest.getType() == Chest.Type.LEFT ? Chest.Type.RIGHT : Chest.Type.LEFT);
+            }
             data.rotate(rotation);
             Material swap = options.remap().get(data.getMaterial());
             if (swap != null) {

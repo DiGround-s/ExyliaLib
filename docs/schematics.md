@@ -303,7 +303,7 @@ float facing = east.yaw(180f);             // a facing
 | --- | --- |
 | Pivot | the centre of the origin block, the one that lands on the paste location (WorldEdit's and structure blocks' convention). Save a part with its origin in its middle to turn it about its middle |
 | Order | mirror first, then the turn, as vanilla |
-| Block states | flipped and turned by the server's own rules (`BlockData#mirror`, `#rotate`): stairs, beds, doors, signs, rails, fences |
+| Block states | flipped and turned by the server's own rules (`BlockData#mirror`, `#rotate`): stairs, beds, doors, signs, rails, fences. A flipped double chest also swaps its halves (1.755.1), which vanilla leaves as they were |
 | Swaps | every state of a key becomes its value; properties both blocks share are kept (`BlockData#copyTo`) |
 | Block entities | move with their block and keep their contents |
 | Loose entities | never pasted with a transform |
@@ -312,7 +312,8 @@ float facing = east.yaw(180f);             // a facing
 `PasteOptions.block`, `point` and `yaw` agree with the blocks: a block's centre
 (`x + 0.5`) lands on the centre of the block `block(x, y, z)` returns, and a yaw
 turns with the blocks it faces. Tests: `PasteOptionsTest`,
-`SchematicTransformsTest`.
+`SchematicTransformsTest`; on a server, every turn and flip of a sampler of
+beds, double chests, doors and wall torches keeps each pair together.
 
 ## Threading
 
