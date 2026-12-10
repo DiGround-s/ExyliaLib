@@ -39,10 +39,15 @@ public final class MiniMap {
     private record Drawn(Key key, int[] argb, long at) {
     }
 
-    // ponytail: one entry per player who ever showed a map, dropped on quit by the size cap; a listener if it grows.
+    // One entry per viewer who showed a map, dropped on quit (ScreenRuntime) and by the size cap.
     private static final Map<UUID, Drawn> LAST = new ConcurrentHashMap<>();
 
     private MiniMap() {
+    }
+
+    /** Lets go of the last map drawn for a viewer who left. */
+    static void forget(UUID viewer) {
+        LAST.remove(viewer);
     }
 
     /**

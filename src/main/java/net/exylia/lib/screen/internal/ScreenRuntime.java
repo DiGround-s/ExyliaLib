@@ -341,6 +341,7 @@ public final class ScreenRuntime {
             CHAT.remove(event.getPlayer().getUniqueId());
             // A new login starts with nobody hidden.
             REVEAL.remove(event.getPlayer().getUniqueId());
+            MiniMap.forget(event.getPlayer().getUniqueId());
         }
 
         @EventHandler(priority = EventPriority.MONITOR)
