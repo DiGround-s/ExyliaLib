@@ -168,3 +168,6 @@ parties:
 arguments:
   unknown: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}— недопустимое значение.'
   did-you-mean: '{letters_black}Возможно, вы имели в виду {highlight}%matches%{letters_black}?'
+  nobody-online: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {letters}Нет игроков онлайн.'
+  done-players: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Готово для {highlight}%count% {letters}игроков.'
+  done-all: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Готово для всех {highlight}%count%{letters}.'

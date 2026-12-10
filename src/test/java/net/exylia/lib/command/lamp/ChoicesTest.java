@@ -81,4 +81,13 @@ class ChoicesTest {
         assertEquals("Steve", Choices.quoted("Steve"));
         assertEquals("\"Bedrock Kid\"", Choices.quoted("Bedrock Kid"));
     }
+
+    @Test
+    @DisplayName("all and a bare * mean every one; a Bedrock name does not")
+    void everyone() {
+        assertTrue(Choices.isAll("*"));
+        assertTrue(Choices.isAll("ALL"));
+        assertTrue(!Choices.isAll("*Steve"));
+        assertTrue(!Choices.isAll("alliance"));
+    }
 }

@@ -19,6 +19,9 @@ import java.lang.annotation.Target;
  * the closest accepted values; the handler gets the value as the set spells it, whatever casing was typed. The set
  * is read on every keystroke and every run, so ids added by a reload are there at once.
  *
+ * <p>On a {@code List<String>} it also takes {@code all} or {@code *}: the whole set as this sender sees it (a
+ * member named {@code all} still means itself). One typed id arrives as a list of one. Since 1.733.0.
+ *
  * <p>Only for a plugin whose Lamp comes from {@link ExyliaLamp}. An unregistered name fails when the command is
  * registered, not when a player types it.
  *

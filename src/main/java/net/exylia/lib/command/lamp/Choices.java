@@ -99,6 +99,21 @@ public final class Choices {
         return typed.startsWith("@");
     }
 
+    /** What a list argument takes for "every one": suggested in this order. */
+    public static final List<String> ALL = List.of("all", "*");
+
+    /**
+     * Whether a list argument was given "every one" ({@code all} or {@code *}). A Bedrock name is {@code *Steve},
+     * never a bare {@code *}, so nobody's name is taken by it.
+     *
+     * @param typed what was typed
+     * @return whether it means all of them
+     * @since 1.733.0
+     */
+    public static boolean isAll(@NotNull String typed) {
+        return typed.equals("*") || typed.equalsIgnoreCase("all");
+    }
+
     /**
      * Finds a player by what was typed: their exact name in any casing, or their id. Selectors and blanks find
      * nobody.

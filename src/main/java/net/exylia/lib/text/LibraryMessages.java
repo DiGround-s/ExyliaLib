@@ -142,7 +142,10 @@ public record LibraryMessages(
      * {@code %matches%} the closest accepted values.
      *
      * @param unknown   the value is not one of the accepted ones
-     * @param didYouMean added under it when some accepted values are close
+     * @param didYouMean    added under it when some accepted values are close
+     * @param nobodyOnline  a player list argument was given {@code all} with nobody online (1.733.0)
+     * @param donePlayers   one line instead of one per player, when a command ran for several (1.733.0)
+     * @param doneAll       one line instead of one per value, when a command ran for all of a set (1.733.0)
      * @since 1.730.0
      */
     public record Arguments(
@@ -152,7 +155,19 @@ public record LibraryMessages(
 
             @Key("did-you-mean")
             @Comment("Sent under it when some accepted values are close. %matches% lists them.")
-            @NotNull String didYouMean
+            @NotNull String didYouMean,
+
+            @Key("nobody-online")
+            @Comment("Sent when a command is run for all players and nobody is online.")
+            @NotNull String nobodyOnline,
+
+            @Key("done-players")
+            @Comment("Sent once when a command ran for several players. %count% is how many.")
+            @NotNull String donePlayers,
+
+            @Key("done-all")
+            @Comment("Sent once when a command ran for all of a list. %count% is how many.")
+            @NotNull String doneAll
     ) {
 
         /** The value is not accepted. */
@@ -163,14 +178,36 @@ public record LibraryMessages(
         public static final String DEFAULT_DID_YOU_MEAN =
                 "{letters_black}Did you mean {highlight}%matches%{letters_black}?";
 
+        /** Nobody online to run it for. */
+        public static final String DEFAULT_NOBODY_ONLINE =
+                "[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {letters}No players are online.";
+
+        /** Ran for several players. */
+        public static final String DEFAULT_DONE_PLAYERS =
+                "[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Done for "
+                        + "{highlight}%count% {letters}players.";
+
+        /** Ran for all of a list. */
+        public static final String DEFAULT_DONE_ALL =
+                "[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Done with all "
+                        + "{highlight}%count%{letters}.";
+
         /** The Exylia defaults. */
         public Arguments() {
             this(DEFAULT_UNKNOWN, DEFAULT_DID_YOU_MEAN);
         }
 
+        /** The lines before list arguments had any, with their defaults. */
+        public Arguments(String unknown, String didYouMean) {
+            this(unknown, didYouMean, null, null, null);
+        }
+
         public Arguments {
             unknown = orDefault(unknown, DEFAULT_UNKNOWN);
             didYouMean = orDefault(didYouMean, DEFAULT_DID_YOU_MEAN);
+            nobodyOnline = orDefault(nobodyOnline, DEFAULT_NOBODY_ONLINE);
+            donePlayers = orDefault(donePlayers, DEFAULT_DONE_PLAYERS);
+            doneAll = orDefault(doneAll, DEFAULT_DONE_ALL);
         }
     }
 

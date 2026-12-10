@@ -168,3 +168,6 @@ parties:
 arguments:
   unknown: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}ist keine gültige Option.'
   did-you-mean: '{letters_black}Meintest du {highlight}%matches%{letters_black}?'
+  nobody-online: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {letters}Es sind keine Spieler online.'
+  done-players: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Erledigt für {highlight}%count% {letters}Spieler.'
+  done-all: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Erledigt für alle {highlight}%count%{letters}.'

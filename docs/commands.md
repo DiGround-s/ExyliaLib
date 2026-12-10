@@ -58,9 +58,34 @@ works.
 | `ExyliaPlayer` | same | same | `players.not-found` |
 | `PlayerTarget` | same | any word; the handler resolves it (`target.then(sender, ...)`) | — |
 | `@Ids("x") String` | the set, filtered | a member, in any casing; the handler gets the set's spelling | `arguments.unknown` + `arguments.did-you-mean` |
+| `List<Player>` (1.733.0+) | `all`, `*`, then players online here | one player as `Player` does, or `all`/`*` for everyone online the sender can see | as `Player`; `arguments.nobody-online` |
+| `@Ids("x") List<String>` (1.733.0+) | `all`, `*`, then the set | one member (a list of one), or `all`/`*` for the whole set | `arguments.unknown` + `arguments.did-you-mean` |
 | `String` (one word) | what `@Suggest`/`@SuggestWith` give | anything up to the next space, or a quoted string | — |
 | `String` (last, greedy) | same | the rest of the line | — |
 | `Entity`, `EntitySelector<T>` | Lamp's own: vanilla selectors | selectors | Lamp's |
+
+### All of them: `all` and `*`
+
+A command that gives, sets or resets something takes a list wherever doing it to
+everyone, or with everything, makes sense: `/petsadmin give pet all all`,
+`/kitsadmin give * starter`. `*` alone is never a Bedrock name (`*Steve` is), so
+it takes no name away. Report a bulk run with one line, not one per item:
+
+```java
+@Subcommand("give pet")
+public void give(CommandSender sender, List<Player> targets, @Ids("species") List<String> species) {
+    boolean bulk = targets.size() > 1 || species.size() > 1;
+    for (Player target : targets) {
+        for (String id : species) {
+            core.give(sender, target, id, bulk);   // bulk: skip the per-item line to the sender
+        }
+    }
+    ExyliaLamp.summary(sender, targets.size(), species.size());
+}
+```
+
+The player who receives something keeps their own message; when they receive a
+whole set at once, send them one line too.
 
 No player argument accepts or suggests `@a @e @p @r @s @n`. Only a command
 that genuinely targets entities declares `Entity` or `EntitySelector`.

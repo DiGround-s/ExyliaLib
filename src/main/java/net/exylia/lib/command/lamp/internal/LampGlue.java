@@ -31,6 +31,7 @@ import revxrsal.commands.node.ParameterNode;
 import revxrsal.commands.parameter.ParameterType;
 import revxrsal.commands.stream.MutableStringStream;
 
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -79,7 +80,8 @@ public final class LampGlue {
                         .addParameterType(OfflinePlayer.class, new Offline())
                         .addParameterType(ExyliaPlayer.class, new Known())
                         .addParameterType(PlayerTarget.class, new Target())
-                        .addParameterTypeFactory(new IdsFactory(Map.copyOf(sets), Set.copyOf(loose))))
+                        .addParameterTypeFactory(new IdsFactory(Map.copyOf(sets), Set.copyOf(loose)))
+                        .addParameterTypeFactory(new PlayersFactory()))
                 .suggestionProviders(providers -> providers.addProviderFactory(new Filtering()));
         tweaks.forEach(tweak -> tweak.accept(builder));
         return builder;
@@ -87,11 +89,26 @@ public final class LampGlue {
 
     private static @Nullable ArgumentType<?> brigadierType(@NotNull ParameterNode<BukkitCommandActor, ?> parameter) {
         Class<?> type = parameter.type();
+        if (listOf(parameter.fullType(), Player.class) || parameter.annotations().get(Ids.class) != null) {
+            return WORD;
+        }
         if (type == Player.class || type == OfflinePlayer.class
                 || type == ExyliaPlayer.class || type == PlayerTarget.class) {
             return WORD;
         }
         return type == String.class && !parameter.isGreedy() ? WORD : null;
+    }
+
+    /** Whether {@code type} is {@code List<element>}. */
+    private static boolean listOf(Type type, Class<?> element) {
+        return type instanceof ParameterizedType list && list.getRawType() == List.class
+                && list.getActualTypeArguments()[0] == element;
+    }
+
+    private static List<String> withAll(List<String> values) {
+        List<String> all = new ArrayList<>(Choices.ALL);
+        all.addAll(values);
+        return all;
     }
 
     private static CommandSender sender(ExecutionContext<BukkitCommandActor> context) {
@@ -117,7 +134,10 @@ public final class LampGlue {
 
         @Override
         public Player parse(@NotNull MutableStringStream input, @NotNull ExecutionContext<BukkitCommandActor> context) {
-            String typed = input.readString();
+            return find(input.readString());
+        }
+
+        static Player find(String typed) {
             Player found = Choices.player(typed, Bukkit::getPlayerExact, Bukkit::getPlayer);
             if (found != null) {
                 return found;
@@ -189,6 +209,46 @@ public final class LampGlue {
         }
     }
 
+    /** {@code List<Player>}: one player online here, or {@code all}/{@code *} for everyone the sender can see. */
+    private static final class PlayersFactory implements ParameterType.Factory<BukkitCommandActor> {
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> @Nullable ParameterType<BukkitCommandActor, T> create(@NotNull Type parameterType,
+                                                                         @NotNull AnnotationList annotations,
+                                                                         @NotNull Lamp<BukkitCommandActor> lamp) {
+            return listOf(parameterType, Player.class) ? (ParameterType<BukkitCommandActor, T>) new Everyone() : null;
+        }
+    }
+
+    private static final class Everyone implements ParameterType<BukkitCommandActor, List<Player>> {
+
+        @Override
+        public List<Player> parse(@NotNull MutableStringStream input,
+                                  @NotNull ExecutionContext<BukkitCommandActor> context) {
+            String typed = input.readString();
+            if (!Choices.isAll(typed)) {
+                return List.of(Online.find(typed));
+            }
+            CommandSender viewer = sender(context);
+            List<Player> all = new ArrayList<>();
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                if (!(viewer instanceof Player looking) || looking.canSee(player)) {
+                    all.add(player);
+                }
+            }
+            if (all.isEmpty()) {
+                throw new Line(LibraryMessages.get().arguments().nobodyOnline());
+            }
+            return List.copyOf(all);
+        }
+
+        @Override
+        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
+            return context -> Suggestions.matching(context.input().source(), withAll(online(sender(context))));
+        }
+    }
+
     private record IdSet(Function<CommandSender, ? extends Collection<String>> values, boolean strict) {
     }
 
@@ -201,7 +261,8 @@ public final class LampGlue {
                                                                          @NotNull AnnotationList annotations,
                                                                          @NotNull Lamp<BukkitCommandActor> lamp) {
             Ids ids = annotations.get(Ids.class);
-            if (ids == null || parameterType != String.class) {
+            boolean list = listOf(parameterType, String.class);
+            if (ids == null || (parameterType != String.class && !list)) {
                 return null;
             }
             Function<CommandSender, ? extends Collection<String>> values = sets.get(ids.value());
@@ -209,7 +270,8 @@ public final class LampGlue {
                 throw new IllegalStateException("@Ids(\"" + ids.value() + "\") has no set: register it with "
                         + "ExyliaLamp.ids(\"" + ids.value() + "\", ...) before building");
             }
-            return (ParameterType<BukkitCommandActor, T>) new IdType(new IdSet(values, !loose.contains(ids.value())));
+            IdSet set = new IdSet(values, !loose.contains(ids.value()));
+            return (ParameterType<BukkitCommandActor, T>) (list ? new IdListType(set) : new IdType(set));
         }
     }
 
@@ -233,6 +295,55 @@ public final class LampGlue {
         public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
             return context -> Suggestions.matching(context.input().source(),
                     set.values().apply(sender(context)).stream().map(Choices::quoted).toList());
+        }
+    }
+
+    /** {@code @Ids List<String>}: one member, or {@code all}/{@code *} for the whole set as the sender sees it. */
+    private record IdListType(IdSet set) implements ParameterType<BukkitCommandActor, List<String>> {
+
+        @Override
+        public List<String> parse(@NotNull MutableStringStream input,
+                                  @NotNull ExecutionContext<BukkitCommandActor> context) {
+            String typed = input.readString();
+            Collection<String> accepted = set.values().apply(sender(context));
+            // A member called "all" is still itself.
+            String found = Choices.canonical(typed, accepted);
+            if (found != null) {
+                return List.of(found);
+            }
+            if (Choices.isAll(typed) && !accepted.isEmpty()) {
+                return List.copyOf(accepted);
+            }
+            if (!set.strict() && !Choices.isAll(typed)) {
+                return List.of(typed);
+            }
+            throw new UnknownValue(typed, Choices.closest(typed, accepted, 5));
+        }
+
+        @Override
+        public @NotNull SuggestionProvider<BukkitCommandActor> defaultSuggestions() {
+            return context -> Suggestions.matching(context.input().source(),
+                    withAll(set.values().apply(sender(context)).stream().map(Choices::quoted).toList()));
+        }
+    }
+
+    /** One library line, sent as it is. */
+    private static final class Line extends SendableException {
+
+        private final String line;
+
+        Line(String line) {
+            super(line);
+            this.line = line;
+        }
+
+        @Override
+        public void sendTo(@NotNull CommandActor actor) {
+            if (actor instanceof BukkitCommandActor bukkit) {
+                Text.of(line).send(bukkit.sender());
+            } else {
+                actor.reply(line);
+            }
         }
     }
 

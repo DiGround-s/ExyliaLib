@@ -168,3 +168,6 @@ parties:
 arguments:
   unknown: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {highlight}%value% {letters}geçerli bir seçenek değil.'
   did-you-mean: '{letters_black}Bunu mu demek istediniz: {highlight}%matches%{letters_black}?'
+  nobody-online: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✖ {letters}Çevrimiçi oyuncu yok.'
+  done-players: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}{highlight}%count% {letters}oyuncu için yapıldı.'
+  done-all: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]{success}✔ {letters}Tümü için yapıldı: {highlight}%count%{letters}.'

@@ -2,6 +2,8 @@ package net.exylia.lib.command.lamp;
 
 import net.exylia.lib.player.ExyliaPlayer;
 import net.exylia.lib.player.PlayerTarget;
+import net.exylia.lib.text.LibraryMessages;
+import net.exylia.lib.text.Text;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -43,6 +45,8 @@ import java.util.function.Supplier;
  *   <li>Every one-word {@code String} reads up to the next space, as Lamp itself reads it, so the client no longer
  *       draws {@code *Steve}, {@code tag:heart} or {@code %placeholder%} in red and Paper no longer refuses them.</li>
  *   <li>{@link Ids @Ids} arguments, registered here by name.</li>
+ *   <li>{@code List<Player>} and {@code @Ids List<String>} take one value, or {@code all}/{@code *} for every
+ *       player online or the whole set; {@link #summary} reports such a run in one line.</li>
  *   <li>Every suggestion provider is filtered to what is typed ({@link Suggestions}).</li>
  * </ul>
  *
@@ -178,6 +182,33 @@ public final class ExyliaLamp {
         L lamp = build();
         call(lamp, "register", new Class<?>[]{Object[].class}, (Object) handlers);
         return lamp;
+    }
+
+    /**
+     * The one line a bulk run sends its sender instead of one per player or value: {@code arguments.done-players}
+     * when it ran for several players, else {@code arguments.done-all} when it ran for several values, else nothing
+     * (a single run keeps the command's own message).
+     *
+     * <pre>{@code
+     * public void give(CommandSender sender, List<Player> targets, @Ids("species") List<String> species) {
+     *     boolean bulk = targets.size() > 1 || species.size() > 1;
+     *     for (Player target : targets) for (String id : species) core.give(sender, target, id, bulk);
+     *     ExyliaLamp.summary(sender, targets.size(), species.size());
+     * }
+     * }</pre>
+     *
+     * @param sender  who ran the command
+     * @param players how many players it ran for
+     * @param values  how many values it ran with
+     * @since 1.733.0
+     */
+    public static void summary(@NotNull CommandSender sender, int players, int values) {
+        LibraryMessages.Arguments lines = LibraryMessages.get().arguments();
+        if (players > 1) {
+            Text.of(lines.donePlayers()).with("%count%", String.valueOf(players)).send(sender);
+        } else if (values > 1) {
+            Text.of(lines.doneAll()).with("%count%", String.valueOf(values)).send(sender);
+        }
     }
 
     /** The glue class linked against the caller's Lamp: this library's own when the caller shares it. */
