@@ -57,6 +57,11 @@ it lays out.
 render once. The poll is one second by default; `refresh="5t"` (2 ticks at least) on an element, or
 `Screens.of(plugin).redrawAll(...)` for a queue that changed, are the only reasons to go faster.
 
+A handler's own render runs at once, unless another render ran in the last tick: then it joins the coalesced
+redraw. Clicks, scrolls and key presses share one budget per viewer (`InputBudget`: a burst of 20, then 20 a
+second); past it the input is dropped silently, with no handler, sound or render. A hand never reaches it; a
+modified client flooding swings does, and those packets are cancelled before Paper's packet limiter counts them.
+
 ## The frame cursor (1.664.0)
 
 With the frame cursor (see [Screens](screens.md), "The frame cursor"), what one viewer costs while the mouse moves:

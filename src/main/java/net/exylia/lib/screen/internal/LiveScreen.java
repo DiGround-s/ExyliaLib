@@ -265,6 +265,10 @@ final class LiveScreen implements ScreenSession {
     /** A chat line this soon after a click is the answer to it. */
     private static final long ANSWER_MILLIS = 1000;
     private volatile long lastPress;
+    /** Caps the clicks, scrolls and key presses acted on (see {@link InputBudget}). */
+    private final InputBudget inputs = new InputBudget();
+    /** When the last render ran (nanos): a handler right after one leaves its render to the coalesced redraw. */
+    private volatile long renderedAt;
     private int toastSeq;
     private int toastVersion;
     private int lastToastVersion = -1;
@@ -913,6 +917,7 @@ final class LiveScreen implements ScreenSession {
         synchronized (this) {
             if (!open || away) return;
         }
+        renderedAt = System.nanoTime();
         Node root;
         try {
             root = Objects.requireNonNull(screen.render().apply(this), "render returned null");
@@ -3484,6 +3489,12 @@ final class LiveScreen implements ScreenSession {
     }
 
     void click(boolean right) {
+        if (!open || away || !inputs.take(System.nanoTime())) return;
+        act(right);
+    }
+
+    /** A click already counted against the input budget. */
+    private void act(boolean right) {
         if (!open || away) return;
         List<Layout.Placed> targets = view.targets();
         double[] at = pointer();
@@ -3568,7 +3579,7 @@ final class LiveScreen implements ScreenSession {
             if (steps < -4) steps += 9;
             heldSlot = slot;
         }
-        if (steps == 0 || !open || away) return;
+        if (steps == 0 || !open || away || !inputs.take(System.nanoTime())) return;
         double[] at = pointer();
         Layout.Placed box = Layout.under(view.targets(), at[0], at[1], node -> node.onScroll() != null);
         if (box == null) return;
@@ -3589,7 +3600,7 @@ final class LiveScreen implements ScreenSession {
         }
         Hold held = hold;
         if (held != null && (released & held.bit()) != 0) endHold(held.gen(), false);
-        if (pressed == 0 || !open || away) return;
+        if (pressed == 0 || !open || away || !inputs.take(System.nanoTime())) return;
         boolean sprint;
         synchronized (input) {
             sprint = sprinting;
@@ -3603,7 +3614,7 @@ final class LiveScreen implements ScreenSession {
         }
         if (screen.navigate()) {
             if ((pressed & 16) != 0) {
-                if (!holdPointed()) click(false);
+                if (!holdPointed()) act(false);
                 return;
             }
             for (int bit = 0; bit < 4; bit++) if ((pressed & 1 << bit) != 0) focus(bit);
@@ -3932,7 +3943,9 @@ final class LiveScreen implements ScreenSession {
             Consumer<ScreenSession> input = screen.onInput();
             if (input != null) guarded(() -> input.accept(this));
             guarded(() -> handler.accept(event));
-            renderNow();
+            // One render a tick at most: a burst of handlers in the same tick shares the coalesced redraw.
+            if (System.nanoTime() - renderedAt < 50_000_000L) redraw();
+            else renderNow();
         });
     }
 
