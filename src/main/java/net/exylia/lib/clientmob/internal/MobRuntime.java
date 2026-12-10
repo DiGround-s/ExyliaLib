@@ -147,6 +147,12 @@ public final class MobRuntime {
             throw new IllegalStateException("Client mobs are used before ExyliaLib started");
         }
         MobImpl mob = new MobImpl(owner, viewer, type, at.clone(), source.getAsInt());
+        if (!viewer.isOnline()) {
+            // Made from a late callback after its viewer left: nobody to show
+            // it to, and registering it would keep a dead player forever.
+            mob.retire();
+            return mob;
+        }
         synchronized (LOCK) {
             VIEWERS.computeIfAbsent(viewer.getUniqueId(),
                     id -> new Viewer(viewer, ConcurrentHashMap.newKeySet())).mobs().add(mob);
@@ -293,8 +299,15 @@ public final class MobRuntime {
                 unregister(mob);
             }
         }
-        Viewer viewer = VIEWERS.remove(player.getUniqueId());
-        if (viewer == null) {
+        Viewer viewer = VIEWERS.get(player.getUniqueId());
+        if (viewer != null) {
+            drop(viewer);
+        }
+    }
+
+    /** Unregisters one viewer's mobs, unless a newer viewer already took its place. */
+    private static void drop(Viewer viewer) {
+        if (!VIEWERS.remove(viewer.player().getUniqueId(), viewer)) {
             return;
         }
         synchronized (LOCK) {
@@ -420,6 +433,11 @@ public final class MobRuntime {
 
     static void pass() {
         for (Viewer viewer : VIEWERS.values()) {
+            if (!viewer.player().isOnline()) {
+                // A mob created during the quit, after forget ran.
+                drop(viewer);
+                continue;
+            }
             try {
                 show(viewer);
             } catch (Throwable t) {

@@ -134,6 +134,19 @@ class MobRuntimeTest {
     }
 
     @Test
+    void mobsForAPlayerWhoLeftAreNotKept() {
+        // Created during the quit, after forget ran: the next pass drops it.
+        ClientMob late = mobs.spawn(owner.player(), EntityType.ZOMBIE, new Location(world, 5, 64, 0));
+        owner.disconnect();
+        pass();
+        assertTrue(late.isRemoved());
+        // Created from a callback once they are gone: never registered.
+        ClientMob after = mobs.spawn(owner.player(), EntityType.ZOMBIE, new Location(world, 5, 64, 0));
+        assertTrue(after.isRemoved());
+        assertFalse(MobRuntime.owns(((MobImpl) after).id));
+    }
+
+    @Test
     void clicksCountForTheViewerWithinReach() {
         MobImpl mob = (MobImpl) mobs.spawn(owner.player(), EntityType.COW, new Location(world, 3, 64, 0));
         FakePlayer stranger = new FakePlayer("Stranger").at(new Location(world, 3, 64, 0));
