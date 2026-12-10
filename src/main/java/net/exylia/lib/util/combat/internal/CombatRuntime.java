@@ -229,6 +229,26 @@ public final class CombatRuntime {
         return provider != null && ask(() -> provider.isProtected(player), false);
     }
 
+    public static boolean protect(Player player, Duration duration) {
+        CombatProvider provider = active;
+        return provider != null && ask(() -> provider.protect(player, duration), false);
+    }
+
+    public static void unprotect(Player player) {
+        CombatProvider provider = active;
+        if (provider != null) {
+            ask(() -> {
+                provider.unprotect(player);
+                return null;
+            }, null);
+        }
+    }
+
+    public static Duration protectionRemaining(Player player) {
+        CombatProvider provider = active;
+        return provider == null ? Duration.ZERO : ask(() -> provider.protectionRemaining(player), Duration.ZERO);
+    }
+
     public static boolean isPvpEnabled(Player player) {
         CombatProvider provider = active;
         // Fails open, here and in every provider: an integration that broke
@@ -341,6 +361,21 @@ public final class CombatRuntime {
         @Override
         public boolean isProtected(Player player) {
             return bridge.isProtected(player);
+        }
+
+        @Override
+        public boolean protect(Player player, Duration duration) {
+            return bridge.protect(player, duration);
+        }
+
+        @Override
+        public void unprotect(Player player) {
+            bridge.unprotect(player);
+        }
+
+        @Override
+        public Duration protectionRemaining(Player player) {
+            return bridge.protectionRemaining(player);
         }
 
         @Override

@@ -105,6 +105,38 @@ public interface CombatBridge {
     }
 
     /**
+     * Shields a player with new-player protection (a PvP timer) for a while.
+     *
+     * @param player   the player
+     * @param duration how long the shield lasts
+     * @return {@code true} when this plugin applied it
+     * @since 1.752.0
+     */
+    default boolean protect(@NotNull Player player, @NotNull java.time.Duration duration) {
+        return false;
+    }
+
+    /**
+     * Removes a player's new-player protection early.
+     *
+     * @param player the player
+     * @since 1.752.0
+     */
+    default void unprotect(@NotNull Player player) {
+    }
+
+    /**
+     * Returns how long a player's protection still lasts.
+     *
+     * @param player the player
+     * @return the time left, {@link java.time.Duration#ZERO} when unprotected
+     * @since 1.752.0
+     */
+    default @NotNull java.time.Duration protectionRemaining(@NotNull Player player) {
+        return java.time.Duration.ZERO;
+    }
+
+    /**
      * Returns whether a player has PvP switched on.
      *
      * @param player the player

@@ -48,6 +48,17 @@ public interface CombatProvider {
         return false;
     }
 
+    default boolean protect(Player player, Duration duration) {
+        return false;
+    }
+
+    default void unprotect(Player player) {
+    }
+
+    default Duration protectionRemaining(Player player) {
+        return Duration.ZERO;
+    }
+
     default boolean isPvpEnabled(Player player) {
         return true;
     }

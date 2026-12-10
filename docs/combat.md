@@ -31,6 +31,7 @@ returned `true` from `canAttack` unconditionally, with a `TODO` above it.
 | `untag(player)` | takes them out |
 | `forgetFlight(player)` | the flight they had when tagged is not given back when the fight ends (since 1.323.0) |
 | `isProtected(player)` | new-player or respawn protection |
+| `protect(player, duration)` / `unprotect(player)` / `protectionRemaining(player)` | start, end or read that protection (a PvP timer), 1.752.0+ |
 | `isPvpEnabled(player)` / `setPvpEnabled(...)` | their PvP switch |
 | `canAttack(attacker, defender)` | whether the hit is allowed |
 | `statsOf(player)` | kills, deaths, streaks, points — when anybody counts them |

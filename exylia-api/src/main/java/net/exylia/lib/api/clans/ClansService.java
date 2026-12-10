@@ -368,6 +368,63 @@ public interface ClansService {
      */
     boolean adjustDtr(@NotNull String clanId, double delta);
 
+    /**
+     * Stops a clan's DTR from regenerating for a while, as a member's death does. A longer freeze already
+     * running is kept. A game mode uses it to hold every clan raidable, End of the World style.
+     *
+     * @param clanId   the clan id
+     * @param duration how long from now
+     * @return {@code true} when the clan exists and the server runs DTR
+     * @since 3.15.0
+     */
+    default boolean freezeDtr(@NotNull String clanId, @NotNull java.time.Duration duration) {
+        return false;
+    }
+
+    // ── Land, by place and in full (since 1.752.0) ────────────────────────────
+
+    /**
+     * The claim covering a column of the world, if any. Read from the plugin's chunk index: cheap enough for a
+     * move listener.
+     *
+     * @param world the world's name
+     * @param x     block X
+     * @param z     block Z
+     * @return the claim there
+     * @since 3.15.0
+     */
+    @NotNull
+    default Optional<ClanClaim> claimAt(@NotNull String world, int x, int z) {
+        return Optional.empty();
+    }
+
+    /**
+     * Every claim a clan holds; {@link #claimOf} returns only the first.
+     *
+     * @param clanId the clan id
+     * @return its claims, empty when none
+     * @since 3.15.0
+     */
+    @NotNull
+    @Unmodifiable
+    default List<ClanClaim> claimsOf(@NotNull String clanId) {
+        return claimOf(clanId).map(List::of).orElse(List.of());
+    }
+
+    // ── Presets (since 1.752.0) ─────────────────────────────────────────────
+
+    /**
+     * Writes a named set of settings into the plugin's configuration and reloads it: member and ally limits,
+     * DTR and claim rules tuned for a game mode. ExyliaClans ships {@code hcf} and {@code kitmap}.
+     *
+     * @param preset the preset's id
+     * @return {@code false} when the plugin does not know that preset
+     * @since 3.15.0
+     */
+    default boolean applyPreset(@NotNull String preset) {
+        return false;
+    }
+
     // ── Actions ────────────────────────────────────────────────────────────
     //
     // Each of these runs the same flow the player's own command runs, including

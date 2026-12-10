@@ -224,7 +224,7 @@ such as `TableEvent` and `PracticeEvent`.
 | `api.arrows` | `ArrowsService` | ExyliaArrows | 1 |
 | `api.capture` | `CaptureService` | ExyliaCapture | 3 |
 | `api.chatcosmetics` | `CosmeticsService`, `ChatService` | ExyliaChatCosmetics | 10 |
-| `api.clans` | `ClansService` | ExyliaClans | 8 |
+| `api.clans` | `ClansService` (`claimAt`, `claimsOf`, `freezeDtr`, `applyPreset`; event `ClanDtrLossEvent`, exylia-api 3.15.0) | ExyliaClans | 9 |
 | `api.crates` | `CratesService` | ExyliaCrates | 1 |
 | `api.classes` | `ClassesService` | ExyliaClasses | 3 |
 | `api.enchants` | `EnchantsService` (`enchants`, `enchant`, `registerLevelSource`, `registerEffect`, `refresh`, `level`) (exylia-api 3.13.0) | ExyliaEnchants | — |

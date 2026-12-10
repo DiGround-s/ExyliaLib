@@ -215,6 +215,43 @@ public final class Combat {
     }
 
     /**
+     * Shields a player with new-player protection (a PvP timer) for a while,
+     * through the combat plugin's own protection so its timer, messages and
+     * {@link #isProtected(Player)} all agree.
+     *
+     * @param player   the player
+     * @param duration how long the shield lasts
+     * @return {@code true} when the combat plugin applied it; {@code false}
+     *         when none is installed or it has no such protection
+     * @since 1.752.0
+     */
+    public static boolean protect(@NotNull Player player, @NotNull Duration duration) {
+        return CombatRuntime.protect(player, duration);
+    }
+
+    /**
+     * Removes a player's new-player protection early (they enabled PvP, or
+     * entered land where it does not hold).
+     *
+     * @param player the player
+     * @since 1.752.0
+     */
+    public static void unprotect(@NotNull Player player) {
+        CombatRuntime.unprotect(player);
+    }
+
+    /**
+     * Returns how long a player's new-player protection still lasts.
+     *
+     * @param player the player
+     * @return the time left, {@link Duration#ZERO} when unprotected or unknown
+     * @since 1.752.0
+     */
+    public static @NotNull Duration protectionRemaining(@NotNull Player player) {
+        return CombatRuntime.protectionRemaining(player);
+    }
+
+    /**
      * Returns whether a player has PvP switched on.
      *
      * <p>{@code true} when nothing is installed: a server with no combat plugin
