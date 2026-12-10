@@ -29,6 +29,28 @@ Entry point: `net.exylia.lib.clan.Clans`.
 `hasClan(player)`, `alliesOf(clanId)`, `rivalsOf(clanId)`,
 `sameClan(a, b)`.
 
+## Clan bank (optional)
+
+Some clan plugins keep a bank; `Clans.hasBank()` says whether the active one
+does (ExyliaClans: yes; every other built-in provider and every `ClanBridge`:
+no, they answer "no bank").
+
+```java
+if (Clans.hasBank() && Clans.deposit(clanId, 500.0)) {
+    // 500 landed in the clan's bank; nobody was charged
+}
+OptionalDouble live = Clans.balance(clanId); // empty: no bank or unknown clan
+```
+
+- `deposit` pays from nothing and returns `false` for no bank, an unknown clan
+  or an amount that is not finite and above zero. It is logged in the clan's
+  log as a deposit by `Server`.
+- Both calls are safe from any thread and finish before returning (ExyliaClans
+  serialises the read-modify-write). `balance` is read live, unlike
+  `Clan#balance()`, which is a snapshot up to 3 seconds old.
+- A provider opts in by overriding `ClanProvider#hasBank`, `balance` and
+  `deposit`; the defaults mean "no bank".
+
 ## Behavior
 
 - **One provider is active at a time.** Each built-in provider references its

@@ -114,6 +114,30 @@ public interface ClanProvider {
     @NotNull Collection<UUID> onlineMembersOf(@NotNull UUID player);
 
     // ------------------------------------------------------------------
+    // Bank (optional)
+    // ------------------------------------------------------------------
+
+    /** Returns whether this provider's clans have a bank money can be paid into. */
+    default boolean hasBank() {
+        return false;
+    }
+
+    /** Returns a clan's bank balance, empty when there is no bank or no such clan. */
+    default @NotNull java.util.OptionalDouble balance(@NotNull String clanId) {
+        return java.util.OptionalDouble.empty();
+    }
+
+    /**
+     * Pays money into a clan's bank, from nothing (no player is charged).
+     *
+     * <p>Returns false when there is no bank, the clan is unknown or the
+     * amount is not a finite number above zero. Called from any thread.
+     */
+    default boolean deposit(@NotNull String clanId, double amount) {
+        return false;
+    }
+
+    // ------------------------------------------------------------------
     // Maintenance
     // ------------------------------------------------------------------
 

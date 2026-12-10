@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.UUID;
 
 /**
@@ -154,6 +155,39 @@ public final class Clans {
     /** Returns every member of the player's clan who is online. */
     public static @NotNull Collection<UUID> onlineMembersOf(@NotNull UUID player) {
         return ClanRuntime.onlineMembersOf(player);
+    }
+
+    // ------------------------------------------------------------------
+    // Bank (optional)
+    // ------------------------------------------------------------------
+
+    /** Returns whether the active provider has clan banks (ExyliaClans does). */
+    public static boolean hasBank() {
+        return ClanRuntime.hasBank();
+    }
+
+    /**
+     * Returns a clan's bank balance, empty when the provider has no bank or
+     * the clan is unknown. Unlike {@link Clan#balance()} it is read live, not
+     * from a snapshot.
+     *
+     * @since 1.776.0
+     */
+    public static @NotNull OptionalDouble balance(@NotNull String clanId) {
+        return ClanRuntime.balance(clanId);
+    }
+
+    /**
+     * Pays money into a clan's bank, from nothing: no player is charged.
+     *
+     * <p>Returns {@code false} when the provider has no bank, the clan is
+     * unknown, or {@code amount} is not a finite number above zero. Safe from
+     * any thread, and the result is known when it returns.
+     *
+     * @since 1.776.0
+     */
+    public static boolean deposit(@NotNull String clanId, double amount) {
+        return ClanRuntime.deposit(clanId, amount);
     }
 
     // ------------------------------------------------------------------

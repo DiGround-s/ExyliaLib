@@ -85,6 +85,16 @@ public final class ClansAPI {
         return Optional.ofNullable(MEMBERSHIP.get(uuid)).map(CLANS::get);
     }
 
+    public static boolean depositToBank(String clanId, double amount) {
+        Clan clan = CLANS.get(clanId);
+        if (clan == null || !(amount > 0)) {
+            return false;
+        }
+        CLANS.put(clanId, new Clan(clan.getId(), clan.getDisplayName(), clan.getLeaderUUID(),
+                clan.getBalance() + amount));
+        return true;
+    }
+
     public static Optional<Clan> getClanById(String id) {
         return Optional.ofNullable(CLANS.get(id));
     }

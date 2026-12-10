@@ -65,6 +65,18 @@ class ExyliaClansProviderTest {
     }
 
     @Test
+    @DisplayName("depositing pays the clan's bank and refuses what cannot be paid")
+    void deposits() {
+        assertTrue(provider.hasBank());
+        assertEquals(250.5, provider.balance("red-id").orElseThrow());
+        assertTrue(provider.deposit("red-id", 49.5));
+        assertEquals(300.0, provider.balance("red-id").orElseThrow());
+        assertFalse(provider.deposit("nope", 10));
+        assertFalse(provider.deposit("red-id", -5));
+        assertTrue(provider.balance("nope").isEmpty());
+    }
+
+    @Test
     @DisplayName("the provider is active when ExyliaClans is running")
     void detected() {
         assertTrue(provider.enabled());

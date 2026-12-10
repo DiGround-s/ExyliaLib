@@ -201,6 +201,21 @@ public final class ClanRuntime {
                 first.getUniqueId(), second.getUniqueId());
     }
 
+    public static boolean hasBank() {
+        ClanProvider provider = active;
+        return provider != null && provider.hasBank();
+    }
+
+    public static java.util.OptionalDouble balance(String clanId) {
+        ClanProvider provider = active;
+        return provider == null ? java.util.OptionalDouble.empty() : provider.balance(clanId);
+    }
+
+    public static boolean deposit(String clanId, double amount) {
+        ClanProvider provider = active;
+        return provider != null && amount > 0 && Double.isFinite(amount) && provider.deposit(clanId, amount);
+    }
+
     public static Collection<UUID> onlineMembersOf(UUID player) {
         ClanProvider provider = active;
         return provider == null ? List.of() : provider.onlineMembersOf(player);

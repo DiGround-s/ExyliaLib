@@ -132,6 +132,27 @@ final class ExyliaClansProvider implements ClanProvider {
     }
 
     // ------------------------------------------------------------------
+    // Bank
+    // ------------------------------------------------------------------
+
+    @Override
+    public boolean hasBank() {
+        return present;
+    }
+
+    @Override
+    public java.util.OptionalDouble balance(String clanId) {
+        Object clan = api("getClanById", clanId);
+        return clan == null ? java.util.OptionalDouble.empty()
+                : java.util.OptionalDouble.of(Reflect.number(clan, "getBalance"));
+    }
+
+    @Override
+    public boolean deposit(String clanId, double amount) {
+        return Boolean.TRUE.equals(api("depositToBank", clanId, amount));
+    }
+
+    // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
 
