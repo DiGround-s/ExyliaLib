@@ -171,6 +171,12 @@ final class LiveModel implements ModelInstance {
     private final @Nullable Body pet;
     /** Per viewer, what the budget draws them of it ({@link Budget}); written by the runtime's ranking. */
     private final Map<UUID, Integer> budget = new ConcurrentHashMap<>();
+    /**
+     * Who could see it at the last retrack, and how far away, in blocks: read
+     * on the thread that owns it (positions, the audience test), so the async
+     * ranking reads this instead of the players.
+     */
+    private final Map<UUID, Double> reach = new ConcurrentHashMap<>();
     /** Blocks of ground read this pose and the last few, by column and height. */
     private final Map<Long, Double> grounds = new HashMap<>();
 
@@ -478,6 +484,10 @@ final class LiveModel implements ModelInstance {
 
     Map<UUID, Integer> budget() {
         return budget;
+    }
+
+    Map<UUID, Double> reach() {
+        return reach;
     }
 
     @Override
@@ -1132,6 +1142,7 @@ final class LiveModel implements ModelInstance {
         }
         Iterable<Player> candidates = tracked != null ? tracked : world.getPlayers();
         List<Player> bedrock = pet != null ? new ArrayList<>(0) : null;
+        Map<UUID, Double> inReach = options.budgeted() ? new HashMap<>() : null;
         for (Player player : candidates) {
             if (!player.isOnline() || player.getWorld() != world || !options.audience().test(player)) {
                 continue;
@@ -1141,6 +1152,9 @@ final class LiveModel implements ModelInstance {
             double dy = at.getY() - y;
             double dz = at.getZ() - z;
             double distance = dx * dx + dy * dy + dz * dz;
+            if (inReach != null && distance <= keep) {
+                inReach.put(player.getUniqueId(), Math.sqrt(distance));
+            }
             boolean watching = tierOf.containsKey(player.getUniqueId()) || pet != null && pet.shows(player);
             if (distance <= (watching ? keep : limit)) {
                 if (bedrock != null && net.exylia.lib.client.Clients.isBedrock(player)) {
@@ -1150,6 +1164,10 @@ final class LiveModel implements ModelInstance {
                     wanted.put(player.getUniqueId(), player);
                 }
             }
+        }
+        if (inReach != null) {
+            reach.keySet().retainAll(inReach.keySet());
+            reach.putAll(inReach);
         }
         if (bedrock != null && !detached) {
             pet.bedrock(bedrock);

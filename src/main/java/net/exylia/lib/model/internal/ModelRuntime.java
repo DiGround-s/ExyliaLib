@@ -204,18 +204,21 @@ public final class ModelRuntime {
         if (BUDGETED.isEmpty()) {
             return;
         }
+        // Positions and the audience test are read by each model's own retrack,
+        // on the thread that owns it; this only reads what that left behind.
         java.util.Set<java.util.UUID> online = new java.util.HashSet<>();
         List<LiveModel> near = new ArrayList<>();
+        List<Double> away = new ArrayList<>();
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             java.util.UUID id = viewer.getUniqueId();
             online.add(id);
-            org.bukkit.Location at = viewer.getLocation();
             near.clear();
+            away.clear();
             for (LiveModel live : BUDGETED) {
-                double range = live.options().viewRange() + LiveModel.KEEP_MARGIN;
-                if (live.isActive() && live.world() == at.getWorld() && live.distanceSquared(at) <= range * range
-                        && live.options().audience().test(viewer)) {
+                Double blocks = live.isActive() ? live.reach().get(id) : null;
+                if (blocks != null) {
                     near.add(live);
+                    away.add(blocks);
                 } else {
                     live.budget().remove(id);
                 }
@@ -226,7 +229,7 @@ public final class ModelRuntime {
             int[] previous = new int[count];
             for (int index = 0; index < count; index++) {
                 LiveModel live = near.get(index);
-                distance[index] = Math.sqrt(live.distanceSquared(at));
+                distance[index] = away.get(index);
                 own[index] = id.equals(live.options().owner());
                 Integer was = live.budget().get(id);
                 previous[index] = was == null ? -1 : was;
@@ -238,6 +241,7 @@ public final class ModelRuntime {
         }
         for (LiveModel live : BUDGETED) {
             live.budget().keySet().retainAll(online);
+            live.reach().keySet().retainAll(online);
         }
     }
 
