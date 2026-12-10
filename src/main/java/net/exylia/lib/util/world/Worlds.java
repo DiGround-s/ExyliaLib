@@ -95,6 +95,17 @@ public final class Worlds {
     }
 
     /**
+     * Keeps no spawn chunks loaded in {@code world}. Minecraft 1.21.9 removed spawn chunks and the
+     * {@code spawnChunkRadius} rule with them, so there this does nothing; never write
+     * {@code GameRule.SPAWN_CHUNK_RADIUS} directly, it throws {@code NoSuchFieldError} on those servers.
+     */
+    @SuppressWarnings("unchecked")
+    public static void noSpawnChunks(@NotNull World world) {
+        GameRule<Integer> rule = net.exylia.lib.platform.Constants.named(GameRule.class, "SPAWN_CHUNK_RADIUS");
+        if (rule != null) world.setGameRule(rule, 0);
+    }
+
+    /**
      * Returns whether a compatible Worlds version is installed and bound.
      *
      * <p>The first call probes; later ones read the remembered answer, negative
@@ -213,7 +224,7 @@ public final class Worlds {
                 if (world == null) {
                     LOGGER.warning("[Worlds] Could not create '" + name + "'");
                 } else {
-                    world.setGameRule(GameRule.SPAWN_CHUNK_RADIUS, 0);
+                    noSpawnChunks(world);
                 }
                 out.complete(world);
             } catch (RuntimeException e) {

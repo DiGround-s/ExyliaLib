@@ -582,7 +582,7 @@ public final class PlotWorld {
             loaded.setGameRule(GameRule.MOB_GRIEFING, false);
             loaded.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
             loaded.setGameRule(GameRule.DO_INSOMNIA, false);
-            loaded.setGameRule(GameRule.SPAWN_CHUNK_RADIUS, 0);
+            net.exylia.lib.util.world.Worlds.noSpawnChunks(loaded);
             loaded.setTime(6000);
             loaded.setDifficulty(Difficulty.PEACEFUL);
             loaded.setSpawnLocation(new Location(loaded, REGION_CENTRE, 100, REGION_CENTRE));

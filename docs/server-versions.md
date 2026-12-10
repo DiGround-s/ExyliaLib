@@ -96,6 +96,7 @@ takes the direct method where the server has it, so 1.21.4+ behaves as before.
 | `ItemNames.of(item)` | `ItemStack#effectiveName()` (1.21.4) | custom name, else item name, else the type's translatable name |
 | `ItemData.edit(item, pdc -> …)` | `ItemStack#editPersistentDataContainer` (1.21.4) | edits through the meta |
 | `util.EnderPearls.inFlight(player)` | `Player#getEnderPearls()` (1.21.2) | the pearls whose shooter is the player, from every world |
+| `Worlds.noSpawnChunks(world)` | `GameRule.SPAWN_CHUNK_RADIUS` (removed in 1.21.9: `NoSuchFieldError` there) | sets the rule to 0; on 1.21.9+ does nothing (no spawn chunks) |
 
 ## What a 1.21.1 server does without
 
