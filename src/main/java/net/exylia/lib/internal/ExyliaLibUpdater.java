@@ -246,12 +246,12 @@ public final class ExyliaLibUpdater {
                 // Not the versioned download yet: this hop moved the repository
                 // rather than resolving the release, so ask the name it gave us.
                 if (version == null) {
-                    target = location;
+                    target = UpdateDownloads.follow(target, location);
                     conn.disconnect();
                     conn = null;
                     continue;
                 }
-                return new Release(version, location);
+                return new Release(version, UpdateDownloads.follow(target, location));
             }
             throw new IOException("Could not read a version out of " + target
                     + " within " + MOST_REDIRECTS + " redirects");
@@ -336,25 +336,7 @@ public final class ExyliaLibUpdater {
 
     private static void downloadFile(String urlStr, Path dest) throws IOException {
         try {
-            URI uri = new URI(urlStr);
-            HttpURLConnection conn = (HttpURLConnection) uri.toURL().openConnection();
-            conn.setConnectTimeout(TIMEOUT_MS);
-            conn.setReadTimeout(30_000);
-            conn.setRequestProperty("Accept", "application/java-archive");
-            conn.setRequestProperty("User-Agent", "ExyliaLib-Updater/1.0");
-            conn.setInstanceFollowRedirects(true);
-
-            int code = conn.getResponseCode();
-            if (code != 200) {
-                throw new IOException("Download returned HTTP " + code + " for " + urlStr);
-            }
-
-            try (InputStream in = conn.getInputStream();
-                 OutputStream out = Files.newOutputStream(dest)) {
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-            }
+            UpdateDownloads.download(urlStr, dest, "ExyliaLib-Updater/1.0", TIMEOUT_MS);
         } catch (Exception e) {
             Files.deleteIfExists(dest);
             throw new IOException("Failed to download from " + urlStr + ": " + e.getMessage(), e);

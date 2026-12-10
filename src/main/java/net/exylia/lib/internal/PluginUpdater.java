@@ -291,9 +291,10 @@ public final class PluginUpdater {
                     throw new IOException("no release with " + name + ".jar (HTTP " + code + ")");
                 }
                 Matcher matcher = RELEASE_IN_LOCATION.matcher(location);
-                if (matcher.find()) return new String[]{matcher.group(1), location};
+                String next = UpdateDownloads.follow(target, location);
+                if (matcher.find()) return new String[]{matcher.group(1), next};
                 // A renamed or moved repository: ask the name GitHub gave.
-                target = location;
+                target = next;
             } finally {
                 connection.disconnect();
             }
@@ -302,21 +303,7 @@ public final class PluginUpdater {
     }
 
     private static void download(String url, Path into) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
-        try {
-            connection.setConnectTimeout(TIMEOUT_MS);
-            connection.setReadTimeout(30_000);
-            connection.setInstanceFollowRedirects(true);
-            connection.setRequestProperty("Accept", "application/java-archive");
-            connection.setRequestProperty("User-Agent", "ExyliaLib-PluginUpdater/1.0");
-            int code = connection.getResponseCode();
-            if (code != 200) throw new IOException("download returned HTTP " + code);
-            try (InputStream in = connection.getInputStream(); OutputStream out = Files.newOutputStream(into)) {
-                in.transferTo(out);
-            }
-        } finally {
-            connection.disconnect();
-        }
+        UpdateDownloads.download(url, into, "ExyliaLib-PluginUpdater/1.0", TIMEOUT_MS);
     }
 
     static void move(Path from, Path to) throws IOException {

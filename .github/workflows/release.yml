@@ -143,7 +143,13 @@ jobs:
           # across releases, for people installing the library by hand.
           cp "$jar" build/libs/ExyliaLib.jar
 
+          # The updater checks a download against <asset>.sha256 when the
+          # release carries one.
+          (cd build/libs && sha256sum "ExyliaLib-${VERSION}.jar" > "ExyliaLib-${VERSION}.jar.sha256" \
+            && sha256sum ExyliaLib.jar > ExyliaLib.jar.sha256)
+
           gh release create "$TAG" "$jar" build/libs/ExyliaLib.jar \
+            "$jar.sha256" build/libs/ExyliaLib.jar.sha256 \
             --target "$GITHUB_SHA" \
             --title "ExyliaLib ${VERSION}" \
             --generate-notes
