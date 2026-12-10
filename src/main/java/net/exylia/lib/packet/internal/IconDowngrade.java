@@ -66,37 +66,36 @@ public final class IconDowngrade {
 
     /** A copy of the item with its icons drawn as glyphs, or {@code null} when it has none to swap. */
     static @Nullable ItemStack downgrade(ItemStack item, Limits limits) {
-        boolean changed = false;
-        ItemStack copy = item.copy();
-        ItemLore lore = copy.getComponentOr(ComponentTypes.LORE, null);
+        // Read from the item itself and copy only on a hit: most items carry no icon.
+        List<Component> lines = null;
+        ItemLore lore = item.getComponentOr(ComponentTypes.LORE, null);
         if (lore != null) {
-            List<Component> lines = new ArrayList<>(lore.getLines().size());
-            for (Component line : lore.getLines()) {
-                Component swapped = swap(line, limits);
-                changed |= swapped != line;
-                lines.add(swapped);
-            }
-            if (changed) {
-                copy.setComponent(ComponentTypes.LORE, new ItemLore(lines));
-            }
-        }
-        Component custom = copy.getComponentOr(ComponentTypes.CUSTOM_NAME, null);
-        if (custom != null) {
-            Component swapped = swap(custom, limits);
-            if (swapped != custom) {
-                copy.setComponent(ComponentTypes.CUSTOM_NAME, swapped);
-                changed = true;
+            List<Component> source = lore.getLines();
+            for (int i = 0; i < source.size(); i++) {
+                Component swapped = swap(source.get(i), limits);
+                if (swapped != source.get(i)) {
+                    if (lines == null) lines = new ArrayList<>(source);
+                    lines.set(i, swapped);
+                }
             }
         }
-        Component name = copy.getComponentOr(ComponentTypes.ITEM_NAME, null);
-        if (name != null) {
-            Component swapped = swap(name, limits);
-            if (swapped != name) {
-                copy.setComponent(ComponentTypes.ITEM_NAME, swapped);
-                changed = true;
-            }
+        Component custom = swapped(item.getComponentOr(ComponentTypes.CUSTOM_NAME, null), limits);
+        Component name = swapped(item.getComponentOr(ComponentTypes.ITEM_NAME, null), limits);
+        if (lines == null && custom == null && name == null) {
+            return null;
         }
-        return changed ? copy : null;
+        ItemStack copy = item.copy();
+        if (lines != null) copy.setComponent(ComponentTypes.LORE, new ItemLore(lines));
+        if (custom != null) copy.setComponent(ComponentTypes.CUSTOM_NAME, custom);
+        if (name != null) copy.setComponent(ComponentTypes.ITEM_NAME, name);
+        return copy;
+    }
+
+    /** The text with its icons swapped, or {@code null} when there is none or nothing to swap. */
+    private static @Nullable Component swapped(@Nullable Component text, Limits limits) {
+        if (text == null) return null;
+        Component swapped = swap(text, limits);
+        return swapped == text ? null : swapped;
     }
 
     /** The component as this viewer can draw it; the same instance when it can draw every icon. */
