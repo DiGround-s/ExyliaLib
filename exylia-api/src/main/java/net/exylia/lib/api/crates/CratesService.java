@@ -1,6 +1,7 @@
 package net.exylia.lib.api.crates;
 
 import net.exylia.lib.api.ExyliaAPI;
+import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -61,4 +62,33 @@ public interface CratesService {
      *         {@code false} for an unknown crate or a non-positive amount
      */
     boolean giveKeys(@NotNull UUID player, @NotNull String crateId, int amount);
+
+    /**
+     * Places a crate block at a location, the way an admin does with the crate wand.
+     *
+     * <p>Idempotent: a block already holding this crate answers {@code true}
+     * without changes. A different crate standing there is replaced. The
+     * physical block is not touched, only what makes it a crate.
+     *
+     * @param crateId  the crate id
+     * @param location the block to make a crate
+     * @return {@code true} when the crate stands there afterwards, {@code false}
+     *         for an unknown crate, an unknown world or an old ExyliaCrates
+     * @since 3.17.0
+     */
+    default boolean place(@NotNull String crateId, @NotNull Location location) {
+        return false;
+    }
+
+    /**
+     * Takes the crate off a location.
+     *
+     * @param location the block
+     * @return {@code true} when a crate stood there and is gone, {@code false}
+     *         when there was none or ExyliaCrates is too old
+     * @since 3.17.0
+     */
+    default boolean unplace(@NotNull Location location) {
+        return false;
+    }
 }

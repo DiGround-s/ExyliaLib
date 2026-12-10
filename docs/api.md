@@ -225,9 +225,10 @@ such as `TableEvent` and `PracticeEvent`.
 | `api.capture` | `CaptureService` (`defineKoth`, `defineConquest`, `remove`, `ownedBy`, `rotate`, `stopRotation`; `CaptureEndEvent#getWinnerClan`, exylia-api 3.16.0) | ExyliaCapture | 3 |
 | `api.chatcosmetics` | `CosmeticsService`, `ChatService` | ExyliaChatCosmetics | 10 |
 | `api.clans` | `ClansService` (`claimAt`, `claimsOf`, `freezeDtr`, `applyPreset`; event `ClanDtrLossEvent`, exylia-api 3.15.0) | ExyliaClans | 9 |
-| `api.crates` | `CratesService` | ExyliaCrates | 1 |
+| `api.crates` | `CratesService` (`place`, `unplace`, exylia-api 3.17.0) | ExyliaCrates | 1 |
 | `api.classes` | `ClassesService` | ExyliaClasses | 3 |
 | `api.enchants` | `EnchantsService` (`enchants`, `enchant`, `registerLevelSource`, `registerEffect`, `refresh`, `level`) (exylia-api 3.13.0) | ExyliaEnchants | — |
+| `api.warzone` | `WarzoneService` (`startDrop`, `defineRegenZone`, `removeRegenZone`, exylia-api 3.17.0) | ExyliaWarzone | — |
 | `api.events` | `EventsService` | ExyliaEvents | 6 |
 | `api.ffa` | `FfaService` | ExyliaFFA | 4 |
 | `api.hiteffect` | `HitEffectService` | ExyliaHitEffect | 1 |
