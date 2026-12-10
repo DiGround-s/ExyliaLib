@@ -24,6 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
  * Commands run for a player on a given server of the network, whenever they
@@ -49,6 +51,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * server is the {@code server-id} of {@code Redis.serverId}; without Redis
  * every batch for another server waits in the table for a join there.
  *
+ * <p>A batch may carry a tag (since 1.738.0): {@link #onRan(Consumer)} hears
+ * when and where each tagged batch ran, on the server that ran it, so a store
+ * can say "delivered on survival at 18:02".
+ *
  * @since 1.337.0
  */
 public final class ServerCommands {
@@ -59,6 +65,8 @@ public final class ServerCommands {
     private static final Type VALUES = new TypeToken<Map<String, String>>() { }.getType();
     /** How long after a join its batches run: after the join messages and the first inventory sync. */
     private static final long JOIN_DELAY_TICKS = 40L;
+    /** Where a batch's tag rides, inside its values: no new column, and older servers ignore it. */
+    private static final String TAG = "exylia-batch-tag";
 
     private final Plugin plugin;
     private final String name;
@@ -66,6 +74,19 @@ public final class ServerCommands {
     private final TaskScheduler tasks;
     private final Debug debug;
     private volatile Channel wire;
+    private final List<Consumer<Ran>> listeners = new CopyOnWriteArrayList<>();
+
+    /**
+     * A tagged batch that ran.
+     *
+     * @param player who it ran for
+     * @param tag    the tag it was given
+     * @param server the {@code server-id} it ran on
+     * @param at     when, in epoch milliseconds
+     * @since 1.738.0
+     */
+    public record Ran(@NotNull UUID player, @NotNull String tag, @NotNull String server, long at) {
+    }
 
     private ServerCommands(Plugin plugin) {
         this.plugin = plugin;
@@ -123,10 +144,22 @@ public final class ServerCommands {
      */
     public void run(@NotNull UUID player, @NotNull String server, @NotNull List<String> lines,
                     @NotNull Map<String, ?> values) {
+        run(player, server, lines, values, null);
+    }
+
+    /**
+     * The same, with a tag {@link #onRan(Consumer)} reports once the batch ran.
+     *
+     * @param tag what the caller knows the batch by (an order line's id); {@code null} or blank for none
+     * @since 1.738.0
+     */
+    public void run(@NotNull UUID player, @NotNull String server, @NotNull List<String> lines,
+                    @NotNull Map<String, ?> values, @org.jetbrains.annotations.Nullable String tag) {
         if (lines.isEmpty()) return;
         String target = server.trim().toLowerCase(Locale.ROOT);
         Map<String, String> strings = new LinkedHashMap<>();
         values.forEach((key, value) -> strings.put(key, String.valueOf(value)));
+        if (tag != null && !tag.isBlank()) strings.put(TAG, tag);
         Player online = Bukkit.getPlayer(player);
         if (online != null && (target.isEmpty() || target.equals(server()))) {
             tasks.runAtEntity(online, () -> execute(online, lines, strings),
@@ -201,8 +234,29 @@ public final class ServerCommands {
         })));
     }
 
+    /**
+     * Hears every tagged batch this plugin runs on this server, on the player's
+     * thread, after its lines ran. Listeners are kept until the plugin disables.
+     *
+     * @since 1.738.0
+     */
+    public void onRan(@NotNull Consumer<Ran> listener) {
+        listeners.add(listener);
+    }
+
     private void execute(Player player, List<String> lines, Map<String, String> values) {
-        Commands.of(plugin).run(Commands.compileAll(lines), player, Map.copyOf(values));
+        Map<String, String> copy = new LinkedHashMap<>(values);
+        String tag = copy.remove(TAG);
+        Commands.of(plugin).run(Commands.compileAll(lines), player, Map.copyOf(copy));
+        if (tag == null) return;
+        Ran ran = new Ran(player.getUniqueId(), tag, server(), System.currentTimeMillis());
+        for (Consumer<Ran> listener : listeners) {
+            try {
+                listener.accept(ran);
+            } catch (RuntimeException failed) {
+                debug.error("A listener of ran batches failed for " + tag + ".", failed);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ lifecycle

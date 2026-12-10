@@ -239,6 +239,7 @@ such as `TableEvent` and `PracticeEvent`.
 | `api.practicebot` | `PracticeBotService` | ExyliaPracticeBotV3 | 2 |
 | `api.sandbox` | `SandBoxService` | ExyliaSandBox | 3 |
 | `api.shields` | `ShieldsService` | ExyliaShields | 2 |
+| `api.store` | `StoreService` (`orders`, `activeGoal`); events `StorePurchaseEvent`, `StoreRefundEvent`, `StoreGoalReachedEvent` (exylia-api 3.11.0) | ExyliaStore | 3 |
 | `api.specials` | `SpecialsService` | ExyliaSpecialsV3 | 3 |
 | `api.staff` | `StaffService` | ExyliaStaff | 5 |
 | `api.survival` | `SurvivalService` | ExyliaSurvivalCore | 10 |

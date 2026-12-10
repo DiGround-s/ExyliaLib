@@ -839,6 +839,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         net.exylia.lib.region.internal.PlacedBlockRuntime.unwatch();
         Chats.releaseAll();
         Cosmetics.releaseAll();
+        net.exylia.lib.cosmetic.Unlockables.releaseAll();
         Watchers.releaseAll();
         net.exylia.lib.util.Effects.releaseAll();
         // Before the database module, for the same reason a plugin's release is:
@@ -1198,6 +1199,8 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // An action bar segment is asked every two ticks for every player.
         net.exylia.lib.actionbar.internal.ActionBarRuntime.release(pluginName);
         Cosmetics.release(pluginName);
+        // A store or a battle pass would otherwise grant through a classloader that is gone.
+        net.exylia.lib.cosmetic.Unlockables.release(pluginName);
         Watchers.release(pluginName);
         net.exylia.lib.util.Effects.release(pluginName);
         net.exylia.lib.metrics.internal.MetricsRuntime.release(pluginName);

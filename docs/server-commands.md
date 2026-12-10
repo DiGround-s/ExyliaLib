@@ -26,6 +26,17 @@ commands.run(buyer, "", List.of("console: lp user %player_name% parent add vip")
 
 `server()` is this server's `server-id`, in lower case.
 
+## Knowing when a batch ran (1.738.0)
+
+```java
+commands.run(buyer, "survival", lines, values, "order-42:line-1");   // a tag
+commands.onRan(ran -> ledger.delivered(ran.tag(), ran.server(), ran.at()));
+```
+
+A tag rides inside the batch's values (no new column; a server on an older library runs the batch and ignores it).
+`onRan` hears each tagged batch this plugin runs on this server, on the player's thread, after its lines ran; the
+server that ran it is the one that reports, so the listener writes what it needs to the shared database.
+
 ## Where the code is
 
 `net.exylia.lib.command.ServerCommands`, its row `command.internal.ServerCommandRow`.

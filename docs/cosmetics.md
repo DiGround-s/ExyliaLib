@@ -8,6 +8,38 @@ armour trims and skins, chat cosmetics) shares, in `net.exylia.lib.cosmetic`.
 | `Cosmetics` / `CosmeticRule` | whether a player's cosmetics are drawn at all (staff on duty, event kits); rules from mode plugins, `Cosmetics.shows(player)` from cosmetic plugins | 1.94.0 |
 | `CosmeticPurchases` / `Price` | buying a cosmetic: confirm, charge, grant, refund on failure | 1.239.0 |
 | `CosmeticDefault` | what a player who never picked one gets, by rank | 1.468.0 |
+| `Unlockables` / `Unlockable` | everything players unlock, from every plugin: list, preview, owns, grant, revoke by `<kind>:<id>` | 1.738.0 |
+
+## Unlockables: one door to every plugin's things (1.738.0)
+
+A store, a battle pass or a crate wants to sell, show and hand out a kill effect, a pet or a trim without depending on
+the plugin that owns it. Each plugin registers its kind once; everybody else names things by reference.
+
+```java
+// the owner, in onEnable
+Unlockables.kind(this, "killeffect")
+        .name("Kill effect")
+        .entries(() -> registry.all().stream()
+                .map(e -> new Unlockable("killeffect", e.id(), e.displayName(), e.icon())).toList())
+        .owns((player, id) -> data.owns(player, id))
+        .grant((player, id) -> data.unlock(player, id))
+        .revoke((player, id) -> data.lock(player, id))
+        .preview((viewer, id) -> SpatialPreview.sequence(registry.sequenceOf(id), null))
+        .register();
+
+// anyone
+Unlockables.find("killeffect:lightning").map(Unlockable::name);
+Unlockables.preview(viewer, "pet:ember_fox");      // for a screen <window> or a spatial pedestal
+Unlockables.grant(player, "pet:ember_fox");        // on the player's thread
+```
+
+- References are `<kind>:<id>`, compared without regard to case; one whose kind is not registered resolves to nothing,
+  so a server without that plugin simply does not offer it.
+- `entries`, `owns` and `preview` may be asked from any thread and read memory only. `grant` and `revoke` run on the
+  player's own thread with the player online here; a caller with an offline player keeps the change for their join.
+  Each answers whether anything changed, so granting twice is visible.
+- A kind that throws is logged and answers nothing. Kinds are released when their plugin disables; registering an id
+  again replaces the earlier kind.
 
 ## A choice of currencies (1.629.0)
 
