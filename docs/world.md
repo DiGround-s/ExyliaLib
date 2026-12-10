@@ -28,6 +28,7 @@ if (Worlds.isAvailable()) {
 | `create(key, name, voidWorld)` | `false` leaves the world for your own generator |
 | `delete(world)` | `true` on success |
 | `persistentVoid(plugin, key, name)` | a void world kept across restarts: loaded, read from its folder, or created (1.714.0). Call it on every start; sets no rules |
+| `persistent(plugin, key, name, generator)` | a world drawn by your own `ChunkGenerator`, kept across restarts: loaded, read from its folder, or created; call it on every start so new chunks always get the generator. Folia: Worlds 3.x with the level marked not to load by itself (1.737.0) |
 | `copy(source, name)` | copies a world folder to `<world container>/<name>` without `session.lock`/`uid.dat`; blocking I/O, call it async (1.715.0) |
 | `load(plugin, key, name)` | loads the existing world in `<world container>/<name>` from its own `level.dat`, nothing regenerated; `null` on failure (1.715.0) |
 | `unload(plugin, world, save)` | unloads on the thread the platform needs; `false` when refused (1.715.0) |

@@ -61,6 +61,21 @@ public interface WorldsBackend {
     CompletableFuture<World> loadWorld(Key key, String legacyName);
 
     /**
+     * Reads an existing level folder with a chunk generator of the caller's,
+     * not loaded again on the next start (the caller loads it on every start,
+     * so the generator is never missing when new chunks are made).
+     *
+     * @param key        the namespaced key to register the level under
+     * @param legacyName the world folder and name
+     * @param generator  the generator for the chunks it has not made yet
+     * @return a future completing with the world; fails when this generation
+     *         cannot apply a generator to a level it reads
+     */
+    default CompletableFuture<World> loadWorld(Key key, String legacyName, ChunkGenerator generator) {
+        return CompletableFuture.failedFuture(new UnsupportedOperationException(name() + " cannot load a level with a generator"));
+    }
+
+    /**
      * Unloads a world through the Worlds plugin, on the thread it requires.
      *
      * @param world the world, with no players left in it

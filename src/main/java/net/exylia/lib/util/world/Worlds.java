@@ -280,6 +280,80 @@ public final class Worlds {
     }
 
     /**
+     * A world drawn by the caller's own generator and kept across restarts:
+     * the loaded one, the one an earlier run left on disk, or a new one.
+     *
+     * <p>Call it on every start, before players can reach the world. Chunks the
+     * world already has are read from disk; only new chunks ask the generator,
+     * which is why the generator must be handed over every time.
+     *
+     * <ul>
+     *   <li><b>Paper:</b> {@link WorldCreator} with the generator on the server
+     *       thread, no structures, no spawn chunks kept.</li>
+     *   <li><b>Folia:</b> the Worlds plugin (3.x), the level marked not to load by
+     *       itself on the next start, so Worlds never makes chunks without this
+     *       generator. Without Worlds, or on a generation without these members
+     *       (4.x), it logs and completes with {@code null}.</li>
+     * </ul>
+     *
+     * <p>No game rules are set: the caller decides what its world allows.
+     *
+     * @param plugin    the plugin asking, whose scheduler creates the world on Paper
+     * @param key       the namespaced key identifying the level on Folia
+     * @param name      the world folder and name
+     * @param generator the generator of every chunk the world does not have yet
+     * @return a future completing with the world, or with {@code null} when it
+     *         could not be loaded or created; the failure is logged
+     * @since 1.737.0
+     */
+    public static @NotNull CompletableFuture<World> persistent(@NotNull Plugin plugin,
+                                                               @NotNull Key key,
+                                                               @NotNull String name,
+                                                               @NotNull ChunkGenerator generator) {
+        World loaded = Bukkit.getWorld(name);
+        if (loaded != null) {
+            return CompletableFuture.completedFuture(loaded);
+        }
+        if (Platform.isFolia()) {
+            WorldsBackend backend = WorldsBackendDetector.backend();
+            if (backend == null) {
+                LOGGER.warning("[Worlds] Cannot load or create '" + name + "' on Folia without the Worlds plugin");
+                return CompletableFuture.completedFuture(null);
+            }
+            boolean exists = Files.isRegularFile(Bukkit.getWorldContainer().toPath().resolve(name).resolve("level.dat"));
+            CompletableFuture<World> made = exists
+                    ? backend.loadWorld(key, name, generator)
+                    : backend.createSeededWorld(key, name, 0L, World.Environment.NORMAL, generator);
+            return made.exceptionally(t -> {
+                LOGGER.warning("[Worlds] " + backend.name() + " failed to load or create '" + name + "': " + rootCause(t));
+                return null;
+            });
+        }
+        CompletableFuture<World> out = new CompletableFuture<>();
+        Tasks.of(plugin).run(() -> {
+            try {
+                World world = Bukkit.getWorld(name);
+                if (world == null) {
+                    world = new WorldCreator(name)
+                            .environment(World.Environment.NORMAL)
+                            .generator(generator)
+                            .generateStructures(false)
+                            .keepSpawnLoaded(TriState.FALSE)
+                            .createWorld();
+                }
+                if (world == null) {
+                    LOGGER.warning("[Worlds] Could not load or create '" + name + "'");
+                }
+                out.complete(world);
+            } catch (RuntimeException e) {
+                LOGGER.warning("[Worlds] Could not load or create '" + name + "': " + e);
+                out.complete(null);
+            }
+        });
+        return out;
+    }
+
+    /**
      * Copies a world folder to {@code <world container>/<name>}, ready for
      * {@link #load}: everything but {@code session.lock} and {@code uid.dat}, so
      * the copy is a level of its own that the server accepts next to the source.

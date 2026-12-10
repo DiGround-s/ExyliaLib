@@ -1,6 +1,7 @@
 package net.exylia.lib.util;
 
 import net.exylia.lib.api.ExyliaAPI;
+import net.exylia.lib.api.plots.PlotsService;
 import net.exylia.lib.api.protections.ProtectionsService;
 import net.exylia.lib.region.CommonRegionPolicies;
 import net.exylia.lib.region.PolicyKey;
@@ -80,7 +81,9 @@ public final class BuildZones {
         /** Towny's build, destroy or switch permission at the block. */
         TOWNY("Towny"),
         /** A SuperiorSkyblock2 island without the player's build, break, interact or chest-access privilege. */
-        SUPERIOR_SKYBLOCK("SuperiorSkyblock2");
+        SUPERIOR_SKYBLOCK("SuperiorSkyblock2"),
+        /** ExyliaPlotsCore, through its {@link PlotsService} (1.737.0). */
+        EXYLIA_PLOTS("ExyliaPlotsCore");
 
         private final String pluginName;
 
@@ -163,6 +166,7 @@ public final class BuildZones {
             case EXYLIA_REGIONS -> Regions.registered() == 0
                     || Regions.resolve(world.getUID(), block.getX() + 0.5, block.getY(), block.getZ() + 0.5, policy(action)).value();
             case EXYLIA_PROTECTIONS -> protections(player, block.getLocation(), action);
+            case EXYLIA_PLOTS -> plots(player, block.getLocation(), action);
             default -> ClaimBuild.allows(source, player, block, action);
         };
     }
@@ -191,6 +195,25 @@ public final class BuildZones {
             };
         } catch (RuntimeException | LinkageError failure) {
             // An ExyliaProtections build that cannot answer allows, like every other source.
+            return true;
+        }
+    }
+
+    private static boolean plots(Player player, Location at, Action action) {
+        if (!Source.EXYLIA_PLOTS.available()) {
+            return true;
+        }
+        PlotsService service = ExyliaAPI.get(PlotsService.class).orElse(null);
+        if (service == null) {
+            return true;
+        }
+        try {
+            return switch (action) {
+                case BUILD -> service.canBuild(player, at);
+                case BREAK -> service.canBreak(player, at);
+                case INTERACT, CONTAINER -> service.canInteract(player, at);
+            };
+        } catch (RuntimeException | LinkageError failure) {
             return true;
         }
     }

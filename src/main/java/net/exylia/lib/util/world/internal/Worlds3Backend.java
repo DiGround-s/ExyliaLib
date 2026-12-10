@@ -209,6 +209,15 @@ final class Worlds3Backend implements WorldsBackend {
     @Override
     @SuppressWarnings("unchecked") // The API's own declared return types, erased by reflection.
     public CompletableFuture<World> loadWorld(Key key, String legacyName) {
+        return loadWorld(key, legacyName, null);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked") // The API's own declared return type, erased by reflection.
+    public CompletableFuture<World> loadWorld(Key key, String legacyName, ChunkGenerator generator) {
+        if (generator != null && (builderChunkGenerator == null || builderEnabled == null)) {
+            return CompletableFuture.failedFuture(new UnsupportedOperationException("this Worlds 3.x cannot load a level with a generator"));
+        }
         if (read == null) {
             return CompletableFuture.failedFuture(new UnsupportedOperationException("this Worlds 3.x cannot read a level folder"));
         }
@@ -226,6 +235,9 @@ final class Worlds3Backend implements WorldsBackend {
             if (builderEnabled != null) {
                 // Not loaded again at the next start: a copy the caller forgot stays a folder.
                 builder = builderEnabled.invoke(builder, TriState.FALSE);
+            }
+            if (generator != null) {
+                builder = builderChunkGenerator.invoke(builder, generator);
             }
             Object level = builderBuild.invoke(builder);
             return (CompletableFuture<World>) levelCreateAsync.invoke(level);

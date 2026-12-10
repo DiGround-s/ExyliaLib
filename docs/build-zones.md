@@ -39,6 +39,7 @@ BuildZones.Source refused = BuildZones.deniedBy(player, block, BuildZones.Action
 | `GRIEF_PREVENTION` | `allowBuild` / `allowBreak`, and the claim's `checkPermission` for use | build / break / `Access` / `Inventory` trust |
 | `TOWNY` | `PlayerCacheUtil.getCachePermission` | `BUILD` / `DESTROY` / `SWITCH` / `SWITCH` |
 | `SUPERIOR_SKYBLOCK` | `Island.hasPermission(superiorPlayer, privilege)`; outside islands allows | `BUILD` / `BREAK` / `INTERACT` / `CHEST_ACCESS` |
+| `EXYLIA_PLOTS` | `PlotsService` from the `ServicesManager` (1.737.0); outside plot worlds allows | `canBuild` / `canBreak` / `canInteract` / `canInteract` |
 
 - **Soft everywhere.** A source whose plugin is missing, disabled, cannot be
   hooked or throws when asked says "allowed"; a broken hook is logged once and
