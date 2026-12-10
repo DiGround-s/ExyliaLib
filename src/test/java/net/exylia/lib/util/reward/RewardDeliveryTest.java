@@ -99,6 +99,18 @@ class RewardDeliveryTest {
     }
 
     @Test
+    @DisplayName("a placeholder value is one argument of a command reward")
+    void commandValuesCannotAddArguments() {
+        net.exylia.lib.placeholder.Placeholders.register(plugin, "tag", request -> "x  group.admin");
+        try {
+            rewards.give(player.player(), List.of(RewardEntry.command("lp user Steve parent add %tag%").build()));
+            assertEquals(List.of("lp user Steve parent add x__group.admin"), FakeServer.consoleCommands());
+        } finally {
+            net.exylia.lib.placeholder.Placeholders.unregisterAll(plugin.getName());
+        }
+    }
+
+    @Test
     @DisplayName("a message reward reaches the player")
     void message() {
         rewards.give(player.player(), List.of(RewardEntry.message("Well played").build()));

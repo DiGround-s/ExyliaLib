@@ -112,7 +112,10 @@ public final class Providers {
         if (command == null || command.isBlank()) {
             return RewardResult.failed(entry, "names no command");
         }
-        String resolved = Placeholders.apply(command, player).trim();
+        // Each value goes in as one argument: the console runs this with every permission, and a
+        // nickname or clan tag with spaces in it must not add arguments of its own.
+        String resolved = Placeholders.renderValuesFirst(Placeholders.compile(command), player, java.util.Map.of(),
+                net.exylia.lib.command.CommandLine::asArgument).trim();
         if (resolved.startsWith("/")) {
             resolved = resolved.substring(1);
         }

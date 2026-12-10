@@ -189,8 +189,10 @@ public final class CommandLine {
      * player chose. Whitespace becomes {@code _} so a clan called
      * {@code x op me} cannot add arguments, control characters are dropped,
      * and a leading slash goes, since no argument needs one.
+     *
+     * @since 1.785.0
      */
-    public static String asArgument(String value) {
+    public static @NotNull String asArgument(@NotNull String value) {
         StringBuilder out = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char character = value.charAt(i);
