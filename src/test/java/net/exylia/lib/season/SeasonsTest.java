@@ -11,6 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class SeasonsTest {
 
     @Test
+    void rowIsAValidTable() {
+        assertDoesNotThrow(() -> net.exylia.lib.database.internal.EntityModel.of(SeasonRow.class));
+    }
+
+    @Test
     void decidesCreateRollAndNothing() {
         assertEquals(SeasonRow.Step.CREATE, SeasonRow.decide(null, 1000));
         SeasonRow row = new SeasonRow("p:city:server", 3, 0, 5000);

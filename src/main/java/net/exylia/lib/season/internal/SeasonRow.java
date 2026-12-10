@@ -18,7 +18,7 @@ import net.exylia.lib.database.Table;
  */
 @Table(value = "exylia_seasons", data = DataKind.WORLD)
 public record SeasonRow(
-        @Id @Column(value = "season_key", length = 160) String key,
+        @Id(value = "season_key", length = 160) String key,
         @Column("number") int number,
         @Column("start_ms") long startMs,
         @Column("end_ms") long endMs) {
