@@ -55,6 +55,25 @@ class SchedulerFailureTest {
         assertEquals(0, tasks.activeTasks());
     }
 
+    @Test
+    @DisplayName("a reloaded plugin gets its own scheduler, not the one left from its last load")
+    void reloadGetsAFreshScheduler() {
+        org.bukkit.plugin.Plugin first = FakeServer.newPlugin("Reloaded");
+        net.exylia.lib.task.TaskScheduler old = net.exylia.lib.task.Tasks.of(first);
+        // Disabled, then asked for its scheduler again during its own teardown.
+        FakeServer.disable(first);
+        assertTrue(net.exylia.lib.task.Tasks.of(first) == old);
+        org.bukkit.plugin.Plugin second = FakeServer.newPlugin("Reloaded");
+
+        net.exylia.lib.task.TaskScheduler fresh = net.exylia.lib.task.Tasks.of(second);
+        assertTrue(fresh != old);
+        assertTrue(((AbstractTaskScheduler) fresh).owner() == second);
+
+        net.exylia.lib.task.Tasks.release(first);
+        assertTrue(net.exylia.lib.task.Tasks.of(second) == fresh, "releasing the old load keeps the new one");
+        net.exylia.lib.task.Tasks.releaseAll();
+    }
+
     /** An entity whose Folia scheduler refuses every task, as it does once the entity is retired. */
     private static Entity retiredEntity() {
         EntityScheduler scheduler = (EntityScheduler) Proxy.newProxyInstance(

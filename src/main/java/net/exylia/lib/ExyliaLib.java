@@ -1397,6 +1397,9 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         Configs.release(plugin);
         net.exylia.lib.config.internal.DefaultUpdates.release(plugin.getName());
         net.exylia.lib.party.Parties.release(plugin.getName());
+        // The modules above may have asked for this load's scheduler again
+        // after the disable event released it; a dead one must not stay.
+        Tasks.release(plugin);
         // Last: everything above reports through it, so a line written while
         // the plugin lets go still names the plugin it belongs to.
         Debug.release(plugin);

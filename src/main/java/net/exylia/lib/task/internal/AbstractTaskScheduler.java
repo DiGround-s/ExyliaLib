@@ -49,6 +49,11 @@ public abstract class AbstractTaskScheduler implements TaskScheduler {
         this.plugin = plugin;
     }
 
+    /** The plugin load this scheduler belongs to. */
+    public final @NotNull Plugin owner() {
+        return plugin;
+    }
+
     // ------------------------------------------------------------------
     // Helpers for subclasses
     // ------------------------------------------------------------------

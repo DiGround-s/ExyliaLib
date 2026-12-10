@@ -1,6 +1,7 @@
 package net.exylia.lib.task;
 
 import net.exylia.lib.platform.Platform;
+import net.exylia.lib.task.internal.AbstractTaskScheduler;
 import net.exylia.lib.task.internal.BukkitTaskScheduler;
 import net.exylia.lib.task.internal.FoliaTaskScheduler;
 import org.bukkit.plugin.Plugin;
@@ -58,7 +59,29 @@ public final class Tasks {
         if (plugin == null) {
             throw new IllegalArgumentException("plugin must not be null");
         }
-        return SCHEDULERS.computeIfAbsent(plugin.getName(), ignored -> create(plugin));
+        TaskScheduler known = SCHEDULERS.get(plugin.getName());
+        if (known != null && ownedBy(known, plugin)) {
+            return known;
+        }
+        // A scheduler left from an earlier load of the same plugin (asked for
+        // after its disable, then enabled again by a reload tool) belongs to a
+        // dead instance: it would run everything inline and drop every timer.
+        return SCHEDULERS.compute(plugin.getName(), (name, old) -> {
+            if (old != null && ownedBy(old, plugin)) {
+                return old;
+            }
+            if (old != null) {
+                old.cancelAll();
+            }
+            return create(plugin);
+        });
+    }
+
+    /** Whether a cached scheduler may serve {@code plugin}: its own, or a load of that name still enabled. */
+    private static boolean ownedBy(TaskScheduler scheduler, Plugin plugin) {
+        return !(scheduler instanceof AbstractTaskScheduler platform)
+                || platform.owner() == plugin
+                || platform.owner().isEnabled();
     }
 
     private static TaskScheduler create(Plugin plugin) {
@@ -79,6 +102,23 @@ public final class Tasks {
         TaskScheduler scheduler = SCHEDULERS.remove(pluginName);
         if (scheduler != null) {
             scheduler.cancelAll();
+        }
+    }
+
+    /**
+     * Cancels the tasks of one load of a plugin and forgets its scheduler,
+     * leaving a newer load of the same name alone.
+     *
+     * <p>Called by ExyliaLib once a disabled plugin has finished its
+     * teardown. Consumers do not need to call this.
+     *
+     * @param plugin the load being let go
+     */
+    public static void release(@NotNull Plugin plugin) {
+        TaskScheduler known = SCHEDULERS.get(plugin.getName());
+        if (known instanceof AbstractTaskScheduler platform && platform.owner() == plugin
+                && SCHEDULERS.remove(plugin.getName(), known)) {
+            known.cancelAll();
         }
     }
 
