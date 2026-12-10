@@ -85,17 +85,12 @@ public final class DisplayRuntime {
             }
             double limit = radius * radius;
             List<Player> present = new ArrayList<>();
-            // Paper: only the players around the place, not the whole world for
-            // every display twice a second. Folia refuses a box reaching into
-            // chunks another region owns, so there the world's players are
-            // walked and those of other regions skipped.
-            java.util.Collection<Player> near = net.exylia.lib.platform.Platform.isFolia()
-                    ? null : world.getNearbyPlayers(where, radius);
-            if (near == null) {
-                for (Player online : world.getPlayers()) consider(online, world, where, limit, present);
-                return present;
-            }
-            for (Player online : near) consider(online, world, where, limit, present);
+            // Only the players around the place, not the whole world for every
+            // display twice a second. Folia refuses a box reaching into chunks
+            // another region owns: when the box is not all this region's, the
+            // world's players are walked and those of other regions skipped.
+            java.util.Collection<Player> near = nearbyAllowed(world, where) ? world.getNearbyPlayers(where, radius) : null;
+            for (Player online : near != null ? near : world.getPlayers()) consider(online, world, where, limit, present);
             // Someone looking through a camera sees from there, wherever their body is.
             for (java.util.UUID id : net.exylia.lib.camera.internal.CameraRuntime.filming()) {
                 Player viewer = org.bukkit.Bukkit.getPlayer(id);
@@ -116,6 +111,14 @@ public final class DisplayRuntime {
                 return;
             }
             present.add(online);
+        }
+
+        private boolean nearbyAllowed(org.bukkit.World world, Location where) {
+            if (!net.exylia.lib.platform.Platform.isFolia()) {
+                return true;
+            }
+            int chunks = (int) Math.ceil(radius / 16.0);
+            return org.bukkit.Bukkit.isOwnedByCurrentRegion(world, where.getBlockX() >> 4, where.getBlockZ() >> 4, chunks);
         }
 
         private static boolean owned(Player player) {
