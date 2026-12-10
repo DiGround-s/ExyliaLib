@@ -114,21 +114,46 @@ public abstract class AbstractTaskScheduler implements TaskScheduler {
         };
     }
 
+    /** How long a timer that keeps throwing stays quiet after reporting. */
+    static final long REPEAT_REPORT_INTERVAL_MS = 60_000L;
+
     /**
-     * Wraps a repeating task so that a thrown exception is logged and cancels the
-     * timer, rather than escaping or repeating forever in a broken state.
+     * Wraps a repeating task so that a thrown exception is logged and the timer
+     * keeps running.
+     *
+     * <p>One failed run (a database failover, a closed repository, a bug hit
+     * by one player) must not end a flush or heartbeat timer for the rest of
+     * the uptime. A timer that throws on every run is reported at most once a
+     * minute, with how many failures were left out in between.
      *
      * @param handle the handle for this task
      * @param task   the user supplied work
      * @return the runnable to hand to the platform
      */
     protected final Runnable repeating(TrackedHandle handle, Runnable task) {
-        return () -> {
-            try {
-                task.run();
-            } catch (Throwable throwable) {
-                report(throwable);
-                handle.cancel();
+        return new Runnable() {
+            private long lastReport = Long.MIN_VALUE;
+            private int suppressed;
+
+            @Override
+            public void run() {
+                try {
+                    task.run();
+                } catch (Throwable throwable) {
+                    long now = System.currentTimeMillis();
+                    // A timer never runs on two threads at once, so no lock is needed.
+                    if (lastReport != Long.MIN_VALUE && now - lastReport < REPEAT_REPORT_INTERVAL_MS) {
+                        suppressed++;
+                        return;
+                    }
+                    if (suppressed > 0) {
+                        plugin.getLogger().warning("A repeating task from " + plugin.getName()
+                                + " failed " + suppressed + " more time(s) since the last report");
+                        suppressed = 0;
+                    }
+                    lastReport = now;
+                    report(throwable);
+                }
             }
         };
     }

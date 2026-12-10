@@ -290,7 +290,8 @@ public final class Logs {
             batch.add(row(entry));
         }
         if (batch.isEmpty()) return CompletableFuture.completedFuture(null);
-        return rows.saveAll(batch).exceptionally(failure -> {
+        // thenCompose: a save that throws instead of failing its future keeps the batch too.
+        return CompletableFuture.completedFuture(null).thenCompose(go -> rows.saveAll(batch)).exceptionally(failure -> {
             int kept = 0;
             for (LogRow row : batch) {
                 if (unsavedCount.get() >= MAX_UNSAVED) break;

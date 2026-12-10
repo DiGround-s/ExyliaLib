@@ -61,7 +61,7 @@ correctly costs nothing.
 ## What the module already handles (do not reimplement)
 
 - Cancellation of everything when the consuming plugin disables.
-- Exception isolation: a task that throws does not kill the scheduler.
+- Exception isolation: a task that throws does not kill the scheduler, and a timer that throws keeps running (reported at most once a minute while it keeps failing).
 - Tick normalization (delay 0 means "next tick").
 - Entity timers stop on their own when the entity is gone. A player counts as gone only once it disconnects, so its timers survive death and respawn.
 - On Paper, every entity timer of a plugin rides one shared server task, started with the first and stopped with the last, so per-player timers do not grow the task count with the player count. Folia keeps one per entity, as its regions require.

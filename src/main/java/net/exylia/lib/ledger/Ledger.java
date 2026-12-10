@@ -298,6 +298,12 @@ public final class Ledger {
     // ------------------------------------------------------------------ writing
 
     /**
+     * Starts each write, so one that throws instead of failing its future still
+     * puts its count back.
+     */
+    private static final CompletableFuture<Void> NOW = CompletableFuture.completedFuture(null);
+
+    /**
      * Writes what is counted in memory. Runs every minute on its own, and
      * before every read.
      *
@@ -316,13 +322,13 @@ public final class Ledger {
                     + key.currency() + "|" + key.flow().name(), 255);
             // Each increment carries zero for the other column, so whichever creates the row is right.
             // A write that fails puts its count back, to go out with the next flush.
-            writes.add(sourceRepo.increment(new LedgerRow(id, key.hour(), key.hour() / 24, serverId, key.plugin(),
-                    key.source(), key.currency(), key.flow().name(), counted[0], 0), "cents")
+            writes.add(NOW.thenCompose(go -> sourceRepo.increment(new LedgerRow(id, key.hour(), key.hour() / 24, serverId, key.plugin(),
+                    key.source(), key.currency(), key.flow().name(), counted[0], 0), "cents"))
                     .whenComplete((done, failure) -> {
                         if (failure != null) sources.merge(key, new long[]{counted[0], 0}, Ledger::add);
                     }));
-            writes.add(sourceRepo.increment(new LedgerRow(id, key.hour(), key.hour() / 24, serverId, key.plugin(),
-                    key.source(), key.currency(), key.flow().name(), 0, counted[1]), "times")
+            writes.add(NOW.thenCompose(go -> sourceRepo.increment(new LedgerRow(id, key.hour(), key.hour() / 24, serverId, key.plugin(),
+                    key.source(), key.currency(), key.flow().name(), 0, counted[1]), "times"))
                     .whenComplete((done, failure) -> {
                         if (failure != null) sources.merge(key, new long[]{0, counted[1]}, Ledger::add);
                     }));
@@ -332,8 +338,8 @@ public final class Ledger {
             if (counted == null) continue;
             String id = key.hour() + "|" + key.player() + "|" + key.currency() + "|" + key.flow().name()
                     + "|" + key.plugin();
-            writes.add(playerRepo.increment(new LedgerPlayerRow(cut(id, 128), key.hour(), key.hour() / 24,
-                    key.player().toString(), key.currency(), key.flow().name(), counted[0], key.plugin()), "cents")
+            writes.add(NOW.thenCompose(go -> playerRepo.increment(new LedgerPlayerRow(cut(id, 128), key.hour(), key.hour() / 24,
+                    key.player().toString(), key.currency(), key.flow().name(), counted[0], key.plugin()), "cents"))
                     .whenComplete((done, failure) -> {
                         if (failure != null) players.merge(key, new long[]{counted[0]}, Ledger::add);
                     }));
