@@ -8,10 +8,14 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -144,6 +148,46 @@ public final class PlacedBlockTracker implements Listener {
         Block block = event.getBlock();
         if (watched(block)) {
             change(block, false);
+        }
+    }
+
+    /**
+     * Gravity blocks carry their mark while they fall: a placed sand that drops one block would
+     * otherwise land unmarked and pay as natural. Anything else an entity changes (an enderman,
+     * a ravager, a wither) forgets the mark of the block it took.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityChange(EntityChangeBlockEvent event) {
+        NamespacedKey current = key;
+        if (current == null || (tracked.isEmpty() && trackedCustom.isEmpty())) return;
+        Block block = event.getBlock();
+        // A fall starts by turning the block into air; it lands as anything else.
+        if (event.getEntity() instanceof FallingBlock falling && event.getTo() != Material.AIR) {
+            // Landing: the block it becomes is the one the player placed.
+            if (falling.getPersistentDataContainer().has(current)) change(block, true);
+            return;
+        }
+        if (!watched(block) || !placed(block)) return;
+        change(block, false);
+        if (event.getEntity() instanceof FallingBlock falling) {
+            falling.getPersistentDataContainer().set(current, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        forget(event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        forget(event.blockList());
+    }
+
+    private static void forget(List<Block> blocks) {
+        if (tracked.isEmpty() && trackedCustom.isEmpty()) return;
+        for (Block block : blocks) {
+            if (watched(block)) change(block, false);
         }
     }
 
