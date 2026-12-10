@@ -226,6 +226,16 @@ public final class ClanRuntime {
         return provider == null ? Optional.empty() : provider.nationOf(clanId);
     }
 
+    public static boolean atWar(String firstClan, String secondClan) {
+        ClanProvider provider = active;
+        return provider != null && !firstClan.equals(secondClan) && provider.atWar(firstClan, secondClan);
+    }
+
+    public static void landRaided(String clanId, UUID raider, int livesLost, boolean raidable) {
+        ClanProvider provider = active;
+        if (provider != null && livesLost > 0) provider.landRaided(clanId, raider, livesLost, raidable);
+    }
+
     public static Collection<UUID> onlineMembersOf(UUID player) {
         ClanProvider provider = active;
         return provider == null ? List.of() : provider.onlineMembersOf(player);

@@ -110,6 +110,29 @@ public interface ClanBridge {
         return null;
     }
 
+    /**
+     * Whether two clans are on opposite sides of a war that is being fought
+     * right now (ExyliaClans: their nations are at war and the notice ran out).
+     *
+     * @since 1.781.0
+     */
+    default boolean atWar(@NotNull String firstClan, @NotNull String secondClan) {
+        return false;
+    }
+
+    /**
+     * Told when land a clan owns lost lives to a raid, so a war can score it.
+     * Called by the land plugin on the server where it happened.
+     *
+     * @param clanId    the clan that owns the land
+     * @param raider    the player who took them, or {@code null} when nobody did
+     * @param livesLost how many lives it lost, at least one
+     * @param raidable  whether it lost its last life and is raidable now
+     * @since 1.781.0
+     */
+    default void landRaided(@NotNull String clanId, @Nullable UUID raider, int livesLost, boolean raidable) {
+    }
+
     // ------------------------------------------------------------------
     // Snapshot
     // ------------------------------------------------------------------

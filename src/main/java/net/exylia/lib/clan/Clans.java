@@ -169,6 +169,30 @@ public final class Clans {
         return ClanRuntime.nationOf(clanId);
     }
 
+    /**
+     * Whether two clans are on opposite sides of a war being fought right now.
+     * Only ExyliaClans has wars (between nations); every other provider answers
+     * {@code false}. Cheap: it reads memory.
+     *
+     * @since 1.781.0
+     */
+    public static boolean atWar(@NotNull String firstClan, @NotNull String secondClan) {
+        return ClanRuntime.atWar(firstClan, secondClan);
+    }
+
+    /**
+     * Tells the clan plugin that land a clan owns lost lives to a raid, so a
+     * war between nations can score it. Land plugins call it where the lives
+     * were lost; with no clan plugin, or one without wars, nothing happens.
+     *
+     * @param raider the player who took them, or {@code null} when nobody did
+     * @since 1.781.0
+     */
+    public static void landRaided(@NotNull String clanId, @org.jetbrains.annotations.Nullable UUID raider,
+                                  int livesLost, boolean raidable) {
+        ClanRuntime.landRaided(clanId, raider, livesLost, raidable);
+    }
+
     // ------------------------------------------------------------------
     // Bank (optional)
     // ------------------------------------------------------------------

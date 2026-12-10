@@ -252,9 +252,10 @@ class ClanTest {
     }
 
     @Test
-    @DisplayName("a registered bridge answers the bank and the nation")
+    @DisplayName("a registered bridge answers the bank, the nation and wars")
     void bridgeForwardsBankAndNation() {
         double[] bank = {100.0};
+        int[] raids = {0};
         ClanBridge bridge = new ClanBridge() {
             @Override public String name() { return "BankBridge"; }
             @Override public boolean available() { return true; }
@@ -276,6 +277,12 @@ class ClanTest {
             @Override public net.exylia.lib.clan.Nation nationOf(String clanId) {
                 return "R".equals(clanId) ? new net.exylia.lib.clan.Nation("N", "North", "R") : null;
             }
+            @Override public boolean atWar(String first, String second) {
+                return "R".equals(first) && "B".equals(second);
+            }
+            @Override public void landRaided(String clanId, UUID raider, int livesLost, boolean raidable) {
+                raids[0] += livesLost;
+            }
         };
 
         Clans.registerBridge(bridge, 10);
@@ -286,6 +293,12 @@ class ClanTest {
         assertEquals(60.0, Clans.balance("R").orElseThrow());
         assertEquals("North", Clans.nationOf("R").orElseThrow().name());
         assertTrue(Clans.nationOf("B").isEmpty());
+        assertTrue(Clans.atWar("R", "B"));
+        assertFalse(Clans.atWar("B", "R"));
+        assertFalse(Clans.atWar("R", "R"));
+        Clans.landRaided("R", null, 2, false);
+        Clans.landRaided("R", null, 0, false);
+        assertEquals(2, raids[0]);
     }
 
     @Test

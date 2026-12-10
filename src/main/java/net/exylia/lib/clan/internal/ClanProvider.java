@@ -153,6 +153,15 @@ public interface ClanProvider {
         return Optional.empty();
     }
 
+    /** Whether two clans are fighting a war right now; only ExyliaClans has wars. */
+    default boolean atWar(@NotNull String firstClan, @NotNull String secondClan) {
+        return false;
+    }
+
+    /** Told when a clan's land lost lives to a raid. */
+    default void landRaided(@NotNull String clanId, @org.jetbrains.annotations.Nullable UUID raider, int livesLost, boolean raidable) {
+    }
+
     // ------------------------------------------------------------------
     // Maintenance
     // ------------------------------------------------------------------

@@ -111,6 +111,16 @@ final class BridgeAdapter implements ClanProvider {
     }
 
     @Override
+    public boolean atWar(String firstClan, String secondClan) {
+        return bridge.atWar(firstClan, secondClan);
+    }
+
+    @Override
+    public void landRaided(String clanId, UUID raider, int livesLost, boolean raidable) {
+        bridge.landRaided(clanId, raider, livesLost, raidable);
+    }
+
+    @Override
     public Collection<UUID> onlineMembersOf(UUID player) {
         Optional<Clan> found = clanOf(player);
         if (found.isEmpty()) {

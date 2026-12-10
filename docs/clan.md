@@ -28,7 +28,7 @@ Entry point: `net.exylia.lib.clan.Clans`.
 `ClanBridge` — the SPI: `name()`, `available()`, `all()` (snapshots),
 `hasClan(player)`, `alliesOf(clanId)`, `rivalsOf(clanId)`,
 `sameClan(a, b)`, plus optional defaults for the bank (`hasBank`, `balance`,
-`deposit`, `withdraw`) and `nationOf(clanId)` (1.780.0).
+`deposit`, `withdraw`) and `nationOf(clanId)` (1.780.0), `atWar` and `landRaided` (1.781.0).
 
 ## Clan bank (optional)
 
@@ -73,6 +73,17 @@ them. Two clans of one nation are allied; when both clans are in nations and
 those nations are allied or enemies, that decides; otherwise the clans' own
 relation does. A provider (or bridge) with nations answers `alliesOf` /
 `rivalsOf` with this already applied, and overrides `nationOf`.
+
+
+### Wars (1.781.0)
+
+ExyliaClans lets two enemy nations go to war. `Clans.atWar(clanA, clanB)` is
+true while the war between their nations is being fought (after its notice,
+before it ends); every other provider answers `false`. A land plugin that runs
+raids reports lives a clan's land lost with
+`Clans.landRaided(clanId, raider, livesLost, raidable)`, on the server where it
+happened; ExyliaClans scores it when the raider's nation is at war with the
+land's. Bridges implement both as default methods (`atWar`, `landRaided`).
 
 ## Behavior
 
