@@ -121,6 +121,7 @@ public record Pad(int centreX, int centreZ, int radius, int blend, int y, boolea
                 double d = distance(x, z);
                 if (d >= reach() && d > radius) continue;
                 int top = snap.getHighestBlockYAt(lx, lz);
+                if (top < minY) continue; // an empty column (the End's void)
                 while (top > minY && snap.getBlockType(lx, top, lz).isAir()) top--;
                 int g = HeightGrid.ground(snap, lx, lz, top, minY);
                 if (snap.getBlockType(lx, g, lz).isAir()) continue;
