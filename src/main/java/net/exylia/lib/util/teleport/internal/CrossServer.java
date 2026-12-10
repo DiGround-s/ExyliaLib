@@ -654,8 +654,8 @@ public final class CrossServer {
      *
      * <p>A proxy connects the player to the next server before it disconnects
      * them from this one, so the other server's write may already be there;
-     * deleting blindly would erase it. Read, compare, delete is not atomic, and
-     * the window is one round trip on a server the player just left.
+     * deleting blindly would erase it. The compare and the delete are one
+     * atomic step.
      */
     public static void withdraw(@NotNull Plugin library, @NotNull Player player) {
         UUID id = player.getUniqueId();
@@ -667,9 +667,8 @@ public final class CrossServer {
             RedisSettings redisSettings = settings(library);
             String key = presenceKeyOf(redisSettings, id);
             try {
-                if (redisSettings.serverId().equalsIgnoreCase(redis.get(key))) {
-                    redis.delete(List.of(key));
-                }
+                // Atomic: a plain read-then-delete could erase the next server's write.
+                redis.deleteIfEquals(key, redisSettings.serverId());
             } catch (RuntimeException unreachable) {
                 // The entry expires on its own; the heartbeat is what makes it
                 // safe to say nothing here.

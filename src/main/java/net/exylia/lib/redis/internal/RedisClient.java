@@ -171,6 +171,24 @@ public interface RedisClient {
     }
 
     /** Closes the connections this client owns. */
+    /**
+     * Deletes a key only while it still holds the given value.
+     *
+     * <p>The default reads then deletes; a client talking to a real Redis
+     * overrides it with one atomic script.
+     *
+     * @param key   the full key
+     * @param value the value it must hold
+     * @return whether the key was deleted
+     */
+    default boolean deleteIfEquals(@NotNull String key, @NotNull String value) {
+        if (!value.equals(get(key))) {
+            return false;
+        }
+        delete(java.util.List.of(key));
+        return true;
+    }
+
     void close();
 
     /** A running subscription. */

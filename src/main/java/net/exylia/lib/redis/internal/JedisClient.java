@@ -211,6 +211,15 @@ final class JedisClient implements RedisClient {
     }
 
     @Override
+    public boolean deleteIfEquals(@NotNull String key, @NotNull String value) {
+        try (Jedis jedis = pool.getResource()) {
+            return Long.valueOf(1).equals(jedis.eval(
+                    "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end return 0",
+                    List.of(key), List.of(value)));
+        }
+    }
+
+    @Override
     public boolean setIfAbsent(@NotNull String key, @NotNull String value, long ttlMillis) {
         try (Jedis jedis = pool.getResource()) {
             return "OK".equals(jedis.set(key, value, SetParams.setParams().nx().px(ttlMillis)));
