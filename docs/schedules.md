@@ -166,6 +166,37 @@ schedules.isScheduled("koth_desert");
 `fireNow(schedule)` starts one early, for a command. Every gate is still checked:
 "start it now" is a request about the time, not about the conditions.
 
+## Warning before a start (since 1.772.0)
+
+```java
+schedules.warn(List.of(Duration.ofMinutes(10), Duration.ofMinutes(5), Duration.ofMinutes(1)),
+        (schedule, before, startsAt) -> announce(schedule.target(),
+                TimeFormats.render(before.toSeconds())));   // "10m", "5m", "1m"
+```
+
+One callback per offset per occurrence, replacing the "starts in 10m/5m/1m"
+timer every event plugin wrote beside its scheduler.
+
+- **Each offset fires once** for each start the timetable names.
+- **Never late.** An offset already past when the timetable is set — the server
+  started, or the config was reloaded, four minutes before a start — is
+  skipped: that start only sends its one-minute warning.
+- **Reloads do not repeat.** `set(...)` keeps what was already sent for a
+  schedule whose next start did not change (matched by `id`). A changed
+  schedule starts afresh from the clock.
+- **After a stall** only the warning nearest the start is sent, and none more
+  than two minutes late, the same grace as a fire.
+- **Gates are not checked.** A warning says the timetable names a start; the
+  `requires`, player counts and condition are evaluated at the start itself, so
+  a warned start can still be skipped. A handler that must not warn while the
+  event already runs checks that itself.
+- **Thread:** the plugin's own scheduler, like `onFire` — the global region
+  thread on Folia, the main thread elsewhere. The timer that notices it is the
+  library's shared asynchronous one; a warning costs nothing until it is due.
+
+Calling `warn` again replaces the offsets and the handler; an empty list turns
+warnings off. Zero, negative and repeated offsets are ignored.
+
 ## Timezone
 
 One setting, in the library's own `config.yml`:

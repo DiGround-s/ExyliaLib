@@ -2,6 +2,7 @@ package net.exylia.lib.schedule;
 
 import net.exylia.lib.debug.Debug;
 import net.exylia.lib.schedule.internal.NextFire;
+import net.exylia.lib.schedule.internal.Warnings;
 import net.exylia.lib.task.Tasks;
 import net.exylia.lib.util.editor.Editors;
 import net.exylia.lib.util.editor.ListEditor;
@@ -11,9 +12,11 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -90,6 +93,10 @@ public final class PluginSchedules {
 
     private volatile ZoneId zone = ZoneId.systemDefault();
     private volatile Consumer<Schedule> handler = schedule -> { };
+
+    /** Pre-start warning offsets in millis, largest first; empty for none. */
+    private volatile long[] warnOffsets = new long[0];
+    private volatile ScheduleWarning warner = (schedule, before, startsAt) -> { };
 
     PluginSchedules(@NotNull Plugin plugin, @NotNull ZoneId zone) {
         this.plugin = plugin;
@@ -169,6 +176,46 @@ public final class PluginSchedules {
         return this;
     }
 
+    /**
+     * Calls back before each start, once per offset.
+     *
+     * <pre>{@code
+     * schedules.warn(List.of(Duration.ofMinutes(10), Duration.ofMinutes(5), Duration.ofMinutes(1)),
+     *         (schedule, before, startsAt) -> broadcast(schedule.target(), before));
+     * }</pre>
+     *
+     * <p>Each offset fires once per occurrence. An offset whose moment had
+     * already passed when the timetable was set — at start-up, or on a reload
+     * four minutes before a start — is skipped, never sent late. A reload that
+     * keeps a schedule's next start keeps what was already sent, so nothing
+     * goes out twice. After a stall, only the warning nearest the start is sent.
+     *
+     * <p>A warning says the timetable names a start; the gates are only
+     * evaluated at the start itself, so a warned start can still be skipped.
+     *
+     * <p>Called on the plugin's own scheduler — the global region thread on
+     * Folia, the main thread elsewhere — like {@link #onFire}. Replacing it
+     * replaces both the offsets and the handler.
+     *
+     * @param before  how long before each start; zero, negative and duplicate
+     *                values are ignored, an empty list turns warnings off
+     * @param handler told which schedule, which offset and when it starts
+     * @return this timetable
+     * @since 1.772.0
+     */
+    public @NotNull PluginSchedules warn(@NotNull List<Duration> before, @NotNull ScheduleWarning handler) {
+        Objects.requireNonNull(before, "before");
+        this.warner = Objects.requireNonNull(handler, "handler");
+        this.warnOffsets = before.stream().filter(Objects::nonNull).mapToLong(Duration::toMillis)
+                .filter(millis -> millis > 0).distinct().boxed()
+                .sorted(java.util.Comparator.reverseOrder()).mapToLong(Long::longValue).toArray();
+        for (Slot slot : slots) {
+            slot.nextWarn = Warnings.next(slot.nextFire, slot.warnedThrough, warnOffsets);
+        }
+        recomputeEarliest();
+        return this;
+    }
+
     // ------------------------------------------------------------------ the set
 
     /**
@@ -183,6 +230,11 @@ public final class PluginSchedules {
     public void set(@NotNull List<Schedule> schedules) {
         Objects.requireNonNull(schedules, "schedules");
         long now = System.currentTimeMillis();
+        Map<String, Slot> previous = new HashMap<>();
+        for (Slot slot : slots) {
+            previous.put(slot.schedule.id(), slot);
+        }
+        long[] offsets = warnOffsets;
         List<Slot> next = new ArrayList<>(schedules.size());
         for (Schedule schedule : schedules) {
             if (schedule == null) {
@@ -192,6 +244,11 @@ public final class PluginSchedules {
             slot.nextFire = schedule.enabled()
                     ? NextFire.afterMillis(schedule, now, zone)
                     : Long.MAX_VALUE;
+            // The same start as before keeps the warnings already sent for it;
+            // anything else starts settled at now, so nothing past is sent late.
+            Slot old = previous.get(schedule.id());
+            slot.warnedThrough = old != null && old.nextFire == slot.nextFire ? old.warnedThrough : now;
+            slot.nextWarn = Warnings.next(slot.nextFire, slot.warnedThrough, offsets);
             next.add(slot);
         }
         this.slots = List.copyOf(next);
@@ -313,8 +370,12 @@ public final class PluginSchedules {
             return;
         }
         List<Slot> current = slots;
+        long[] offsets = warnOffsets;
         long soonest = Long.MAX_VALUE;
         for (Slot slot : current) {
+            if (slot.nextWarn <= now) {
+                warnDue(slot, now, offsets);
+            }
             long due = slot.nextFire;
             if (due <= now) {
                 // Advanced before the fire is dispatched, not after: the
@@ -323,6 +384,8 @@ public final class PluginSchedules {
                 slot.nextFire = slot.schedule.enabled()
                         ? NextFire.afterMillis(slot.schedule, now, zone)
                         : Long.MAX_VALUE;
+                slot.warnedThrough = now;
+                slot.nextWarn = Warnings.next(slot.nextFire, now, offsets);
                 if (now - due <= GRACE_MILLIS) {
                     dispatch(slot, now);
                 } else {
@@ -330,9 +393,7 @@ public final class PluginSchedules {
                             + (now - due) / 1000 + "s late and was skipped");
                 }
             }
-            if (slot.nextFire < soonest) {
-                soonest = slot.nextFire;
-            }
+            soonest = Math.min(soonest, Math.min(slot.nextFire, slot.nextWarn));
         }
         // Only when the set is still the one that was walked. A reload racing
         // this tick has already computed its own, and writing a value derived
@@ -341,6 +402,27 @@ public final class PluginSchedules {
         if (slots == current) {
             earliest = soonest;
         }
+    }
+
+    private void warnDue(Slot slot, long now, long[] offsets) {
+        long occurrence = slot.nextFire;
+        int index = Warnings.due(occurrence, slot.warnedThrough, now, offsets);
+        slot.warnedThrough = now;
+        slot.nextWarn = Warnings.next(occurrence, now, offsets);
+        if (index < 0 || now - (occurrence - offsets[index]) > GRACE_MILLIS) {
+            return;
+        }
+        Schedule schedule = slot.schedule;
+        Duration before = Duration.ofMillis(offsets[index]);
+        Instant startsAt = Instant.ofEpochMilli(occurrence);
+        ScheduleWarning current = warner;
+        Tasks.of(plugin).run(() -> {
+            try {
+                current.warn(schedule, before, startsAt);
+            } catch (RuntimeException failure) {
+                debug.error("A schedule warning failed on '" + schedule.displayName() + "'", failure);
+            }
+        });
     }
 
     private void dispatch(Slot slot, long now) {
@@ -442,9 +524,7 @@ public final class PluginSchedules {
     private void recomputeEarliest() {
         long soonest = Long.MAX_VALUE;
         for (Slot slot : slots) {
-            if (slot.nextFire < soonest) {
-                soonest = slot.nextFire;
-            }
+            soonest = Math.min(soonest, Math.min(slot.nextFire, slot.nextWarn));
         }
         earliest = soonest;
     }
@@ -474,6 +554,10 @@ public final class PluginSchedules {
         private final Schedule schedule;
         private volatile long nextFire = Long.MAX_VALUE;
         private volatile long lastRun;
+        /** Warnings at or before this moment are sent or were already past. */
+        private volatile long warnedThrough;
+        /** When the next warning is due, {@link Long#MAX_VALUE} for none. */
+        private volatile long nextWarn = Long.MAX_VALUE;
 
         private Slot(Schedule schedule) {
             this.schedule = schedule;
