@@ -44,6 +44,16 @@ class ClickSubstitutionTest {
     }
 
     @Test
+    @DisplayName("a value reaches the command as one line without control characters")
+    void sanitisesTheValueLikeAPlayerCommand() {
+        Component built = Text.from(plugin, "<click:run_command:'/clan join %clan%'>Join</click>")
+                .with("%clan%", "foo\n/op me\u0007")
+                .build();
+
+        assertEquals("/clan join foo/op me", commandOf(built));
+    }
+
+    @Test
     @DisplayName("a click nothing substitutes into is left alone")
     void leavesAnUntouchedClickAlone() {
         Component built = Text.from(plugin, "<click:suggest_command:'/duel'>Duel</click>")

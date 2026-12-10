@@ -1058,9 +1058,10 @@ public final class Text {
      * text: {@code replaceText} renders what a player reads, so the value landed
      * in the message and the button still ran the placeholder verbatim.
      *
-     * <p>The value goes in as written, so a click runs the same command the text
-     * shows. Values from players reach this through {@link #with}, which is
-     * already the literal side of the split.
+     * <p>The value goes in as a player-run command takes it
+     * ({@link net.exylia.lib.command.CommandLine#asText}): one line, no control
+     * characters. Spaces stay, as in every command a player runs: the clicker
+     * runs it with their own permissions.
      */
     private static Component fillClicks(Component component, Map<String, String> values) {
         Component result = component;
@@ -1071,7 +1072,7 @@ public final class Text {
                 String filled = command;
                 for (Map.Entry<String, String> value : values.entrySet()) {
                     if (filled.contains(value.getKey())) {
-                        filled = filled.replace(value.getKey(), value.getValue());
+                        filled = filled.replace(value.getKey(), net.exylia.lib.command.CommandLine.asText(value.getValue()));
                     }
                 }
                 if (!filled.equals(command)) {

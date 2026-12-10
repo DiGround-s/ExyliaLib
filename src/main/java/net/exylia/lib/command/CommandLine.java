@@ -169,9 +169,11 @@ public final class CommandLine {
      *
      * <p>The player runs it with their own permissions, so a space in a value
      * gives them nothing they could not type; a line break or a control
-     * character is never part of a command.
+     * character is never part of a command. Clicks built by {@code Text} fill
+     * their commands through this too.
      */
-    static String asText(String value) {
+    @org.jetbrains.annotations.ApiStatus.Internal
+    public static String asText(String value) {
         StringBuilder out = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char character = value.charAt(i);
