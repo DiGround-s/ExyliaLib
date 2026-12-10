@@ -106,6 +106,15 @@ class SchematicTest {
     }
 
     @Test
+    @DisplayName("install refuses a name that would write outside the folder")
+    void installRefusesTraversal() throws Exception {
+        Path shipped = dataFolder.resolve("shipped.schem");
+        Files.writeString(shipped, "schematic");
+        org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class, () -> schematics().install("../escaped", shipped));
+        assertFalse(Files.exists(dataFolder.resolve("escaped.schem")));
+    }
+
+    @Test
     @DisplayName("an empty name is refused, so no plugin shares a file called .schem")
     void refusesEmpty() {
         assertNotNull(SchematicNames.reasonToRefuse(""));

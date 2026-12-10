@@ -367,10 +367,16 @@ public final class PluginSchematics {
      * @param name the schematic name
      * @param from the file to install, a Sponge {@code .schem}
      * @return whether the file was copied (it was new or had changed)
-     * @throws java.io.IOException when {@code from} cannot be read or the copy cannot be written
+     * @throws java.io.IOException when the name is not a valid schematic name, {@code from} cannot be read or
+     *                             the copy cannot be written
      * @since 1.688.0
      */
     public boolean install(@NotNull String name, @NotNull java.nio.file.Path from) throws java.io.IOException {
+        String refusal = net.exylia.lib.schematic.internal.SchematicNames.reasonToRefuse(name);
+        if (refusal != null) {
+            // The name becomes a path: "../x" would write outside the folder.
+            throw new java.io.IOException(refusal);
+        }
         java.nio.file.Path to = folder().toPath().resolve(name + ".schem");
         byte[] bytes = java.nio.file.Files.readAllBytes(from);
         if (java.nio.file.Files.isRegularFile(to) && java.util.Arrays.equals(bytes, java.nio.file.Files.readAllBytes(to))) return false;
