@@ -349,12 +349,18 @@ public final class Escrow {
             }
             Economy.CurrencyView view = Economy.of(currency);
             // Items and experience are counted only on the player's thread, so off it a balance
-            // may read zero; their withdraw checks the funds itself.
-            if (!livesOnPlayer(currency) && !view.has(player, amount)) {
-                return CompletableFuture.completedFuture(Hold.CANNOT_PAY);
-            }
-            StakeRow pending = StakeRow.pending(name, server, matchId, player, currency, amount);
-            return stakes.save(pending).thenCompose(saved -> charge(pending, view));
+            // may read zero; their withdraw checks the funds itself. Any other balance is asked
+            // where its provider wants it read (Vault: the global thread), not on this callback.
+            CompletableFuture<Boolean> affords = livesOnPlayer(currency)
+                    ? CompletableFuture.completedFuture(true)
+                    : view.balanceLater(player).thenApply(balance -> balance.compareTo(amount) >= 0);
+            return affords.thenCompose(enough -> {
+                if (!enough) {
+                    return CompletableFuture.completedFuture(Hold.CANNOT_PAY);
+                }
+                StakeRow pending = StakeRow.pending(name, server, matchId, player, currency, amount);
+                return stakes.save(pending).thenCompose(saved -> charge(pending, view));
+            });
         }).exceptionally(failure -> {
             debug.error("Escrow: could not hold the stake of " + player + " on " + matchId + ".", failure);
             return Hold.FAILED;

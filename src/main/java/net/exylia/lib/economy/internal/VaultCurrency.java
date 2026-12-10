@@ -178,6 +178,49 @@ public final class VaultCurrency implements CurrencyProvider {
         }
     }
 
+    /**
+     * Vault's economies are written for the server thread: many are not thread safe and some fire
+     * Bukkit events that throw off it. A charge made from a database callback (an escrow stake) is
+     * hopped to the global thread first; on it already, it runs in place.
+     */
+    @Override
+    public @NotNull java.util.concurrent.CompletableFuture<EconomyResponse> withdrawLater(
+            @NotNull UUID player, @NotNull BigDecimal amount, @NotNull Transaction transaction) {
+        return onGlobalThread(() -> withdraw(player, amount, transaction));
+    }
+
+    /** {@link #balance}, read on the global thread for the same reason as {@link #withdrawLater}. */
+    @Override
+    public @NotNull java.util.concurrent.CompletableFuture<BigDecimal> balanceLater(@NotNull UUID player) {
+        return onGlobalThread(() -> balance(player));
+    }
+
+    private static <T> java.util.concurrent.CompletableFuture<T> onGlobalThread(java.util.function.Supplier<T> work) {
+        net.exylia.lib.task.TaskScheduler tasks;
+        try {
+            tasks = net.exylia.lib.task.Tasks.of(org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(VaultCurrency.class));
+        } catch (RuntimeException noScheduler) {
+            return java.util.concurrent.CompletableFuture.completedFuture(work.get());
+        }
+        if (tasks.isGlobalThread()) {
+            return java.util.concurrent.CompletableFuture.completedFuture(work.get());
+        }
+        java.util.concurrent.CompletableFuture<T> out = new java.util.concurrent.CompletableFuture<>();
+        try {
+            tasks.run(() -> {
+                try {
+                    out.complete(work.get());
+                } catch (RuntimeException failure) {
+                    out.completeExceptionally(failure);
+                }
+            });
+        } catch (RuntimeException shuttingDown) {
+            // The library is being disabled and takes no more tasks: answer here rather than never.
+            return java.util.concurrent.CompletableFuture.completedFuture(work.get());
+        }
+        return out;
+    }
+
     /** The transaction a library call is carrying into Vault on this thread, see {@link Transaction#relayed()}. */
     private static final ThreadLocal<Transaction> RELAYED = new ThreadLocal<>();
 
