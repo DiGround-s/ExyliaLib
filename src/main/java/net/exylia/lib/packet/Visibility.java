@@ -124,6 +124,12 @@ public interface Visibility {
      * as the screen's (only real players are told apart then). The server still has every entity where it
      * is: it collides, and {@code getNearbyEntities} finds it.
      *
+     * <p>A viewer is only followed while a box is up (the packet stream of everyone else is never read). What
+     * they already see when the first box goes up is taken from the server's entities near them, so a
+     * packet-only NPC or hologram another plugin drew <em>before</em> the box stays in sight; one it draws, or
+     * redraws, while the box is up is kept out as above. Seal from the viewer's thread to have the server's
+     * entities read.
+     *
      * @param viewer the player
      * @param box    the box, in the viewer's world, or {@code null}
      * @since 1.420.0

@@ -42,6 +42,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * than any entity that existed then (every entity id comes from the server's one counter): another
  * plugin's entity already there, or spawned again under its old id, is parked; so is a real player.
  *
+ * <p>Only a viewer with a box up is followed: for everyone else the packet stream is not decoded or remembered at all.
+ * When a viewer's first box goes up, what they already see is read from the server's own entities near them, on
+ * their thread; from then on every spawn and move is followed until the last box is lifted.
+ *
  * <p>Runs on the viewer's netty thread for packets, and from any thread for {@link #seal}. Every decision to
  * park or put back is taken holding the viewer's {@link View}: a packet that saw a box up must not mark its
  * entity parked after a {@link #seal} that lifted the box has already put everything back, or it stays parked.
@@ -124,11 +128,41 @@ final class Scenes {
                 if (view.boxes.isEmpty()) {
                     // Everything spawned from now on with a newer id is the scene's; nothing before it is.
                     view.watermark = SpigotReflectionUtil.generateEntityId();
-                    view.seen.values().forEach(seen -> seen.own = false);
+                    view.seen.clear();
+                    seed(viewer, view);
                 }
                 view.boxes.put(owner, box);
             }
             refresh(viewer, view);
+            // No box left: everything is back where it is, so nothing needs following until the next one.
+            if (view.boxes.isEmpty()) view.seen.clear();
+        }
+    }
+
+    /** Server-side entities the viewer may be seeing, if that can be read from here. */
+    private static final double[] SEED_REACH = {128, 48, 16};
+
+    /**
+     * What a viewer already sees when their first box goes up: the server's entities near them. A packet-only
+     * entity another plugin spawned before the box (an NPC or hologram) is not known and stays in sight.
+     * ponytail: server entities only; mirror the spawn stream for armed-ahead viewers if packet NPCs must hide too.
+     */
+    private static void seed(Player viewer, View view) {
+        if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(viewer)) return;
+        org.bukkit.Location at = viewer.getLocation();
+        for (double reach : SEED_REACH) {
+            try {
+                for (org.bukkit.entity.Entity entity : viewer.getWorld().getNearbyEntities(at, reach, reach, reach)) {
+                    if (entity.equals(viewer)) continue;
+                    org.bukkit.Location where = entity.getLocation();
+                    view.seen.put(entity.getEntityId(), new Seen(where.getX(), where.getY(), where.getZ(),
+                            where.getYaw(), where.getPitch()));
+                }
+                return;
+            } catch (RuntimeException notThisRegion) {
+                // Folia: part of that box belongs to another region; read a smaller one.
+                view.seen.clear();
+            }
         }
     }
 
@@ -166,14 +200,15 @@ final class Scenes {
 
     /** Follows one outbound packet; parks, or puts back, what it moves. */
     static void onSend(PacketSendEvent event, PacketTypeCommon type, UUID viewer) {
+        // Nothing sealed for this viewer: nothing to decode, nothing to remember.
+        View view = VIEWS.get(viewer);
+        if (view == null || view.boxes.isEmpty()) return;
         if (type == PacketType.Play.Server.SPAWN_ENTITY) {
-            spawned(event, viewer);
+            spawned(event, view);
         } else if (type == PacketType.Play.Server.ENTITY_RELATIVE_MOVE
                 || type == PacketType.Play.Server.ENTITY_RELATIVE_MOVE_AND_ROTATION) {
-            movedBy(event, type, viewer);
+            movedBy(event, type, view);
         } else if (type == PacketType.Play.Server.ENTITY_TELEPORT) {
-            View view = VIEWS.get(viewer);
-            if (view == null) return;
             WrapperPlayServerEntityTeleport move = new WrapperPlayServerEntityTeleport(event);
             RelativeFlag relative = move.getRelativeFlags();
             if (relative != null && (relative.has(RelativeFlag.X) || relative.has(RelativeFlag.Y) || relative.has(RelativeFlag.Z))) {
@@ -181,18 +216,13 @@ final class Scenes {
             }
             movedTo(event, view, move.getEntityId(), move.getPosition(), move.getYaw(), move.getPitch());
         } else if (type == PacketType.Play.Server.ENTITY_POSITION_SYNC) {
-            View view = VIEWS.get(viewer);
-            if (view == null) return;
             WrapperPlayServerEntityPositionSync sync = new WrapperPlayServerEntityPositionSync(event);
             EntityPositionData values = sync.getValues();
             movedTo(event, view, sync.getId(), values.getPosition(), values.getYaw(), values.getPitch());
         } else if (type == PacketType.Play.Server.DESTROY_ENTITIES) {
-            View view = VIEWS.get(viewer);
-            if (view == null) return;
             for (int id : new WrapperPlayServerDestroyEntities(event).getEntityIds()) view.seen.remove(id);
         } else if (type == PacketType.Play.Server.SET_PASSENGERS) {
-            View view = VIEWS.get(viewer);
-            if (view == null || event.getUser() == null) return;
+            if (event.getUser() == null) return;
             WrapperPlayServerSetPassengers passengers = new WrapperPlayServerSetPassengers(event);
             boolean carries = false;
             for (int passenger : passengers.getPassengers()) carries |= passenger == event.getUser().getEntityId();
@@ -207,20 +237,20 @@ final class Scenes {
             }
         } else if (type == PacketType.Play.Server.JOIN_GAME || type == PacketType.Play.Server.RESPAWN) {
             // A new level on the client: every entity it had is gone.
-            View view = VIEWS.get(viewer);
-            if (view != null) view.seen.clear();
+            view.seen.clear();
         }
     }
 
-    private static void spawned(PacketSendEvent event, UUID viewer) {
-        View view = VIEWS.computeIfAbsent(viewer, ignored -> new View());
+    private static void spawned(PacketSendEvent event, View view) {
         WrapperPlayServerSpawnEntity spawn = new WrapperPlayServerSpawnEntity(event);
         int id = spawn.getEntityId();
         Vector3d at = spawn.getPosition();
         Seen seen = new Seen(at.getX(), at.getY(), at.getZ(), spawn.getYaw(), spawn.getPitch());
         boolean player = PacketRuntime.isPlayerEntity(id);
         synchronized (view) {
-            seen.own = !view.boxes.isEmpty() && id > view.watermark && !player;
+            // Lifted while this was decoded: nothing to follow any more.
+            if (view.boxes.isEmpty()) return;
+            seen.own = id > view.watermark && !player;
             view.seen.put(id, seen);
             if (shouldPark(view, id, seen)) {
                 seen.parked = true;
@@ -230,9 +260,7 @@ final class Scenes {
         }
     }
 
-    private static void movedBy(PacketSendEvent event, PacketTypeCommon type, UUID viewer) {
-        View view = VIEWS.get(viewer);
-        if (view == null) return;
+    private static void movedBy(PacketSendEvent event, PacketTypeCommon type, View view) {
         int id;
         double dx;
         double dy;
