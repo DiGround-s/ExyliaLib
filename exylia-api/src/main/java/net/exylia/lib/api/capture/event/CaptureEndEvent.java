@@ -35,6 +35,7 @@ public class CaptureEndEvent extends Event {
     private final CaptureEvent event;
     private final UUID winner;
     private final CaptureEndReason reason;
+    private final String winnerClan;
 
     /**
      * Creates the event.
@@ -45,10 +46,40 @@ public class CaptureEndEvent extends Event {
      */
     public CaptureEndEvent(@NotNull CaptureEvent event, @Nullable UUID winner,
                            @NotNull CaptureEndReason reason) {
+        this(event, winner, null, reason);
+    }
+
+    /**
+     * Creates the event with the winning clan.
+     *
+     * @param event      the run, as it ended
+     * @param winner     the one player it was ended in favour of, or {@code null}
+     * @param winnerClan the id of the clan it was ended in favour of, or {@code null}
+     * @param reason     why it ended
+     * @since 3.16.0
+     */
+    public CaptureEndEvent(@NotNull CaptureEvent event, @Nullable UUID winner,
+                           @Nullable String winnerClan, @NotNull CaptureEndReason reason) {
         super(!Bukkit.isPrimaryThread());
         this.event = event;
         this.winner = winner;
+        this.winnerClan = winnerClan;
         this.reason = reason;
+    }
+
+    /**
+     * The clan the run was ended in favour of, by its ExyliaLib clans id.
+     *
+     * <p>The winner's clan when there is a {@link #getWinner() winner}; for
+     * conquest, the clan with the most points. Empty when nobody won, when the
+     * winner has no clan, or when no clan plugin is bridged.
+     *
+     * @return the winning clan's id
+     * @since 3.16.0
+     */
+    @NotNull
+    public Optional<String> getWinnerClan() {
+        return Optional.ofNullable(winnerClan);
     }
 
     /**

@@ -2,6 +2,7 @@ package net.exylia.lib.api.capture;
 
 import net.exylia.lib.api.ExyliaAPI;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -193,6 +194,115 @@ public interface CaptureService {
      * @return {@code true} when something was running under that id
      */
     boolean stop(@NotNull String eventId);
+
+    // ── Zones defined from code ────────────────────────────────────────────
+
+    /**
+     * Creates or updates a KOTH from code, the way a map's markers describe it.
+     *
+     * <p>Idempotent by id: calling it again with the same id moves the box and
+     * renames it, keeping the rewards and commands an admin added since. The
+     * config is stored like one an admin made, turned on, and marked as owned by
+     * {@code owner}, so only {@code owner} can redefine or {@link #remove} it.
+     * A run going while it is redefined keeps its old box until it ends.
+     *
+     * <p>Call from the main thread.
+     *
+     * @param owner         the plugin that owns it
+     * @param id            the config id, {@code [a-z0-9_-]}, at most 64 characters
+     * @param displayName   the name players see
+     * @param box           the capture box
+     * @param captureMillis how long a player holds the box alone to win
+     * @return {@code false} when the id is invalid or belongs to an admin or another
+     *         plugin, or when ExyliaCapture is too old to define zones
+     * @since 3.16.0
+     */
+    default boolean defineKoth(@NotNull Plugin owner, @NotNull String id, @NotNull String displayName,
+                               @NotNull CaptureBox box, long captureMillis) {
+        return false;
+    }
+
+    /**
+     * Creates or updates a conquest from code, with the same rules as
+     * {@link #defineKoth}.
+     *
+     * <p>Clans score points by holding each box; the first to
+     * {@code targetPoints} wins. Needs a clan plugin bridged into ExyliaLib's
+     * clans, as a faction plugin does.
+     *
+     * @param owner        the plugin that owns it
+     * @param id           the config id
+     * @param displayName  the name players see
+     * @param points       the capture boxes, at least one
+     * @param targetPoints the points that win
+     * @return {@code false} when it could not be defined, as for {@link #defineKoth}
+     * @since 3.16.0
+     */
+    default boolean defineConquest(@NotNull Plugin owner, @NotNull String id, @NotNull String displayName,
+                                   @NotNull List<ConquestPoint> points, int targetPoints) {
+        return false;
+    }
+
+    /**
+     * Deletes a config {@code owner} defined, stopping its run first.
+     *
+     * @param owner the plugin that defined it
+     * @param id    the config id
+     * @return {@code false} when there is no such config or another owner has it
+     * @since 3.16.0
+     */
+    default boolean remove(@NotNull Plugin owner, @NotNull String id) {
+        return false;
+    }
+
+    /**
+     * The configs {@code owner} defined, including those from earlier starts.
+     *
+     * @param owner the plugin
+     * @return their ids
+     * @since 3.16.0
+     */
+    @NotNull
+    @Unmodifiable
+    default Set<String> ownedBy(@NotNull Plugin owner) {
+        return Set.of();
+    }
+
+    // ── Rotations ──────────────────────────────────────────────────────────
+
+    /**
+     * Keeps one of a list of configs always running, one after another.
+     *
+     * <p>Every few seconds: when none of {@code configIds} is running, the next
+     * one in the list starts (skipping any that cannot); when one has run
+     * {@code maxRunMillis}, it is stopped, which settles it like a clock running
+     * out, and the next starts. A run started by hand counts as the rotation's.
+     *
+     * <p>Kept in memory only: register it again on every enable. Replaces a
+     * rotation with the same id, and ends by itself when {@code owner} disables.
+     *
+     * @param owner        the plugin driving it
+     * @param rotationId   its id
+     * @param configIds    the configs to cycle through, in order
+     * @param maxRunMillis how long one run may last, {@code 0} for until it ends
+     * @return {@code false} when ExyliaCapture is too old to rotate
+     * @since 3.16.0
+     */
+    default boolean rotate(@NotNull Plugin owner, @NotNull String rotationId,
+                           @NotNull List<String> configIds, long maxRunMillis) {
+        return false;
+    }
+
+    /**
+     * Stops cycling. A run already going is left to finish.
+     *
+     * @param rotationId the rotation's id
+     * @return {@code true} when there was one
+     * @since 3.16.0
+     */
+    default boolean stopRotation(@NotNull String rotationId) {
+        return false;
+    }
 
     // ── Menus ──────────────────────────────────────────────────────────────
 

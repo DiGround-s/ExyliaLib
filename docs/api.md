@@ -222,7 +222,7 @@ such as `TableEvent` and `PracticeEvent`.
 | `api.armorskin` | `ArmorSkinService` | ExyliaArmorSkin | 2 |
 | `api.armortrims` | `ArmorTrimService` | ExyliaArmorTrims | 2 |
 | `api.arrows` | `ArrowsService` | ExyliaArrows | 1 |
-| `api.capture` | `CaptureService` | ExyliaCapture | 3 |
+| `api.capture` | `CaptureService` (`defineKoth`, `defineConquest`, `remove`, `ownedBy`, `rotate`, `stopRotation`; `CaptureEndEvent#getWinnerClan`, exylia-api 3.16.0) | ExyliaCapture | 3 |
 | `api.chatcosmetics` | `CosmeticsService`, `ChatService` | ExyliaChatCosmetics | 10 |
 | `api.clans` | `ClansService` (`claimAt`, `claimsOf`, `freezeDtr`, `applyPreset`; event `ClanDtrLossEvent`, exylia-api 3.15.0) | ExyliaClans | 9 |
 | `api.crates` | `CratesService` | ExyliaCrates | 1 |
