@@ -385,6 +385,11 @@ used: the line is reported and skipped. The editor asks the factory which keys
 it reads by compiling it with nothing written, so a factory must not fail on an
 empty line before it has read its keys.
 
+An effect that takes whatever keys it is given (a bridge to another plugin)
+lists them with `args.written()` (1.749.0) and reads each with `args.raw(key)`.
+`ctx.slot()` (1.749.0) is the slot the ability's item is in, `null` when it
+comes from no item.
+
 ## The editor
 
 ```java

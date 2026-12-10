@@ -212,7 +212,7 @@ plugin imports it from there.
 
 ## Services
 
-Twenty-five services across twenty-four plugins, plus one plugin that publishes
+Twenty-six services across twenty-five plugins, plus one plugin that publishes
 only events. Every one is reached the same way:
 `ExyliaAPI.get(<Service>.class)`. The event counts leave out abstract bases
 such as `TableEvent` and `PracticeEvent`.
@@ -227,6 +227,7 @@ such as `TableEvent` and `PracticeEvent`.
 | `api.clans` | `ClansService` | ExyliaClans | 8 |
 | `api.crates` | `CratesService` | ExyliaCrates | 1 |
 | `api.classes` | `ClassesService` | ExyliaClasses | 3 |
+| `api.enchants` | `EnchantsService` (`enchants`, `enchant`, `registerLevelSource`, `registerEffect`, `refresh`, `level`) (exylia-api 3.13.0) | ExyliaEnchants | — |
 | `api.events` | `EventsService` | ExyliaEvents | 6 |
 | `api.ffa` | `FfaService` | ExyliaFFA | 4 |
 | `api.hiteffect` | `HitEffectService` | ExyliaHitEffect | 1 |

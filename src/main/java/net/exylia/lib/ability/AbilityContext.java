@@ -12,6 +12,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +56,7 @@ public final class AbilityContext {
     private @Nullable Ability ability;
     private int level = 1;
     private double scale = 1;
+    private @Nullable EquipmentSlot slot;
 
     private boolean ownsDrops;
     private boolean finished;
@@ -92,6 +94,15 @@ public final class AbilityContext {
     /** The holder's level of the ability being attempted. */
     public int level() {
         return level;
+    }
+
+    /**
+     * The slot the ability's item is in, or {@code null} when it comes from no item.
+     *
+     * @since 1.749.0
+     */
+    public @Nullable EquipmentSlot slot() {
+        return slot;
     }
 
     /** The gate's factor for this attempt; effects multiply their amounts by it. */
@@ -304,6 +315,7 @@ public final class AbilityContext {
     void bind(@NotNull Held held, double scale) {
         this.ability = held.ability();
         this.level = held.level();
+        this.slot = held.slot();
         this.scale = scale;
     }
 

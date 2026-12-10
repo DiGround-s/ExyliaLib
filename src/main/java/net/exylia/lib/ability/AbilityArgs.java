@@ -83,6 +83,16 @@ public final class AbilityArgs {
         return map.containsKey(key);
     }
 
+    /**
+     * Every key the line wrote ({@code value} for a single value), for an effect that takes
+     * whatever it is given. Read each with {@link #raw} so none is reported as unknown.
+     *
+     * @since 1.749.0
+     */
+    public @NotNull Set<String> written() {
+        return Collections.unmodifiableSet(map.keySet());
+    }
+
     /** The raw value under a key, marking it read. */
     public @Nullable Object raw(@NotNull String key) {
         read.add(key);
