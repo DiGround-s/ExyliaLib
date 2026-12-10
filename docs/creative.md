@@ -44,6 +44,92 @@ long books matter.
 `watch` registers one listener on `InventoryCreativeEvent` for the plugin's
 lifetime and cleans what the player takes while the predicate holds.
 
+### Blocked items
+
+Since 1.784.0 `Limits` also carries a `blocked` set: items no survival player
+can hold, refused from the creative inventory and when placed (blocks and
+the command block minecart), unless the player has the permission
+`blockedPermission + <material in lower case>` or `blockedPermission + "*"`.
+
+| Limit | Default | Why |
+| --- | --- | --- |
+| `blocked` | command, chain and repeating command blocks, command block minecart, structure block, structure void, jigsaw, barrier, light, debug stick (and test blocks on 1.21.5+) | run commands, load structures, or make walls nobody sees |
+| `blockedPermission` | `exylialib.creative.item.` | `null` allows no one; ops pass undeclared nodes |
+
+`watch` refuses them with the `DEFAULT` limits too, so a plugin already
+watching gets the block without a change. A plugin names its own permission
+and hears refusals to say why (the callback can fire on every click, so
+throttle a message):
+
+```java
+CreativeGuard.watch(plugin, applies,
+        CreativeGuard.Limits.DEFAULT.withBlockedPermission("exyliaplots.safety.item."),
+        (player, material) -> tellOnce(player, material));
+limits.withBlocked(Set.of(Material.BARRIER));   // a list of your own
+limits.allows(material, player::hasPermission); // the same check anywhere else
+```
+
+`clean` and `isSafe` are about an item's data and do not look at `blocked`.
+
+## Own inventories per world group
+
+Since 1.784.0. `WorldInventories` gives a group of worlds its own inventory,
+so creative items never reach survival, shops, auctions or trades.
+
+```java
+WorldInventories.group(plugin, "exyliaplots", world -> plotWorlds.contains(world));
+```
+
+Every world no group claims is the `default` group (the survival worlds).
+When a player's world changes group, the state they carry is stored under
+the group they leave and the one stored for the group they enter is put on
+them; a group visited for the first time starts empty.
+
+| Swapped | Not swapped |
+| --- | --- |
+| inventory, armour, off hand, cursor, ender chest, level and experience, health (not its maximum), absorption, hunger and saturation, potion effects, fire and freeze ticks | game mode, flight, attributes: the plugin owning the world sets them |
+
+- **Stored durably.** One row per player, server and group in ExyliaLib's own
+  database (`exylia_world_inventories`, `PROGRESS` with an owner, so
+  `/exylialib wipe` and `resetplayer` cover it), read once on join and kept in
+  memory while the player is online, written off the server thread.
+- **Write first, then swap.** The state being left is written, and only once
+  the write is durable is the other one put on. A failed write swaps nothing
+  and is retried after 5 seconds. Rows are never deleted by a swap.
+- **The player file knows its group.** Which group the live inventory belongs
+  to is a tag in the player's data, saved by the server with that inventory.
+  Quitting needs nothing (the file holds the state and its group); joining in
+  a world of another group swaps then. A player with no tag carries the
+  default group, which is what everyone carried before the first group
+  existed: their survival inventory is stored, never cleared.
+- **Crash safety.** A crash leaves either the old player file with its old tag
+  or the new one, and the row of every group they are not holding, so nothing
+  is lost and nothing is handed out twice. A default row that is missing when
+  a player comes back (a wipe, a database moved without its rows) leaves them
+  empty, with a console warning, rather than keeping the other group's items.
+- **Detection.** `PlayerChangedWorldEvent` on Paper, the arrival of every
+  move made through the library's teleports, and a check every 5 ticks on the
+  player's own thread for moves that fire no event (Folia).
+- **The window.** Until the swap lands (one database write; up to 5 ticks more
+  on Folia for a move not made through the library) the player still carries
+  the group they left. `settling(player)` is true then, and drops, pickups,
+  containers, item frames and armour stands, block and entity placing,
+  buckets, item use, eating, creative picks, inventory clicks and commands
+  are refused; a death keeps its items and levels. Anything another plugin
+  hands the player in that window is replaced by the swap.
+- **Turning it off.** A group is never removed. A plugin whose feature is off
+  declares the group with `world -> false`: players still carrying it are
+  given their default state back on their next check.
+
+**Per server.** Rows carry the server id, so servers sharing ExyliaLib's
+database keep their own. Network groups do not apply: an inventory is where
+the player stands. A sync plugin that carries inventories between servers
+(HuskSync and the like), Multiverse-Inventories or PerWorldInventory must not
+run on a server with groups; two systems swapping one inventory disagree.
+
+`WorldInventories.groupOf(world)`, `held(player)` and `settling(player)`
+answer from memory on any thread.
+
 ## Edit limits
 
 Since 1.753.0. `EditLimits` keeps WorldEdit and FastAsyncWorldEdit inside the

@@ -3,12 +3,15 @@ package net.exylia.lib.creative;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.block.Container;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.inventory.InventoryCreativeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
@@ -25,9 +28,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
@@ -83,26 +89,79 @@ public final class CreativeGuard {
      * @param maxFlight          highest firework flight duration
      * @param maxExplosions      most explosions on one firework rocket
      * @param clickEvents        whether names, lore and book pages may carry click events
+     * @param blocked            items refused from the creative inventory and when placed, unless the
+     *                           player has {@code blockedPermission + <material>} (since 1.784.0)
+     * @param blockedPermission  the permission prefix that allows a blocked item, such as
+     *                           {@code exyliaplots.safety.item.}; {@code null} allows none (since 1.784.0)
      * @since 1.783.0
      */
     public record Limits(int maxSize, int maxDepth, int maxEnchantLevel, int maxEffectAmplifier,
-                         int maxEffectTicks, int maxFlight, int maxExplosions, boolean clickEvents) {
+                         int maxEffectTicks, int maxFlight, int maxExplosions, boolean clickEvents,
+                         @NotNull Set<Material> blocked, @Nullable String blockedPermission) {
+
+        /** The items no survival player can hold: command blocks, structure and jigsaw blocks, barriers, light and the debug stick. */
+        public static final Set<Material> BLOCKED = blockedDefaults();
+
+        /** The permission prefix {@link #DEFAULT} uses: {@code exylialib.creative.item.<material>}. */
+        public static final String BLOCKED_PERMISSION = "exylialib.creative.item.";
+
+        public Limits {
+            blocked = Set.copyOf(blocked);
+        }
+
+        /** The limits before blocked items existed: blocks {@link #BLOCKED} under {@link #BLOCKED_PERMISSION}. */
+        public Limits(int maxSize, int maxDepth, int maxEnchantLevel, int maxEffectAmplifier,
+                      int maxEffectTicks, int maxFlight, int maxExplosions, boolean clickEvents) {
+            this(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions,
+                    clickEvents, BLOCKED, BLOCKED_PERMISSION);
+        }
 
         /**
          * What survival could make: 16 KB of data, items nested 4 deep, each
          * enchantment's own maximum, effects up to level II and 8 minutes,
          * flight 3 with 7 explosions, no click events.
          */
-        public static final Limits DEFAULT = new Limits(16384, 4, 0, 1, 9600, 3, 7, false);
+        public static final Limits DEFAULT = new Limits(16384, 4, 0, 1, 9600, 3, 7, false, BLOCKED, BLOCKED_PERMISSION);
 
-        public Limits withMaxSize(int value) { return new Limits(value, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents); }
-        public Limits withMaxDepth(int value) { return new Limits(maxSize, value, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents); }
-        public Limits withMaxEnchantLevel(int value) { return new Limits(maxSize, maxDepth, value, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents); }
-        public Limits withMaxEffectAmplifier(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, value, maxEffectTicks, maxFlight, maxExplosions, clickEvents); }
-        public Limits withMaxEffectTicks(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, value, maxFlight, maxExplosions, clickEvents); }
-        public Limits withMaxFlight(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, value, maxExplosions, clickEvents); }
-        public Limits withMaxExplosions(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, value, clickEvents); }
-        public Limits withClickEvents(boolean value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, value); }
+        public Limits withMaxSize(int value) { return new Limits(value, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents, blocked, blockedPermission); }
+        public Limits withMaxDepth(int value) { return new Limits(maxSize, value, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents, blocked, blockedPermission); }
+        public Limits withMaxEnchantLevel(int value) { return new Limits(maxSize, maxDepth, value, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents, blocked, blockedPermission); }
+        public Limits withMaxEffectAmplifier(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, value, maxEffectTicks, maxFlight, maxExplosions, clickEvents, blocked, blockedPermission); }
+        public Limits withMaxEffectTicks(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, value, maxFlight, maxExplosions, clickEvents, blocked, blockedPermission); }
+        public Limits withMaxFlight(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, value, maxExplosions, clickEvents, blocked, blockedPermission); }
+        public Limits withMaxExplosions(int value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, value, clickEvents, blocked, blockedPermission); }
+        public Limits withClickEvents(boolean value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, value, blocked, blockedPermission); }
+
+        /** The same limits refusing these items instead. @since 1.784.0 */
+        public Limits withBlocked(@NotNull Set<Material> value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents, value, blockedPermission); }
+        /** The same limits allowing a blocked item under this permission prefix ({@code null}: never). @since 1.784.0 */
+        public Limits withBlockedPermission(@Nullable String value) { return new Limits(maxSize, maxDepth, maxEnchantLevel, maxEffectAmplifier, maxEffectTicks, maxFlight, maxExplosions, clickEvents, blocked, value); }
+
+        /**
+         * Whether a player may hold or place a material: it is not blocked, or
+         * they have {@code blockedPermission + material} (lower case) or
+         * {@code blockedPermission + "*"}.
+         *
+         * @since 1.784.0
+         */
+        public boolean allows(@NotNull Material material, @NotNull Predicate<String> hasPermission) {
+            if (!blocked.contains(material)) return true;
+            if (blockedPermission == null) return false;
+            return hasPermission.test(blockedPermission + material.name().toLowerCase(Locale.ROOT))
+                    || hasPermission.test(blockedPermission + "*");
+        }
+
+        private static Set<Material> blockedDefaults() {
+            Set<Material> found = EnumSet.noneOf(Material.class);
+            // By name: test blocks exist from 1.21.5 only, and this runs on 1.21.1 too.
+            for (String name : List.of("COMMAND_BLOCK", "CHAIN_COMMAND_BLOCK", "REPEATING_COMMAND_BLOCK",
+                    "COMMAND_BLOCK_MINECART", "STRUCTURE_BLOCK", "STRUCTURE_VOID", "JIGSAW", "BARRIER", "LIGHT",
+                    "DEBUG_STICK", "TEST_BLOCK", "TEST_INSTANCE_BLOCK")) {
+                Material material = Material.getMaterial(name);
+                if (material != null) found.add(material);
+            }
+            return Set.copyOf(found);
+        }
 
         /** Whether an enchantment level passes, given the enchantment's own maximum. */
         public boolean enchantFits(int level, int ownMax) {
@@ -222,13 +281,55 @@ public final class CreativeGuard {
 
     /** {@link #watch(Plugin, Predicate)} under the given limits. @since 1.783.0 */
     public static void watch(@NotNull Plugin plugin, @NotNull Predicate<Player> applies, @NotNull Limits limits) {
+        watch(plugin, applies, limits, (player, material) -> { });
+    }
+
+    /**
+     * {@link #watch(Plugin, Predicate, Limits)}, also refusing the
+     * {@link Limits#blocked() blocked} items a player is not allowed, both
+     * taken from the creative inventory and placed, and telling
+     * {@code refused} each time (it may fire on every click: throttle any
+     * message).
+     *
+     * @since 1.784.0
+     */
+    public static void watch(@NotNull Plugin plugin, @NotNull Predicate<Player> applies, @NotNull Limits limits,
+                             @NotNull BiConsumer<Player, Material> refused) {
         Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
             public void onCreative(InventoryCreativeEvent event) {
                 if (!(event.getWhoClicked() instanceof Player player) || !applies.test(player)) return;
                 ItemStack item = event.getCursor();
+                if (!item.isEmpty() && !limits.allows(item.getType(), player::hasPermission)) {
+                    event.setCursor(ItemStack.empty());
+                    event.setCancelled(true);
+                    refused.accept(player, item.getType());
+                    return;
+                }
                 ItemStack safe = clean(item, limits);
                 if (safe != item) event.setCursor(safe);
+            }
+
+            @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+            public void onPlace(BlockPlaceEvent event) {
+                Material type = event.getItemInHand().getType();
+                if (limits.blocked().contains(type) && applies.test(event.getPlayer())
+                        && !limits.allows(type, event.getPlayer()::hasPermission)) {
+                    event.setCancelled(true);
+                    refused.accept(event.getPlayer(), type);
+                }
+            }
+
+            @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+            public void onEntityPlace(EntityPlaceEvent event) {
+                Player player = event.getPlayer();
+                if (player == null) return;
+                ItemStack hand = player.getInventory().getItem(event.getHand());
+                Material type = hand.getType();
+                if (limits.blocked().contains(type) && applies.test(player) && !limits.allows(type, player::hasPermission)) {
+                    event.setCancelled(true);
+                    refused.accept(player, type);
+                }
             }
         }, plugin);
     }

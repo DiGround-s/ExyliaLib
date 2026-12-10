@@ -238,6 +238,7 @@ public final class Teleporter {
                     return;
                 }
                 remember(player, from, historySize, debug);
+                net.exylia.lib.creative.WorldInventories.arrived(player);
                 result.complete(TeleportResult.SUCCESS);
             });
         } catch (IllegalStateException busy) {

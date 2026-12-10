@@ -45,4 +45,18 @@ class CreativeGuardTest {
         assertEquals(LIMITS.maxSize(), changed.maxSize());
         assertEquals(LIMITS.maxExplosions(), changed.maxExplosions());
     }
+
+    @Test
+    void blockedItemsNeedTheirPermission() {
+        assertTrue(LIMITS.blocked().contains(org.bukkit.Material.COMMAND_BLOCK));
+        assertTrue(LIMITS.blocked().contains(org.bukkit.Material.DEBUG_STICK));
+        assertTrue(LIMITS.allows(org.bukkit.Material.STONE, node -> false));
+        assertFalse(LIMITS.allows(org.bukkit.Material.BARRIER, node -> false));
+        assertTrue(LIMITS.allows(org.bukkit.Material.BARRIER, "exylialib.creative.item.barrier"::equals));
+        CreativeGuard.Limits plots = LIMITS.withBlockedPermission("exyliaplots.safety.item.");
+        assertTrue(plots.allows(org.bukkit.Material.LIGHT, "exyliaplots.safety.item.*"::equals));
+        assertFalse(plots.withBlockedPermission(null).allows(org.bukkit.Material.LIGHT, node -> true));
+        assertTrue(plots.withBlocked(java.util.Set.of()).allows(org.bukkit.Material.BARRIER, node -> false));
+        assertEquals(LIMITS.blocked(), LIMITS.withMaxDepth(2).blocked());
+    }
 }
