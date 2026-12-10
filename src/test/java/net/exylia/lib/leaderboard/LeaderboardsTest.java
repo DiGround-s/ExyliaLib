@@ -92,6 +92,22 @@ class LeaderboardsTest {
     }
 
     @Test
+    void aBoardNothingChangedOnIsNotSortedAgain() {
+        boards.track("level", LeaderboardSource.placeholder("%level%"));
+        Leaderboards.syncForTests("level");
+        Leaderboards.sampleForTests("level", ANNA, "Anna", 10, System.currentTimeMillis());
+        Leaderboards.syncRecentForTests("level");
+        Ranking sorted = Leaderboards.ranking("level", Span.ALL_TIME);
+        assertEquals(1, sorted.entries().size());
+        Leaderboards.syncRecentForTests("level");
+        Leaderboards.syncForTests("level");
+        assertTrue(sorted == Leaderboards.ranking("level", Span.ALL_TIME), "re-sorted with nothing new");
+        Leaderboards.sampleForTests("level", ANNA, "Anna", 12, System.currentTimeMillis());
+        Leaderboards.syncRecentForTests("level");
+        assertEquals(12, boards.view("level", Span.ALL_TIME).valueOf(ANNA).orElseThrow());
+    }
+
+    @Test
     void ourRowsAreWrittenAndReadBack() {
         boards.track("level", LeaderboardSource.placeholder("%level%"));
         Leaderboards.syncForTests("level");

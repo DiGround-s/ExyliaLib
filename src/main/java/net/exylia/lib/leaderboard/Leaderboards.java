@@ -100,6 +100,8 @@ public final class Leaderboards {
     private static final long FULL_RELOAD_MILLIS = TimeUnit.MINUTES.toMillis(10);
     /** The most changed rows one recent read takes; past it the board reads everything. */
     static final int RECENT_LIMIT = 5000;
+    /** Past this many distinct scopes and period keys a board starts its shared strings over. */
+    private static final int MAX_SHARED_STRINGS = 4096;
 
     private static final Object LOCK = new Object();
     /** Every plugin load that opened the boards, in order; guarded by {@link #LOCK}. */
@@ -151,6 +153,15 @@ public final class Leaderboards {
         /** The reload running now, if any; guarded by the board. */
         @Nullable CompletableFuture<Void> refreshing;
         volatile Ranking[] rankings = empty();
+        /** Rows changed since the last sort; an unchanged board is not sorted again. */
+        final java.util.concurrent.atomic.AtomicBoolean changed = new java.util.concurrent.atomic.AtomicBoolean(true);
+        /** The period keys the last sort ranked with: a period rolling over sorts again. */
+        volatile String @Nullable [] sortedKeys;
+        /**
+         * One instance of each scope and period key the board's rows hold: rows read back from the
+         * database each carry their own copies, which on a big board is most of a row's weight.
+         */
+        private final Map<String, String> strings = new ConcurrentHashMap<>();
 
         Board(String id, LeaderboardSource source, Plugin owner) {
             this.id = id;
@@ -191,6 +202,21 @@ public final class Leaderboards {
         /** Whether this server is the one writing a row: its player is here and it is this server's scope. */
         boolean ours(LeaderboardRow row) {
             return LOADED.contains(row.player()) && row.scope().equals(scope());
+        }
+
+        private @Nullable String shared(@Nullable String text) {
+            if (text == null) return null;
+            String known = strings.putIfAbsent(text, text);
+            return known == null ? text : known;
+        }
+
+        /** The row with its repeated strings shared with the board's other rows. */
+        LeaderboardRow compact(LeaderboardRow row) {
+            if (strings.size() > MAX_SHARED_STRINGS) strings.clear(); // old period keys pile up over a long uptime
+            return new LeaderboardRow(row.id(), id, shared(row.scope()), row.player(), row.name(), row.value(),
+                    shared(row.dayKey()), row.dayBase(), shared(row.weekKey()), row.weekBase(),
+                    shared(row.monthKey()), row.monthBase(), shared(row.yearKey()), row.yearBase(), row.updated(),
+                    shared(row.seasonKey()), row.seasonBase(), row.seasonValue());
         }
 
         static Ranking[] empty() {
@@ -402,6 +428,7 @@ public final class Leaderboards {
                     board.rows.clear();
                     board.dirty.clear();
                     board.seedChecked = false;
+                    board.changed.set(true);
                 }
                 board.fullAt = Long.MIN_VALUE / 2;
                 refresh(board);
@@ -507,6 +534,7 @@ public final class Leaderboards {
             board.seeding = null;
             board.rows.clear();
             board.dirty.clear();
+            board.changed.set(true);
             refresh(board);
         }
         try {
@@ -527,11 +555,11 @@ public final class Leaderboards {
     /** A reset player's rows are gone from the database; they go from memory too. */
     private static void forget(UUID player) {
         for (Board board : BOARDS.values()) {
-            board.rows.entrySet().removeIf(entry -> {
+            if (board.rows.entrySet().removeIf(entry -> {
                 if (!entry.getValue().player().equals(player)) return false;
                 board.dirty.remove(entry.getKey());
                 return true;
-            });
+            })) board.changed.set(true);
         }
     }
 
@@ -579,7 +607,7 @@ public final class Leaderboards {
             }
             for (LeaderboardRow row : found) {
                 Board board = BOARDS.get(row.board());
-                if (board != null && !board.dirty.contains(row.id())) board.rows.put(row.id(), row);
+                if (board != null && !board.dirty.contains(row.id())) take(board, row);
             }
             LOADED.add(player);
         });
@@ -607,7 +635,8 @@ public final class Leaderboards {
         LeaderboardRow old = board.rows.get(rowId);
         LeaderboardRow next = Ranking.sample(old, board.id, scope, player, name, value, board.keys(now), board.seasonOpen(now), now);
         if (next == old) return;
-        board.rows.put(rowId, next);
+        board.rows.put(rowId, board.compact(next));
+        board.changed.set(true);
         // A first row at zero says nothing yet: kept in memory for its bases, written once it moves.
         if (old != null || value != 0) board.dirty.add(rowId);
     }
@@ -692,7 +721,7 @@ public final class Leaderboards {
                                     mergeRecent(board, stored.rows());
                                 }
                                 board.readAt = started;
-                                sort(board);
+                                sortIfChanged(board);
                                 board.ready = true;
                                 board.warned = false;
                                 return (Void) null;
@@ -736,26 +765,48 @@ public final class Leaderboards {
 
     /** Takes the rows another server changed lately; keeps every row it was not sent. */
     private static void mergeRecent(Board board, List<LeaderboardRow> recent) {
-        for (LeaderboardRow row : recent) {
-            board.rows.compute(row.id(), (key, mine) ->
-                    mine != null && (board.dirty.contains(key) || board.ours(mine)) ? mine : row);
-        }
+        for (LeaderboardRow row : recent) take(board, row);
     }
 
     private static void merge(Board board, List<LeaderboardRow> stored) {
         Set<String> seen = new HashSet<>(stored.size() * 2);
         for (LeaderboardRow row : stored) {
             seen.add(row.id());
-            board.rows.compute(row.id(), (key, mine) ->
-                    mine != null && (board.dirty.contains(key) || board.ours(mine)) ? mine : row);
+            take(board, row);
         }
-        board.rows.entrySet().removeIf(entry -> !seen.contains(entry.getKey())
-                && !board.dirty.contains(entry.getKey()) && !board.ours(entry.getValue()));
+        if (board.rows.entrySet().removeIf(entry -> !seen.contains(entry.getKey())
+                && !board.dirty.contains(entry.getKey()) && !board.ours(entry.getValue()))) {
+            board.changed.set(true);
+        }
+    }
+
+    /** A stored row into memory, unless this server holds a fresher one; marks the board changed when it differs. */
+    private static void take(Board board, LeaderboardRow stored) {
+        board.rows.compute(stored.id(), (key, mine) -> {
+            if (mine != null && (board.dirty.contains(key) || board.ours(mine) || mine.equals(stored))) return mine;
+            board.changed.set(true);
+            return board.compact(stored);
+        });
+    }
+
+    /**
+     * Sorts a board again only when a row changed or a period rolled over since the last sort: most
+     * reloads bring nothing new, and sorting a big board six ways is what costs.
+     */
+    private static void sortIfChanged(Board board) {
+        String[] keys = board.keys(System.currentTimeMillis());
+        if (!board.changed.getAndSet(false) && Arrays.equals(keys, board.sortedKeys)) return;
+        sort(board, keys);
     }
 
     /** Sorts every span from memory. */
     static void sort(Board board) {
-        String[] keys = board.keys(System.currentTimeMillis());
+        board.changed.set(false);
+        sort(board, board.keys(System.currentTimeMillis()));
+    }
+
+    private static void sort(Board board, String[] keys) {
+        board.sortedKeys = keys;
         List<LeaderboardRow> snapshot = List.copyOf(board.rows.values());
         Span[] spans = Span.values();
         Ranking[] next = new Ranking[spans.length];

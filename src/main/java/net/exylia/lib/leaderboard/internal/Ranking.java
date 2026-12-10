@@ -109,7 +109,7 @@ public record Ranking(List<LeaderboardView.Entry> entries, Map<UUID, Leaderboard
      * @param key    the current key of that period; ignored for all time
      */
     public static Ranking rank(Collection<LeaderboardRow> rows, int period, @Nullable String key) {
-        Map<UUID, Total> totals = new HashMap<>();
+        Map<UUID, Total> totals = new HashMap<>(Math.max(16, rows.size() * 4 / 3 + 1));
         for (LeaderboardRow row : rows) {
             totals.computeIfAbsent(row.player(), Total::new).add(row, counted(row, period, key));
         }
@@ -127,7 +127,8 @@ public record Ranking(List<LeaderboardView.Entry> entries, Map<UUID, Leaderboard
             entries.add(entry);
             byPlayer.put(total.player, entry);
         }
-        return new Ranking(List.copyOf(entries), Map.copyOf(byPlayer));
+        // Wrapped, not copied: both are built here and never touched again.
+        return new Ranking(java.util.Collections.unmodifiableList(entries), java.util.Collections.unmodifiableMap(byPlayer));
     }
 
     /** One player's rows added up. */
