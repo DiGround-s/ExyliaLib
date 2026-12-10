@@ -256,9 +256,84 @@ Portals.link(this, (player, portal) -> {
 - On Paper `link` registers nothing: Paper fires `PlayerPortalEvent` for these worlds; keep `setTo(...)` and
   `setCanCreatePortal(true)` there.
 
+## End portals into plugin End worlds (`Portals.linkEnd`, 1.757.0)
+
+A minigame that copies an End (a Manhunt, a speedrun) needs its overworld's End portal to lead into *its* End, and
+the End's exit portal back out. Folia moves nobody through an End portal of a world loaded at runtime, and Paper
+sends them to the server's main End. `linkEnd` works on both:
+
+```java
+Portals.linkEnd(this, (player, portal) -> {
+    Hunt hunt = hunts.byWorld(portal.getWorld());
+    if (hunt == null) return null;                                           // not ours: left to the server
+    if (portal.getWorld().equals(hunt.end())) return hunt.exitFor(player);  // the exit portal
+    return new Location(hunt.end(), 100.5, 49, 0.5, 90, 0);                  // vanilla's arrival spot
+});
+```
+
+- End portals move at once, as in vanilla. On Folia through `EntityPortalEnterEvent` (once per stay in the portal),
+  on Paper by cancelling the `PlayerPortalEvent` (cause `END_PORTAL`) the router claims.
+- A target in an End world gets vanilla's platform first: obsidian 5×5 under the spot and three blocks of air above,
+  each chunk written on its own region. The move goes through `Teleports`; `Router#arrived` runs after the landing.
+- A copied End keeps its dragon fight: the server scans it once a player is near the island, and the dragon
+  spawns (measured on Paper and Folia, ExyliaManhuntCore M0).
+
+## Match worlds: templates made in the background (`MatchWorlds`, 1.757.0)
+
+Fresh vanilla worlds for every match, without generating anything while players wait. A factory turns seeds into
+templates in the background, and a pool hands each match its own copy (every dimension the template holds), loaded
+in about a second and thrown away afterwards. Lifted from ExyliaUhcCore's map factory.
+
+```java
+MatchWorlds worlds = MatchWorlds.of(plugin)
+        .names("mh_", "mhfactory_")                    // copies mh_1, mh_1_nether, mh_1_the_end
+        .store(localFolder, sharedFolder, produceShared)  // optional: a folder the network shares
+        .server(() -> serverId)                         // names this server's use count files
+        .diskBudget(5L << 30)                           // stop making templates past 5 GB
+        .kind(MatchWorlds.Kind.of("classic")
+                .dimension(World.Environment.NORMAL, 384)
+                .dimension(World.Environment.NETHER, 160)
+                .dimension(World.Environment.THE_END, 192)
+                .target(2).warm(0).maxUses(10).format(1)
+                .recipe(new MyRecipe()))
+        .start();
+
+worlds.acquire("classic", "hunt", null).thenAccept(copy -> {
+    World overworld = copy.world(World.Environment.NORMAL);
+    ...
+});
+worlds.release(copy);   // after the match, with nobody left in it
+worlds.stop();          // on disable
+```
+
+**Making a template.** Every 30 seconds the factory checks each kind: below its `target` (and under the disk
+budget), it makes one. Each dimension is created from the seed with a fixed spawn (no spawn search on the main
+thread) and handed to `Recipe#check`, which may read structures and biomes without generating anything; a rejection
+throws every dimension away and tries the next seed (`attempts`), unless the seed is `curated`. Then, one dimension
+at a time: `Pregeneration` (radius plus `margin`, pace halving while ticks are slow, `Recipe#shape` for each chunk),
+`Recipe#finish` (paste, measure, fill `Build#data()`), save without a long tick (`close`), move into the template.
+`Recipe#files` adds files, and the template is published atomically into the local or shared folder.
+
+**The pool.** `acquire` takes a warm copy or copies the least used template (never the one the same `requester` got
+last time, when another exists), counts the use in this server's own file and retires the template at `maxUses`;
+the factory replaces it. `warm(n)` keeps copies loaded in advance; `ahead(kind -> n)` adds more for matches about
+to start. `available(kind)` says whether one can be handed out now; `status()` and `progress()` feed an admin line
+or a "preparing worlds" bar.
+
+**Files.** A template is a folder with `world/`, `nether/` and `the_end/` and its `template.yml`: `id`, `kind`,
+`seed`, `format`, `bytes`, `score`, `radius`/`nether-radius`/`end-radius`, `timings` and the plugin's own keys from
+`Build#data()`, read back through `WorldTemplate#data()`. Raising a kind's `format` retires its older templates.
+Copies and half-made templates a crash left behind are deleted on the next start.
+
+**Alone.** `MatchWorlds.createSeeded`, `Pregeneration.start` and `MatchWorlds.close` serve a plugin with its own
+pipeline; `WorldTemplates` is the folder store (staging, atomic publish, read locks, per-server use counts).
+
+On Folia the factory needs the Worlds plugin (`MatchWorlds.supported()`).
+
 ## Source and tests
 
-- Public: `util/world/Worlds.java`, `util/world/TemporaryWorld.java`, `util/world/Chunks.java`, `util/world/Ground.java`.
+- Public: `util/world/Worlds.java`, `util/world/TemporaryWorld.java`, `util/world/Chunks.java`, `util/world/Ground.java`,
+  `util/world/Portals.java`, `util/world/match/` (`MatchWorlds`, `Pregeneration`, `WorldTemplate`, `WorldTemplates`).
 - Internal: `util/world/internal/` (`WorldsBackend`, `WorldsBackendDetector`,
   `WorldsReflection`, `Worlds3Backend`, `Worlds4Backend`, `PlotGrid`).
 - Tests: `src/test/java/net/exylia/lib/util/world/WorldsTest.java` — the

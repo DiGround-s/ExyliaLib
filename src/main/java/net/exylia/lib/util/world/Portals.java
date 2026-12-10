@@ -17,7 +17,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPortalEnterEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +32,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Nether portals between worlds a plugin manages, on Folia.
+ * Nether portals between worlds a plugin manages, on Folia, and End portals into a plugin's End worlds ({@link #linkEnd}).
  *
  * <p>Folia links a Nether portal only between the worlds it knows as a pair; a player standing in a portal of a
  * world loaded at runtime (a Worlds-plugin copy, a minigame map) is never moved and no {@code PlayerPortalEvent}
@@ -91,6 +93,115 @@ public final class Portals {
     public static void link(@NotNull Plugin plugin, @NotNull Router router) {
         if (!Platform.isFolia()) return;
         plugin.getServer().getPluginManager().registerEvents(new Link(plugin, router), plugin);
+    }
+
+    /**
+     * Sends players through End portals by {@code router}, on Paper and Folia alike: the overworld's End portal into a
+     * plugin's End world, and the End's exit portal back. Entering an End world, the library builds vanilla's obsidian
+     * platform (5×5 under the spot, air above it) and the player lands on it. End portals move at once, as in
+     * vanilla. Folia moves nobody through an End portal of a world loaded at runtime, and Paper sends them to the
+     * server's main End; a router answering {@code null} leaves the portal to the server.
+     *
+     * <pre>{@code
+     * Portals.linkEnd(this, (player, portal) -> {
+     *     Hunt hunt = hunts.byWorld(portal.getWorld());
+     *     if (hunt == null) return null;
+     *     return portal.getWorld() == hunt.end() ? hunt.winExit(player) : new Location(hunt.end(), 100.5, 49, 0.5, 90, 0);
+     * });
+     * }</pre>
+     *
+     * @since 1.757.0
+     */
+    public static void linkEnd(@NotNull Plugin plugin, @NotNull Router router) {
+        plugin.getServer().getPluginManager().registerEvents(new EndLink(plugin, router), plugin);
+    }
+
+    private static final class EndLink implements Listener {
+        private final Plugin plugin;
+        private final TaskScheduler tasks;
+        private final Router router;
+        private final Map<UUID, Stay> stays = new ConcurrentHashMap<>();
+
+        EndLink(Plugin plugin, Router router) {
+            this.plugin = plugin;
+            this.tasks = Tasks.of(plugin);
+            this.router = router;
+        }
+
+        /** Folia only: Paper moves the player itself and fires {@link PlayerPortalEvent}, handled below. */
+        @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+        public void onEnter(EntityPortalEnterEvent event) {
+            if (!Platform.isFolia() || !(event.getEntity() instanceof Player player)
+                    || event.getPortalType() != PortalType.ENDER || player.getGameMode() == GameMode.SPECTATOR) return;
+            long now = System.currentTimeMillis();
+            Stay stay = stays.get(player.getUniqueId());
+            if (stay == null || (!stay.moving && now - stay.last > GAP_MS)) {
+                stay = new Stay(now);
+                stays.put(player.getUniqueId(), stay);
+            }
+            stay.last = now;
+            if (stay.used || stay.moving) return;
+            stay.used = true;
+            Location target = router.route(player, event.getLocation().toBlockLocation());
+            if (target == null || target.getWorld() == null) return;
+            stay.moving = true;
+            Stay moving = stay;
+            move(player, target, () -> {
+                moving.last = System.currentTimeMillis();
+                moving.moving = false;
+            });
+        }
+
+        @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+        public void onPortal(PlayerPortalEvent event) {
+            if (Platform.isFolia() || event.getCause() != PlayerTeleportEvent.TeleportCause.END_PORTAL) return;
+            Player player = event.getPlayer();
+            Location target = router.route(player, event.getFrom().toBlockLocation());
+            if (target == null || target.getWorld() == null) return;
+            event.setCancelled(true);
+            move(player, target, () -> {
+            });
+        }
+
+        @EventHandler
+        public void onQuit(PlayerQuitEvent event) {
+            stays.remove(event.getPlayer().getUniqueId());
+        }
+
+        private void move(Player player, Location target, Runnable landed) {
+            CompletableFuture<Void> ready = target.getWorld().getEnvironment() == World.Environment.THE_END
+                    ? platform(target) : CompletableFuture.completedFuture(null);
+            ready.whenComplete((ignored, failure) -> {
+                if (failure != null) plugin.getLogger().warning("Could not build the End platform at " + target + ": " + failure);
+                tasks.runAtEntity(player, () -> Teleports.of(plugin).to(player, target).warmup(0).start().future()
+                        .whenComplete((result, error) -> {
+                            landed.run();
+                            tasks.runAtEntity(player, () -> router.arrived(player));
+                        }));
+            });
+        }
+
+        /** Vanilla's End platform: obsidian 5×5 under {@code at}, three blocks of air above it; each chunk on its own region. */
+        private CompletableFuture<Void> platform(Location at) {
+            World world = at.getWorld();
+            int bx = at.getBlockX(), by = at.getBlockY(), bz = at.getBlockZ();
+            Map<Long, List<int[]>> byChunk = new java.util.HashMap<>();
+            for (int x = bx - 2; x <= bx + 2; x++)
+                for (int z = bz - 2; z <= bz + 2; z++)
+                    byChunk.computeIfAbsent(((long) (x >> 4) << 32) | ((z >> 4) & 0xFFFFFFFFL), k -> new ArrayList<>()).add(new int[]{x, z});
+            List<CompletableFuture<Object>> writes = new ArrayList<>();
+            for (Map.Entry<Long, List<int[]>> chunk : byChunk.entrySet()) {
+                int cx = (int) (chunk.getKey() >> 32), cz = (int) (long) chunk.getKey();
+                writes.add(Chunks.at(tasks, world, cx, cz, loaded -> {
+                    for (int[] c : chunk.getValue()) {
+                        world.getBlockAt(c[0], by - 1, c[1]).setType(Material.OBSIDIAN, false);
+                        for (int y = by; y <= by + 2; y++) world.getBlockAt(c[0], y, c[1]).setType(Material.AIR, false);
+                    }
+                    return null;
+                }));
+            }
+            return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+        }
     }
 
     private static final class Stay {
