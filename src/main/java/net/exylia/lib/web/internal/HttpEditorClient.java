@@ -13,6 +13,7 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.io.InputStream;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -76,7 +77,7 @@ final class HttpEditorClient implements EditorClient {
 
     @Override
     public @Nullable Pending pending(String code, String secret) throws IOException {
-        HttpResponse<byte[]> response = send(request("/api/v1/editor/sessions/" + encode(code)
+        Reply response = send(request("/api/v1/editor/sessions/" + encode(code)
                 + "/changes/pending", secret).GET().build(), 200, 204);
         if (response.statusCode() == 204 || response.body().length == 0) {
             return null;
@@ -107,14 +108,14 @@ final class HttpEditorClient implements EditorClient {
     public Trust trust(String code, String secret, String challenge) throws IOException {
         JsonObject body = new JsonObject();
         body.addProperty("challenge", challenge);
-        HttpResponse<byte[]> response = send(request("/api/v1/editor/sessions/" + encode(code) + "/trust", secret)
+        Reply response = send(request("/api/v1/editor/sessions/" + encode(code) + "/trust", secret)
                 .header("Content-Encoding", "gzip").POST(body(body)).build(), 204, 200, 404);
         return response.statusCode() == 404 ? Trust.UNKNOWN_CHALLENGE : Trust.TRUSTED;
     }
 
     @Override
     public @Nullable Draft draft(String code, String secret) throws IOException {
-        HttpResponse<byte[]> response = send(request("/api/v1/editor/sessions/" + encode(code)
+        Reply response = send(request("/api/v1/editor/sessions/" + encode(code)
                 + "/drafts/pending?wait=" + DRAFT_WAIT.toSeconds(), secret)
                 .timeout(TIMEOUT.plus(DRAFT_WAIT)).GET().build(), 200, 204);
         if (response.statusCode() == 204 || response.body().length == 0) {
@@ -160,16 +161,20 @@ final class HttpEditorClient implements EditorClient {
         return out.toByteArray();
     }
 
-    private HttpResponse<byte[]> send(HttpRequest request, int... accepted) throws IOException {
-        HttpResponse<byte[]> response;
+    /** A status and a body read under {@link #MAX_RESPONSE_BYTES}. */
+    private record Reply(int statusCode, byte[] body) {
+    }
+
+    private Reply send(HttpRequest request, int... accepted) throws IOException {
+        Reply response;
         try {
-            response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            HttpResponse<InputStream> streamed = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream in = streamed.body()) {
+                response = new Reply(streamed.statusCode(), readCapped(in, MAX_RESPONSE_BYTES));
+            }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new IOException("Interrupted while talking to the editor", interrupted);
-        }
-        if (response.body().length > MAX_RESPONSE_BYTES) {
-            throw new IOException("The editor answered with " + response.body().length + " bytes; refusing to read it");
         }
         for (int status : accepted) {
             if (response.statusCode() == status) {
@@ -180,7 +185,19 @@ final class HttpEditorClient implements EditorClient {
         throw new Refused(response.statusCode(), text.length() > 200 ? text.substring(0, 200) : text);
     }
 
-    private static JsonObject json(HttpResponse<byte[]> response) throws IOException {
+    /**
+     * Reads a body, refusing it as soon as it passes {@code max} bytes: a
+     * misbehaving editor cannot fill the heap before the size is checked.
+     */
+    static byte[] readCapped(InputStream in, int max) throws IOException {
+        byte[] body = in.readNBytes(max + 1);
+        if (body.length > max) {
+            throw new IOException("The editor answered with more than " + max + " bytes; refusing to read it");
+        }
+        return body;
+    }
+
+    private static JsonObject json(Reply response) throws IOException {
         try {
             return JsonParser.parseString(new String(response.body(), StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (JsonSyntaxException | IllegalStateException malformed) {

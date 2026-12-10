@@ -126,4 +126,21 @@ class HttpEditorClientTest {
             assertEquals(new String(plain, StandardCharsets.UTF_8), new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
     }
+
+    @Test
+    void anOversizedAnswerIsRefusedWhileReading() throws IOException {
+        java.io.InputStream endless = new java.io.InputStream() {
+            long served;
+
+            @Override
+            public int read() {
+                served++;
+                if (served > 10_000) throw new AssertionError("kept reading past the cap");
+                return 'x';
+            }
+        };
+        org.junit.jupiter.api.Assertions.assertThrows(IOException.class,
+                () -> HttpEditorClient.readCapped(endless, 1024));
+        assertEquals(3, HttpEditorClient.readCapped(new java.io.ByteArrayInputStream(new byte[3]), 3).length);
+    }
 }
