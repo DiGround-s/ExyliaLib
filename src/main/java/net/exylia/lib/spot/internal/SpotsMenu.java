@@ -111,6 +111,11 @@ public final class SpotsMenu {
         menus = target;
     }
 
+    /** Forgets a viewer's back-callback when they leave. */
+    public static void forget(@NotNull java.util.UUID viewer) {
+        BACKS.remove(viewer);
+    }
+
     public static void release() {
         menus = null;
         library = null;

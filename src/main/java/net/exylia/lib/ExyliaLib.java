@@ -990,6 +990,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // waiting on, and a question already forgotten cannot be cancelled.
         WizardRuntime.forget(event.getPlayer().getUniqueId());
         InputRuntime.forget(event.getPlayer().getUniqueId());
+        net.exylia.lib.spot.internal.SpotsMenu.forget(event.getPlayer().getUniqueId());
         // A tick later, not now: every plugin's own quit handling has to have
         // had its turn first, because a mode that puts a leaving player's
         // things back releases its own claim as part of doing so. What is left
