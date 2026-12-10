@@ -633,9 +633,25 @@ reading it is a map lookup, safe from any thread.
 
 ## Currencies of your own
 
-The library talks to economies and keeps no balances. Stored currencies,
-`currencies.yml`, the ledger, leaderboards and a currency published to Vault
-are ExyliaSurvivalCore's `economy` module.
+The library talks to economies and mostly keeps no balances: `currencies.yml`,
+the ledger and a currency published to Vault are ExyliaSurvivalCore's
+`economy` module. A plugin with a currency of its own (tokens, gems, cash)
+does not write its table either:
+
+### Stored currencies (since 1.748.0)
+
+```java
+StoredCurrency tokens = StoredCurrency.of(plugin, "tokens")
+        .names("Token", "Tokens").symbol("⛁")
+        .scope(NetworkGroups.scope(plugin, settings.tokensScope()))
+        .decimals(0)                 // whole tokens; up to 6
+        .register();                 // Economy.of("tokens") works everywhere; unregistered on disable
+```
+
+- Balances live in the plugin's database (`exylia_stored_balances`, `DataKind.PROGRESS`, one row per player and currency) and in memory for players on this server, loaded before they join.
+- Every change is one atomic increment, so a deposit to an offline player and a purchase on another server of the same scope never overwrite each other.
+- Offline players: `balance` answers zero, `balanceLater` the stored value, `deposit` lands at once, `withdraw` refuses and `withdrawLater` checks the stored value before taking it (compare-and-set).
+- `top(limit)` reads the richest players from the database.
 
 What stays here is what every currency shares, whoever keeps it.
 

@@ -86,4 +86,15 @@ public interface MinesService {
      *         grows each block back on its own
      */
     long secondsUntilReset(@NotNull String mineId);
+
+    /**
+     * Mines opened and closed at runtime by other plugins.
+     *
+     * @return the instances, or empty on an ExyliaMines too old to have them
+     * @since 3.12.0
+     */
+    @NotNull
+    default Optional<MineInstances> instances() {
+        return Optional.empty();
+    }
 }

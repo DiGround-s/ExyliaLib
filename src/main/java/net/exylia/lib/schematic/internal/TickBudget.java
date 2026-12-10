@@ -21,7 +21,7 @@ import java.util.function.LongSupplier;
  *
  * <p>Not thread-safe: each instance belongs to one thread.
  */
-final class TickBudget {
+public final class TickBudget {
 
     /**
      * Time a thread may spend on paste writes per window: 2.5 ms, five percent
@@ -29,22 +29,22 @@ final class TickBudget {
      * tens of thousands of blocks a second per thread — while the usual arena
      * regeneration, a few hundred changed blocks, finishes within one tick.
      */
-    static final long BUDGET_NANOS = 2_500_000L;
+    public static final long BUDGET_NANOS = 2_500_000L;
 
     /** One tick, the length the budget refills over. */
-    static final long WINDOW_NANOS = 50_000_000L;
+    public static final long WINDOW_NANOS = 50_000_000L;
 
     private final LongSupplier clock;
     private long windowStart;
     private long used;
     private boolean started;
 
-    TickBudget(LongSupplier clock) {
+    public TickBudget(LongSupplier clock) {
         this.clock = clock;
     }
 
     /** Whether there is anything left of this window, starting a new one if it is over. */
-    boolean hasTime() {
+    public boolean hasTime() {
         long now = clock.getAsLong();
         if (!started || now - windowStart >= WINDOW_NANOS) {
             started = true;
@@ -55,12 +55,12 @@ final class TickBudget {
     }
 
     /** Charges time spent outside {@link #run}, such as taking a snapshot. */
-    void charge(long nanos) {
+    public void charge(long nanos) {
         used += nanos;
     }
 
     /** The clock, for timing work to {@link #charge}. */
-    long now() {
+    public long now() {
         return clock.getAsLong();
     }
 
@@ -77,7 +77,7 @@ final class TickBudget {
      * @param unit  the work, given the unit's number
      * @return the first unit not run; {@code to} when everything ran
      */
-    int run(int from, int to, int batch, IntConsumer unit) {
+    public int run(int from, int to, int batch, IntConsumer unit) {
         int next = from;
         while (next < to) {
             if (!hasTime()) {
