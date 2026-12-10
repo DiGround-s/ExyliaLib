@@ -75,6 +75,26 @@ Every change is checked against `@Menu.Range`, `AtLeast` and `AtMost`, written
 with `ConfigFile.set` (comments and order kept) and followed by the plugin's
 `Reloads`. Stepped values redraw the open screen; `back` reopens it after a prompt.
 
+### Settings pages (1.785.0)
+
+`SettingsPages` is the wiring every plugin's `SettingsMenus` repeated: a hub
+with one card per page, the pages, and the three actions.
+
+```java
+SettingsPages settings = SettingsPages.of(plugin, GraveSettings::file, menus, "menus/admin/settings")
+        .page("graves", "graves.expire-time", "graves.max-per-player")   // keys its hub card shows
+        .page("collect", "collect.right-click", "collect.shared-window")
+        .hubValues(() -> Map.of("bets_tax", taxLine()));                // optional, worded by the plugin
+settings.register(actions, Permissions.ADMIN);
+```
+
+Page `p` is the menu `<hub>_p` with `placeholders("p_")`; the hub carries each
+page's listed keys under the same names. `register` adds `settings_hub`,
+`settings_page <p>` and `setting <p> <key>` (the card click, reopening the
+page after a prompt), the action names the fleet already uses, so the menu
+files do not change. `openHub`, `openPage` and `click` are there for a plugin
+that registers its own actions.
+
 ### Entries of a map (1.637.0)
 
 The values inside one entry of a `Map<String, Record>` are keys like any other:
