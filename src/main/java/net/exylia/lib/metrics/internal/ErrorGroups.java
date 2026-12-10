@@ -49,7 +49,7 @@ final class ErrorGroups {
         group.addProperty("pluginVersion", version);
         group.addProperty("phase", phase);
         group.addProperty("type", type);
-        group.addProperty("message", trim(error.getMessage() == null ? "" : error.getMessage(), MAX_MESSAGE));
+        group.addProperty("message", trim(redact(error.getMessage() == null ? "" : error.getMessage()), MAX_MESSAGE));
         group.addProperty("stack", stack);
         group.addProperty("count", 1);
         groups.put(key, group);
@@ -107,6 +107,24 @@ final class ErrorGroups {
             }
         }
         return false;
+    }
+
+    private static final java.util.regex.Pattern SECRETS = java.util.regex.Pattern.compile(
+            "jdbc:[^\\s'\"]+"
+                    + "|\\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\\s'\"]+"
+                    + "|\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b"
+                    + "|\\[?(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}\\]?"
+                    + "|\\b[\\w.-]+\\.(?:com|net|org|io|dev|gg|me|xyz|host|cloud|local|lan|internal)\\b(?::\\d+)?"
+                    + "|(?i:(?:user(?:name)?|for user|login|password|host)\\s*[=:]?\\s*'[^']*')"
+                    + "|'[^']*'@'[^']*'");
+
+    /**
+     * Strips what identifies a server or an account from an exception message:
+     * JDBC and other URLs, IP addresses, host names, quoted user names. The
+     * type and the stack stay, which is what fixes a bug.
+     */
+    static String redact(String message) {
+        return SECRETS.matcher(message).replaceAll("<redacted>");
     }
 
     private static String stackOf(Throwable error) {
