@@ -72,6 +72,7 @@ class PreviewTest {
     @DisplayName("the player is moved to the stage the server owner set")
     void theStageIsWhereItWasConfigured() {
         previews.show(viewer.player(), effect);
+        FakeServer.tick(1);
 
         List<Location> moves = viewer.teleports();
         assertFalse(moves.isEmpty(), "the player was never moved");
@@ -84,6 +85,7 @@ class PreviewTest {
     @DisplayName("the player faces the way the stage was set facing")
     void facingIsTheStages() {
         previews.show(viewer.player(), effect);
+        FakeServer.tick(1);
 
         // The owner aimed the stage at whatever they built behind it, so that
         // is where the effect belongs, not wherever the player happened to look.
@@ -150,6 +152,7 @@ class PreviewTest {
     @DisplayName("the stage is the world it was configured in")
     void theStageKeepsItsWorld() {
         previews.show(viewer.player(), effect);
+        FakeServer.tick(1);
 
         assertEquals(world, viewer.teleports().get(0).getWorld());
     }
@@ -162,12 +165,28 @@ class PreviewTest {
         Location before = viewer.player().getLocation().clone();
 
         Preview preview = previews.show(viewer.player(), effect);
+        FakeServer.tick(1);
+        assertEquals(stage.getX(), viewer.player().getLocation().getX(), 0.001, "never lifted");
         preview.end();
+        FakeServer.tick(1);
 
         Location after = viewer.player().getLocation();
         assertEquals(before.getX(), after.getX(), 0.001);
         assertEquals(before.getY(), after.getY(), 0.001);
         assertEquals(before.getZ(), after.getZ(), 0.001);
+    }
+
+    @Test
+    @DisplayName("the lift and the way back go through the teleport module without touching /back")
+    void movesSkipBackHistory() {
+        Preview preview = previews.show(viewer.player(), effect);
+        FakeServer.tick(1);
+        preview.end();
+        FakeServer.tick(1);
+
+        assertEquals(2, viewer.teleports().size());
+        assertTrue(net.exylia.lib.util.teleport.Teleports.of(plugin)
+                .lastLocationOf(viewer.player()).isEmpty(), "/back must not lead to the stage");
     }
 
     @Test
@@ -286,6 +305,7 @@ class PreviewTest {
 
         previews.show(viewer.player(), effect);
         previews.show(other.player(), effect);
+        FakeServer.tick(1);
 
         Location a = viewer.teleports().get(0);
         Location b = other.teleports().get(0);

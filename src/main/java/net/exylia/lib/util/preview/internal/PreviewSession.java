@@ -8,6 +8,9 @@ import net.exylia.lib.util.preview.PreviewSettings;
 import net.exylia.lib.util.sequence.Sequence;
 import net.exylia.lib.util.sequence.SequenceRun;
 import net.exylia.lib.util.sequence.SequenceTarget;
+import net.exylia.lib.util.teleport.TeleportCause;
+import net.exylia.lib.util.teleport.TeleportResult;
+import net.exylia.lib.util.teleport.internal.Teleporter;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -18,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -105,8 +109,15 @@ final class PreviewSession implements Preview {
         captured.freeze(viewer);
         isolate();
 
-        // teleportAsync: Folia refuses the synchronous teleport on every thread.
-        viewer.teleportAsync(seat());
+        // Through the teleport module, so this move queues behind any other
+        // move of the same player instead of racing it (two in flight kill the
+        // region on Folia). A move refused by a listener ends the preview where
+        // the player still stands.
+        moveViewer(seat()).thenAccept(result -> {
+            if (result != TeleportResult.SUCCESS && !finished.get()) {
+                tasks.runAtEntity(viewer, this::endWhereTheyAre);
+            }
+        });
 
         // A tick or two before the first particle: the client has to have the
         // new position, or the effect is drawn around where the player was.
@@ -169,9 +180,41 @@ final class PreviewSession implements Preview {
                 continue;
             }
             hide(other);
-            // The other way round, so nobody watches this player float.
-            other.hidePlayer(plugin, viewer);
+            // The other way round, so nobody watches this player float. That
+            // changes the other player, so it runs on their thread.
+            onThreadOf(other, () -> other.hidePlayer(plugin, viewer));
         }
+    }
+
+    /**
+     * Runs {@code work} on the thread that owns {@code player}: in place when
+     * this is it (always on Paper), hopped there on Folia.
+     */
+    private void onThreadOf(Player player, Runnable work) {
+        Runnable guarded = () -> {
+            try {
+                work.run();
+            } catch (IllegalArgumentException | IllegalStateException ignored) {
+                // Left in between. Nothing to hide or show.
+            }
+        };
+        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) {
+            guarded.run();
+            return;
+        }
+        try {
+            tasks.runAtEntity(player, guarded);
+        } catch (RuntimeException rejected) {
+            debug.warn("A preview could not reach " + player.getName() + "'s thread: " + rejected);
+        }
+    }
+
+    /**
+     * Moves the viewer through the teleport module's per-player queue, without
+     * adding the stage or the way back to their {@code /back} history.
+     */
+    private CompletableFuture<TeleportResult> moveViewer(Location to) {
+        return Teleporter.teleport(plugin, viewer, to, TeleportCause.PLUGIN, tasks, debug, 0);
     }
 
     private void hide(Entity entity) {
@@ -292,11 +335,25 @@ final class PreviewSession implements Preview {
         if (viewer.isOnline()) {
             reveal();
             if (move && captured != null) {
+                Location origin = captured.origin();
                 try {
-                    viewer.teleportAsync(captured.origin()).whenComplete((moved, failed) -> {
-                        if (failed != null) {
-                            debug.error("A preview could not return " + viewer.getName()
-                                    + " to where they were.", failed);
+                    moveViewer(origin).whenComplete((result, failed) -> {
+                        if (failed == null && (result == TeleportResult.SUCCESS
+                                || result == TeleportResult.PLAYER_LEFT)) {
+                            return;
+                        }
+                        // Refused by a listener or failed outright. The way back
+                        // is the one move a preview must never lose, so it is
+                        // retried directly: nothing of ours is in flight anymore.
+                        debug.warn("A preview's return of " + viewer.getName() + " was refused ("
+                                + (failed != null ? failed : result) + "); moving them directly.");
+                        if (viewer.isOnline()) {
+                            try {
+                                tasks.runAtEntity(viewer, () -> viewer.teleportAsync(origin));
+                            } catch (RuntimeException rejected) {
+                                debug.error("A preview could not return " + viewer.getName()
+                                        + " to where they were.", rejected);
+                            }
                         }
                     });
                 } catch (RuntimeException failed) {
@@ -327,11 +384,7 @@ final class PreviewSession implements Preview {
         hidden.clear();
         for (Player other : org.bukkit.Bukkit.getOnlinePlayers()) {
             if (!other.equals(viewer)) {
-                try {
-                    other.showPlayer(plugin, viewer);
-                } catch (IllegalArgumentException | IllegalStateException ignored) {
-                    // Left while this one was hidden from them.
-                }
+                onThreadOf(other, () -> other.showPlayer(plugin, viewer));
             }
         }
     }
