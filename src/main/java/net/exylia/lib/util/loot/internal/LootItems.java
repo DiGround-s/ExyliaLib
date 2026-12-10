@@ -68,6 +68,20 @@ public interface LootItems {
         return null;
     }
 
+    /**
+     * Adds an enchantment to an item, at any level: stored on an enchanted book,
+     * applied to anything else.
+     *
+     * @param item  the item, changed in place
+     * @param name  the enchantment's key, already uppercased ({@code SHARPNESS})
+     * @param level the level, at least 1
+     * @return false when no enchantment has that name
+     * @since 1.756.0
+     */
+    default boolean enchant(@NotNull ItemStack item, @NotNull String name, int level) {
+        return false;
+    }
+
     /** The real one. */
     LootItems BUKKIT = new LootItems() {
 
@@ -121,6 +135,22 @@ public interface LootItems {
             // and a loot table that stores a head is drawn far more often than
             // it is rolled.
             return new ItemStack(Material.PLAYER_HEAD);
+        }
+
+        @Override
+        public boolean enchant(@NotNull ItemStack item, @NotNull String name, int level) {
+            NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+            org.bukkit.enchantments.Enchantment enchantment = key == null ? null : Registry.ENCHANTMENT.get(key);
+            if (enchantment == null) {
+                return false;
+            }
+            if (item.getItemMeta() instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta book) {
+                book.addStoredEnchant(enchantment, level, true);
+                item.setItemMeta(book);
+            } else {
+                item.addUnsafeEnchantment(enchantment, level);
+            }
+            return true;
         }
 
         @Override

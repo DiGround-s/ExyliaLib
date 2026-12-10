@@ -18,6 +18,7 @@ import java.util.function.BiConsumer;
  * SPLASH:HEALING 1 2 20
  * nexo:ruby_sword 1 1 2 EPIC
  * bytes:AAAB... 1 1 10
+ * DIAMOND_SWORD{SHARPNESS:2,FIRE_ASPECT:1} 1 1 4
  * }</pre>
  *
  * <p>Everything here is decided before an item is built, so the whole grammar —
@@ -94,10 +95,36 @@ public final class LootLines {
             snapshot = parts[0].trim();
         } else {
             String token = parts[0].toUpperCase(Locale.ROOT);
+            // MATERIAL{NAME:LEVEL,...}: the item with those enchantments (1.756.0).
+            String enchantments = null;
+            int open = token.indexOf('{');
+            if (open > 0 && token.endsWith("}")) {
+                enchantments = token.substring(open + 1, token.length() - 1);
+                token = token.substring(0, open);
+            }
             ItemStack item = items.of(token);
             if (item == null) {
                 problems.accept(written, "nothing named \"" + token + "\"");
                 return null;
+            }
+            if (enchantments != null && !enchantments.isBlank()) {
+                for (String part : enchantments.split(",")) {
+                    String[] pair = part.trim().split(":");
+                    int level;
+                    try {
+                        level = pair.length == 2 ? Integer.parseInt(pair[1].trim()) : -1;
+                    } catch (NumberFormatException notANumber) {
+                        level = -1;
+                    }
+                    if (level < 1) {
+                        problems.accept(written, "an enchantment is written NAME:LEVEL, got \"" + part.trim() + "\"");
+                        return null;
+                    }
+                    if (!items.enchant(item, pair[0].trim(), level)) {
+                        problems.accept(written, "no enchantment called \"" + pair[0].trim() + "\"");
+                        return null;
+                    }
+                }
             }
             snapshot = items.snapshot(item);
         }

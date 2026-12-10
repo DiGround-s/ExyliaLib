@@ -173,7 +173,29 @@ class LootLinesTest {
         assertNull(write(LootEntry.item("playerhead-Notch").build()));
     }
 
+    @Test
+    @DisplayName("enchantments in braces are added to the item, a wrong one reported")
+    void enchantedToken() {
+        LootEntry entry = parse("diamond{sharpness:2,unbreaking:1} 1 1 5");
+
+        assertNotNull(entry);
+        assertEquals("bytes:DIAMOND+SHARPNESS:2+UNBREAKING:1", entry.itemSnapshot());
+        assertTrue(problems.isEmpty(), problems::toString);
+        assertNull(parse("DIAMOND{SHARPNES:2} 1 1 5"));
+        assertNull(parse("DIAMOND{SHARPNESS} 1 1 5"));
+        assertEquals(2, problems.size(), problems::toString);
+    }
+
     private static final class Items implements LootItems {
+
+        private static final Set<String> ENCHANTMENTS = Set.of("SHARPNESS", "UNBREAKING");
+
+        @Override
+        public boolean enchant(ItemStack item, String name, int level) {
+            if (!ENCHANTMENTS.contains(name)) return false;
+            ((Named) item).token += "+" + name + ":" + level;
+            return true;
+        }
 
         private static final Set<String> KNOWN = Set.of(
                 "DIAMOND", "GOLDEN_APPLE", "BREAD", "SPLASH:HEALING");
@@ -203,7 +225,7 @@ class LootLinesTest {
     /** An item that is only the token it came from. */
     private static final class Named extends ItemStack {
 
-        private final String token;
+        private String token;
 
         private Named(String token) {
             this.token = token;

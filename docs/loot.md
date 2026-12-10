@@ -193,6 +193,10 @@ nexo:ruby_sword 1 1 2 EPIC
 - A `bytes:` token is a whole item, kept exactly as written (1.433.0): what
   `Loot.line` writes for an item with a name, lore or enchantments.
 
+- Enchantments go in braces after the material (1.756.0):
+  `DIAMOND_SWORD{SHARPNESS:2,FIRE_ASPECT:1} 1 1 4` (no spaces inside), any level, stored on an
+  enchanted book and applied to anything else. A name the server does not know
+  skips the line and says so.
 - The material token also takes a potion: `POTION:`, `SPLASH:`, `LINGERING:`
   and `TIPPED:`, followed by a potion type. Both spellings of every renamed
   vanilla potion resolve — `SPEED` and `SWIFTNESS`, `INSTANT_HEAL` and
