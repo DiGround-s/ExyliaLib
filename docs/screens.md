@@ -684,6 +684,28 @@ for (String code : List.of("en", "de", "ru")) {
 }
 ```
 
+**One shared layout check (1.739.0).** `ScreenLint` replaces the geometry checks each plugin copied into its screen
+tests. It lays the screen out on 480 x 270 and returns readable problems (each with the box key): a clickable or text
+outside the stage (default 4..476 x 4..266), overlapping clickables (one inside the other is fine), a clickable
+collapsed under 4 px (a `<grid source>` in a `<row>` with no grow does this), a text cut vertically or collapsed, a
+text past the right edge, two texts on top of each other, and more drawn boxes than the budget (default 400). Boxes
+keyed `~...` (modals) are judged among themselves; `#rail-...` may touch the left edge. Register values, sources and
+actions on the markup first, then:
+
+```java
+for (ScreenLint.Lang lang : ScreenLint.languages(Path.of("src/main/resources"), "hub")) {
+    ScreenMarkup hub = ScreenMarkup.loadWithWords(screens.resolve("hub.html"), lang.words(), screens.resolve("theme.css"));
+    hub.value("me_name", s -> "Steve").rows("kits", s -> kits(40));        // what the real screen binds
+    for (String section : List.of("play", "party", "stats")) {
+        List<String> bad = ScreenLint.check(lang.code() + " " + section, hub, Map.of("sec", section),
+                ScreenLint.Options.defaults().stage(44, 29, 472, 264.5).budget(300));
+        assertEquals(List.of(), bad);
+    }
+}
+```
+
+`ScreenLint.problems(name, Layout.lay(root, 480, 270), options)` checks boxes a test already laid out.
+
 ### Expressions (1.494.0)
 
 `${...}` in any text or attribute, and the whole of `if`, `else if` and `switch on`, is an expression:
