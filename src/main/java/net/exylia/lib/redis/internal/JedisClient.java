@@ -67,6 +67,28 @@ final class JedisClient implements RedisClient {
     /** How long to wait before re-subscribing after the connection drops. */
     private static final long RECONNECT_DELAY_MILLIS = 2_000;
 
+    /**
+     * How often a subscription is pinged, and how long without a pong ends it.
+     *
+     * <p>A subscriber connection has no read timeout, so a half-open socket
+     * (a failover behind NAT or a load balancer) would look connected forever
+     * while receiving nothing. Two missed pongs close it, and the listener
+     * reconnects.
+     */
+    private static final long PING_SECONDS = 30;
+    private static final long PONG_DEADLINE_MILLIS = 75_000;
+
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger("ExyliaLib-Redis");
+
+    /** Every live subscription, pinged by {@link #keepAlive}. */
+    private final java.util.Set<Listener> listeners = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.concurrent.ScheduledExecutorService keepAlive =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor(task -> {
+                Thread thread = new Thread(task, "ExyliaLib-Redis-KeepAlive");
+                thread.setDaemon(true);
+                return thread;
+            });
+
     private final JedisPool pool;
     private final HostAndPort address;
     private final DefaultJedisClientConfig config;
@@ -74,6 +96,8 @@ final class JedisClient implements RedisClient {
     private JedisClient(JedisPool pool, HostAndPort address, DefaultJedisClientConfig config) {
         this.pool = pool;
         this.address = address;
+        keepAlive.scheduleAtFixedRate(() -> listeners.forEach(Listener::check),
+                PING_SECONDS, PING_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
         this.config = config;
     }
 
@@ -287,6 +311,7 @@ final class JedisClient implements RedisClient {
 
     @Override
     public void close() {
+        keepAlive.shutdownNow();
         pool.close();
     }
 
@@ -305,20 +330,41 @@ final class JedisClient implements RedisClient {
         private final JedisPubSub subscriber;
         private volatile boolean running = true;
         private volatile Jedis connection;
+        private volatile long lastPong = System.currentTimeMillis();
+        private volatile long lastReport;
 
         private Listener(String channel, Consumer<String> handler) {
             this.subscriber = new JedisPubSub() {
                 @Override
                 public void onMessage(String from, String message) {
+                    lastPong = System.currentTimeMillis();
                     try {
                         handler.accept(message);
                     } catch (Throwable failure) {
                         // A handler that throws must not kill the subscription:
                         // one unreadable message would otherwise stop every
-                        // later invalidation from ever arriving.
+                        // later invalidation from ever arriving. Said at most
+                        // once a minute per channel.
+                        long now = System.currentTimeMillis();
+                        if (now - lastReport >= 60_000) {
+                            lastReport = now;
+                            LOG.log(java.util.logging.Level.WARNING,
+                                    "A Redis message handler on " + channel + " threw", failure);
+                        }
                     }
                 }
+
+                @Override
+                public void onPong(String pattern) {
+                    lastPong = System.currentTimeMillis();
+                }
+
+                @Override
+                public void onSubscribe(String subscribed, int count) {
+                    lastPong = System.currentTimeMillis();
+                }
             };
+            listeners.add(this);
             this.thread = new Thread(() -> listen(channel), "ExyliaLib-Redis-" + channel);
             this.thread.setDaemon(true);
             this.thread.start();
@@ -348,8 +394,32 @@ final class JedisClient implements RedisClient {
             }
         }
 
+        /** Pings the subscription, and drops a connection that stopped answering. */
+        void check() {
+            Jedis current = connection;
+            if (current == null || !subscriber.isSubscribed()) {
+                return;
+            }
+            if (System.currentTimeMillis() - lastPong > PONG_DEADLINE_MILLIS) {
+                // Closing the socket ends subscribe() with an error, and the
+                // loop in listen() connects again.
+                try {
+                    current.close();
+                } catch (Throwable ignored) {
+                    // Broken either way.
+                }
+                return;
+            }
+            try {
+                subscriber.ping();
+            } catch (Throwable ignored) {
+                // Not subscribed at this instant; the next round asks again.
+            }
+        }
+
         @Override
         public void close() {
+            listeners.remove(this);
             running = false;
             try {
                 subscriber.unsubscribe();
