@@ -351,6 +351,23 @@ class SpongeSchematicTest {
      * A 3×2×2 box saved at minimum (100,64,200): stone, a chest, air above,
      * and an armour stand.
      */
+    @Test
+    @DisplayName("SchematicBlocks reads a schematic's blocks by position and palette")
+    void blocksInMemory() throws IOException {
+        // 2 wide, 1 high, 2 long: (0,0,0) stone, (1,0,0) air, (0,0,1) dirt, (1,0,1) stone.
+        Map<String, Object> root = versionTwo(2, 1, 2, palette("minecraft:air", "minecraft:stone", "minecraft:dirt"),
+                varints(1, 0, 2, 1));
+        net.exylia.lib.schematic.SchematicBlocks blocks =
+                net.exylia.lib.schematic.SchematicBlocks.read(new ByteArrayInputStream(gzip("Schematic", root)));
+        assertEquals(2, blocks.width());
+        assertEquals(1, blocks.height());
+        assertEquals(2, blocks.length());
+        assertEquals("minecraft:stone", blocks.palette().get(blocks.state(0, 0, 0)));
+        assertEquals("minecraft:air", blocks.palette().get(blocks.state(1, 0, 0)));
+        assertEquals("minecraft:dirt", blocks.palette().get(blocks.state(0, 0, 1)));
+        assertThrows(IndexOutOfBoundsException.class, () -> blocks.state(2, 0, 0));
+    }
+
     private static Map<String, Object> faweVersionTwo(int[] weOffset) {
         Map<String, Object> root = versionTwo(3, 2, 2,
                 palette("minecraft:air", "minecraft:stone",

@@ -84,6 +84,18 @@ public final class SchematicRuntime {
         });
     }
 
+    /** Reads a schematic's blocks into memory; behind {@link net.exylia.lib.schematic.SchematicBlocks#read}. */
+    public static @NotNull net.exylia.lib.schematic.SchematicBlocks readBlocks(@NotNull java.io.InputStream in) throws java.io.IOException {
+        SpongeSchematic read = SpongeSchematic.read(in);
+        int volume = read.width() * read.height() * read.length();
+        int[] states = new int[volume];
+        for (int i = 0; i < volume; i++) states[i] = read.stateAt(i);
+        String[] palette = read.palette();
+        java.util.List<String> names = new java.util.ArrayList<>(palette.length);
+        for (String state : palette) names.add(state == null ? SpongeSchematic.AIR : state);
+        return new net.exylia.lib.schematic.SchematicBlocks(read.width(), read.height(), read.length(), names, states);
+    }
+
     /** Whether anything can be saved or pasted. */
     public static boolean isSupported() {
         return Engines.isSupported();

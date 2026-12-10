@@ -390,3 +390,16 @@ ships where the module reads it (no write when the bytes are the same; off the s
 `Shells.fingerprint(file)` tells whether the shell standing is the one shipped now, and
 `Shells.protect(plugin, block -> inShell(block), "game.admin")` cancels every break and place there except by a
 player in creative with the permission. Reference: ExyliaTycoon `base/Shell`.
+
+## Reading a schematic into memory
+
+Since 1.755.0. `SchematicBlocks.read(stream)` holds a schematic's blocks in memory,
+to compose, turn or sample them before anything is placed: a map assembled from
+several pieces per match, then written with `fill`. Blocks are palette indices,
+so turn or recolour each palette entry once, not each block. Block entities and
+entities are not kept.
+
+```java
+SchematicBlocks piece = SchematicBlocks.read(getClass().getResourceAsStream("/pieces/spawn_1.schem"));
+String state = piece.palette().get(piece.state(x, y, z));
+```
