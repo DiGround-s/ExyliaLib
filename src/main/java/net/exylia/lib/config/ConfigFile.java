@@ -55,6 +55,20 @@ public interface ConfigFile<T> {
     @NotNull T get();
 
     /**
+     * Returns the defaults in the file's language: the record's own, with the
+     * plugin's packaged {@code lang/<code>/<name>.yml} laid over them for a
+     * translated file.
+     *
+     * <p>A map the owner already has on disk never gains entries added in a
+     * later version (an owner may empty it on purpose), so a catalogue of words
+     * reads a missing entry from here instead of showing its id.
+     *
+     * @return the defaults, never {@code null}
+     * @since 1.734.0
+     */
+    @NotNull T defaults();
+
+    /**
      * Re-reads the file from disk and publishes the new values.
      *
      * <p>If the file cannot be parsed, the previous values stay in place rather

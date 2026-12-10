@@ -544,7 +544,8 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
      * {@code lang/<code>/<name>.yml} is read over it, so a key it does not
      * translate keeps the English default.
      */
-    public T defaults() {
+    @Override
+    public @NotNull T defaults() {
         if (!translated && !localizedDefaults) {
             return recordDefaults();
         }
