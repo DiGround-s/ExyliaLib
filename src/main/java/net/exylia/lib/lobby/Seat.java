@@ -11,7 +11,10 @@ import java.util.UUID;
  * @param player who sits there
  * @param name   their name when they sat down, for screens and messages shown after they left
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public record Seat(@NotNull UUID player, @NotNull String name) {
 
     public Seat {

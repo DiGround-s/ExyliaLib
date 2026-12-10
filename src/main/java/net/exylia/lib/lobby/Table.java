@@ -28,7 +28,10 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * @param <T> what the plugin plays at it: a game, a mode, a stake, anything it hands to {@link Lobby#create}
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public final class Table<T> {
 
     private static final String ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";

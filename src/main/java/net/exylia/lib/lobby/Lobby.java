@@ -87,7 +87,10 @@ import java.util.function.Supplier;
  *
  * @param <T> what the plugin plays at a table
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public final class Lobby<T> {
 
     private final PluginMessages messages;

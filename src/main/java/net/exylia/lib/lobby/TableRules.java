@@ -23,7 +23,10 @@ import java.util.Objects;
  * @param openExpiry  how long an open table waits for its seats to fill
  * @param inviteExpiry how long an invitation waits for its answer
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public record TableRules(@NotNull String kind, @NotNull String command, int minSeats, int maxSeats,
                          @NotNull Duration openExpiry, @NotNull Duration inviteExpiry) {
 

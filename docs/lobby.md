@@ -1,5 +1,7 @@
 # Lobby
 
+> **Deprecated:** this module moved into ExyliaTabletop and will be removed in a later release.
+
 Tables, seats and invitations: open tables anybody may take, invitations sent
 to one player and answered with clickable buttons, a minimum and a maximum of
 seats, a start when full or on the host's word, expiry, and a player who leaves

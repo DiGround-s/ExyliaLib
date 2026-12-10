@@ -5,7 +5,10 @@ package net.exylia.lib.lobby;
  * where somebody won, so every other end gives back whatever the seats were admitted with.
  *
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public enum TableEnd {
 
     /** The plugin finished it with {@link Lobby#finish}: it was played out. */

@@ -23,7 +23,10 @@ import java.util.List;
  * }</pre>
  *
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public record LobbyMessages(
         @Comment("Refusals before a seat is taken. %plugin% is the plugin that has the player, %reason% what")
         @Comment("another plugin says about them.")

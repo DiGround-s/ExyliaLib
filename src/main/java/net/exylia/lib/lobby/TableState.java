@@ -5,7 +5,10 @@ package net.exylia.lib.lobby;
  * {@link #ENDED} may jump to {@link #ENDED}.
  *
  * @since 1.356.0
+ *
+ * @deprecated moved into ExyliaTabletop (its own lobby package); will be removed in a later release
  */
+@Deprecated
 public enum TableState {
 
     /** The host's seat is being admitted (a stake held, a check run). Not listed yet. */
