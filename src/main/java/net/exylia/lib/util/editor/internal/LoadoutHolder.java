@@ -69,6 +69,11 @@ public final class LoadoutHolder implements InventoryHolder {
 
     private static final Set<Integer> INPUT_SLOTS = Set.copyOf(SLOTS);
 
+    /** The grid slots a player may put items in. */
+    static Set<Integer> inputSlots() {
+        return INPUT_SLOTS;
+    }
+
     private final Plugin plugin;
     private final String title;
     private final List<ItemStack> items;

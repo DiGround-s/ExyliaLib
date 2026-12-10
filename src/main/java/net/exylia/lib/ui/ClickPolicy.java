@@ -1,8 +1,12 @@
 package net.exylia.lib.ui;
 
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * What to do with a click, decided before anything is run.
@@ -94,6 +98,46 @@ public final class ClickPolicy {
             return Decision.ALLOW;
         }
         return Decision.BUTTON;
+    }
+
+    /**
+     * Moves a shift-clicked stack from below into the menu's input slots only.
+     *
+     * <p>{@link #decide} answers {@link Decision#ALLOW} for a shift-click from
+     * below into a menu with input slots, but the server would pick the
+     * destination itself: it merges into a button of the same item or lands in
+     * an empty button slot, and the next redraw deletes it. Cancel the click
+     * and call this instead; set the clicked slot to what it returns.
+     *
+     * @param top        the menu's inventory
+     * @param moving     the stack the player shift-clicked
+     * @param inputSlots the slots the menu lets the player use
+     * @return what did not fit, or {@code null} when all of it moved
+     * @since 1.785.0
+     */
+    public static @Nullable ItemStack moveIntoInputs(@NotNull Inventory top, @NotNull ItemStack moving,
+                                                     @NotNull Set<Integer> inputSlots) {
+        ItemStack left = moving.clone();
+        Set<Integer> slots = new TreeSet<>(inputSlots);
+        // Topping up a matching stack first, then the first empty slot, as a
+        // vanilla shift-click does.
+        for (int slot : slots) {
+            ItemStack there = top.getItem(slot);
+            if (there == null || there.isEmpty() || !there.isSimilar(left)) continue;
+            int moved = Math.min(there.getMaxStackSize() - there.getAmount(), left.getAmount());
+            if (moved <= 0) continue;
+            there.setAmount(there.getAmount() + moved);
+            top.setItem(slot, there);
+            left.setAmount(left.getAmount() - moved);
+            if (left.getAmount() <= 0) return null;
+        }
+        for (int slot : slots) {
+            ItemStack there = top.getItem(slot);
+            if (there != null && !there.isEmpty()) continue;
+            top.setItem(slot, left);
+            return null;
+        }
+        return left;
     }
 
     /**

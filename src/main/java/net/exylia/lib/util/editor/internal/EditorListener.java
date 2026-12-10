@@ -1,6 +1,7 @@
 package net.exylia.lib.util.editor.internal;
 
 import net.exylia.lib.ui.ClickGuard;
+import net.exylia.lib.ui.ClickPolicy;
 import net.exylia.lib.util.editor.Clipboard;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -10,6 +11,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
@@ -40,9 +42,19 @@ public final class EditorListener implements Listener {
             // A loadout editor has real slots in it, so the click is decided
             // rather than cancelled outright.
             boolean inTop = event.getClickedInventory() == event.getView().getTopInventory();
-            event.setCancelled(loadout.click(viewer, inTop, event.isShiftClick(),
+            boolean cancel = loadout.click(viewer, inTop, event.isShiftClick(),
                     event.getClick() == ClickType.DOUBLE_CLICK, event.getRawSlot(),
-                    event.getClick() == ClickType.LEFT));
+                    event.getClick() == ClickType.LEFT);
+            if (!cancel && !inTop && event.isShiftClick()) {
+                // Into the grid by hand, never onto a button the redraw rewrites.
+                cancel = true;
+                ItemStack moving = event.getCurrentItem();
+                if (moving != null && !moving.getType().isAir()) {
+                    event.setCurrentItem(ClickPolicy.moveIntoInputs(
+                            event.getView().getTopInventory(), moving, LoadoutHolder.inputSlots()));
+                }
+            }
+            event.setCancelled(cancel);
             return;
         }
         EditorHolder<?> holder = EditorRuntime.holderOf(event.getView().getTopInventory());

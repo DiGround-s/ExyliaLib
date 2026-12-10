@@ -73,6 +73,16 @@ public final class MenuListener implements Listener {
                 event.getClickedInventory() == top, event.isShiftClick(),
                 event.getClick() == ClickType.DOUBLE_CLICK, slot, session.inputSlots());
 
+        if (decision == ClickPolicy.Decision.ALLOW && event.isShiftClick() && event.getClickedInventory() != top) {
+            // Moved by hand: the server would pick any free or matching slot,
+            // buttons included, and the next redraw would delete the item.
+            event.setCancelled(true);
+            ItemStack moving = event.getCurrentItem();
+            if (moving != null && !moving.getType().isAir()) {
+                event.setCurrentItem(ClickPolicy.moveIntoInputs(top, moving, session.inputSlots()));
+            }
+            return;
+        }
         if (decision == ClickPolicy.Decision.ALLOW || decision == ClickPolicy.Decision.IGNORE) {
             return;
         }
