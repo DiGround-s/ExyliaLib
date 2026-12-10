@@ -79,6 +79,6 @@ public final class ServerPresence {
     }
 
     private static ServerRow row(String id) {
-        return new ServerRow(id, INSTANCE, NetworkGroups.current(), System.currentTimeMillis());
+        return new ServerRow(id, INSTANCE, NetworkGroups.group(), System.currentTimeMillis());
     }
 }

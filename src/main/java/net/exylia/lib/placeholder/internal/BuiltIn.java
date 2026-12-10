@@ -157,6 +157,8 @@ public final class BuiltIn {
                         ? networkOnline()
                         : server(request).map(NetworkServer::players).orElse(0))
                 .add("state", request -> state(server(request)))
+                // %network_status_<key>%: the line a server publishes through NetworkStatus.
+                .add("status", request -> net.exylia.lib.network.NetworkStatus.read(plugin, String.join("_", request.args())))
                 .register();
     }
 

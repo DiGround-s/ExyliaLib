@@ -207,7 +207,9 @@ Registered by the library itself:
   `plugins/ExyliaLib/lang/<code>/phrases.yml`. `<server>` is the proxy's name
   for it (its `server-id`), ignoring case, `_` included:
   `%network_players_bed_wars%`, `%network_state_lobby%`. There is no "full":
-  the proxy does not report a server's player limit.
+  the proxy does not report a server's player limit. `status_<key>`
+  (1.774.0+) is the line a server publishes with `NetworkStatus`
+  ([network](network.md#status-lines-for-hubs-since-17740)), empty until known.
 
 ## Source and tests
 

@@ -442,6 +442,8 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
      */
     private void startUpdateCheck() {
         LibrarySettings settings = LibrarySettings.load(this);
+        // Before any plugin opens a table: every scope this run reads follows the layer.
+        net.exylia.lib.network.NetworkGroups.loadLayer(getDataFolder());
         Debug.all(settings.debug());
         // Applied before anything can parse a line, so the first item built
         // during startup is drawn in the style the owner asked for rather

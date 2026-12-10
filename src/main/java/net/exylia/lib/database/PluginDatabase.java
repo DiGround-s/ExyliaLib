@@ -185,6 +185,10 @@ public final class PluginDatabase {
             throw new IllegalStateException("The database view for " + plugin.getName()
                     + " was released because the plugin is disabled.");
         }
+        // A plugin named by the storage layer keeps even its plain tables under it (NetworkGroups#setLayer).
+        if (net.exylia.lib.network.NetworkGroups.layersPlainTables(plugin)) {
+            return repository(recordType, net.exylia.lib.network.NetworkGroups.current(), false);
+        }
         return (Repository<T>) repositories.computeIfAbsent(recordType,
                 ignored -> build(EntityModel.of(recordType), "", false));
     }
@@ -243,12 +247,15 @@ public final class PluginDatabase {
                                                  boolean inherit) {
         String clean = scope(scope);
         if (clean.isEmpty()) return repository(recordType);
+        // A layer's table starts empty: copying the plain rows would show one game's data in the other.
+        String layer = net.exylia.lib.network.NetworkGroups.layer();
+        boolean copy = inherit && (layer.isEmpty() || !(clean.equals(layer) || clean.endsWith("_" + layer)));
         if (released) {
             throw new IllegalStateException("The database view for " + plugin.getName()
                     + " was released because the plugin is disabled.");
         }
         return (Repository<T>) repositories.computeIfAbsent(new Scoped(recordType, clean),
-                ignored -> build(EntityModel.of(recordType).scoped(clean), clean, inherit));
+                ignored -> build(EntityModel.of(recordType).scoped(clean), clean, copy));
     }
 
     /**

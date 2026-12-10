@@ -130,7 +130,7 @@ final class SetupNetwork {
                 !"database".equals(normal(yaml.getString("database.cross-server", "redis")))
                         && yaml.getBoolean("database.redis.enabled"),
                 yaml.getString("database.redis.host", "localhost"), yaml.getInt("database.redis.port", 6379),
-                yaml.getString("database.redis.password", ""), NetworkGroups.current());
+                yaml.getString("database.redis.password", ""), NetworkGroups.group());
     }
 
     static String engineName(String engine) {
@@ -158,7 +158,7 @@ final class SetupNetwork {
         player.closeInventory();
         Target start = DRAFTS.getOrDefault(player.getUniqueId(), java.util.Objects.requireNonNullElseGet(current(),
                 () -> new Target("mysql", "localhost", 0, "minecraft", "root", "", "server-1", false,
-                        "localhost", 6379, "", NetworkGroups.current())));
+                        "localhost", 6379, "", NetworkGroups.group())));
         PluginInputs inputs = Inputs.of(library);
         inputs.answered(player, inputs.form(player, Phrases.tr("{primary}Shared database"))
                         .field(ENGINE, FormField.choice(ENGINE, Phrases.tr("Engine"), List.of(

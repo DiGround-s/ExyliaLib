@@ -64,6 +64,50 @@ class NetworkGroupsTest {
     }
 
     @Test
+    void layers(@org.junit.jupiter.api.io.TempDir java.io.File folder) {
+        NetworkGroups.loadLayer(folder);
+        assertEquals("", NetworkGroups.layer());
+        assertTrue(NetworkGroups.setLayer(plugin, "Kitmap", List.of("ExyliaClans")));
+        assertEquals("", NetworkGroups.current(), "nothing changes before the restart");
+        NetworkGroups.loadLayer(folder);
+        try {
+            assertEquals("kitmap", NetworkGroups.layer());
+            assertEquals("kitmap", NetworkGroups.current());
+            assertEquals("kitmap", NetworkGroups.scope(plugin, "default"));
+            assertEquals("survival_1_kitmap", NetworkGroups.scope(plugin, "server"));
+            assertEquals("hcf", NetworkGroups.scope(plugin, "hcf"), "a group named on purpose is not layered");
+            assertEquals("", NetworkGroups.scope(plugin, "global"));
+            assertEquals("hcf_kitmap", NetworkGroups.withLayer("hcf"));
+            String long24 = NetworkGroups.withLayer("a_very_long_group_name_x");
+            assertEquals(24, long24.length());
+            assertTrue(long24.endsWith("_kitmap"));
+            assertFalse(NetworkGroups.layersPlainTables(plugin));
+            assertTrue(NetworkGroups.layersPlainTables(FakeServer.newPlugin("ExyliaClans")));
+            assertFalse(NetworkGroups.setLayer(plugin, "kitmap", List.of("exyliaclans")));
+            assertTrue(NetworkGroups.matches(plugin, List.of("survival-1")));
+            assertEquals("kitmap_things", Databases.of(FakeServer.newPlugin("ExyliaClans"))
+                    .repository(Thing.class).table(), "a named plugin's plain table follows the layer");
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> NetworkGroups.setLayer(plugin, "much_too_long_layer", List.of()));
+        } finally {
+            NetworkGroups.setLayer(plugin, "", List.of());
+            NetworkGroups.loadLayer(folder);
+        }
+        assertEquals("", NetworkGroups.current());
+    }
+
+    @net.exylia.lib.database.Table(value = "things", data = net.exylia.lib.database.DataKind.CACHE)
+    record Thing(@net.exylia.lib.database.Id String id) {
+    }
+
+    @Test
+    void statusIsSeenWhereItWasPublished() {
+        assertEquals("", NetworkStatus.read(plugin, "hcf_test"));
+        NetworkStatus.publish(plugin, "HCF-Test", "HCF · SOTW", java.time.Duration.ofSeconds(30));
+        assertEquals("HCF · SOTW", NetworkStatus.read(plugin, "hcf_test"));
+    }
+
+    @Test
     void matches() {
         assertTrue(NetworkGroups.matches(plugin, List.of()));
         assertTrue(NetworkGroups.matches(plugin, List.of("boxpvp", "survival-1")));

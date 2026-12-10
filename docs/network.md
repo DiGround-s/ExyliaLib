@@ -190,6 +190,42 @@ of its own for the server: it reads this one, so one line in one file moves a
 server between groups for every plugin. Data written under one group stays
 there when a server changes group.
 
+### Layers: one server, several games (since 1.774.0)
+
+A server that switches between games on the same group (HCF and Kitmap) keeps
+each game's data apart with a **layer**. While one is set, `current()` is the
+group with the layer after it (`hcf` + `kitmap` → `hcf_kitmap`; a server with
+no group uses the layer alone), so every `default` and `server` scope, and
+every plugin that keys rows by its group (ExyliaEconomy's group currencies),
+follows it without knowing it exists. A group named on purpose (`hcf`) and
+`global` are never layered: that is how a plugin shares across games.
+
+| Call | What it does |
+| --- | --- |
+| `NetworkGroups.layer()` | The layer this run started with, `""` when none. |
+| `NetworkGroups.group()` | The group as configured, without the layer: for telling servers apart (`matches`, heartbeats), never for storage. |
+| `NetworkGroups.setLayer(owner, name, plainTablesOf)` | Writes `plugins/ExyliaLib/layer.yml` for the **next** start and says whether it differs from this one. The caller restarts. Names: letters, digits and `_`, at most 12; blank for none. |
+| `NetworkGroups.layersPlainTables(plugin)` | Whether a plugin named in `plainTablesOf` keeps even its unscoped tables under the layer: its `repository(type)` becomes `repository(type, current())`. For plugins that keep season data unscoped (ExyliaClans' clans). |
+
+- **Read once, at start**, before any plugin opens a table, and logged. Nothing
+  moves mid-run: a change needs a restart, or rows would split between two
+  scopes.
+- **A layer's tables start empty.** `repository(type, scope, true)` does not
+  copy plain rows into a layered table: one game's data never shows in another.
+- **Data stays where it is.** Removing the layer (blank) finds the unlayered
+  tables exactly as they were; ExyliaHCFCore runs its first mode unlayered and
+  every other mode in a layer, so nothing written before layers existed moves.
+- Scopes are at most 24 characters: a long group is shortened with a hash so
+  the layer always fits.
+
+### Status lines for hubs (since 1.774.0)
+
+`NetworkStatus.publish(plugin, key, text, ttl)` stores one line about this
+server in Redis (`<key-prefix>:status:<key>`) until `ttl` runs out; any server
+with ExyliaLib shows it as `%network_status_<key>%`, read from memory and
+refreshed in the background at most every 5 s. A server that stops publishing
+fades to empty. Without Redis the line is seen only where it was published.
+
 ## Server names are unique (since 1.581.0)
 
 Ownership on a network is by `server-id`. Off H2, every server writes its row
