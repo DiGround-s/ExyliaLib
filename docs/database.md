@@ -277,6 +277,38 @@ locks.write(accounts, id, account -> account.withBalance(account.balance().add(a
 - `forget(key)` deletes the row — only from inside the last hold on something
   that is gone for good.
 
+### Player sessions across servers (since 1.785.0)
+
+`PlayerSessions` keeps one server at a time on a player's rows: a renewing
+`RowLocks` lease per player, taken before the join reads and given back once
+the quit write landed. A player who switches servers is read by the next one
+only after the previous server's last write; a quick rejoin here waits for
+this server's own write. A crashed server's lease runs out on its own.
+
+```java
+sessions = PlayerSessions.of(database, "prison-players")
+        .onLost(id -> kick(id));                       // another server took over; any thread
+
+// AsyncPlayerPreLoginEvent: blocks that thread only
+if (!sessions.begin(id, () -> players.load(id)).join()) event.disallow(...);
+// PlayerQuitEvent: released once the save completes, failed or not
+sessions.end(id, players.save(id));
+// before every write of the player's rows
+if (!sessions.holds(id)) return;
+// onDisable, after the last saves
+sessions.endAll();
+```
+
+- `begin` answers `false` and loads nothing when another server kept the
+  lease for the whole wait, the database was unreachable, the player left
+  first or the load failed. A plugin that would rather read anyway passes a
+  load that does nothing and reads itself after the answer.
+- Lease 20 seconds (`lease`), renewed every third of it; joins wait up to 30
+  seconds (`waitAtMost`). Keep the wait above the lease so a join always
+  outlasts a crashed holder.
+- A second `begin` for a player whose quit never came ends the first one.
+- Lifted from ExyliaGensCore and ExyliaJobs. Test: `database/PlayerSessionsTest`.
+
 ## Keys the database hands out
 
 Most tables key a row by something it already is — a player's `UUID`, a kit's
@@ -953,7 +985,7 @@ opens one connection, reads and closes it.
 
 | | |
 | --- | --- |
-| Public API | `database/Databases`, `PluginDatabase`, `ForeignDatabase`, `Repository`, `RowLocks`, `Query`, `Table`, `Column`, `Id`, `Indexed`, `Index`, `Codec`, `DatabaseException`, `DatabaseSettings` |
+| Public API | `database/Databases`, `PluginDatabase`, `ForeignDatabase`, `Repository`, `RowLocks`, `PlayerSessions`, `Rows`, `Query`, `Table`, `Column`, `Id`, `Indexed`, `Index`, `Codec`, `DatabaseException`, `DatabaseSettings` |
 | Internal | `database/internal/EntityModel`, `LockRow`, `ColumnModel`, `IndexModel`, `IndexCoverage`, `CodecRegistry`, `Codecs`, `Coercions`, `Storage`, `SqlStorage`, `MongoStorage`, `GatedStorage`, `SqlBackend`, `SqlSchema`, `SqlSettings`, `SchemaReport`, `Dialect`, `AnsiDialect`, `H2Dialect`, `MySQLDialect`, `MariaDBDialect`, `PostgresDialect`, `MongoBackend`, `MongoDocuments`, `DatabaseRuntime`, `TaskExecutor`, `H2Guard` |
 | Moving a database | `database/transfer/` — see [transfer.md](transfer.md) |
 | Lifecycle | `ExyliaLib` starts target management; each consumer loads `database.yml` on view creation and leases a target lazily |
