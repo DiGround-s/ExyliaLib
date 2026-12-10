@@ -44,3 +44,23 @@ standing at that block, such as their plot, or `null` for none. FAWE asks it
 before every edit; the lib registers `fawe.<plugin name>` with default true so
 every player gets it. Players with `fawe.bypass` skip FAWE's restrictions, as
 they do with every region plugin.
+
+## Build votes
+
+Since 1.760.0. `BuildVotes<K>` collects scores from 1 to a maximum on builds
+(a Build Battle round, a plot contest) and ranks them.
+
+```java
+BuildVotes<String> votes = BuildVotes.upTo(5);
+votes.vote(voter, plotId, 4);                  // again replaces the score
+List<String> route = votes.order(entries, voter); // fixed per voter, different between voters
+List<BuildVotes.Result<String>> best = votes.results(true); // best first
+```
+
+`results(true)` normalises: each vote counts by how far it sits from that
+voter's own average, around the average of all votes, so a voter who gives
+everything 5 weighs the same as one who gives everything 2. `forget(voter)`
+throws out every vote of an alt. Memory only and thread-safe; a plugin that
+must survive a restart stores the votes and replays them. The static
+`normalized(...)` and `average(...)` serve plugins that keep votes in their own
+maps (ExyliaEvents' Build Battle).
