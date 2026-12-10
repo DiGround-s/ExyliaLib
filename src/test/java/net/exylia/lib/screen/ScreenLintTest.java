@@ -43,6 +43,24 @@ class ScreenLintTest {
     }
 
     @Test
+    void textInsideARailEntryMaySitAgainstTheLeftEdge() {
+        Node entry = Node.column(Node.text("Wardrobe").id("label")).id("rail-wardrobe").size(36, 30).padding(0)
+                .onClick(e -> { });
+        Node root = Node.column(Node.box().size(10, 20), entry).padding(0).align(Node.Align.START);
+        List<String> problems = lint(root);
+        assertTrue(problems.stream().noneMatch(p -> p.contains("outside the stage")), problems.toString());
+    }
+
+    @Test
+    void aMarkupModalIsJudgedApartFromThePageUnderIt() {
+        ScreenMarkup markup = ScreenMarkup.parse("m", """
+                <screen><column><button id="under" action="x">Under the picker</button>
+                <modal><column><button id="pick" action="x">Pick one item here</button></column></modal></column></screen>""");
+        List<String> problems = ScreenLint.check("m", markup, Map.of());
+        assertTrue(problems.stream().noneMatch(p -> p.contains("overlap")), problems.toString());
+    }
+
+    @Test
     void aClickableOutsideTheStageFires() {
         Node root = Node.row(button("edge", 100, 20)).padding(0).align(Node.Align.START);
         fires(lint(root), "clickable outside the stage");

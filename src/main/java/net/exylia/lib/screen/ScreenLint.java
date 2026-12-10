@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * </ul>
  *
  * Boxes whose key starts with {@code ~} (modals) are judged among themselves: they may cover the screen under them.
- * Keys starting with {@code #rail-} may sit against the left edge.
+ * Keys starting with {@code #rail-}, and the text inside them, may sit against the left edge.
  *
  * @since 1.739.0
  */
@@ -137,7 +137,7 @@ public final class ScreenLint {
                 }
                 if (box.w() < 470 && box.x() + box.w() > o.right() + 0.5)
                     bad.add(name + " text past the right edge " + at + " '" + plain(box) + "'");
-                if (!modal && box.w() < 470 && outside(box, o, false)) bad.add(name + " text outside the stage " + at);
+                if (!modal && box.w() < 470 && outside(box, o, inRail(box, placed))) bad.add(name + " text outside the stage " + at);
                 texts.add(box);
             }
             if (node.pointable()) {
@@ -168,8 +168,17 @@ public final class ScreenLint {
         return bad.stream().distinct().toList();
     }
 
+    /** Text inside a {@code #rail-} entry may sit against the left edge, like the entry itself. */
+    private static boolean inRail(Layout.Placed text, List<Layout.Placed> placed) {
+        for (Layout.Placed rail : placed) {
+            if (String.valueOf(rail.key()).startsWith("#rail-") && contains(rail, text)) return true;
+        }
+        return false;
+    }
+
     private static boolean modal(Layout.Placed box) {
-        return String.valueOf(box.key()).startsWith("~");
+        // A markup <modal> is laid over everything at overlay depth; its boxes keep their own #id keys.
+        return String.valueOf(box.key()).startsWith("~") || box.depth() >= Layout.OVERLAY - 1;
     }
 
     private static boolean outside(Layout.Placed b, Options o, boolean leftOk) {
