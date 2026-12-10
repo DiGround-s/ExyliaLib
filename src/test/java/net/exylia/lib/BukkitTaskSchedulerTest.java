@@ -90,7 +90,7 @@ class BukkitTaskSchedulerTest {
     }
 
     @Test
-    void aThrowingTimerCancelsItself() {
+    void aThrowingTimerKeepsRunning() {
         AtomicInteger runs = new AtomicInteger();
         tasks.runTimer(0L, 20L, () -> {
             runs.incrementAndGet();
@@ -100,8 +100,8 @@ class BukkitTaskSchedulerTest {
         FakeServer.SCHEDULED.get(0).tick();
         FakeServer.SCHEDULED.get(0).tick();
 
-        assertEquals(1, runs.get(), "a broken timer must not keep repeating");
-        assertEquals(0, tasks.activeTasks());
+        assertEquals(2, runs.get(), "one failed run must not end a flush or heartbeat timer");
+        assertEquals(1, tasks.activeTasks());
     }
 
     @Test

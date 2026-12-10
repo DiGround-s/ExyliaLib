@@ -484,6 +484,9 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
     /** How many available plugin updates each admin was last told about. */
     private final java.util.Map<java.util.UUID, Integer> pluginUpdatesAnnounced = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** How long a stop waits for the last update check. */
+    private static final long SHUTDOWN_UPDATE_CHECK_MS = 10_000L;
+
     /** The library's own update, then every Exylia plugin that names its repository. */
     private void checkForUpdates() {
         ExyliaLibUpdater.checkForUpdate(this);
@@ -768,14 +771,28 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         net.exylia.lib.web.internal.WebEditorRuntime.stop();
         // Stage any newer release now, while the server is on its way down.
         // The next start applies plugins/update/ before it loads anything, so
-        // staging here is what turns updating into a single restart. Run inline
-        // rather than on a thread: the JVM is about to exit and a daemon thread
-        // would be killed mid-download. Nobody is playing, so the pause costs
-        // nothing, and the updater's own timeouts bound it either way.
+        // staging here is what turns updating into a single restart. Waited
+        // for, so the JVM does not exit mid-download, but only up to one
+        // overall deadline: with GitHub slow or unreachable every request
+        // would take its full timeout, one per plugin, and a panel kills a
+        // stop that hangs before the plugins after this one have saved. The
+        // periodic check has usually staged it already; a download cut off
+        // here leaves only a temporary file, never a half jar.
         //
         // Before the teardown below, not after: reading the settings goes
         // through Configs, which releaseAll() empties.
-        checkForUpdates();
+        Thread shutdownCheck = new Thread(this::checkForUpdates, "ExyliaLib-Updater-Shutdown");
+        shutdownCheck.setDaemon(true);
+        shutdownCheck.start();
+        try {
+            shutdownCheck.join(SHUTDOWN_UPDATE_CHECK_MS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
+        if (shutdownCheck.isAlive()) {
+            getLogger().warning("The update check did not finish within "
+                    + SHUTDOWN_UPDATE_CHECK_MS / 1000 + " seconds; stopping without it.");
+        }
 
         EffectRuntime.stopEverything();
         EffectRuntime.releaseAll();
