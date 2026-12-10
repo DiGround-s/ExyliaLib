@@ -220,6 +220,7 @@ public record DatabaseSettings(Database database) {
             String username,
 
             @Comment("Password for that user.")
+            @net.exylia.lib.config.Secret
             String password
     ) {
 
@@ -260,12 +261,14 @@ public record DatabaseSettings(Database database) {
             String username,
 
             @Comment("Password for that user.")
+            @net.exylia.lib.config.Secret
             String password,
 
             @Comment("A full mongodb:// or mongodb+srv:// URI.")
             @Comment("When set, everything above is ignored: paste here what a")
             @Comment("hosted provider like Atlas gives you and nothing else needs")
             @Comment("touching.")
+            @net.exylia.lib.config.Secret
             String connectionString
     ) {
 

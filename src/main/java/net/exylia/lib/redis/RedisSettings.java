@@ -60,6 +60,7 @@ public record RedisSettings(
         int port,
 
         @Comment("Password, if the server needs one.")
+        @net.exylia.lib.config.Secret
         String password,
 
         @Comment("ACL user, if the server uses Redis 6+ users. Empty for the")

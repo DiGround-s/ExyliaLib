@@ -106,7 +106,8 @@ final class ConfigFields {
         if (schema == null) return List.of();
         List<Field> fields = new ArrayList<>(schema.fields().size());
         for (Schema.Field field : schema.fields()) {
-            if (annotation(schema.type(), field.name(), Menu.Hidden.class) != null) continue;
+            if (annotation(schema.type(), field.name(), Menu.Hidden.class) != null
+                    || annotation(schema.type(), field.name(), net.exylia.lib.config.Secret.class) != null) continue;
             String key = section.isEmpty() ? field.key() : section + "." + field.key();
             fields.add(new Field(key, field, schema.type(), kind(schema.type(), field)));
         }

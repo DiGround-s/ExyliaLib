@@ -283,7 +283,10 @@ public final class Menu {
         String value();
     }
 
-    /** Left out of the in-game screens. Still in the file and in the web editor. */
+    /**
+     * Left out of the in-game screens. Still in the file and in the web editor; a credential
+     * takes {@link Secret} instead, which keeps it out of both.
+     */
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.RECORD_COMPONENT)
     public @interface Hidden {

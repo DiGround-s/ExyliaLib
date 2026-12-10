@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import net.exylia.lib.config.Comment;
 import net.exylia.lib.config.ConfigIssue;
+import net.exylia.lib.config.Secret;
 import net.exylia.lib.config.Time;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
@@ -71,7 +72,9 @@ public final class RecordJson {
     public static JsonObject write(Class<?> type, String pluginName, Object record) {
         MemoryConfiguration tree = new MemoryConfiguration();
         Binder.write(tree, SchemaCache.of(type, pluginName), record, record, "");
-        return section(tree);
+        JsonObject out = section(tree);
+        stripSecrets(out, type, 0);
+        return out;
     }
 
     /**
@@ -100,6 +103,11 @@ public final class RecordJson {
     public static <T> T read(Class<?> type, String pluginName, T current, JsonObject values, String file,
                              List<ConfigIssue> issues) {
         MemoryConfiguration tree = new MemoryConfiguration();
+        if (HAS_SECRET.get(type)) {
+            // A credential never comes back from the browser: left out, it keeps the file's value.
+            values = values.deepCopy();
+            stripSecrets(values, type, 0);
+        }
         pour(tree, values);
         return Binder.read(tree, SchemaCache.of(type, pluginName), current, "", file, issues);
     }
@@ -115,6 +123,9 @@ public final class RecordJson {
         out.add("comments", strings(node.comments()));
         JsonArray fields = new JsonArray();
         for (SchemaNode.SchemaComponent component : node.components()) {
+            if (secret(node.type(), component.name())) {
+                continue;
+            }
             JsonObject field = new JsonObject();
             field.addProperty("key", component.key());
             field.addProperty("name", component.name());
@@ -195,6 +206,9 @@ public final class RecordJson {
         out.add("comments", strings(List.of()));
         JsonArray fields = new JsonArray();
         for (RecordComponent component : type.getRecordComponents()) {
+            if (component.isAnnotationPresent(Secret.class)) {
+                continue;
+            }
             JsonObject field = new JsonObject();
             field.addProperty("key", SchemaCache.keyOf(component));
             field.addProperty("name", component.getName());
@@ -249,6 +263,81 @@ public final class RecordJson {
             out.add(line);
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------
+    // Secrets
+    // ------------------------------------------------------------------
+
+    /** Whether a record type holds a {@link Secret} anywhere inside it, so the common case walks nothing. */
+    private static final ClassValue<Boolean> HAS_SECRET = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return holdsSecret(type, type, 0);
+        }
+    };
+
+    private static boolean holdsSecret(Type generic, Class<?> root, int depth) {
+        Class<?> type = erase(generic);
+        if (depth > MAX_DEPTH) {
+            return false;
+        }
+        if (List.class.isAssignableFrom(type)) {
+            return holdsSecret(argument(generic, 0), root, depth + 1);
+        }
+        if (Map.class.isAssignableFrom(type)) {
+            return holdsSecret(argument(generic, 1), root, depth + 1);
+        }
+        if (!type.isRecord() || (depth > 0 && type == root)) {
+            return false;
+        }
+        for (RecordComponent component : type.getRecordComponents()) {
+            if (component.isAnnotationPresent(Secret.class)
+                    || holdsSecret(component.getGenericType(), root, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean secret(Class<?> owner, String component) {
+        if (owner == null || !owner.isRecord()) {
+            return false;
+        }
+        for (RecordComponent candidate : owner.getRecordComponents()) {
+            if (candidate.getName().equals(component)) {
+                return candidate.isAnnotationPresent(Secret.class);
+            }
+        }
+        return false;
+    }
+
+    /** Removes every {@link Secret} key from values shaped as {@code generic} writes them. */
+    private static void stripSecrets(JsonElement values, Type generic, int depth) {
+        Class<?> type = erase(generic);
+        if (values == null || depth > MAX_DEPTH || !HAS_SECRET.get(type) && !List.class.isAssignableFrom(type)
+                && !Map.class.isAssignableFrom(type)) {
+            return;
+        }
+        if (List.class.isAssignableFrom(type) && values.isJsonArray()) {
+            for (JsonElement item : values.getAsJsonArray()) {
+                stripSecrets(item, argument(generic, 0), depth + 1);
+            }
+        } else if (Map.class.isAssignableFrom(type) && values.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : values.getAsJsonObject().entrySet()) {
+                stripSecrets(entry.getValue(), argument(generic, 1), depth + 1);
+            }
+        } else if (type.isRecord() && values.isJsonObject()) {
+            JsonObject object = values.getAsJsonObject();
+            for (RecordComponent component : type.getRecordComponents()) {
+                String key = SchemaCache.keyOf(component);
+                if (component.isAnnotationPresent(Secret.class)) {
+                    object.remove(key);
+                } else {
+                    stripSecrets(object.get(key), component.getGenericType(), depth + 1);
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------

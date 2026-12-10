@@ -74,7 +74,7 @@ final class Discovery {
                 continue;
             }
             YamlConfiguration yaml = parse(path);
-            if (yaml == null) {
+            if (yaml == null || holdsCredentials(yaml)) {
                 continue;
             }
             String name = relative(root, path).replaceFirst("(?i)\\.yml$", "");
@@ -124,7 +124,7 @@ final class Discovery {
                 continue;
             }
             File file = canonical(impl.file());
-            if (!covered.add(file) || excluded(relative(root, file.toPath()), globs)) {
+            if (!covered.add(file) || excluded(relative(root, file.toPath()), globs) || credentials(config)) {
                 continue;
             }
             String id = id(config.name(), ids);
@@ -134,6 +134,32 @@ final class Discovery {
             found.add(subject);
         }
         return found;
+    }
+
+    /**
+     * A file that exists to hold credentials: a plugin's {@code database.yml} (host, user,
+     * password, Redis password). It never leaves the server, whatever else in it is editable.
+     */
+    static boolean credentials(ConfigFile<?> config) {
+        return config.schema().type() == net.exylia.lib.database.DatabaseSettings.class;
+    }
+
+    /** How the last part of a key a hand-written YAML file keeps a credential under ends; such a file is not offered. */
+    private static final List<String> SECRET_KEYS = List.of("password", "passwd", "secret", "token", "apikey",
+            "connectionstring", "webhook", "webhookurl", "privatekey", "licensekey");
+
+    /** Whether a plain YAML file holds a key that names a credential, at any depth. */
+    static boolean holdsCredentials(org.bukkit.configuration.ConfigurationSection yaml) {
+        for (String key : yaml.getKeys(true)) {
+            String last = key.substring(key.lastIndexOf('.') + 1).replace("-", "").replace("_", "")
+                    .toLowerCase(Locale.ROOT);
+            for (String secret : SECRET_KEYS) {
+                if (last.endsWith(secret)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** Every {@code .yml} the plugin installed, or the owner added inside a folder it installed, sorted by path. */
