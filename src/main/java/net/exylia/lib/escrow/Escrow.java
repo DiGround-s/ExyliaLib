@@ -1075,7 +1075,10 @@ public final class Escrow {
                 .where("state", StakeState.PENDING).find().thenCompose(rows -> {
                     rows.forEach(row -> debug.warn("Escrow: a stake of " + row.amount() + " " + row.currency()
                             + " by " + row.player() + " was interrupted mid-charge (match " + row.matchId()
-                            + "). It is not refunded automatically; check the economy history if they report it."));
+                            + ", at " + java.time.Instant.ofEpochMilli(row.updatedAt()) + "). It is not refunded"
+                            + " automatically: if the economy history shows a '" + reason("stake")
+                            + "' withdrawal for them at that time, refund it by hand. The row stays in"
+                            + " exylia_escrow_stakes as VOID, id " + row.id() + "."));
                     return CompletableFuture.allOf(rows.stream()
                             .map(row -> stakes.updateIf(row.with(StakeState.VOID), "state", StakeState.PENDING)
                                     .exceptionally(failure -> false))
