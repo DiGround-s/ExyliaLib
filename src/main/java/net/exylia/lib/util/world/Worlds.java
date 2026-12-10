@@ -20,6 +20,8 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import java.util.logging.Logger;
@@ -331,7 +333,7 @@ public final class Worlds {
                 LOGGER.warning("[Worlds] Cannot load or create '" + name + "' on Folia without the Worlds plugin");
                 return CompletableFuture.completedFuture(null);
             }
-            boolean exists = Files.isRegularFile(Bukkit.getWorldContainer().toPath().resolve(name).resolve("level.dat"));
+            boolean exists = holdsLevel(folder(name));
             CompletableFuture<World> made = exists
                     ? backend.loadWorld(key, name, generator)
                     : backend.createSeededWorld(key, name, 0L, World.Environment.NORMAL, generator);
@@ -365,9 +367,69 @@ public final class Worlds {
     }
 
     /**
-     * Copies a world folder to {@code <world container>/<name>}, ready for
-     * {@link #load}: everything but {@code session.lock} and {@code uid.dat}, so
-     * the copy is a level of its own that the server accepts next to the source.
+     * The folder a world named {@code name} keeps its files in, on any server
+     * version. A loaded world answers with its own {@link World#getWorldFolder()}.
+     * Otherwise it is {@code <world container>/<name>} on 1.21.x, and on 26.x,
+     * where every world lives inside the main one,
+     * {@code <main world>/dimensions/minecraft/<name>}: the key
+     * {@link WorldCreator} gives a name (lower case, spaces as {@code _}; the
+     * main world's own names map to {@code overworld}, {@code the_nether} and
+     * {@code the_end}). On 26.x a 1.21.x folder is answered when only that one
+     * exists, since Paper migrates it when the world loads.
+     *
+     * @param name the world's name
+     * @return the folder, which may not exist yet
+     * @since 1.791.0
+     */
+    public static @NotNull Path folder(@NotNull String name) {
+        World loaded = Bukkit.getWorld(name);
+        if (loaded != null) {
+            return loaded.getWorldFolder().toPath();
+        }
+        return folder(Bukkit.getWorldContainer().toPath(), TemporaryWorld.levelDirectory(), name);
+    }
+
+    /**
+     * The folders that hold worlds by name: the world container, and on 26.x
+     * also {@code <main world>/dimensions/minecraft}.
+     *
+     * @return one or two folders, which may not exist
+     * @since 1.791.0
+     */
+    public static @NotNull List<Path> folders() {
+        Path container = Bukkit.getWorldContainer().toPath();
+        Path level = TemporaryWorld.levelDirectory();
+        return level == null ? List.of(container)
+                : List.of(container, level.resolve("dimensions").resolve(NamespacedKey.MINECRAFT));
+    }
+
+    /** {@link #folder(String)} for an unloaded world; {@code level} is the main world's folder on 26.x, else null. */
+    static @NotNull Path folder(@NotNull Path container, @Nullable Path level, @NotNull String name) {
+        Path legacy = container.resolve(name);
+        if (level == null) {
+            return legacy;
+        }
+        String main = level.getFileName().toString();
+        String value = name.equals(main) ? "overworld"
+                : name.equals(main + "_nether") ? "the_nether"
+                : name.equals(main + "_the_end") ? "the_end"
+                : name.toLowerCase(Locale.ENGLISH).replace(" ", "_");
+        Path dimension = level.resolve("dimensions").resolve(NamespacedKey.MINECRAFT).resolve(value);
+        return !Files.exists(dimension) && Files.exists(legacy) ? legacy : dimension;
+    }
+
+    /** Whether a world folder holds a saved level: {@code level.dat} up to 1.21.x, its world settings on 26.x. */
+    static boolean holdsLevel(@NotNull Path folder) {
+        return Files.isRegularFile(folder.resolve("level.dat"))
+                || Files.isRegularFile(folder.resolve("data/minecraft/world_gen_settings.dat"));
+    }
+
+    /**
+     * Copies a world folder to {@link #folder(String)}, ready for {@link #load}:
+     * everything but {@code session.lock}, {@code uid.dat} and (26.x)
+     * {@code data/paper/metadata.dat}, which hold the source's lock and world
+     * UUID, so the copy is a level of its own that the server accepts next to
+     * the source.
      *
      * <p>Blocking file I/O: call it from an async task, never a server thread.
      *
@@ -379,14 +441,15 @@ public final class Worlds {
      * @since 1.715.0
      */
     public static @NotNull Path copy(@NotNull Path source, @NotNull String name) throws IOException {
-        Path target = Bukkit.getWorldContainer().toPath().resolve(name);
+        Path target = folder(name);
         if (Files.exists(target)) {
             throw new IOException("'" + name + "' already exists");
         }
         try (Stream<Path> paths = Files.walk(source)) {
             for (Path path : (Iterable<Path>) paths::iterator) {
                 String file = path.getFileName().toString();
-                if (file.equals("session.lock") || file.equals("uid.dat")) {
+                if (file.equals("session.lock") || file.equals("uid.dat")
+                        || (file.equals("metadata.dat") && path.getParent().getFileName().toString().equals("paper"))) {
                     continue;
                 }
                 Path to = target.resolve(source.relativize(path).toString());
@@ -404,7 +467,7 @@ public final class Worlds {
     }
 
     /**
-     * Loads the existing world in {@code <world container>/<name>}, with its own
+     * Loads the existing world in {@link #folder(String)}, with its own
      * terrain, seed and generator read from its {@code level.dat}: nothing in
      * it is regenerated. Already loaded, it is returned as is.
      *
@@ -414,10 +477,10 @@ public final class Worlds {
      * follow the level's own {@code spawnChunkRadius} game rule, so a template
      * saved with it at 0 loads with none. A Nether or End world saved by Paper
      * (its terrain under {@code DIM-1/} or {@code DIM1/}) loads as that
-     * dimension (1.716.0).
-     *
-     * <p>Minecraft 1.21.x only: 26.x keeps worlds under {@code dimensions/}, a
-     * layout this does not handle yet (Worlds 4.x completes with {@code null}).
+     * dimension (1.716.0). On 26.x, which has no such folders, a name ending in
+     * {@code _nether} or {@code _the_end} does (1.791.0), and Paper registers
+     * the world under {@code minecraft:<name>}, the key its folder is read from.
+     * Worlds 4.x (Folia on 26.x) completes with {@code null}.
      *
      * @param plugin the plugin asking, whose scheduler loads the world on Paper
      * @param key    the key to register the world under (Folia); unique per copy
@@ -449,12 +512,15 @@ public final class Worlds {
             try {
                 World world = Bukkit.getWorld(name);
                 if (world == null) {
-                    Path folder = Bukkit.getWorldContainer().toPath().resolve(name);
-                    if (!Files.isRegularFile(folder.resolve("level.dat"))) {
-                        throw new IllegalArgumentException("no level.dat in '" + name + "'");
+                    Path folder = folder(name);
+                    if (!holdsLevel(folder)) {
+                        throw new IllegalArgumentException("no saved level in " + folder);
                     }
-                    world = new WorldCreator(name, new NamespacedKey(key.namespace(), key.value()))
-                            .environment(environmentOf(folder)).createWorld();
+                    // 26.x reads a world from dimensions/<key>: the default key is the one folder() resolves.
+                    boolean dimensions = TemporaryWorld.levelDirectory() != null;
+                    WorldCreator creator = dimensions ? new WorldCreator(name)
+                            : new WorldCreator(name, new NamespacedKey(key.namespace(), key.value()));
+                    world = creator.environment(environmentOf(folder, dimensions)).createWorld();
                 }
                 out.complete(world);
             } catch (RuntimeException e) {
@@ -465,10 +531,18 @@ public final class Worlds {
         return out;
     }
 
-    /** The dimension a Paper world folder was saved as: its terrain sits under {@code DIM-1/} or {@code DIM1/}. */
-    private static World.Environment environmentOf(Path folder) {
+    /**
+     * The dimension a Paper world folder was saved as: its terrain sits under {@code DIM-1/} or {@code DIM1/}. 26.x
+     * has no such folders, so there the name's {@code _nether} or {@code _the_end} suffix tells.
+     */
+    static World.Environment environmentOf(Path folder, boolean dimensions) {
         if (Files.isDirectory(folder.resolve("DIM-1"))) return World.Environment.NETHER;
         if (Files.isDirectory(folder.resolve("DIM1"))) return World.Environment.THE_END;
+        if (dimensions) {
+            String name = folder.getFileName().toString();
+            if (name.endsWith("_nether")) return World.Environment.NETHER;
+            if (name.endsWith("_the_end")) return World.Environment.THE_END;
+        }
         return World.Environment.NORMAL;
     }
 

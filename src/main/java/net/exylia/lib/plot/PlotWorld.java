@@ -548,7 +548,7 @@ public final class PlotWorld {
     }
 
     private void clearFiles(List<int[]> cells) {
-        Path folder = Bukkit.getWorldContainer().toPath().resolve(spec.world);
+        Path folder = Worlds.folder(spec.world);
         int deleted = 0;
         for (int[] cell : cells) {
             int regionX = Math.floorDiv(cell[0] * spec.pitch + REGION_CENTRE, 512);

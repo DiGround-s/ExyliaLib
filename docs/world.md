@@ -29,8 +29,10 @@ if (Worlds.isAvailable()) {
 | `delete(world)` | `true` on success |
 | `persistentVoid(plugin, key, name)` | a void world kept across restarts: loaded, read from its folder, or created (1.714.0). Call it on every start; sets no rules |
 | `persistent(plugin, key, name, generator)` | a world drawn by your own `ChunkGenerator`, kept across restarts: loaded, read from its folder, or created; call it on every start so new chunks always get the generator. Folia: Worlds 3.x with the level marked not to load by itself (1.737.0) |
-| `copy(source, name)` | copies a world folder to `<world container>/<name>` without `session.lock`/`uid.dat`; blocking I/O, call it async (1.715.0) |
-| `load(plugin, key, name)` | loads the existing world in `<world container>/<name>` from its own `level.dat`, nothing regenerated; `null` on failure (1.715.0) |
+| `folder(name)` | where a world keeps its files on any version: a loaded world's own folder, else `<world container>/<name>` on 1.21.x and `<level-name>/dimensions/minecraft/<name>` on 26.x (falling back to a 1.21.x folder that alone exists) (1.791.0) |
+| `folders()` | the folders holding worlds by name: the container, plus `<level-name>/dimensions/minecraft` on 26.x (1.791.0) |
+| `copy(source, name)` | copies a world folder to `folder(name)` without `session.lock`/`uid.dat` (26.x: `data/paper/metadata.dat`, the world UUID); blocking I/O, call it async (1.715.0) |
+| `load(plugin, key, name)` | loads the existing world in `folder(name)` from its own saved level, nothing regenerated; `null` on failure (1.715.0) |
 | `unload(plugin, world, save)` | unloads on the thread the platform needs; `false` when refused (1.715.0) |
 | `discard(plugin, world)` | unloads without saving, then deletes the folder now (1.715.0) |
 
@@ -92,8 +94,13 @@ Worlds.discard(plugin, world);
 - **`discard` vs `delete`:** `delete` lets Worlds put the deletion off until the
   server stops; `discard` unloads (no save) and deletes the folder before its
   future completes. Both refuse a world that still has players in it.
-- **1.21.x only.** 26.x stores worlds under `dimensions/` by key; with Worlds
-  4.x `load` and `unload` complete with `null`/`false`.
+- **26.x (1.791.0).** Every world lives inside the main one, under
+  `dimensions/minecraft/<name>` when `WorldCreator` made it; never build a
+  world path from `getWorldContainer()`, ask `Worlds.folder(name)`. There is no
+  `level.dat` or `DIM-1/` per world: `load` reads the level from
+  `data/minecraft/world_gen_settings.dat`, loads it under `minecraft:<name>`,
+  and takes a `_nether`/`_the_end` name suffix as the dimension. On Folia with
+  Worlds 4.x `load` and `unload` still complete with `null`/`false`.
 
 ### Making the template: a seeded world (1.719.0)
 

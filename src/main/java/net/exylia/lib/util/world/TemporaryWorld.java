@@ -373,7 +373,7 @@ public final class TemporaryWorld {
      * @return the folder, or {@code null} on a server older than 26.x, which has
      *         no {@code dimensions/} layout for plugin worlds
      */
-    private static @Nullable Path levelDirectory() {
+    static @Nullable Path levelDirectory() {
         try {
             MethodHandle getter = MethodHandles.publicLookup().findVirtual(
                     Server.class, "getLevelDirectory", MethodType.methodType(Path.class));

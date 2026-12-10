@@ -488,17 +488,19 @@ public final class MatchWorlds {
 
     /** Folders of copies and half-made templates a crash left behind; loaded worlds are left alone. */
     private void cleanLeftovers() {
-        Path container = Bukkit.getWorldContainer().toPath();
-        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(container, p -> {
-            String name = p.getFileName().toString();
-            return (name.startsWith(copyPrefix) || name.startsWith(factoryPrefix)) && Bukkit.getWorld(name) == null;
-        })) {
-            for (Path dir : dirs) {
-                WorldTemplates.deleteTree(dir);
-                plugin.getLogger().info("[worlds] Deleted leftover " + dir.getFileName());
+        for (Path root : Worlds.folders()) {
+            if (!Files.isDirectory(root)) continue;
+            try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root, p -> {
+                String name = p.getFileName().toString();
+                return (name.startsWith(copyPrefix) || name.startsWith(factoryPrefix)) && Bukkit.getWorld(name) == null;
+            })) {
+                for (Path dir : dirs) {
+                    WorldTemplates.deleteTree(dir);
+                    plugin.getLogger().info("[worlds] Deleted leftover " + dir.getFileName());
+                }
+            } catch (IOException e) {
+                plugin.getLogger().warning("[worlds] Cannot clean leftovers: " + e);
             }
-        } catch (IOException e) {
-            plugin.getLogger().warning("[worlds] Cannot clean leftovers: " + e);
         }
     }
 
@@ -691,11 +693,10 @@ public final class MatchWorlds {
     }
 
     private String nextName() {
-        Path container = Bukkit.getWorldContainer().toPath();
         String name;
         do {
             name = copyPrefix + counter.incrementAndGet();
-        } while (Files.exists(container.resolve(name)) || Bukkit.getWorld(name) != null);
+        } while (Files.exists(Worlds.folder(name)) || Bukkit.getWorld(name) != null);
         return name;
     }
 
@@ -866,6 +867,7 @@ public final class MatchWorlds {
         for (World.Environment environment : kind.radius.keySet()) {
             chain = chain.thenCompose(x -> {
                 World world = build.worlds.get(environment);
+                Path folder = world.getWorldFolder().toPath();
                 String label = WorldTemplate.folderName(environment);
                 long t0 = System.currentTimeMillis();
                 Pregeneration generation = Pregeneration.start(plugin, tasks, world, build.radius(environment) + kind.margin,
@@ -888,7 +890,7 @@ public final class MatchWorlds {
                     return close(plugin, world);
                 }).thenCompose(unloaded -> async(() -> {
                     build.worlds.remove(environment);
-                    WorldTemplates.moveTree(Bukkit.getWorldContainer().toPath().resolve(world.getName()), staging[0].resolve(label));
+                    WorldTemplates.moveTree(folder, staging[0].resolve(label));
                     return null;
                 }));
             });
