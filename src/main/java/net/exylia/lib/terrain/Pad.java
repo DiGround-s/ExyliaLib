@@ -111,7 +111,7 @@ public record Pad(int centreX, int centreZ, int radius, int blend, int y, boolea
     private void shape(Chunk chunk) {
         int minY = chunk.getWorld().getMinHeight();
         int maxY = chunk.getWorld().getMaxHeight() - 1;
-        ChunkSnapshot snap = chunk.getChunkSnapshot(false, false, false);
+        ChunkSnapshot snap = chunk.getChunkSnapshot(true, false, false);
         int baseX = chunk.getX() << 4;
         int baseZ = chunk.getZ() << 4;
         for (int lx = 0; lx < 16; lx++) {
