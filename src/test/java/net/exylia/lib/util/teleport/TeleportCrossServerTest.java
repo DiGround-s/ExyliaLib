@@ -270,6 +270,22 @@ class TeleportCrossServerTest {
     }
 
     @Test
+    @DisplayName("a destination queued for another server is left for that server")
+    void anotherServersDestinationIsLeft() {
+        withRedis("lobby-1");
+        // The connect to arena-3 failed and the proxy sent them to a lobby
+        // that happens to have a world with the arena's name.
+        redis.set(keyFor(player), "arena-3,lobby,42,70,43,0,0", 300);
+
+        join(player);
+        FakeServer.tick(30);
+
+        assertTrue(player.teleports().isEmpty(), "moved to another server's coordinates");
+        assertEquals("arena-3,lobby,42,70,43,0,0", redis.get(keyFor(player)),
+                "the key is the real target's, not this server's to consume");
+    }
+
+    @Test
     @DisplayName("a configured settle wait is the one an arrival actually uses")
     void theConfiguredSettleWaitIsHonoured() {
         withRedis("arena-3");

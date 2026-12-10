@@ -754,6 +754,12 @@ public final class CrossServer {
                     // this runs for every player on the server.
                     return;
                 }
+                if (!forThisServer(library, stored)) {
+                    // The connect failed or the proxy sent them elsewhere (a
+                    // fallback lobby): left for the server it names, which
+                    // may still see them within the key's lifetime.
+                    return;
+                }
                 // Taken before the wait, so the destination is ours whatever
                 // the server does next. Leaving it would move the player again
                 // on their next login.
@@ -765,6 +771,24 @@ public final class CrossServer {
             }
             arrive(library, player, stored, settings);
         });
+    }
+
+    /**
+     * Whether a queued destination is meant for this server.
+     *
+     * <p>A place names its server; a follow is this server's when the player
+     * followed is here. One that cannot be read counts as ours, so
+     * {@link #arrive} reports and drops it.
+     */
+    static boolean forThisServer(@NotNull Plugin library, @NotNull String stored) {
+        try {
+            if (stored.startsWith(FOLLOW_PREFIX)) {
+                return Bukkit.getPlayer(UUID.fromString(stored.substring(FOLLOW_PREFIX.length()))) != null;
+            }
+            return isThisServer(library, ExyliaLocation.fromString(stored).server());
+        } catch (IllegalArgumentException unreadable) {
+            return true;
+        }
     }
 
     /**
