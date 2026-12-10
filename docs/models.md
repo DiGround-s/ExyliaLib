@@ -592,7 +592,9 @@ background from the models already read; the server pays nothing per tick.
 
 ### Setting it up
 
-`plugins/ExyliaLib/models.yml` (`ModelPackSettings`, `/exylialib reload` applies it):
+Since 1.764.0 the models are one part of the library's [resource pack](pack.md): turn it on in
+`plugins/ExyliaLib/pack.yml`. The keys below, in `plugins/ExyliaLib/models.yml` (`ModelPackSettings`,
+`/exylialib reload` applies it), still apply while `pack.yml` is off:
 
 | Key | Default | What it does |
 | --- | --- | --- |

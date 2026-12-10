@@ -150,6 +150,8 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
     private ConfigFile<EconomySettings> economy;
     private ConfigFile<InputSettings> input;
     private ConfigFile<net.exylia.lib.screen.ScreenSettings> screens;
+    private ConfigFile<net.exylia.lib.model.ModelPackSettings> modelPack;
+    private ConfigFile<net.exylia.lib.pack.PackSettings> pack;
     private ConfigFile<DisplaySettings> displays;
 
     /**
@@ -608,10 +610,28 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
             net.exylia.lib.model.internal.ModelRuntime.budget(settings.modelBudgetFull(), settings.modelBudgetHead());
         });
         // models.yml: the optional resource pack that draws each bone of a model as one item display.
-        ConfigFile<net.exylia.lib.model.ModelPackSettings> modelPack =
-                Configs.define(this, "models", net.exylia.lib.model.ModelPackSettings.class).load();
-        net.exylia.lib.model.internal.PackRuntime.apply(this, modelPack.get());
-        modelPack.onReload(settings -> net.exylia.lib.model.internal.PackRuntime.apply(this, settings));
+        modelPack = Configs.define(this, "models", net.exylia.lib.model.ModelPackSettings.class).load();
+        // pack.yml: the library's one resource pack (1.764.0); models.yml's keys still apply while it is off.
+        pack = Configs.define(this, "pack", net.exylia.lib.pack.PackSettings.class).load();
+        net.exylia.lib.model.internal.PackRuntime.register();
+        net.exylia.lib.ui.internal.ChestSkins.register();
+        Runnable applyPack = () -> net.exylia.lib.pack.internal.PackServer.apply(this, effectivePack(pack.get(),
+                modelPack.get()));
+        applyPack.run();
+        modelPack.onReload(settings -> applyPack.run());
+        pack.onReload(settings -> applyPack.run());
+    }
+
+    /** {@code pack.yml} when its mode is not off, else the model-pack keys of {@code models.yml}. */
+    private static net.exylia.lib.pack.internal.PackServer.Effective effectivePack(
+            net.exylia.lib.pack.PackSettings pack, net.exylia.lib.model.ModelPackSettings models) {
+        if (pack.mode() != null && !pack.mode().trim().equalsIgnoreCase("off")) {
+            return new net.exylia.lib.pack.internal.PackServer.Effective(pack.mode(), pack.port(), pack.url(),
+                    pack.prompt(), pack.pictures(), pack.chestBackgrounds(), "pack.yml");
+        }
+        return new net.exylia.lib.pack.internal.PackServer.Effective(
+                models.modelPack() == null ? "off" : models.modelPack(), models.port(), models.url(), "",
+                pack.pictures(), pack.chestBackgrounds(), "models.yml");
     }
 
     /** Reads {@code screens.yml}, how every plugin's menus open. */
@@ -711,6 +731,9 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         economy.reload();
         input.reload();
         screens.reload();
+        // models.yml and pack.yml: each reload re-applies the resource pack.
+        modelPack.reload();
+        pack.reload();
         // Same reason: turning the log sweep on, or keeping fewer days of it,
         // should not need a restart.
         CleanupRuntime.reload();
@@ -765,7 +788,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         net.exylia.lib.ability.Abilities.releaseAll();
         net.exylia.lib.util.mob.Mobs.releaseAll();
         net.exylia.lib.model.Models.releaseAll();
-        net.exylia.lib.model.internal.PackRuntime.stop();
+        net.exylia.lib.pack.internal.PackServer.stop();
         Teleports.releaseAll();
         Sequences.releaseAll();
         // After the sequences that drew them, for the same reason as above.

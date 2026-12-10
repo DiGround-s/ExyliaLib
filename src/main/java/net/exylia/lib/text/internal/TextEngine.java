@@ -247,6 +247,8 @@ public final class TextEngine {
         tokens = tokensOf(palette);
         words = wordsOf(palette);
         generation++;
+        // Chest backgrounds in the resource pack are drawn in the palette (1.764.0).
+        net.exylia.lib.pack.ResourcePacks.rebuildSoon();
         CACHE.invalidateAll();
         VALUES.invalidateAll();
         EXACT.invalidateAll();

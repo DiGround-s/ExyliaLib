@@ -417,11 +417,15 @@ final class LiveScreen implements ScreenSession {
     private record RectLook(double x, double y, double w, double h, int layer, int argb) {
     }
 
-    /** One of a picture's four copies: x, y its centre, cell one picture pixel, dx and dy the copy's nudge. */
+    /**
+     * One of a picture's four copies: x, y its centre, cell one picture pixel, dx and dy the copy's nudge. With
+     * {@code packed} above 0 it is the whole picture as one character of the resource pack (1.764.0), that many
+     * pixels tall, and there are no copies.
+     */
     private record ImageLook(double x, double y, double cell, int layer, Component text, int rows, int dx, int dy,
-                             double squeeze) {
+                             double squeeze, int packed) {
         ImageLook(double x, double y, double cell, int layer, Component text, int rows, int dx, int dy) {
-            this(x, y, cell, layer, text, rows, dx, dy, 1);
+            this(x, y, cell, layer, text, rows, dx, dy, 1, 0);
         }
     }
 
@@ -1991,9 +1995,19 @@ final class LiveScreen implements ScreenSession {
                     if (cell > 0) {
                         double ix = (box.x() + node.padLeft() + innerW / 2 - screen.width() / 2) * unit;
                         double iy = (screen.height() / 2 - box.y() - node.padTop() - innerH / 2) * unit;
-                        mine.addAll(pictureLooks(box.key() + "#im", ix, iy, cell, top,
-                                Pictures.glyphs(node.pixels(), node.pixelWidth(), node.pixelHeight(), beneath[depth]),
-                                node.pixelHeight(), wanted, xf));
+                        net.exylia.lib.pack.PackGlyph packed = PackPictures.glyph(player, node.pixels(),
+                                node.pixelWidth(), node.pixelHeight());
+                        if (packed != null) {
+                            // One character of the resource pack draws the whole picture (1.764.0).
+                            glyphs++;
+                            wanted.put(box.key() + "#im0", xf(new ImageLook(ix, iy, cell * unit, top, packed.component(),
+                                    1, 0, 0, 1, node.pixelHeight()), xf));
+                            mine.add(box.key() + "#im0");
+                        } else {
+                            mine.addAll(pictureLooks(box.key() + "#im", ix, iy, cell, top,
+                                    Pictures.glyphs(node.pixels(), node.pixelWidth(), node.pixelHeight(), beneath[depth]),
+                                    node.pixelHeight(), wanted, xf));
+                        }
                     }
                 }
                 if (node.text() != null) {
@@ -2625,7 +2639,7 @@ final class LiveScreen implements ScreenSession {
             case ItemLook it -> new ItemLook(f.ax(it.x()), f.ay(it.y()), it.size() * s, it.layer(), it.item(), it.solid(),
                     it.angle(), it.leans(), it.squeeze() * sq);
             case ImageLook im -> new ImageLook(f.ax(im.x()), f.ay(im.y()), im.cell() * s, im.layer(), im.text(), im.rows(),
-                    im.dx(), im.dy(), im.squeeze() * sq);
+                    im.dx(), im.dy(), im.squeeze() * sq, im.packed());
             case TurnLook t -> new TurnLook(f.ax(t.x()), f.ay(t.y()), t.cell() * s, t.layer(), t.text(), t.rows(), t.lx(),
                     t.ly(), t.lz(), t.yaw(), t.turn(), t.dx(), t.dy(), t.size());
             default -> {
@@ -2653,7 +2667,7 @@ final class LiveScreen implements ScreenSession {
             case ImageLook im -> {
                 ImageLook q = (ImageLook) a;
                 yield new ImageLook(mix(q.x(), im.x(), f), mix(q.y(), im.y(), f), mix(q.cell(), im.cell(), f), im.layer(),
-                        im.text(), im.rows(), im.dx(), im.dy(), mix(q.squeeze(), im.squeeze(), f));
+                        im.text(), im.rows(), im.dx(), im.dy(), mix(q.squeeze(), im.squeeze(), f), im.packed());
             }
             case TextLook t -> {
                 TextLook q = (TextLook) a;
@@ -2738,6 +2752,10 @@ final class LiveScreen implements ScreenSession {
 
     private PacketWrapper<?> image(int id, ImageLook im, int glide) {
         double k = drawn(im.layer());
+        if (im.packed() > 0) {
+            return ScreenPackets.glyph(id, im.x() * k, im.y() * k, -DEPTH + im.layer() * LAYER, im.cell() * im.squeeze() * k,
+                    im.cell() * k, im.packed(), im.text(), glide);
+        }
         double fx = im.cell() * im.squeeze() * k / ScreenPackets.IMAGE_ADVANCE;
         double fy = im.cell() * k / ScreenPackets.IMAGE_LINE;
         return ScreenPackets.image(id, im.x() * k + im.dx() * fx, im.y() * k - im.dy() * fy,

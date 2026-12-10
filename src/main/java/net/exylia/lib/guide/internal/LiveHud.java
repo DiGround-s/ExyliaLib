@@ -228,7 +228,7 @@ public final class LiveHud extends Piece {
                 // The same tree as last read is drawn the same: a widget that hands back a still tree is not laid out again.
                 if (tree != null && tree == widget.tree && widget.drawn != null) continue;
                 widget.tree = tree;
-                HudLayers.Drawn drawn = tree == null ? null : HudLayers.of(tree);
+                HudLayers.Drawn drawn = tree == null ? null : HudLayers.of(tree, player);
                 if (drawn == null || drawn.layers().isEmpty()) {
                     if (widget.spawned()) leave(player, widget);
                     widget.drawn = null;
@@ -709,6 +709,14 @@ public final class LiveHud extends Piece {
                                 (float) (cy - (HudGeometry.LINE * layer.lines() + 1) * font * scale / 2),
                                 (float) scale, (float) scale, layer.text(), 255, layer.flags() & ~SEE_THROUGH, 0,
                                 LINE_WIDTH));
+                    }
+                    case GLYPH -> {
+                        // The whole picture as one character of the resource pack (1.764.0).
+                        double cell = layer.w() * pixel;
+                        double[] at = net.exylia.lib.screen.internal.PackPictures.origin(cx, cy, cell, cell,
+                                layer.lines());
+                        out.add(new Look((float) at[0], (float) at[1], (float) (cell / font), (float) (cell / font),
+                                layer.text(), 255, 0, 0, 4000));
                     }
                     case PICTURE -> {
                         double cell = layer.w() * pixel;

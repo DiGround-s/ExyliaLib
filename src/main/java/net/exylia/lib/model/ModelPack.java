@@ -18,7 +18,9 @@ import java.util.List;
  * }
  * }</pre>
  *
- * <p>Set in {@code plugins/ExyliaLib/models.yml} ({@link ModelPackSettings}); off by default. The pack holds every
+ * <p>Since 1.764.0 the models are one part of the library's resource pack ({@link net.exylia.lib.pack.ResourcePacks}),
+ * set in {@code plugins/ExyliaLib/pack.yml}; the model-pack keys of {@code models.yml} ({@link ModelPackSettings})
+ * still apply while {@code pack.yml} is off. Off by default. The pack holds every
  * model in every plugin's {@code models} folder, and is built again by itself, a couple of seconds after a model
  * changes. A player is drawn the pack's models only once their client has it; everybody else keeps the cubes. See
  * {@code docs/models.md}, "Resource-pack mode".
@@ -82,7 +84,7 @@ public final class ModelPack {
         PackRuntime.rebuildSoon();
     }
 
-    /** Where {@link Mode#EXTERNAL} writes it: {@code plugins/ExyliaLib/model-pack.zip}. */
+    /** Where {@link Mode#EXTERNAL} writes it: {@code plugins/ExyliaLib/pack.zip} (and {@code model-pack.zip} where that file already exists). */
     public @NotNull File file() {
         return PackRuntime.file();
     }

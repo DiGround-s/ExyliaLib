@@ -985,8 +985,8 @@ final class Session implements UiSession {
             return shared;
         }
         List<SkullHandle> fetching = new ArrayList<>(0);
-        ItemStack rendered = shared != null ? shared : PendingHeads.collect(
-                () -> items.renderIcon(item.item(), viewer, all, parsed, kept), fetching);
+        ItemStack rendered = shared != null ? shared : ChestSkins.dress(viewer, PendingHeads.collect(
+                () -> items.renderIcon(item.item(), viewer, all, parsed, kept), fetching));
         inventory.setItem(slot, rendered);
         painted();
         drawn.record(slot, item.item(), all, parsed, kept);
@@ -1446,8 +1446,9 @@ final class Session implements UiSession {
             return;
         }
         lastTitle = filled;
-        Titles.retitle(viewer, definition.size(), titleText(written, context, page, pages).forPlayer(viewer).build(),
-                runtime.plugin());
+        Component title = titleText(written, context, page, pages).forPlayer(viewer).build();
+        if (definition.kind().type() == null) title = ChestSkins.title(viewer, definition.size(), title);
+        Titles.retitle(viewer, definition.size(), title, runtime.plugin());
     }
 
     /** Returns whether a title asks for a page number at all. */
@@ -1581,6 +1582,10 @@ final class Session implements UiSession {
                                   Map<String, Integer> remembered) {
         Component title = title(definition, viewer, context, sections, remembered);
         org.bukkit.event.inventory.InventoryType type = definition.kind().type();
+        if (type == null) {
+            // Over the resource pack's background for a viewer who has it (1.764.0).
+            title = ChestSkins.title(viewer, definition.size(), title);
+        }
         // A chest is created by slot count because its size is configured;
         // everything else has a fixed shape the server already knows.
         return type == null

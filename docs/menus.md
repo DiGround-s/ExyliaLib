@@ -187,6 +187,10 @@ Sizes are the server's own numbers, checked against Bukkit in `UiKindTest`.
 Getting one wrong is not cosmetic — creating an inventory whose size disagrees
 with its type throws, so the menu never opens at all.
 
+With the library's [resource pack](pack.md) on (1.764.0), a chest opened by a
+player whose client has the pack is drawn over a window in the palette, its
+frame panes hidden; nothing in the file changes. Other types stay vanilla.
+
 ## Lists
 
 A menu can have several paginated lists on one screen, each paging

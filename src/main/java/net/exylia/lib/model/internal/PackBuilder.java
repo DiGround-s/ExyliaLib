@@ -12,7 +12,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -25,8 +24,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * Turns a model into resource-pack files: one item model per bone holding every cube of that bone with its own
@@ -64,8 +61,6 @@ public final class PackBuilder {
     static final int MAX_FORMAT = 99;
     /** How far from the model's middle (8) an element may reach: -16 to 32. */
     static final double REACH = 24;
-    /** Every file in the zip carries this time, so the same models always make the same bytes and the same hash. */
-    private static final FileTime EPOCH = FileTime.fromMillis(315_532_800_000L);
 
     /** Side names in {@link Look.Skin} order. */
     private static final String[] SIDES = {"up", "down", "west", "south", "east", "north"};
@@ -368,53 +363,16 @@ public final class PackBuilder {
 
     /** The {@code pack.mcmeta} of a pack for 1.21.4 and newer clients. */
     static byte[] mcmeta(String description) {
-        JsonObject range = new JsonObject();
-        range.addProperty("min_inclusive", PACK_FORMAT);
-        range.addProperty("max_inclusive", MAX_FORMAT);
-        JsonObject pack = new JsonObject();
-        pack.addProperty("pack_format", PACK_FORMAT);
-        pack.add("supported_formats", range);
-        // 1.21.9 and newer read these two instead.
-        pack.addProperty("min_format", PACK_FORMAT);
-        pack.addProperty("max_format", MAX_FORMAT);
-        pack.addProperty("description", description);
-        JsonObject root = new JsonObject();
-        root.add("pack", pack);
-        return json(root);
+        return net.exylia.lib.pack.internal.PackZip.mcmeta(description);
     }
 
-    /**
-     * The pack itself: {@code pack.mcmeta} and every file, sorted, every entry stamped with one time, so the same
-     * models always make the same bytes.
-     */
+    /** The models alone as a pack, the same bytes for the same models. */
     public static byte[] zip(Map<String, byte[]> files) {
-        TreeMap<String, byte[]> sorted = new TreeMap<>(files);
-        sorted.put("pack.mcmeta", mcmeta("Exylia models"));
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
-                for (Map.Entry<String, byte[]> file : sorted.entrySet()) {
-                    ZipEntry entry = new ZipEntry(file.getKey());
-                    entry.setLastModifiedTime(EPOCH);
-                    entry.setCreationTime(EPOCH);
-                    entry.setLastAccessTime(EPOCH);
-                    zip.putNextEntry(entry);
-                    zip.write(file.getValue());
-                    zip.closeEntry();
-                }
-            }
-            return bytes.toByteArray();
-        } catch (IOException impossible) {
-            throw new UncheckedIOException(impossible);
-        }
+        return net.exylia.lib.pack.internal.PackZip.zip(files, "Exylia models");
     }
 
     /** A SHA-1, as a resource pack is checked by. */
     public static byte[] sha1(byte[] bytes) {
-        try {
-            return MessageDigest.getInstance("SHA-1").digest(bytes);
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
-        }
+        return net.exylia.lib.pack.internal.PackZip.sha1(bytes);
     }
 }

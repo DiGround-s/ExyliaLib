@@ -714,6 +714,30 @@ final class ScreenPackets extends PacketListenerAbstract {
                 new EntityData<>(TEXT_FLAGS, EntityDataTypes.BYTE, (byte) 0)));
     }
 
+    /**
+     * A whole picture as one character of the resource pack's {@code exylia:ui} font (1.764.0), its centre at x, y.
+     * The glyph is the picture at one font pixel a picture pixel, {@code high} tall, its top {@link PackPictures#origin} places.
+     *
+     * @param fx blocks per picture pixel across, {@code fy} down
+     */
+    static PacketWrapper<?> glyph(int id, double x, double y, double z, double fx, double fy, int high,
+                                  Component text, int glide) {
+        double[] at = PackPictures.origin(x, y, fx, fy, high);
+        return new WrapperPlayServerEntityMetadata(id, List.of(
+                new EntityData<>(INTERPOLATION_DELAY, EntityDataTypes.INT, 0),
+                new EntityData<>(TRANSFORM_DURATION, EntityDataTypes.INT, glide),
+                new EntityData<>(TRANSLATION, EntityDataTypes.VECTOR3F,
+                        new Vector3f((float) at[0], (float) at[1], (float) z)),
+                new EntityData<>(SCALE, EntityDataTypes.VECTOR3F,
+                        new Vector3f((float) (fx / FONT_PIXEL), (float) (fy / FONT_PIXEL), SCALE_DEEP)),
+                new EntityData<>(BILLBOARD, EntityDataTypes.BYTE, BILLBOARD_CENTER),
+                new EntityData<>(BRIGHTNESS, EntityDataTypes.INT, FULL_BRIGHT),
+                new EntityData<>(TEXT, EntityDataTypes.ADV_COMPONENT, text),
+                new EntityData<>(LINE_WIDTH, EntityDataTypes.INT, 4000),
+                new EntityData<>(BACKGROUND, EntityDataTypes.INT, 0),
+                new EntityData<>(TEXT_FLAGS, EntityDataTypes.BYTE, (byte) 0)));
+    }
+
     /** Font pixels from one glyph to the next across, and from one line to the next down. */
     static final int IMAGE_ADVANCE = 9;
     static final int IMAGE_LINE = 10;

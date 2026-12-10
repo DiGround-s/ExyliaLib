@@ -159,7 +159,8 @@ one component, so no resource pack is needed. The glyph is 8 font pixels in a 9 
 four text displays, each nudged by the gap, which together cover every cell edge to edge: four displays a
 picture whatever its size. A pixel more than half see-through takes the colour of the box behind it. Keep
 pictures small (badges 16, logos up to 64): every pixel is a glyph the client lays out. `ScreenMarkup#images(dir)`
-sets the folder for markup given as a string; `load` uses the markup file's own folder.
+sets the folder for markup given as a string; `load` uses the markup file's own folder. With the library's [resource pack](pack.md) on (1.764.0), a picture from the markup's folder is one
+character on one display for a viewer whose client has the pack.
 
 **Inputs from a screen (1.490.0).** `session.aside(() -> Inputs.of(plugin).text(...).open())` steps the screen
 away while the input runs (a chat prompt below 1.21.6, a dialog from 1.21.6 on, both ends) and brings it back,

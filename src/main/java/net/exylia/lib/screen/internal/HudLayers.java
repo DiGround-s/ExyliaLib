@@ -22,7 +22,7 @@ import java.util.List;
 public final class HudLayers {
 
     /** What one layer is. */
-    public enum Kind { RECT, TEXT, PICTURE }
+    public enum Kind { RECT, TEXT, PICTURE, GLYPH }
 
     /**
      * One layer, in layout pixels from the widget's top left, y down.
@@ -32,8 +32,8 @@ public final class HudLayers {
      * @param w      a rect's width, or a picture's cell
      * @param h      a rect's height
      * @param argb   a rect's colour
-     * @param text   the words, or a picture's rows of glyphs
-     * @param lines  how many lines the words or rows take
+     * @param text   the words, a picture's rows of glyphs, or its one pack character ({@link Kind#GLYPH})
+     * @param lines  how many lines the words or rows take; a {@link Kind#GLYPH}'s height in picture pixels
      * @param scale  the words' size against the widget's
      * @param flags  the words' text flags (alignment)
      * @param dx     a picture copy's nudge across, in font pixels
@@ -56,14 +56,22 @@ public final class HudLayers {
 
     /** Lays {@code root} out at its own size and lists what to draw, back to front. */
     public static Drawn of(Node root) {
+        return of(root, null);
+    }
+
+    /**
+     * {@link #of(Node)} for one viewer: a picture the resource pack holds is one {@link Kind#GLYPH} layer when this
+     * viewer has the pack (1.764.0).
+     */
+    public static Drawn of(Node root, org.bukkit.entity.@org.jetbrains.annotations.Nullable Player viewer) {
         double[] size = Layout.measure(root);
         List<Layout.Placed> placed = Layout.lay(root, size[0], size[1]);
         List<Layer> out = new ArrayList<>();
-        for (Layout.Placed box : placed) draw(box, out);
+        for (Layout.Placed box : placed) draw(box, out, viewer);
         return new Drawn(out, size[0], size[1]);
     }
 
-    private static void draw(Layout.Placed box, List<Layer> out) {
+    private static void draw(Layout.Placed box, List<Layer> out, org.bukkit.entity.Player viewer) {
         Node node = box.node();
         double cx = box.x() + box.w() / 2, cy = box.y() + box.h() / 2;
         int line = ScreenMath.argb(node.outline(), 0);
@@ -97,13 +105,19 @@ public final class HudLayers {
             if (cell > 0) {
                 double ix = box.x() + node.padLeft() + innerW / 2;
                 double iy = box.y() + node.padTop() + innerH / 2;
-                Component rows = Pictures.glyphs(node.pixels(), node.pixelWidth(), node.pixelHeight(), 0);
-                int gapX = ScreenPackets.IMAGE_ADVANCE - ScreenPackets.IMAGE_GLYPH;
-                int gapY = ScreenPackets.IMAGE_LINE - ScreenPackets.IMAGE_GLYPH;
-                // Four copies nudged by the gaps between glyphs, so the picture has no seams.
-                for (int copy = 0; copy < 4; copy++) {
-                    out.add(new Layer(Kind.PICTURE, ix, iy, cell, 0, 0, rows, node.pixelHeight(), 1, 0,
-                            (copy & 1) * gapX, (copy >> 1) * gapY));
+                net.exylia.lib.pack.PackGlyph packed = PackPictures.glyph(viewer, node.pixels(), node.pixelWidth(),
+                        node.pixelHeight());
+                if (packed != null) {
+                    out.add(new Layer(Kind.GLYPH, ix, iy, cell, 0, 0, packed.component(), node.pixelHeight(), 1, 0, 0, 0));
+                } else {
+                    Component rows = Pictures.glyphs(node.pixels(), node.pixelWidth(), node.pixelHeight(), 0);
+                    int gapX = ScreenPackets.IMAGE_ADVANCE - ScreenPackets.IMAGE_GLYPH;
+                    int gapY = ScreenPackets.IMAGE_LINE - ScreenPackets.IMAGE_GLYPH;
+                    // Four copies nudged by the gaps between glyphs, so the picture has no seams.
+                    for (int copy = 0; copy < 4; copy++) {
+                        out.add(new Layer(Kind.PICTURE, ix, iy, cell, 0, 0, rows, node.pixelHeight(), 1, 0,
+                                (copy & 1) * gapX, (copy >> 1) * gapY));
+                    }
                 }
             }
         }

@@ -239,6 +239,8 @@ public final class ScreenMarkup {
         for (String[] sheet : sheets) {
             for (String[] one : Css.imports(sheet[0], sheet[1], files::read, problems::add)) css.add(one[0], one[1], problems::add);
         }
+        // Its pictures go into the library's resource pack when that is on (1.764.0); read only when the pack is built.
+        net.exylia.lib.screen.internal.PackPictures.folder(images);
         return new Compiled(result.root(), css, List.copyOf(problems), result.references(), images, words);
     }
 

@@ -20,6 +20,10 @@ import net.exylia.lib.config.Key;
 @Comment("like it does in Blockbench. Players without the pack (Bedrock,")
 @Comment("older than 1.21.4, or who declined it) keep seeing the cubes.")
 @Comment("")
+@Comment("Since ExyliaLib 1.764.0 the models are one part of the library's")
+@Comment("resource pack, set in pack.yml. The keys below apply while the")
+@Comment("mode in pack.yml is off.")
+@Comment("")
 @Comment("Run /exylialib reload after editing. No restart is needed.")
 public record ModelPackSettings(
 

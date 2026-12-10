@@ -31,6 +31,7 @@ public final class LibCommands {
         lamp.register(new ScreenTestCommand());
         lamp.register(new HudTestCommand());
         lamp.register(new ScreensCommand());
+        lamp.register(new PackCommand());
         lamp.register(new StyleCommand());
         lamp.register(new SetupCommand());
         net.exylia.lib.party.Parties.init(plugin, () -> PartyCommand.install(lamp, plugin.getLogger()));
