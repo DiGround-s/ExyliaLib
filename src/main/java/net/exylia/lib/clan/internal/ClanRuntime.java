@@ -216,6 +216,11 @@ public final class ClanRuntime {
         return provider != null && amount > 0 && Double.isFinite(amount) && provider.deposit(clanId, amount);
     }
 
+    public static boolean withdraw(String clanId, double amount) {
+        ClanProvider provider = active;
+        return provider != null && amount > 0 && Double.isFinite(amount) && provider.withdraw(clanId, amount);
+    }
+
     public static Collection<UUID> onlineMembersOf(UUID player) {
         ClanProvider provider = active;
         return provider == null ? List.of() : provider.onlineMembersOf(player);

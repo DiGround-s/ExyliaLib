@@ -190,6 +190,21 @@ public final class Clans {
         return ClanRuntime.deposit(clanId, amount);
     }
 
+    /**
+     * Takes money out of a clan's bank, to nowhere: no player is paid.
+     *
+     * <p>All or nothing: returns {@code false}, and takes nothing, when the
+     * provider has no bank, the clan is unknown, {@code amount} is not a finite
+     * number above zero, or the bank holds less than {@code amount}. The balance
+     * never goes below zero. Safe from any thread, and the result is known when
+     * it returns. The caller pays whatever the money was for.
+     *
+     * @since 1.778.0
+     */
+    public static boolean withdraw(@NotNull String clanId, double amount) {
+        return ClanRuntime.withdraw(clanId, amount);
+    }
+
     // ------------------------------------------------------------------
     // Provider management
     // ------------------------------------------------------------------

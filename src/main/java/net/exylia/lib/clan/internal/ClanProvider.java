@@ -137,6 +137,17 @@ public interface ClanProvider {
         return false;
     }
 
+    /**
+     * Takes money out of a clan's bank, to nowhere (no player is paid).
+     *
+     * <p>All or nothing: false, taking nothing, when there is no bank, no such
+     * clan, the amount is not a finite number above zero or the bank holds less.
+     * Never leaves the balance below zero. Called from any thread.
+     */
+    default boolean withdraw(@NotNull String clanId, double amount) {
+        return false;
+    }
+
     // ------------------------------------------------------------------
     // Maintenance
     // ------------------------------------------------------------------

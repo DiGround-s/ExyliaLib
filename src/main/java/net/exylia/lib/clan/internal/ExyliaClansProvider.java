@@ -152,6 +152,12 @@ final class ExyliaClansProvider implements ClanProvider {
         return Boolean.TRUE.equals(api("depositToBank", clanId, amount));
     }
 
+    @Override
+    public boolean withdraw(String clanId, double amount) {
+        // An ExyliaClans older than the method answers null: nothing was taken.
+        return Boolean.TRUE.equals(api("withdrawFromBank", clanId, amount));
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------

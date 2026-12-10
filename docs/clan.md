@@ -40,16 +40,23 @@ if (Clans.hasBank() && Clans.deposit(clanId, 500.0)) {
     // 500 landed in the clan's bank; nobody was charged
 }
 OptionalDouble live = Clans.balance(clanId); // empty: no bank or unknown clan
+if (Clans.withdraw(clanId, 120.0)) {
+    // 120 left the bank, to nowhere; the caller pays whatever it was for
+}
 ```
 
 - `deposit` pays from nothing and returns `false` for no bank, an unknown clan
   or an amount that is not finite and above zero. It is logged in the clan's
   log as a deposit by `Server`.
-- Both calls are safe from any thread and finish before returning (ExyliaClans
+- `withdraw` (1.778.0) is all or nothing: `false`, taking nothing, for no bank,
+  an unknown clan, a bad amount or a balance short of the amount. The balance
+  never goes below zero. Logged as a withdrawal by `Server`. Recurring charges
+  paid from a clan bank pair it with [Dues](dues.md).
+- Every call is safe from any thread and finish before returning (ExyliaClans
   serialises the read-modify-write). `balance` is read live, unlike
   `Clan#balance()`, which is a snapshot up to 3 seconds old.
-- A provider opts in by overriding `ClanProvider#hasBank`, `balance` and
-  `deposit`; the defaults mean "no bank".
+- A provider opts in by overriding `ClanProvider#hasBank`, `balance`,
+  `deposit` and `withdraw`; the defaults mean "no bank".
 
 ## Behavior
 
