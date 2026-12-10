@@ -370,6 +370,35 @@ leaves the screen. Text displays take `background(argb)` (`0` for no panel),
 and `lineWidth(pixels)`. Left unset, every field is what it was before 1.272.0,
 except the panel: none since 1.311.0, where the client's grey one was drawn before.
 
+## Hazards (since 1.790.0)
+
+A display that hurts: a saw, a pendulum, a crusher. The hit box is the box the display fills at its pose, so the
+display and its danger can never drift apart. `DisplayHazards` / `DisplayHazard`.
+
+```java
+DisplayHazard saw = DisplayHazards.of(plugin).show(
+        DisplayModel.block(Material.IRON_BLOCK.createBlockData()), spinning, pivot, 48,
+        hit -> game.eliminate(hit.player()));      // on the hazard's region thread
+saw.size(1, 1, 1).rewind(250).targets(game::isRunner);
+saw.armed(false);   // keeps moving, hurts nobody: the telegraph
+saw.armed(true);
+saw.stop();         // removes the display too (show); watch(handle, at, onHit) leaves it
+```
+
+| Contract | |
+| --- | --- |
+| Volume | the display's own box: centred where it is drawn, turned with it, half its scale each side, times `size(x, y, z)`. A block display at scale 1 fills a block; size a thin blade or an item down |
+| Every tick | on the thread that owns the hazard's place (`runAtLocationTimer`), against each nearby player's bounding box (a smaller or sneaking player is a smaller target) |
+| Swept | tested at enough points between the last tick and this one that nothing moves further than its thinnest side between two of them, so a fast blade cannot pass through a player between ticks |
+| Latency | each player is judged against the pose of `min(ping, rewind)` ago (250 ms by default, `0` for now): what their client was drawing |
+| Once a pass | the callback runs when a player starts touching it, again only after they were clear of it for a tick |
+| Damage | none: the callback decides (an elimination, a shield, `damage(...)`), so other plugins' damage rules never make a trap harmless |
+| Ends | `stop()`, the display ending, or the plugin disabling |
+
+Measured in the ExyliaDeathrunCore M0 spike (Paper and Folia 1.21.4): a 7-block bar spinning once a second and four
+times a second hit every bot in its reach exactly once a pass, none outside it, every tick on the region thread; on a
+real client the server's hit lands on the frame the blade is drawn under the player.
+
 ## Contracts
 
 - **Compiled once.** The item, the quaternions and the poses are all worked out
@@ -416,7 +445,7 @@ except the panel: none since 1.311.0, where the client's grey one was drawn befo
 ## Source and tests
 
 - Public: `display/` — `Displays`, `PluginDisplays`, `DisplayModel`,
-  `DisplayMotion`, `DisplayKeyframe`, `DisplayHandle`, `Rotation`; and the
+  `DisplayMotion`, `DisplayKeyframe`, `DisplayHandle`, `Rotation`, `DisplayHazards`, `DisplayHazard`; and the
   timeline pieces documented in [vfx.md](vfx.md): `Vfx`, `VfxRun`,
   `Telegraphs`, `Indicators`.
 - Internal: `display/internal/` — the driver and the one class that names
@@ -432,4 +461,5 @@ except the panel: none since 1.311.0, where the client's grey one was drawn befo
   curves, the adaptive cut of a long eased spin and the spline through its
   keyframes; `RetargetAndTrackTest` asserts the pose mid-flight, a new motion
   starting from it, restyles, and viewers joining and leaving a tracked
-  display within the budget.
+  display within the budget; `HazardMathTest` asserts box overlap, a blade
+  swept between ticks, hit box sizes and the pose history a rewind reads.

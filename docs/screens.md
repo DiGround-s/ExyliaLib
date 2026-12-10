@@ -1562,6 +1562,29 @@ it. Chest menus drawn as screens show enchantments the same way. `ItemTexts.tool
   twelve answers pages with A/D. Before 1.509.0 such an action left the screen up; `UiSession#close` closes
   either style in every version.
 
+## Top-down maps (1.790.0)
+
+`TopDownMap` draws a box of the world seen from above on a scene: a minimap, a trapper's view of a course, a plot
+overview. It is coloured **rectangles**, not a pixel picture: a 96 × 96 picture is about 37,000 glyphs and took 85-95 %
+of a client's GPU in tests, the same map as rectangles 2-6 %.
+
+```java
+TopDownMap.area(world, minX, minZ, maxX, maxZ)
+        .heights(courseFloor - 4, courseFloor + 12)   // leave out the booth above it
+        .colours(data -> palette(data))               // ARGB, 0 for nothing, null to look through
+        .budget(150)
+        .render(plugin)                                // chunks read on their own region threads
+        .thenAccept(map -> map.draw(session.scene("map"), "tile", 2.0));
+double[] p = map.toPixel(x, z);                        // a player's dot, in map pixels
+```
+
+- Colours are the blocks' map colours by default, with vanilla-style height shading; glass and air are looked through.
+  A game's own palette (floor, wall, hazard) reads better and merges into fewer rectangles.
+- Past the budget, colours are rounded harder, then the map is drawn at half the resolution, until it fits.
+- `draw` puts one `rect` sprite per rectangle at layer -1, named `prefix + index`, replacing an earlier draw; moving
+  dots are sprites added on top. Render once a round or visit, never per frame.
+- `TopDownMap.of(width, height, argb, ...)` builds the same from colours you already have. Tests: `TopDownMapTest`.
+
 ## Anticheats (1.564.0)
 
 A screen reads like a cheat to an anticheat: the cursor is the player's own
