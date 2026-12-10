@@ -40,6 +40,17 @@ import java.util.function.Consumer;
 @ApiStatus.Internal
 public final class LoadoutHolder implements InventoryHolder {
 
+    /**
+     * What the viewer may do with the grid.
+     *
+     * <p>{@code EDIT} is the staff editor: items come and go from their own
+     * inventory. {@code REARRANGE} lets a player only move what is already in
+     * the grid, one whole stack at a time, and returns a carried stack to the
+     * grid on close, so nothing ever leaves the window. {@code VIEW} moves
+     * nothing at all and never saves.
+     */
+    public enum Mode { EDIT, REARRANGE, VIEW }
+
     static final int SIZE = 54;
 
     private static final int SLOT_LABEL = 5;
@@ -64,13 +75,18 @@ public final class LoadoutHolder implements InventoryHolder {
     private final Consumer<List<ItemStack>> onSave;
     private final Runnable onCancel;
     private final UUID viewerId;
+    private final Mode mode;
+    private final @Nullable ItemStack label;
 
     private Inventory inventory;
     private boolean finished;
 
     LoadoutHolder(Plugin plugin, String title, List<ItemStack> items,
-                  Consumer<List<ItemStack>> onSave, Runnable onCancel, Player viewer) {
+                  Consumer<List<ItemStack>> onSave, Runnable onCancel, Player viewer,
+                  Mode mode, @Nullable ItemStack label) {
         this.plugin = plugin;
+        this.mode = mode;
+        this.label = label;
         this.title = title;
         this.items = items;
         this.onSave = onSave;
@@ -108,6 +124,11 @@ public final class LoadoutHolder implements InventoryHolder {
         ItemStack filler = Icons.button(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         for (int slot = 0; slot < SIZE; slot++) {
             inventory.setItem(slot, INPUT_SLOTS.contains(slot) ? null : filler);
+        }
+        if (mode != Mode.EDIT) {
+            drawLocked();
+            write(items);
+            return;
         }
         inventory.setItem(SLOT_LABEL, Icons.button(Material.ARMOR_STAND,
                 Lore.name(Lore.Tone.INFO, Phrases.tr("Loadout"), "← " + Phrases.tr("Armour & offhand")),
@@ -152,6 +173,30 @@ public final class LoadoutHolder implements InventoryHolder {
         write(items);
     }
 
+    /** The rearrange and view windows: the caller's label, and only the ways out. */
+    private void drawLocked() {
+        if (label != null) inventory.setItem(SLOT_LABEL, label.clone());
+        if (mode == Mode.VIEW) {
+            inventory.setItem(SLOT_CANCEL, Icons.row(CANCEL_HEAD,
+                    Lore.name(Lore.Tone.ERROR, Phrases.tr("Back"), Phrases.tr("Previous screen")),
+                    Lore.of(Lore.Tone.ERROR).action(Phrases.tr("Click to go back")).lines()));
+            return;
+        }
+        inventory.setItem(SLOT_SAVE, Icons.button(Material.EMERALD,
+                Lore.name(Lore.Tone.SUCCESS, Phrases.tr("Layout"), Phrases.tr("Save")),
+                Lore.of(Lore.Tone.SUCCESS).subtitle(Phrases.tr("Layout action"))
+                        .section(Phrases.tr("Information"))
+                        .line(Phrases.tr(" {letters}Keeps the layout as it is now."))
+                        .line(Phrases.tr(" {letters}Closing the window keeps it too."))
+                        .action(Phrases.tr("Click to save")).lines()));
+        inventory.setItem(SLOT_CANCEL, Icons.row(CANCEL_HEAD,
+                Lore.name(Lore.Tone.ERROR, Phrases.tr("Layout"), Phrases.tr("Cancel")),
+                Lore.of(Lore.Tone.ERROR).subtitle(Phrases.tr("Layout action"))
+                        .section(Phrases.tr("Information"))
+                        .line(Phrases.tr(" {letters}Leaves it exactly as it was."))
+                        .action(Phrases.tr("Click to discard")).lines()));
+    }
+
     /**
      * A click in or under the window.
      *
@@ -160,10 +205,21 @@ public final class LoadoutHolder implements InventoryHolder {
      * @param shift  whether it was a shift-click
      * @param twice  whether it was a double-click
      * @param slot   the slot, as the client numbered it
+     * @param plain  whether it was an ordinary left click, the only click a
+     *               locked grid takes: it moves a whole stack and nothing else
      * @return whether to cancel the click
      */
-    boolean click(@NotNull Player viewer, boolean inTop, boolean shift, boolean twice, int slot) {
+    boolean click(@NotNull Player viewer, boolean inTop, boolean shift, boolean twice, int slot, boolean plain) {
         if (finished) {
+            return true;
+        }
+        if (mode != Mode.EDIT) {
+            // Their own inventory, number keys, the off-hand key, drops,
+            // shift, right clicks and creative clones all either move an item
+            // out of the window or split a stack, so none of them is allowed.
+            if (!inTop || !plain) return true;
+            if (mode == Mode.REARRANGE && INPUT_SLOTS.contains(slot)) return false;
+            if (!INPUT_SLOTS.contains(slot)) press(viewer, slot);
             return true;
         }
         ClickPolicy.Decision decision =
@@ -179,12 +235,49 @@ public final class LoadoutHolder implements InventoryHolder {
 
     /** A drag over the window: allowed into the grid and nowhere else. */
     boolean refuseDrag(@NotNull Iterable<Integer> touched) {
-        return finished || ClickPolicy.refuseDrag(SIZE, touched, INPUT_SLOTS);
+        if (finished) return true;
+        if (mode == Mode.VIEW) return true;
+        if (mode == Mode.REARRANGE) {
+            // A drag over one slot is a placed stack; over more it splits one.
+            int count = 0;
+            for (int slot : touched) {
+                if (!INPUT_SLOTS.contains(slot) || ++count > 1) return true;
+            }
+            return false;
+        }
+        return ClickPolicy.refuseDrag(SIZE, touched, INPUT_SLOTS);
+    }
+
+    /**
+     * Puts the stack a rearranging viewer still carries back into the grid,
+     * before the window closes and the server hands it to their inventory.
+     */
+    void returnCursor(@NotNull Player viewer) {
+        if (mode != Mode.REARRANGE) return;
+        ItemStack carried = viewer.getItemOnCursor();
+        viewer.setItemOnCursor(null);
+        if (carried.getType().isAir()) return;
+        for (int slot : SLOTS) {
+            if (inventory.getItem(slot) == null) {
+                inventory.setItem(slot, carried);
+                return;
+            }
+        }
+    }
+
+    /** What closing the window does: the staff editor and a rearrangement save, a view does not. */
+    void closed() {
+        if (mode == Mode.VIEW) {
+            finish();
+            return;
+        }
+        save();
     }
 
     private void press(Player viewer, int slot) {
         switch (slot) {
             case SLOT_SAVE -> {
+                if (mode == Mode.VIEW) return;
                 save();
                 viewer.closeInventory();
             }
@@ -192,8 +285,8 @@ public final class LoadoutHolder implements InventoryHolder {
                 cancel();
                 viewer.closeInventory();
             }
-            case SLOT_IMPORT -> write(Loadout.capture(viewer));
-            case SLOT_CLEAR -> write(List.of());
+            case SLOT_IMPORT -> { if (mode == Mode.EDIT) write(Loadout.capture(viewer)); }
+            case SLOT_CLEAR -> { if (mode == Mode.EDIT) write(List.of()); }
             default -> { }
         }
     }

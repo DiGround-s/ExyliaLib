@@ -97,6 +97,16 @@ public final class Icons {
         return Items.icon(icon);
     }
 
+    /**
+     * A copy of an item wearing this name and lore.
+     *
+     * @since 1.768.0
+     */
+    public static @NotNull ItemStack dress(@NotNull ItemStack item, @NotNull String name,
+                                           @NotNull List<String> lore) {
+        return write(item.clone(), name, lore, false);
+    }
+
     private static ItemStack write(ItemStack item, String name, List<String> lore, boolean glow) {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {

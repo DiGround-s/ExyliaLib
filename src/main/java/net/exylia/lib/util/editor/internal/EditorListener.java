@@ -41,7 +41,8 @@ public final class EditorListener implements Listener {
             // rather than cancelled outright.
             boolean inTop = event.getClickedInventory() == event.getView().getTopInventory();
             event.setCancelled(loadout.click(viewer, inTop, event.isShiftClick(),
-                    event.getClick() == ClickType.DOUBLE_CLICK, event.getRawSlot()));
+                    event.getClick() == ClickType.DOUBLE_CLICK, event.getRawSlot(),
+                    event.getClick() == ClickType.LEFT));
             return;
         }
         EditorHolder<?> holder = EditorRuntime.holderOf(event.getView().getTopInventory());
@@ -95,7 +96,8 @@ public final class EditorListener implements Listener {
             // work with nothing to show for it. Cancel is a button, and it says
             // what it does.
             EditorRuntime.forget(loadout);
-            loadout.save();
+            if (event.getPlayer() instanceof Player viewer) loadout.returnCursor(viewer);
+            loadout.closed();
             return;
         }
         EditorHolder<?> holder = EditorRuntime.holderOf(event.getInventory());

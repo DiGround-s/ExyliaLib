@@ -95,10 +95,12 @@ public final class EditorRuntime {
                                    @NotNull List<org.bukkit.inventory.ItemStack> items,
                                    @NotNull Consumer<List<org.bukkit.inventory.ItemStack>> onSave,
                                    @NotNull Runnable onCancel,
-                                   @NotNull Player viewer) {
+                                   @NotNull Player viewer,
+                                   @NotNull LoadoutHolder.Mode mode,
+                                   @Nullable org.bukkit.inventory.ItemStack label) {
         Tasks.of(scheduler(plugin)).runAtEntity(viewer, () -> {
             LoadoutHolder holder =
-                    new LoadoutHolder(plugin, title, items, onSave, onCancel, viewer);
+                    new LoadoutHolder(plugin, title, items, onSave, onCancel, viewer, mode, label);
             Inventory inventory = Bukkit.createInventory(holder, LoadoutHolder.SIZE,
                     Text.from(plugin, title).forPlayer(viewer).build());
             holder.bind(inventory);

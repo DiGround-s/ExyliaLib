@@ -2,10 +2,12 @@ package net.exylia.lib.util.editor;
 
 import net.exylia.lib.text.Phrases;
 import net.exylia.lib.util.editor.internal.EditorRuntime;
+import net.exylia.lib.util.editor.internal.LoadoutHolder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
@@ -54,6 +56,8 @@ public final class LoadoutEditor {
     private String title = Phrases.tr("{primary}&lLOADOUT");
     private Consumer<List<ItemStack>> onSave = saved -> { };
     private Runnable onCancel = () -> { };
+    private LoadoutHolder.Mode mode = LoadoutHolder.Mode.EDIT;
+    private @Nullable ItemStack label;
 
     LoadoutEditor(Plugin plugin, List<ItemStack> items) {
         this.plugin = plugin;
@@ -100,6 +104,52 @@ public final class LoadoutEditor {
     }
 
     /**
+     * Lets the viewer only move what is already in the grid.
+     *
+     * <p>For a player arranging a kit they do not own: their own inventory is
+     * locked, every stack moves whole (left click only, no splitting, no keys,
+     * no drops) and a stack still carried when the window closes goes back
+     * into the grid. The import and clear buttons are not drawn. Closing saves,
+     * as in the staff editor; whether the result is acceptable is the
+     * {@link #onSave} handler's call.
+     *
+     * @return this editor
+     * @since 1.768.0
+     */
+    public @NotNull LoadoutEditor rearrangeOnly() {
+        this.mode = LoadoutHolder.Mode.REARRANGE;
+        return this;
+    }
+
+    /**
+     * Shows the loadout without letting anything move: a preview.
+     *
+     * <p>Nothing is saved. The bottom-centre button is a back button that runs
+     * {@link #onCancel}; closing the window runs nothing.
+     *
+     * @return this editor
+     * @since 1.768.0
+     */
+    public @NotNull LoadoutEditor viewOnly() {
+        this.mode = LoadoutHolder.Mode.VIEW;
+        return this;
+    }
+
+    /**
+     * The card drawn beside the armour row, in place of the editor's own
+     * explanation. Used by {@link #rearrangeOnly()} and {@link #viewOnly()}
+     * windows; the staff editor keeps its own.
+     *
+     * @param label the item to draw
+     * @return this editor
+     * @since 1.768.0
+     */
+    public @NotNull LoadoutEditor label(@Nullable ItemStack label) {
+        this.label = label;
+        return this;
+    }
+
+    /**
      * Puts the editor on screen.
      *
      * <p>Safe from any thread: it relocates itself onto the thread that owns the
@@ -109,6 +159,6 @@ public final class LoadoutEditor {
      */
     public void open(@NotNull Player viewer) {
         Objects.requireNonNull(viewer, "viewer");
-        EditorRuntime.openLoadout(plugin, title, items, onSave, onCancel, viewer);
+        EditorRuntime.openLoadout(plugin, title, items, onSave, onCancel, viewer, mode, label);
     }
 }

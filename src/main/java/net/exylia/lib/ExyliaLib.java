@@ -872,6 +872,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // moment it was taken, so a shutdown has nothing left to write.
         Snapshots.releaseAll();
         net.exylia.lib.util.NetworkCooldowns.releaseAll();
+        net.exylia.lib.kits.Kits.releaseAll();
         net.exylia.lib.notice.Notices.releaseAll();
         net.exylia.lib.escrow.Escrow.releaseAll();
         net.exylia.lib.command.ServerCommands.releaseAll();
@@ -1363,6 +1364,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // Before the database module for the same reason: they hold the
         // plugin's repositories, and a join must not write through a closed one.
         net.exylia.lib.util.NetworkCooldowns.release(plugin);
+        net.exylia.lib.kits.Kits.release(plugin);
         net.exylia.lib.notice.Notices.release(plugin);
         net.exylia.lib.escrow.Escrow.release(plugin);
         net.exylia.lib.command.ServerCommands.release(plugin);

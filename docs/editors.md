@@ -72,6 +72,13 @@ button, and it says what it does. The one ending that does not save is the ownin
 plugin disabling — writing through a plugin on its way down is worse than losing
 a layout.
 
+**Locked modes (1.768.0).** `rearrangeOnly()` lets a player only move what is
+already in the grid: their own inventory is locked, only left clicks (whole
+stacks) and single-slot drags count, and a stack held when the window closes goes
+back into the grid; import and clear are not drawn. `viewOnly()` moves nothing,
+never saves, and turns `49` into a back button running `onCancel`. Both draw
+`label(item)` in slot `5`. The kits module uses them for layouts and previews.
+
 Clicks go through the menu module's own `ClickPolicy`, so the shift-click and
 double-click cases that duplicate items out of a window are refused here exactly
 as they are in a menu.
