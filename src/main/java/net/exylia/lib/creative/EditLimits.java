@@ -4,6 +4,7 @@ import net.exylia.lib.creative.internal.WorldEditLimits;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,6 +52,20 @@ public final class EditLimits {
          * @return the area; {@link #UNLIMITED} to leave the session alone
          */
         @NotNull Area area(@Nullable UUID player, @NotNull World world);
+
+        /**
+         * The box FAWE's {@code region-restrictions} let a player edit while
+         * standing at a block (their plot, their claim), or {@code null} for
+         * none. Without one, FAWE refuses every edit of a player lacking
+         * {@code fawe.bypass} with "No allowed region". Asked on FAWE's thread
+         * before each edit, so it reads memory only.
+         *
+         * @return whole blocks, as {@link BoundingBox#of(org.bukkit.block.Block, org.bukkit.block.Block)} gives them
+         * @since 1.758.0
+         */
+        default @Nullable BoundingBox editBox(@NotNull UUID player, @NotNull World world, int x, int y, int z) {
+            return null;
+        }
     }
 
     private EditLimits() {

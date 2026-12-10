@@ -42,12 +42,17 @@ public final class WorldEditLimits {
 
     public static void register(Plugin plugin, EditLimits.Rule rule) {
         WorldEditLimits limits = new WorldEditLimits(rule);
-        WorldEdit.getInstance().getEventBus().register(limits);
+        // FAWE blocks extents it does not know as unsafe; there its region restrictions do the job instead.
+        boolean fawe = Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit");
+        Runnable undo = fawe ? FaweLimits.register(plugin, rule) : () -> { };
+        if (!fawe) WorldEdit.getInstance().getEventBus().register(limits);
         Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onDisable(PluginDisableEvent event) {
                 if (event.getPlugin() != plugin) return;
                 try {
+                    undo.run();
+                    if (fawe) return;
                     WorldEdit.getInstance().getEventBus().unregister(limits);
                 } catch (Throwable gone) {
                     // WorldEdit stopped first.

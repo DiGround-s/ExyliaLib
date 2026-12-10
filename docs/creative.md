@@ -35,3 +35,12 @@ block on whatever thread WorldEdit or FAWE writes from, so it reads memory only.
 Blocks, biomes and entities outside the area are dropped; bulk writes
 (`setBlocks`) are walked block by block so a fast path cannot skip the check.
 Returns `false` and does nothing when neither WorldEdit nor FAWE is enabled.
+
+With FastAsyncWorldEdit the area is not used: FAWE refuses extents it does
+not know, and its own `region-restrictions` limit edits instead. Since 1.758.0
+a rule feeds them by overriding `editBox(player, world, x, y, z)`: the box
+(whole blocks, `BoundingBox.of(block, block)`) the player may edit while
+standing at that block, such as their plot, or `null` for none. FAWE asks it
+before every edit; the lib registers `fawe.<plugin name>` with default true so
+every player gets it. Players with `fawe.bypass` skip FAWE's restrictions, as
+they do with every region plugin.
