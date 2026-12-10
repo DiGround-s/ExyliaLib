@@ -180,7 +180,7 @@ public final class Pictures {
         // A texture value (base64, never a name's length) is drawn as it is: no profile lookup to wait on.
         String texture = player.length() > 40 ? player : Skulls.player(player).build().texture();
         String url = texture == null ? null : Textures.urlOf(texture);
-        if (url == null) return null;
+        if (url == null || !Textures.downloadable(url)) return null;
         Picture known = BODIES.getIfPresent(url);
         if (known != null) return known;
         if (IN_FLIGHT.add(url)) {
@@ -189,7 +189,7 @@ public final class Pictures {
                             HttpResponse.BodyHandlers.ofInputStream())
                     .thenAccept(response -> {
                         try (InputStream in = response.body()) {
-                            BufferedImage skin = response.statusCode() == 200 ? ImageIO.read(in) : null;
+                            BufferedImage skin = response.statusCode() == 200 ? Textures.readSkin(in) : null;
                             if (skin != null && skin.getWidth() == 64 && skin.getHeight() >= 32) {
                                 SKINS.put(url, new Skin(skin, slim));
                                 MODELS.put(url, sides(skin, slim));

@@ -15,9 +15,8 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -323,20 +322,20 @@ public final class SkinCache {
 
     private static void fetch(String url, boolean slim) {
         TaskScheduler tasks = scheduler;
-        if (tasks == null || !IN_FLIGHT.add(url)) {
+        if (tasks == null || !Textures.downloadable(url) || !IN_FLIGHT.add(url)) {
             return;
         }
         tasks.runAsync(() -> {
             try {
-                HttpResponse<byte[]> response = HTTP.send(
+                HttpResponse<InputStream> response = HTTP.send(
                         HttpRequest.newBuilder(URI.create(url))
                                 .timeout(TIMEOUT)
                                 .header("User-Agent", "ExyliaLib")
                                 .GET()
                                 .build(),
-                        HttpResponse.BodyHandlers.ofByteArray());
-                if (response.statusCode() == 200) {
-                    BufferedImage image = ImageIO.read(new ByteArrayInputStream(response.body()));
+                        HttpResponse.BodyHandlers.ofInputStream());
+                try (InputStream body = response.body()) {
+                    BufferedImage image = response.statusCode() == 200 ? Textures.readSkin(body) : null;
                     if (image != null) {
                         RagdollSkin skin = read(image, slim);
                         BY_TEXTURE.put(url, skin);

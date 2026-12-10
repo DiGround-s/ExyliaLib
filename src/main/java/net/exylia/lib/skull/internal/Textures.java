@@ -1,7 +1,12 @@
 package net.exylia.lib.skull.internal;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.regex.Pattern;
 
 /**
  * Turns skin URLs into the base64 texture property Minecraft expects, and
@@ -25,7 +30,43 @@ public final class Textures {
     /** The canonical host, prepended when a config carries only the hash. */
     private static final String TEXTURE_HOST = "https://textures.minecraft.net/texture/";
 
+    /** The only place a skin is downloaded from: Mojang's texture host, a hash path. */
+    private static final Pattern DOWNLOADABLE =
+            Pattern.compile("https?://textures\\.minecraft\\.net/texture/[0-9a-fA-F]{1,128}");
+
+    /** The most a skin download may weigh: a 64x64 PNG is a few kilobytes. */
+    static final int MAX_SKIN_BYTES = 128 * 1024;
+
     private Textures() {
+    }
+
+    /**
+     * Whether a skin URL may be downloaded.
+     *
+     * <p>Behind a proxy or a skin plugin the texture property is not Mojang's
+     * word, so only Mojang's texture host is fetched; anything else is drawn
+     * without its skin.
+     *
+     * @param url the URL read from a texture property
+     * @return whether it points at {@code textures.minecraft.net/texture/<hash>}
+     */
+    public static boolean downloadable(String url) {
+        return url != null && DOWNLOADABLE.matcher(url).matches();
+    }
+
+    /**
+     * Reads a downloaded skin, refusing a body past {@link #MAX_SKIN_BYTES}.
+     *
+     * @param body the response body
+     * @return the image, or {@code null} when it is too large or not an image
+     * @throws IOException when the body cannot be read
+     */
+    public static BufferedImage readSkin(InputStream body) throws IOException {
+        byte[] bytes = body.readNBytes(MAX_SKIN_BYTES + 1);
+        if (bytes.length > MAX_SKIN_BYTES) {
+            return null;
+        }
+        return javax.imageio.ImageIO.read(new ByteArrayInputStream(bytes));
     }
 
     /**
