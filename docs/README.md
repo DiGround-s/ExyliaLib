@@ -83,6 +83,7 @@ against the source — rules and routes are in `AGENTS.md` under
 | [Transfer](transfer.md) | A plugin's whole database out to one file and back — moving from H2 to MySQL, or onto another server; and wiping tables (1.76.0) | 1.36.0 |
 | [Seasons](seasons.md) | Numbered, timed seasons on a clock shared by every server of a scope: rolled over exactly once, with a final stretch before the end | 1.742.0 |
 | [Wipes](wipes.md) | New season, player data, one plugin or one player wiped by what tables hold (`DataKind`, `@Owner`), with backup, network lock and `Wipes.onPlayerReset` hooks | 1.439.0 |
+| [Stockpiles](stockpiles.md) | Virtual storage per id: capped counters plus one extra counter, written behind, taken by per-id transactions with compare-and-set and request-id replay protection (moved from ExyliaSpawners) | 1.747.0 |
 | [Imports](imports.md) | Bringing a server over from another plugin: a reader per source, and the library's sources screen, preview, confirm, async write, backups, report and audit around it | 1.706.0 |
 | [Creative guard](creative.md) | Hand-crafted creative items reset to plain ones — spawn eggs with entities, pre-filled block entities, oversized items | 1.746.0 |
 | [Schematics](schematics.md) | Saving a box of the world and pasting it back — arenas regenerated between matches, with their chests still full; FastAsyncWorldEdit, or a built-in engine where it cannot run; pastes turned, flipped and recoloured (`PasteOptions`, 1.745.0) | 1.48.0 |
