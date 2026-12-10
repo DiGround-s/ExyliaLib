@@ -404,6 +404,11 @@ public final class ReplayRuntime {
         }
     }
 
+    static void budgetReached(String owner) {
+        logger.warning("Replay recordings hold " + Recording.FRAME_BUDGET + " frames together; " + owner
+                + " cannot follow anybody new until one ends. Several long recordings at once?");
+    }
+
     static void overran(String owner) {
         logger.warning(owner + " left a replay recorder running for half an hour and it has"
                 + " stopped itself. A recorder must be stopped or cancelled on every path out"

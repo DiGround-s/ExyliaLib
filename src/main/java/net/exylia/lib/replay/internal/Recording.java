@@ -58,6 +58,17 @@ public final class Recording implements ReplayRecorder {
     /** Block changes and explosions, at most. */
     private static final int MAX_WORLD_MARKS = 40_000;
 
+    /**
+     * Frames every running recording may hold together, whoever recorded them: about 29 bytes each,
+     * so some 230 MB. Past it nobody new is followed and debris stops being sampled, until a
+     * recording ends.
+     */
+    static final long FRAME_BUDGET = 8_000_000L;
+
+    /** Frames held by every running recording. */
+    private static final java.util.concurrent.atomic.AtomicLong HELD = new java.util.concurrent.atomic.AtomicLong();
+    private static volatile boolean warnedBudget;
+
     /** How often a mob's equipment is compared, in ticks. A player's is every tick. */
     private static final int MOB_EQUIPMENT_EVERY = 10;
 
@@ -86,6 +97,8 @@ public final class Recording implements ReplayRecorder {
     private volatile BoundingBox watchBox;
     private volatile boolean running = true;
     private volatile int worldMarks;
+    /** Frames this recording counts in {@link #HELD}. */
+    private final java.util.concurrent.atomic.AtomicLong held = new java.util.concurrent.atomic.AtomicLong();
     private Replay finished;
 
     Recording(String owner, Location anchor, TaskScheduler scheduler) {
@@ -136,7 +149,9 @@ public final class Recording implements ReplayRecorder {
 
     private void add(UUID id, ReplayActor actor, boolean player, Entity entity) {
         if (!running || (!player && followers.size() >= MAX_ACTORS)) return;
+        if (overBudget()) return;
         Follower follower = new Follower(actor, player);
+        count(follower.track.capacity());
         followers.put(id, follower);
         if (player) {
             start(entity, follower);
@@ -158,6 +173,11 @@ public final class Recording implements ReplayRecorder {
 
     private void sampleDebris() {
         if (!running || debris.isEmpty()) return;
+        if (overBudget()) {
+            debris.forEach(follower -> follower.entity = null);
+            debris.clear();
+            return;
+        }
         for (Follower follower : debris) {
             Entity entity = follower.entity;
             if (entity == null || !entity.isValid()) {
@@ -358,6 +378,7 @@ public final class Recording implements ReplayRecorder {
                 : new ReplayMark(last, mark.kind(), mark.actor(), mark.data()));
         finished = new Replay(id, createdAt, frames, actors, tracks, ordered,
                 List.of(ReplayScene.of(anchor)), null);
+        release();
         ReplayRuntime.forget(this);
         return finished;
     }
@@ -371,7 +392,33 @@ public final class Recording implements ReplayRecorder {
             followers.clear();
         }
         marks.clear();
+        release();
         ReplayRuntime.forget(this);
+    }
+
+    private void count(int frames) {
+        if (frames == 0) return;
+        held.addAndGet(frames);
+        HELD.addAndGet(frames);
+    }
+
+    private void release() {
+        HELD.addAndGet(-held.getAndSet(0));
+    }
+
+    /** Whether every running recording together already holds {@link #FRAME_BUDGET}. */
+    private boolean overBudget() {
+        if (HELD.get() < FRAME_BUDGET) return false;
+        if (!warnedBudget) {
+            warnedBudget = true;
+            ReplayRuntime.budgetReached(owner);
+        }
+        return true;
+    }
+
+    /** Frames held by every running recording, for tests. */
+    static long held() {
+        return HELD.get();
     }
 
     private void stopTimers() {
@@ -441,6 +488,7 @@ public final class Recording implements ReplayRecorder {
         follower.sampledNanos = now;
         Location at = entity.getLocation();
         synchronized (follower) {
+            int room = follower.track.capacity();
             if (follower.away) {
                 follower.track.absentUntil(tick);
                 follower.away = false;
@@ -448,6 +496,7 @@ public final class Recording implements ReplayRecorder {
             follower.track.put(tick, at.getX() - anchor.getX(), at.getY() - anchor.getY(),
                     at.getZ() - anchor.getZ(), at.getYaw(), at.getPitch(), at.getYaw(),
                     Sampler.healthOf(entity), Sampler.flagsOf(entity));
+            count(follower.track.capacity() - room);
         }
         follower.sampledAt = tick;
         if (entity instanceof Player player && tick % 20 == 0) {

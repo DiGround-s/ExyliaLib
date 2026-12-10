@@ -328,7 +328,9 @@ public final class MotionTrack {
             if (wanted <= x.length) {
                 return;
             }
-            int grown = Math.max(wanted, x.length * 2);
+            // Half again rather than double: a long recording's last growth would otherwise hold
+            // twice what it needs, and a copy of the old arrays besides.
+            int grown = Math.max(wanted, x.length + (x.length >> 1));
             x = Arrays.copyOf(x, grown);
             y = Arrays.copyOf(y, grown);
             z = Arrays.copyOf(z, grown);
@@ -344,6 +346,11 @@ public final class MotionTrack {
 
         boolean isEmpty() {
             return firstTick < 0 || length == 0;
+        }
+
+        /** Frames the arrays hold room for, written or not. */
+        int capacity() {
+            return x.length;
         }
 
         int lastTick() {
