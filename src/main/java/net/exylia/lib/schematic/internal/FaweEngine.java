@@ -144,11 +144,27 @@ final class FaweEngine implements SchematicEngine {
         clipboards.invalidateAll();
     }
 
+    /**
+     * The file's clipboard, read once however many pastes ask for it at the same moment: a burst of pastes (twenty
+     * players claiming plots at once) each read their own copy before the first was cached, so the per-clipboard lock
+     * in {@link #paste} never held and every copy pasted at once, filling the heap until the server stalled.
+     */
     private Clipboard load(File source) throws Exception {
-        Clipboard known = clipboards.getIfPresent(source.getAbsolutePath());
-        if (known != null) {
-            return known;
+        try {
+            return clipboards.get(source.getAbsolutePath(), path -> {
+                try {
+                    return read(source);
+                } catch (Exception failure) {
+                    throw new java.util.concurrent.CompletionException(failure);
+                }
+            });
+        } catch (java.util.concurrent.CompletionException failure) {
+            if (failure.getCause() instanceof Exception cause) throw cause;
+            throw failure;
         }
+    }
+
+    private Clipboard read(File source) throws Exception {
         ClipboardFormat format = ClipboardFormats.findByFile(source);
         if (format == null) {
             throw new IllegalStateException(
@@ -160,9 +176,7 @@ final class FaweEngine implements SchematicEngine {
             clipboard = reader.read(UUID.randomUUID(), size -> inMemory(
                     new CuboidRegion(BlockVector3.ZERO, size.subtract(BlockVector3.ONE))));
         }
-        clipboard = keepInMemory(clipboard);
-        clipboards.put(source.getAbsolutePath(), clipboard);
-        return clipboard;
+        return keepInMemory(clipboard);
     }
 
     /**

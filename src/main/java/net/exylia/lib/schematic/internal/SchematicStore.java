@@ -178,6 +178,22 @@ public final class SchematicStore {
         if (target.isFile()) {
             return target;
         }
+        // One writer per turned copy: a burst of pastes (plots claimed at once) each read and turned the whole
+        // schematic in memory before the first copy landed.
+        Object lock = turning.computeIfAbsent(target.getAbsolutePath(), key -> new Object());
+        try {
+            synchronized (lock) {
+                return target.isFile() ? target : turn(name, source, options, directory, target);
+            }
+        } finally {
+            turning.remove(target.getAbsolutePath(), lock);
+        }
+    }
+
+    private final java.util.Map<String, Object> turning = new ConcurrentHashMap<>();
+
+    private static File turn(String name, File source, PasteOptions options, File directory, File target)
+            throws IOException {
         if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) {
             throw new IOException("cannot create " + directory);
         }
