@@ -435,7 +435,7 @@ final class SearchView<T> implements InventoryHolder {
     }
 
     private ItemStack info() {
-        String state = query.isEmpty() ? Phrases.tr("{muted}none") : "{highlight}" + '"' + query + '"';
+        String state = query.isEmpty() ? Phrases.tr("{muted}none") : "{highlight}" + '"' + Text.escape(query) + '"';
         if (loading) {
             return button(Material.CLOCK, Lore.name(Lore.Tone.INFO, Phrases.tr("Search"), Phrases.tr("Searching")),
                     Phrases.tr("  {letters_black}· {letters}Query{letters_black}: {0}", state),
