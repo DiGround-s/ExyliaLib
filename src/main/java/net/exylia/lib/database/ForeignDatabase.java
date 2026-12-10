@@ -128,7 +128,11 @@ public final class ForeignDatabase implements AutoCloseable {
     }
 
     /**
-     * Opens a MySQL or MariaDB database read-only, over TLS.
+     * Opens a MySQL or MariaDB database read-only, over TLS when the server offers it.
+     *
+     * <p>An encrypted connection is tried first; a server without TLS is then reached in the
+     * clear, as importers always did, with a warning in the log. Pass {@code tls} to
+     * {@link #mysql(String, String, String, String, boolean)} to require TLS instead.
      *
      * @param host     the host, or {@code host:port} (3306 when no port is written)
      * @param database the schema
@@ -141,7 +145,14 @@ public final class ForeignDatabase implements AutoCloseable {
     public static @NotNull ForeignDatabase mysql(@NotNull String host, @NotNull String database,
                                                  @NotNull String user, @NotNull String password)
             throws SQLException {
-        return mysql(host, database, user, password, true);
+        try {
+            return mysql(host, database, user, password, true);
+        } catch (SQLException failed) {
+            if (!aboutTls(failed)) throw failed;
+            java.util.logging.Logger.getLogger("ExyliaLib").warning("Importer: " + host
+                    + " has no TLS, reading it unencrypted. Turn on TLS on that server to protect the login.");
+            return mysql(host, database, user, password, false);
+        }
     }
 
     /**
@@ -197,14 +208,14 @@ public final class ForeignDatabase implements AutoCloseable {
     }
 
     /**
-     * Opens a MySQL or MariaDB database read-only over TLS, the port apart.
+     * Opens a MySQL or MariaDB database read-only, over TLS when offered, the port apart.
      *
      * @see #mysql(String, String, String, String)
      */
     public static @NotNull ForeignDatabase mysql(@NotNull String host, int port, @NotNull String database,
                                                  @NotNull String user, @NotNull String password)
             throws SQLException {
-        return mysql(host + ":" + port, database, user, password, true);
+        return mysql(host + ":" + port, database, user, password);
     }
 
     /**
