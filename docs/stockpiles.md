@@ -28,6 +28,7 @@ stock.flushAll();                                      // periodic, chunk unload
 |---|---|
 | `load()` | Reads every stored row at startup, before ids are tracked. |
 | `track(id)` / `delete(id)` | Starts an empty stockpile (nothing written until it holds something) / deletes after every pending transaction. |
+| `refresh(id)` (1.769.0) | Reads the stored row again after pending transactions, keeping unwritten production; for a server whose copy may be old (a player arriving from another server). |
 | `view(id)`, `dirty(id)` | `StockpileView(items, extra)` copy of what it holds now (stored plus unwritten); whether anything is unwritten. |
 | `add(id, items, extra, itemCap, extraCap)` | Production: adds what fits under the caps (items capped in total across keys), memory only; answers items added. |
 | `deposit(id, items, extra)` | Uncapped put-back (a refund). Written behind. |

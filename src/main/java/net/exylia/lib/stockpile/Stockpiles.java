@@ -75,6 +75,32 @@ public final class Stockpiles {
         ledgers.computeIfAbsent(id, Ledger::new);
     }
 
+    /**
+     * Reads the stored row again and adopts it, keeping what production added here and has not written yet.
+     * For a server that may hold an old copy: another server sold or added since {@link #load} (a player
+     * arriving from another server of a network). Taking stays correct without it (a stale copy loses the
+     * compare-and-set and reads again); this keeps {@link #view}, the caps and the decisions made on them current.
+     * Runs after every pending transaction of the id; starts tracking an id not tracked yet.
+     *
+     * @return what it holds after the read
+     * @since 1.769.0
+     */
+    public CompletableFuture<StockpileView> refresh(UUID id) {
+        Ledger ledger = ledgers.computeIfAbsent(id, Ledger::new);
+        synchronized (ledger) {
+            CompletableFuture<StockpileView> next = ledger.tail.handle((ignored, failure) -> null)
+                    .thenCompose(ignored -> store.fresh(id))
+                    .thenApply(found -> {
+                        synchronized (ledger) {
+                            if (!ledger.deleted) ledger.adopt(found.orElse(new StockpileRow(id, 0, null, 0)));
+                            return ledger.view();
+                        }
+                    });
+            ledger.tail = next;
+            return next;
+        }
+    }
+
     /** Deletes a storage for good, after every pending transaction of it. */
     public CompletableFuture<Boolean> delete(UUID id) {
         Ledger ledger = ledgers.remove(id);

@@ -118,7 +118,7 @@ if (!PlacedBlocks.placedByPlayer(event.getBlock())) reward(player);
 | `onLeft(handler)` | none; a left click is refused and nothing runs |
 | `onRight(handler)` | none |
 | `onClick(handler)` | both buttons at once |
-| `protect(boolean)` | `true` — cannot be broken, blown up, pushed by a piston or burnt |
+| `protect(boolean)` | `true` — cannot be broken, blown up, pushed by a piston, burnt, washed away by a fluid or changed by an entity (falling, eaten, trampled; fluids and entities since 1.769.0) |
 | `vanilla(boolean)` | `false` — the click does not do what the material does |
 | `ownExplosions(boolean)` | `false` — a protected block is taken out of every explosion; `true` leaves it in the block list for the owner to decide (1.438.0) |
 | `protectInventory(boolean)` | `false` — `true` keeps hoppers, droppers and hopper minecarts from pulling items out or pushing them in (1.458.0) |

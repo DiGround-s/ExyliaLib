@@ -14,8 +14,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -104,6 +106,20 @@ public final class BlockListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPistonRetract(BlockPistonRetractEvent event) {
         if (movesRegistered(event.getBlocks())) event.setCancelled(true);
+    }
+
+    /** Water or lava flowing into a protected block would wash it away (a torch, a flower, a carpet). Since 1.769.0. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFlow(BlockFromToEvent event) {
+        ClickableBlock registered = BlockRuntime.at(event.getToBlock());
+        if (registered != null && registered.protectedBlock()) event.setCancelled(true);
+    }
+
+    /** A protected block turned into a falling block, eaten by a mob or trampled. Since 1.769.0. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEntityChange(EntityChangeBlockEvent event) {
+        ClickableBlock registered = BlockRuntime.at(event.getBlock());
+        if (registered != null && registered.protectedBlock()) event.setCancelled(true);
     }
 
     /**

@@ -205,6 +205,20 @@ class StockpilesTest {
     }
 
     @Test
+    void refreshAdoptsAnotherServersWriteAndKeepsUnwrittenProduction() {
+        fill(100, 0);
+        storage.flush(id).join();
+        store.external(id, Map.of("ROTTEN_FLESH", 10L), 0); // sold elsewhere
+        storage.add(id, Map.of("BONE", 3L), 0, Long.MAX_VALUE, Long.MAX_VALUE);
+        assertEquals(103, storage.view(id).total(), "stale until refreshed");
+        assertEquals(13, storage.refresh(id).join().total());
+        storage.flush(id).join();
+        assertEquals(10, store.stored(id).get("ROTTEN_FLESH"));
+        assertEquals(3, store.stored(id).get("BONE"));
+        assertTrue(store.lostRaces.get() == 0, "the write went through first time");
+    }
+
+    @Test
     void aLostRaceReadsAgainAndDecidesOnTheNewRow() {
         fill(100, 0);
         storage.flush(id).join();
