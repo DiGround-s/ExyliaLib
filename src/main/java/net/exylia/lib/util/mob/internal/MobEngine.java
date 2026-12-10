@@ -1277,15 +1277,20 @@ public final class MobEngine implements Listener {
                 || player.getGameMode() == GameMode.ADVENTURE);
     }
 
-    /** Players within a sphere, from the mob's own region. */
+    /**
+     * Players within a sphere, from the mob's own region. Read from the world's player list, not an
+     * entity scan: a mob standing among item piles and other mobs would walk them all to find nobody.
+     * On Folia a player another region owns is left out (touching them from here throws).
+     */
     static @NotNull List<Player> playersNear(LivingEntity entity, double radius) {
         List<Player> players = new ArrayList<>();
         if (radius <= 0) return players;
         Location at = entity.getLocation();
         double squared = radius * radius;
-        for (Entity nearby : entity.getNearbyEntities(radius, radius, radius)) {
-            if (nearby instanceof Player player && huntable(player)
-                    && player.getLocation().distanceSquared(at) <= squared) {
+        boolean folia = Platform.isFolia();
+        for (Player player : entity.getWorld().getPlayers()) {
+            if (player.getLocation().distanceSquared(at) <= squared && huntable(player)
+                    && (!folia || Bukkit.isOwnedByCurrentRegion(player))) {
                 players.add(player);
             }
         }
