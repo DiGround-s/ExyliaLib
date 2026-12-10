@@ -359,11 +359,8 @@ public final class SchematicRuntime {
         Stage write = () -> {
             NativeEngine engine = Engines.filler();
             if (engine == null) throw new IllegalStateException(Engines.reason());
-            ReplayRuntime.rewriting(target, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(),
-                    () -> {
-                        engine.fill(target, box, source);
-                        return null;
-                    });
+            // Each changed block is told to the replays as it is written.
+            engine.fill(target, box, source);
             if (options.moveTrappedPlayers()) {
                 owner.scheduler().runAtLocation(origin, () -> rescue(owner, target, box));
             }
@@ -463,11 +460,16 @@ public final class SchematicRuntime {
                                   Location origin, RegenerateOptions options) throws Exception {
         // Through the replays: a regeneration fires no block event, and a
         // replay of the fight before it would otherwise lose every block of it.
-        ReplayRuntime.rewriting(target, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(),
-                () -> {
-                    engine().paste(target, box.minX(), box.minY(), box.minZ(), source, false);
-                    return null;
-                });
+        SchematicEngine engine = engine();
+        if (engine.reportsChanges()) {
+            engine.paste(target, box.minX(), box.minY(), box.minZ(), source, false);
+        } else {
+            ReplayRuntime.rewriting(target, box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(),
+                    box.maxZ(), () -> {
+                        engine.paste(target, box.minX(), box.minY(), box.minZ(), source, false);
+                        return null;
+                    });
+        }
         if (options.moveTrappedPlayers()) {
             owner.scheduler().runAtLocation(origin, () -> rescue(owner, target, box));
         }

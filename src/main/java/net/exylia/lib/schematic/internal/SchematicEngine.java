@@ -50,6 +50,14 @@ public interface SchematicEngine {
     void paste(@NotNull World world, int x, int y, int z, @NotNull File source,
                boolean copyEntities) throws Exception;
 
+    /**
+     * Whether every block this engine writes is told to the replays as it is written, so a
+     * regeneration need not read the box before and after to find what changed.
+     */
+    default boolean reportsChanges() {
+        return false;
+    }
+
     /** Drops everything held in memory. Called when the server stops. */
     void releaseAll();
 }

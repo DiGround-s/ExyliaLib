@@ -1,5 +1,7 @@
 package net.exylia.lib.schematic.internal;
 
+import net.exylia.lib.replay.internal.ReplayRuntime;
+import org.bukkit.block.Block;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import net.exylia.lib.debug.Debug;
@@ -199,6 +201,11 @@ final class NativeEngine implements SchematicEngine {
      * snapshot per chunk, the comparison off the server threads, and writes
      * under the shared budget. Blocks the calling thread like {@link #paste}.
      */
+    @Override
+    public boolean reportsChanges() {
+        return true;
+    }
+
     public void fill(World world, Bounds bounds, net.exylia.lib.schematic.BlockSource source) throws Exception {
         int minY = world.getMinHeight();
         int maxY = world.getMaxHeight();
@@ -335,8 +342,11 @@ final class NativeEngine implements SchematicEngine {
         private void writeBlock(int change) {
             int packed = changes[change * 2];
             BlockData data = palette[changes[change * 2 + 1]];
-            world.getBlockAt((chunkX << 4) | (packed & 15), (packed >>> 8) + minY,
-                    (chunkZ << 4) | ((packed >>> 4) & 15)).setBlockData(data, false);
+            Block block = world.getBlockAt((chunkX << 4) | (packed & 15), (packed >>> 8) + minY,
+                    (chunkZ << 4) | ((packed >>> 4) & 15));
+            // A direct write fires no block event: the replays hear of it here, only for what changed.
+            ReplayRuntime.changing(block);
+            block.setBlockData(data, false);
         }
 
         private void writeBlockEntity(int position) {
