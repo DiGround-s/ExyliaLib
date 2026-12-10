@@ -9,7 +9,9 @@ import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
 import org.bukkit.Bukkit;
+import net.exylia.lib.camera.Viewpoints;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus;
@@ -17,6 +19,7 @@ import org.jetbrains.annotations.ApiStatus;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -456,17 +459,36 @@ public final class PlacedRuntime {
         }
     }
 
+    /** The players of one world, with where each sees from and stands, read once per pass. */
+    record Audience(List<Player> players, Location[] from, Location[] body) {
+        static final Audience EMPTY = new Audience(List.of(), new Location[0], new Location[0]);
+    }
+
     /** One visibility pass over every placed NPC. */
     static void tick() {
         if (BY_OWNER.isEmpty()) {
             return;
         }
-        List<? extends Player> online = List.copyOf(Bukkit.getOnlinePlayers());
         List<PlacedNpcImpl> npcs = new ArrayList<>();
         forEach(npcs::add);
+        Map<World, List<Player>> byWorld = new HashMap<>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            byWorld.computeIfAbsent(player.getWorld(), ignored -> new ArrayList<>()).add(player);
+        }
+        Map<World, Audience> audiences = new HashMap<>(byWorld.size() * 2);
+        byWorld.forEach((world, players) -> {
+            Location[] from = new Location[players.size()];
+            Location[] body = new Location[players.size()];
+            for (int i = 0; i < from.length; i++) {
+                Player player = players.get(i);
+                body[i] = player.getLocation();
+                from[i] = Viewpoints.isElsewhere(player) ? Viewpoints.of(player) : body[i];
+            }
+            audiences.put(world, new Audience(players, from, body));
+        });
         for (PlacedNpcImpl npc : npcs) {
             try {
-                npc.pass(online);
+                npc.pass(audiences.getOrDefault(npc.world(), Audience.EMPTY));
             } catch (RuntimeException failure) {
                 logger.warning("Could not update the NPC '" + npc.id() + "': " + failure);
             }

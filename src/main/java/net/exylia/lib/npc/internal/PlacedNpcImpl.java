@@ -24,7 +24,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -83,6 +82,8 @@ final class PlacedNpcImpl implements PlacedNpc {
     private final Map<UUID, Long> greeted = new ConcurrentHashMap<>();
 
     private final Map<UUID, Viewer> viewers = new ConcurrentHashMap<>();
+    /** Visibility passes run, to tell the viewers this pass met from those it did not. */
+    private int passes;
 
     /** How long a looping performance cut at its limit takes to stand back up. */
     static final long SETTLE_MILLIS = 400L;
@@ -126,6 +127,9 @@ final class PlacedNpcImpl implements PlacedNpc {
         /** Whether they were inside the greeting range on the last pass. */
         boolean inGreetRange;
         long lastClick = Long.MIN_VALUE / 2;
+        /** Where the body stood on the last pass that saw them, and that pass's number. */
+        Location body;
+        int stamp;
 
         Viewer(Player player) {
             this.player = player;
@@ -154,6 +158,11 @@ final class PlacedNpcImpl implements PlacedNpc {
     @Override
     public @NotNull Location location() {
         return location.clone();
+    }
+
+    /** The world it stands in, without copying the location. */
+    World world() {
+        return location.getWorld();
     }
 
     @Override
@@ -207,7 +216,7 @@ final class PlacedNpcImpl implements PlacedNpc {
     public synchronized void visibleIf(@Nullable Predicate<Player> filter) {
         this.filter = filter;
         for (Viewer viewer : List.copyOf(viewers.values())) {
-            if (!canSee(viewer.player, location, spec)) {
+            if (!canSee(viewer.player, Viewpoints.of(viewer.player), location, spec)) {
                 despawn(viewer.player);
             }
         }
@@ -594,15 +603,15 @@ final class PlacedNpcImpl implements PlacedNpc {
                 || before.sitting() != after.sitting();
     }
 
-    /** Whether a player should have it on screen. */
-    private boolean canSee(Player player, Location at, NpcSpec spec) {
+    /** Whether a player should have it on screen, seeing from {@code from} (a camera, or their body). */
+    private boolean canSee(Player player, Location from, Location at, NpcSpec spec) {
         if (removed || !player.isOnline() || player.getWorld() != at.getWorld()) {
             return false;
         }
         double range = spec.viewDistance();
         // From where they see: a camera filming this NPC draws it for them. Distance first: the
         // consumer's filter may read permissions or placeholders, and most players are out of range.
-        if (Viewpoints.of(player).distanceSquared(at) > range * range) {
+        if (from.distanceSquared(at) > range * range) {
             return false;
         }
         Predicate<Player> current = filter;
@@ -616,23 +625,24 @@ final class PlacedNpcImpl implements PlacedNpc {
      * <p>The body is drawn a pass after the identity on purpose: a client that has not
      * processed the player entry yet when the spawn arrives draws nothing at all.
      */
-    synchronized void pass(List<? extends Player> online) {
+    synchronized void pass(PlacedRuntime.Audience audience) {
         if (removed) {
             return;
         }
         NpcSpec current = spec;
         Location at = location;
-        Set<UUID> seen = new HashSet<>(online.size() * 2);
-        for (Player player : online) {
+        int stamp = ++passes;
+        List<Player> players = audience.players();
+        for (int i = 0; i < players.size(); i++) {
+            Player player = players.get(i);
             UUID uuid = player.getUniqueId();
-            seen.add(uuid);
             Viewer viewer = viewers.get(uuid);
             if (viewer != null && viewer.world != player.getWorld()) {
                 // The client dropped every entity when it changed worlds.
                 despawn(player);
                 viewer = null;
             }
-            boolean should = canSee(player, at, current);
+            boolean should = canSee(player, audience.from()[i], at, current);
             if (should && viewer == null) {
                 announce(player, current);
             } else if (should && !viewer.drawn) {
@@ -643,9 +653,22 @@ final class PlacedNpcImpl implements PlacedNpc {
             } else if (!should && viewer != null) {
                 despawn(player);
             }
+            Viewer now = viewers.get(uuid);
+            if (now != null) {
+                now.stamp = stamp;
+                now.body = audience.body()[i];
+            }
         }
-        // Somebody who left without the quit reaching us: nothing to send.
-        viewers.keySet().removeIf(uuid -> !seen.contains(uuid));
+        // Not among this world's players: gone to another world (taken back), or left without the quit
+        // reaching us (nothing to send).
+        for (Viewer viewer : viewers.values()) {
+            if (viewer.stamp == stamp) continue;
+            if (viewer.player.isOnline()) {
+                despawn(viewer.player);
+            } else {
+                viewers.remove(viewer.player.getUniqueId(), viewer);
+            }
+        }
         Triggers animations = triggers(current);
         turn(current, at, animations);
         idle(current, animations);
@@ -822,14 +845,14 @@ final class PlacedNpcImpl implements PlacedNpc {
     private void turn(NpcSpec current, Location at, Triggers animations) {
         NpcLook look = current.look();
         double rangeSquared = current.lookRange() * current.lookRange();
-        Player nearest = null;
+        Viewer nearest = null;
         if (look == NpcLook.NEAREST) {
             double best = rangeSquared;
             for (Viewer viewer : viewers.values()) {
-                double distance = viewer.player.getLocation().distanceSquared(at);
+                double distance = viewer.body.distanceSquared(at);
                 if (viewer.drawn && distance <= best) {
                     best = distance;
-                    nearest = viewer.player;
+                    nearest = viewer;
                 }
             }
         }
@@ -840,7 +863,7 @@ final class PlacedNpcImpl implements PlacedNpc {
                 continue;
             }
             double distance = look == NpcLook.EACH_VIEWER || greets
-                    ? viewer.player.getLocation().distanceSquared(at) : 0.0;
+                    ? viewer.body.distanceSquared(at) : 0.0;
             if (greets) {
                 boolean inside = distance <= greetSquared;
                 if (inside && !viewer.inGreetRange && !paused) {
@@ -853,15 +876,15 @@ final class PlacedNpcImpl implements PlacedNpc {
                 // A paused NPC keeps its head where it is.
                 continue;
             }
-            Player target = switch (look) {
+            Viewer target = switch (look) {
                 case FIXED -> null;
                 case NEAREST -> nearest;
-                case EACH_VIEWER -> distance <= rangeSquared ? viewer.player : null;
+                case EACH_VIEWER -> distance <= rangeSquared ? viewer : null;
             };
             float yaw;
             float pitch;
             if (target != null) {
-                float[] angles = angles(at, EYE_HEIGHT * current.scale(), target.getLocation());
+                float[] angles = angles(at, EYE_HEIGHT * current.scale(), target.body);
                 yaw = angles[0];
                 pitch = angles[1];
             } else {
