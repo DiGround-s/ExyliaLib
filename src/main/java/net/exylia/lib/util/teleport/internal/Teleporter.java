@@ -307,7 +307,9 @@ public final class Teleporter {
      */
     private static void remember(Player player, @Nullable Location from, int historySize,
                                  Debug debug) {
-        if (historySize <= 0 || from == null || from.getWorld() == null) {
+        // Gone already: a move that completed after the quit cleanup would
+        // re-create a history nothing removes until they quit again.
+        if (historySize <= 0 || from == null || from.getWorld() == null || !player.isOnline()) {
             return;
         }
         try {
