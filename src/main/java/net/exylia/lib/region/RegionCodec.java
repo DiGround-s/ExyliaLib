@@ -23,6 +23,10 @@ import java.util.logging.Logger;
  * no material answers to is the one exception to rejection: it is skipped and reported, so a
  * block a Minecraft update renamed costs one list entry rather than the region (since 1.201.0).
  *
+ * <p>Rows ExyliaCommons' {@code RegionSerializer} wrote (a nested {@code selection} and a
+ * tri-state {@code flags} block) are not this shape; read them with {@link StoredRegion#decode},
+ * which accepts both that and its own compact shape (since 1.785.0).
+ *
  * @since 1.23.0
  */
 public final class RegionCodec {

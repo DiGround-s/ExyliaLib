@@ -75,6 +75,51 @@ public final class CommonRegionPolicies {
 
     private CommonRegionPolicies() { }
 
+    /**
+     * Every boolean policy here under the name ExyliaCommons' {@code RegionFlag} enum gave it
+     * ({@code PVP}, {@code ITEM_DROP}), in declaration order.
+     *
+     * <p>The id of each key is that name in lower case, so this is a lookup, not a conversion.
+     * Rows written by Commons keep the spelling they were written with; see {@link StoredRegion}.
+     *
+     * @return an immutable, ordered map from upper-case name to key
+     * @since 1.785.0
+     */
+    public static @org.jetbrains.annotations.NotNull java.util.Map<String, PolicyKey<Boolean>> commonsNames() {
+        return CommonsNames.BY_NAME;
+    }
+
+    /**
+     * The boolean policy an ExyliaCommons flag name refers to.
+     *
+     * @param name the stored name, any casing
+     * @return the key, or {@code null} for a name no shared policy answers to
+     * @since 1.785.0
+     */
+    public static @org.jetbrains.annotations.Nullable PolicyKey<Boolean> byCommonsName(
+            @org.jetbrains.annotations.Nullable String name) {
+        return name == null ? null : CommonsNames.BY_NAME.get(name.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** Built on first use, after every key above exists. */
+    private static final class CommonsNames {
+        private static final java.util.Map<String, PolicyKey<Boolean>> BY_NAME = build(
+                PVP, BUILD, BREAK, INTERACT, PLAYER_BUILD_ONLY, EXPLOSION_PLAYER_BLOCKS_ONLY,
+                ALLOWED_BLOCKS_ONLY, BREAKABLE_BLOCKS_ONLY, TEMPORARY_BLOCKS, RE_GIVE_BLOCKS,
+                REGION_MEMBERS_ONLY, ENTRY, EXIT, ITEM_DROP, ITEM_PICKUP, FALL_DAMAGE);
+
+        @SafeVarargs
+        private static java.util.Map<String, PolicyKey<Boolean>> build(PolicyKey<Boolean>... keys) {
+            java.util.Map<String, PolicyKey<Boolean>> byName = new java.util.LinkedHashMap<>();
+            for (PolicyKey<Boolean> key : keys) {
+                byName.put(key.id().value().toUpperCase(java.util.Locale.ROOT), key);
+            }
+            return java.util.Collections.unmodifiableMap(byName);
+        }
+
+        private CommonsNames() { }
+    }
+
     private static PolicyKey<Boolean> bool(String value, boolean defaultValue) {
         return PolicyKey.of(new RegionId("exylia", value), Boolean.class, defaultValue);
     }
