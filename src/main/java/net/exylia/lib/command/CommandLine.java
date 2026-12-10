@@ -190,7 +190,7 @@ public final class CommandLine {
      * {@code x op me} cannot add arguments, control characters are dropped,
      * and a leading slash goes, since no argument needs one.
      */
-    static String asArgument(String value) {
+    public static String asArgument(String value) {
         StringBuilder out = new StringBuilder(value.length());
         for (int i = 0; i < value.length(); i++) {
             char character = value.charAt(i);

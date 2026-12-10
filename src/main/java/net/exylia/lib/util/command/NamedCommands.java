@@ -85,7 +85,10 @@ public final class NamedCommands {
      * @param player   who the commands are about
      * @param commands the list
      * @return how many were dispatched
+     * @deprecated dispatches on the caller's thread, which a regionised server
+     * refuses or runs against the wrong region; use {@link #run(Plugin, Player, List)}
      */
+    @Deprecated
     public static int run(@NotNull Player player, @NotNull List<NamedCommand> commands) {
         Objects.requireNonNull(player, "player");
         int dispatched = 0;
@@ -129,9 +132,11 @@ public final class NamedCommands {
 
     /** One stored line, with the player's name in it. */
     private static String resolve(String body, Player player) {
+        // One argument: a name with a space (Floodgate) must not shift the rest.
+        String name = net.exylia.lib.command.CommandLine.asArgument(player.getName());
         return body
-                .replace("%player_name%", player.getName())
-                .replace("%player%", player.getName());
+                .replace("%player_name%", name)
+                .replace("%player%", name);
     }
 
     /**
