@@ -8,7 +8,7 @@ plugins {
 }
 
 group = 'net.exylia'
-version = '1.761.0'
+version = '1.762.0'
 description = 'Shared high-performance library for Exylia Minecraft plugins.'
 
 def targetJavaVersion = 21
@@ -77,6 +77,14 @@ repositories {
             mavenPom()
             ignoreGradleMetadataRedirection()
         }
+    }
+    maven {
+        name = 'bluecolored'
+        url = 'https://repo.bluecolored.de/releases'
+    }
+    maven {
+        name = 'mikeprimm'
+        url = 'https://repo.mikeprimm.com/'
     }
     maven {
         name = 'enginehub'
@@ -216,6 +224,9 @@ dependencies {
     // class and the schematic module reports itself unsupported. Never shaded —
     // FAWE is a plugin, and a second copy of WorldEdit on one server is a
     // classloading accident waiting to happen.
+    // Web maps (net.exylia.lib.map): each confined to its own internal class, loaded only when its plugin is enabled.
+    compileOnly 'de.bluecolored.bluemap:BlueMapAPI:2.7.2'
+    compileOnly 'us.dynmap:DynmapCoreAPI:3.4'
     compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.8.4'
     compileOnly 'com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.8.4'
     // FAWE's own NBT streams, for the built-in engine's cross-check: a file it
