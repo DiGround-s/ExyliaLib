@@ -220,10 +220,37 @@ public final class Recording implements ReplayRecorder {
     private void scanZone() {
         double radius = watchRadius;
         BoundingBox box = watchBox;
-        if (!running || radius <= 0 && box == null || anchor.getWorld() == null) return;
+        org.bukkit.World world = anchor.getWorld();
+        if (!running || radius <= 0 && box == null || world == null) return;
+        BoundingBox zone = box != null ? box
+                : BoundingBox.of(anchor, radius, radius, radius);
+        int minX = (int) Math.floor(zone.getMinX()) >> 4;
+        int minZ = (int) Math.floor(zone.getMinZ()) >> 4;
+        int maxX = (int) Math.floor(zone.getMaxX()) >> 4;
+        int maxZ = (int) Math.floor(zone.getMaxZ()) >> 4;
+        if (!net.exylia.lib.platform.Platform.isFolia()
+                || org.bukkit.Bukkit.isOwnedByCurrentRegion(world, minX, minZ, maxX, maxZ)) {
+            scan(world, zone);
+            return;
+        }
+        // Folia, a zone across regions: one box would throw on the first chunk
+        // another region owns, so each chunk is searched on its own thread.
+        for (int chunkX = minX; chunkX <= maxX; chunkX++) {
+            for (int chunkZ = minZ; chunkZ <= maxZ; chunkZ++) {
+                BoundingBox part = new BoundingBox(
+                        Math.max(zone.getMinX(), chunkX << 4), zone.getMinY(), Math.max(zone.getMinZ(), chunkZ << 4),
+                        Math.min(zone.getMaxX(), (chunkX << 4) + 16.0), zone.getMaxY(),
+                        Math.min(zone.getMaxZ(), (chunkZ << 4) + 16.0));
+                scheduler.runAtLocation(new Location(world, (chunkX << 4) + 8, zone.getMinY(), (chunkZ << 4) + 8),
+                        () -> scan(world, part));
+            }
+        }
+    }
+
+    private void scan(org.bukkit.World world, BoundingBox zone) {
+        if (!running) return;
         try {
-            for (Entity entity : box != null ? anchor.getWorld().getNearbyEntities(box)
-                    : anchor.getWorld().getNearbyEntities(anchor, radius, radius, radius)) {
+            for (Entity entity : world.getNearbyEntities(zone)) {
                 if (!Tracking.worthRecording(entity)) continue;
                 if (followers.containsKey(entity.getUniqueId())) {
                     if (entity instanceof Player player) follow(player);
@@ -232,7 +259,7 @@ public final class Recording implements ReplayRecorder {
                 follow(entity);
             }
         } catch (IllegalStateException elsewhere) {
-            // Folia: part of the box belongs to another region this tick.
+            // Folia: the chunk changed hands between the plan and the search.
         }
     }
 
