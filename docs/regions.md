@@ -412,6 +412,10 @@ Blocks are recorded only for regions that declare `player_build_only`,
   obsidian from fluids, snow, ice;
 - a recorded block that falls, at the position it lands on.
 
+A block the plugin sets on a player's behalf (a pop-up tower, a bridge laid by a
+thrown egg) raises no place event; `regions.markPlaced(block)` (1.789.0) records it
+the same way, so it breaks and blows up like a block placed by hand.
+
 A record is forgotten when its block is broken, blown up, scooped into a bucket
 or starts to fall, and when the region is unregistered, replaced without the
 policy, or released with its plugin. There is no separate expiry and nothing to

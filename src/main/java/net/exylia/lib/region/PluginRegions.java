@@ -306,6 +306,32 @@ public final class PluginRegions {
     }
 
     /**
+     * Records a block the plugin set on a player's behalf as placed by a player, in every one
+     * of this plugin's regions at that position that records blocks.
+     *
+     * <p>For blocks no {@code BlockPlaceEvent} announces: a pop-up tower, a bridge laid by a
+     * thrown egg, a structure a player bought. They then break, blow up and are forgotten
+     * like any block a player placed by hand. Nothing happens outside such a region.
+     *
+     * @param block the block just set
+     * @return whether a region recorded it
+     * @since 1.789.0
+     */
+    public boolean markPlaced(@NotNull Block block) {
+        Objects.requireNonNull(block, "block");
+        int x = block.getX(), y = block.getY(), z = block.getZ();
+        List<RegionSnapshot> regions = RegionRuntime.queryOwner(owner, block.getWorld().getUID(), x, y, z);
+        boolean recorded = false;
+        for (int index = 0; index < regions.size(); index++) {
+            RegionSnapshot region = regions.get(index);
+            if (!PlacedBlockRuntime.tracks(region)) continue;
+            PlacedBlockRuntime.owned(region, x, y, z);
+            recorded = true;
+        }
+        return recorded;
+    }
+
+    /**
      * Removes the loose entities a region contains.
      *
      * <p>Loose means what a round leaves behind: dropped items, experience
