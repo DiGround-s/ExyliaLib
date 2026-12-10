@@ -2,6 +2,7 @@ package net.exylia.lib.packet.internal;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
+import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.ApiStatus;
@@ -48,9 +49,28 @@ public final class Broadcast {
      * @param packet  what to send; written here and not reusable afterwards
      */
     public static void send(List<Player> viewers, PacketWrapper<?> packet) {
+        send(viewers, packet, false);
+    }
+
+    /**
+     * {@link #send(List, PacketWrapper)} past every packet listener, this library's included: for a packet
+     * already in its final shape, which no listener should decode and write again.
+     *
+     * @param viewers who it goes to
+     * @param packet  what to send; written here and not reusable afterwards
+     */
+    public static void sendSilently(List<Player> viewers, PacketWrapper<?> packet) {
+        send(viewers, packet, true);
+    }
+
+    private static void send(List<Player> viewers, PacketWrapper<?> packet, boolean silent) {
         if (viewers.size() < 2 || proxied()) {
             for (Player viewer : viewers) {
-                send(viewer, packet);
+                if (silent) {
+                    sendSilently(viewer, packet);
+                } else {
+                    send(viewer, packet);
+                }
             }
             return;
         }
@@ -77,9 +97,16 @@ public final class Broadcast {
                 }
                 try {
                     Object channel = PacketEvents.getAPI().getPlayerManager().getChannel(viewer);
+                    if (silent && !encodes(channel)) {
+                        continue;
+                    }
                     for (Object buffer : written) {
-                        PacketEvents.getAPI().getProtocolManager()
-                                .sendPacket(channel, ByteBufHelper.retainedDuplicate(buffer));
+                        Object copy = ByteBufHelper.retainedDuplicate(buffer);
+                        if (silent) {
+                            PacketEvents.getAPI().getProtocolManager().sendPacketSilently(channel, copy);
+                        } else {
+                            PacketEvents.getAPI().getProtocolManager().sendPacket(channel, copy);
+                        }
                     }
                 } catch (Throwable gone) {
                     // This one left between the check and the write. The rest are
@@ -112,6 +139,26 @@ public final class Broadcast {
             // nothing worth logging: the client that would have drawn it is not
             // there any more.
         }
+    }
+
+    /** {@link #send(Player, PacketWrapper)} past every packet listener. */
+    private static void sendSilently(Player viewer, PacketWrapper<?> packet) {
+        if (!viewer.isOnline()) {
+            return;
+        }
+        try {
+            SilentPackets.send(viewer, packet);
+        } catch (Throwable gone) {
+            // Disconnected between the check and the write, as in send.
+        }
+    }
+
+    /**
+     * Whether a silent write can reach this channel: it goes through PacketEvents' encoder by name, which a
+     * fake player or a closing connection does not have (see {@link SilentPackets}).
+     */
+    private static boolean encodes(Object channel) {
+        return channel != null && ChannelHelper.getPipelineHandler(channel, PacketEvents.ENCODER_NAME) != null;
     }
 
     /** The channel of the first viewer still here, or {@code null} if none are. */

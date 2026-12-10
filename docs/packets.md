@@ -276,6 +276,20 @@ touched (an item a shift-click lands there is handed back to the viewer);
 the source's own slot rules (a furnace's fuel slot) are not enforced on an
 editable mirror.
 
+## SilentBroadcast (since 1.785.0)
+
+```java
+var frame = new WrapperPlayServerEntityEquipment(wearer.getEntityId(), pieces);
+SilentBroadcast.send(wearer.getTrackedBy(), frame);   // the wrapper is spent afterwards
+```
+
+Sends one PacketEvents packet to many players, written once (each viewer gets
+a duplicate of the same bytes) and past every packet listener, this library's
+included: for a packet already in its final shape that a plugin sends often,
+such as an animation frame. Behind a proxy, or for one viewer, it falls back
+to one silent write each. Players who left and fake players without a
+connection are skipped; without PacketEvents it does nothing. Any thread.
+
 ## WorldBorders
 
 ```java
