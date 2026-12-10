@@ -154,6 +154,70 @@ public final class PluginCommands {
         return done;
     }
 
+    /**
+     * Runs console lines in order with no player online, such as a ban for
+     * someone who has just been kicked.
+     *
+     * <p>Values reach the placeholders exactly as for a player, and fill the
+     * command through {@link CommandLine#asArgument}, so a name that holds a
+     * space cannot add arguments. Dispatch is on the global thread. A line that
+     * needs a player ({@code player:}, proxy actors) is rejected, and the list
+     * stops there, as it does for any command that does not dispatch.
+     *
+     * @param lines the compiled commands
+     * @param data  values for the resolvers, such as {@code Map.of("name", "Steve")}
+     * @return every result up to and including the one that stopped it
+     * @since 1.787.0
+     */
+    public @NotNull CompletableFuture<List<CommandResult>> runConsole(@NotNull List<CommandLine> lines,
+                                                                     @NotNull Map<String, Object> data) {
+        List<CommandResult> results = new ArrayList<>(lines.size());
+        CompletableFuture<List<CommandResult>> done = new CompletableFuture<>();
+        advanceConsole(lines, 0, data, results, done);
+        return done;
+    }
+
+    private void advanceConsole(List<CommandLine> lines, int index, Map<String, Object> data,
+                                List<CommandResult> results, CompletableFuture<List<CommandResult>> done) {
+        if (index >= lines.size()) {
+            done.complete(List.copyOf(results));
+            return;
+        }
+        CommandLine line = lines.get(index);
+        CompletableFuture<CommandResult> step;
+        if (line.actor() != CommandActor.CONSOLE) {
+            step = CompletableFuture.completedFuture(
+                    CommandResult.rejected(line.raw(), "needs a player and none is online"));
+        } else {
+            String command = line.render(null, data);
+            if (command.isBlank()) {
+                step = CompletableFuture.completedFuture(
+                        CommandResult.rejected(line.raw(), "resolved to an empty command"));
+            } else {
+                step = new CompletableFuture<>();
+                CompletableFuture<CommandResult> out = step;
+                Tasks.of(plugin).execute(() -> {
+                    try {
+                        out.complete(Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)
+                                ? CommandResult.dispatched(command)
+                                : CommandResult.rejected(command, "the server did not accept the command"));
+                    } catch (Exception failure) {
+                        out.complete(CommandResult.failed(command, failure));
+                    }
+                });
+            }
+        }
+        step.whenComplete((result, error) -> {
+            CommandResult actual = error == null ? result : CommandResult.failed(line.raw(), error);
+            results.add(actual);
+            if (actual.continues()) {
+                advanceConsole(lines, index + 1, data, results, done);
+            } else {
+                done.complete(List.copyOf(results));
+            }
+        });
+    }
+
     private void advance(List<CommandLine> lines, int index, Player player,
                          Map<String, Object> data, List<CommandResult> results,
                          CompletableFuture<List<CommandResult>> done) {

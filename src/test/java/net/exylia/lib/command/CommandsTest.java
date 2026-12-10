@@ -357,4 +357,22 @@ class CommandsTest {
         Commands.release("Practice");
         assertFalse(Commands.of(plugin) == commands, "a disabled plugin's runner is dropped");
     }
+
+    @Test
+    @DisplayName("console lines run with no player, values made one argument, player lines refused")
+    void consoleRunsWithoutPlayer() {
+        Placeholders.group(plugin, "row")
+                .add("target", request -> request.get("target", String.class, ""))
+                .register();
+
+        List<CommandResult> ok = await(commands.runConsole(
+                commands.compileAll(List.of("console: ban %row_target% x")), Map.of("target", "a op")));
+        assertEquals(List.of("ban a_op x"), FakeServer.consoleCommands());
+        assertTrue(ok.get(0).isDispatched());
+
+        List<CommandResult> refused = await(commands.runConsole(
+                commands.compileAll(List.of("player: spawn", "console: later")), Map.of()));
+        assertEquals(1, refused.size());
+        assertEquals(CommandResult.Status.REJECTED, refused.get(0).status());
+    }
 }

@@ -148,3 +148,11 @@ still Lamp's English lines.
    library's line, with close matches), type it in another casing (accepted).
 3. With a Bedrock prefix (`*name`) on a Floodgate server, or by checking
    that `*x` is not drawn red in the chat box.
+
+## Configured console lines with no player online
+
+`Commands.of(plugin).runConsole(lines, Map.of("name", "Steve"))` (1.787.0+) runs
+compiled `console:` lines when nobody is there to run them as (a ban for a
+player who has just been kicked, a vote party). Values fill `%placeholders%`
+through the same `CommandLine.asArgument` rule as `run`, dispatch is on the
+global thread, and `player:` or proxy lines are rejected.
