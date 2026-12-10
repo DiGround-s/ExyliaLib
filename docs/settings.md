@@ -100,7 +100,9 @@ channels on their own screen, grouped by plugin, apart from the settings.
 channel on, and to the console, each on the thread that owns them. The text is
 built once. `Broadcasts.send(channel, String)` builds it with `Text.from(plugin, …)`,
 so `%prefix%` is the plugin's prefix. A channel whose feature can be off takes
-the `available` overload.
+the `available` overload. `Broadcasts.send(channel, text, audience)` (1.736.0)
+sends only to the players the predicate accepts, asked on each player's own
+thread: everyone in one world, or within a radius of a spot.
 
 ## The screen
 

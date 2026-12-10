@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /**
  * Server-wide announcements a player can mute, one channel at a time.
@@ -124,13 +125,31 @@ public final class Broadcasts {
      * @param text    what to send, built once for everybody
      */
     public static void send(@NotNull Channel channel, @NotNull Text text) {
+        send(channel, text, player -> true);
+    }
+
+    /**
+     * Sends a text to the players who hear the channel and are in the audience, and to the console.
+     *
+     * <p>The audience is asked on the thread that owns each player, so it may read their world and
+     * location on Folia: "everyone in this world", "everyone within 100 blocks".
+     *
+     * @param channel  the channel
+     * @param text     what to send, built once for everybody
+     * @param audience who of the players hearing the channel gets it
+     * @since 1.736.0
+     */
+    public static void send(@NotNull Channel channel, @NotNull Text text, @NotNull Predicate<Player> audience) {
         TaskScheduler tasks = Tasks.of(channel.plugin());
         for (Player online : Bukkit.getOnlinePlayers()) {
             if (!enabled(online, channel)) continue;
+            Runnable deliver = () -> {
+                if (audience.test(online)) text.send(online);
+            };
             if (tasks.isOwnedBy(online)) {
-                text.send(online);
+                deliver.run();
             } else {
-                tasks.runAtEntity(online, () -> text.send(online));
+                tasks.runAtEntity(online, deliver);
             }
         }
         text.send(Bukkit.getConsoleSender());
