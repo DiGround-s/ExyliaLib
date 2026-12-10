@@ -193,6 +193,31 @@ public final class PluginSchematics {
         return SchematicRuntime.paste(plugin, name, at, copyEntities);
     }
 
+    /**
+     * Puts a schematic into the world turned, flipped and recoloured.
+     *
+     * <p>The schematic turns about its origin, the block that lands on
+     * {@code at}; {@link PasteOptions#block}, {@link PasteOptions#point} and
+     * {@link PasteOptions#yaw} say where anything inside it ends up. Loose
+     * entities are not pasted. The first paste of a given schematic and
+     * options writes the transformed copy; later ones reuse it.
+     *
+     * <pre>{@code
+     * schematics.paste("island", centre.clone().add(0, 0, -40), PasteOptions.none().rotate(2));
+     * }</pre>
+     *
+     * @param name    the schematic name
+     * @param at      where the schematic's origin lands
+     * @param options the turn, flip and material swaps
+     * @return how it ended
+     * @since 1.745.0
+     */
+    public @NotNull CompletableFuture<SchematicResult> paste(@NotNull String name,
+                                                             @NotNull Location at,
+                                                             @NotNull PasteOptions options) {
+        return SchematicRuntime.paste(plugin, name, at, false, options);
+    }
+
     // ------------------------------------------------------------------
     // Filling
     // ------------------------------------------------------------------

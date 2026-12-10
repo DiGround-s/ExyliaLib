@@ -1,10 +1,18 @@
 package net.exylia.lib.schematic.internal;
 
+import net.exylia.lib.schematic.PasteOptions;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -37,6 +45,7 @@ public final class SchematicStore {
 
     /** Where ExyliaCommons wrote, and where the arenas on production are. */
     static final String LEGACY_FOLDER = "regions";
+    static final String TRANSFORMED = ".transformed";
 
     private final File folder;
     private final File legacyFolder;
@@ -69,6 +78,9 @@ public final class SchematicStore {
      * server with a hundred arenas should not pay for it on a tick.
      */
     void seed() {
+        // Transformed copies are rebuilt on demand; a restart drops the ones
+        // whose sources or options are gone.
+        deleteTree(new File(folder, TRANSFORMED));
         addAll(folder);
         addAll(legacyFolder);
         indexed.set(true);
@@ -151,6 +163,55 @@ public final class SchematicStore {
         // new one would resurrect the version it replaced.
         removed |= deleteIfPresent(new File(legacyFolder, fileName));
         return removed;
+    }
+
+    /**
+     * The schematic {@code source} as {@code options} places it, written once
+     * under {@code .transformed/} and reused while the source is unchanged.
+     * Blocking I/O: called on the async pool.
+     */
+    @NotNull File transformed(@NotNull String name, @NotNull File source, @NotNull PasteOptions options)
+            throws IOException {
+        File directory = new File(folder, TRANSFORMED);
+        File target = new File(directory, SchematicTransforms.cacheName(name, source.lastModified(),
+                source.length(), options));
+        if (target.isFile()) {
+            return target;
+        }
+        if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) {
+            throw new IOException("cannot create " + directory);
+        }
+        SpongeSchematic schematic;
+        try (InputStream in = new FileInputStream(source)) {
+            schematic = SpongeSchematic.read(in);
+        }
+        SpongeSchematic turned = SchematicTransforms.transform(schematic, options,
+                SchematicTransforms.serverStates(options));
+        File temporary = File.createTempFile(name, ".tmp", directory);
+        try {
+            try (OutputStream out = new FileOutputStream(temporary)) {
+                turned.write(out);
+            }
+            // Two pastes of the same part at once both write; the second move wins with identical bytes.
+            Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(temporary.toPath());
+        }
+        return target;
+    }
+
+    private static void deleteTree(File directory) {
+        File[] files = directory.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File file : files) {
+            //noinspection ResultOfMethodCallIgnored
+            file.delete();
+        }
+        //noinspection ResultOfMethodCallIgnored
+        directory.delete();
     }
 
     private static boolean deleteIfPresent(File file) {

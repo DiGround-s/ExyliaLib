@@ -154,6 +154,10 @@ final class SpongeSchematic {
         return dataVersion;
     }
 
+    int[] recordedMin() {
+        return recordedMin.clone();
+    }
+
     /** Palette strings by id; an id no block uses may be {@code null}. */
     String[] palette() {
         return palette;

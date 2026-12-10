@@ -281,6 +281,39 @@ Both default to on, because both describe damage a regeneration does if nobody
 asks for them, and a caller that has not thought about it wants the arena that
 works rather than the one that suffocates whoever stood in it.
 
+## Turned, flipped and recoloured pastes (1.745.0)
+
+One saved part pasted many ways: a team island once per team, each copy turned
+to face the centre, every part repainted in the match's theme.
+
+```java
+PasteOptions east = PasteOptions.none()
+        .rotate(1)                                   // quarter turns clockwise, seen from above
+        .mirror(Mirror.NONE)                         // LEFT_RIGHT swaps north/south, FRONT_BACK east/west
+        .remap(Map.of(Material.STONE_BRICKS, Material.SANDSTONE,
+                      Material.STONE_BRICK_STAIRS, Material.SANDSTONE_STAIRS));
+schematics.paste("island_a", slotCentre, east);
+
+int[] bed = east.block(3, 1, -6);          // a block of the part, relative to the paste location
+double[] spawn = east.point(0.5, 1, 4.5);  // a point (spawn, NPC)
+float facing = east.yaw(180f);             // a facing
+```
+
+| Rule | |
+| --- | --- |
+| Pivot | the centre of the origin block, the one that lands on the paste location (WorldEdit's and structure blocks' convention). Save a part with its origin in its middle to turn it about its middle |
+| Order | mirror first, then the turn, as vanilla |
+| Block states | flipped and turned by the server's own rules (`BlockData#mirror`, `#rotate`): stairs, beds, doors, signs, rails, fences |
+| Swaps | every state of a key becomes its value; properties both blocks share are kept (`BlockData#copyTo`) |
+| Block entities | move with their block and keep their contents |
+| Loose entities | never pasted with a transform |
+| Both engines | the transformed schematic is written once to `schematics/.transformed/` and pasted from there by whichever engine is bound; the folder is emptied on start, and a changed source gets a new copy |
+
+`PasteOptions.block`, `point` and `yaw` agree with the blocks: a block's centre
+(`x + 0.5`) lands on the centre of the block `block(x, y, z)` returns, and a yaw
+turns with the blocks it faces. Tests: `PasteOptionsTest`,
+`SchematicTransformsTest`.
+
 ## Threading
 
 Every method is safe from any thread, and none of them blocks.

@@ -5,6 +5,7 @@ import net.exylia.lib.region.Cuboid;
 import net.exylia.lib.region.WorldIdentity;
 import net.exylia.lib.replay.internal.ReplayRuntime;
 import net.exylia.lib.schematic.RegenerateOptions;
+import net.exylia.lib.schematic.PasteOptions;
 import net.exylia.lib.schematic.SchematicResult;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
@@ -189,6 +190,28 @@ public final class SchematicRuntime {
     public static @NotNull CompletableFuture<SchematicResult> paste(
             @NotNull Plugin plugin, @NotNull String name, @NotNull Location at,
             boolean copyEntities) {
+        return paste(plugin, name, at, copyEntities, PasteOptions.none());
+    }
+
+    /**
+     * Reads a file and puts its blocks into the world, turned, flipped and
+     * recoloured by {@code options}.
+     *
+     * <p>The transformed schematic is written once to
+     * {@code schematics/.transformed/} and pasted from there by whichever
+     * engine is bound, so both engines place exactly the same blocks. Loose
+     * entities are never pasted with a transform.
+     *
+     * @param plugin       the owner
+     * @param name         the schematic name
+     * @param at           where the schematic's origin lands
+     * @param copyEntities whether loose entities in the file are pasted (identity options only)
+     * @param options      the turn, flip and material swaps
+     * @return how it ended
+     */
+    public static @NotNull CompletableFuture<SchematicResult> paste(
+            @NotNull Plugin plugin, @NotNull String name, @NotNull Location at,
+            boolean copyEntities, @NotNull PasteOptions options) {
 
         Owner owner = owner(plugin);
         CompletableFuture<SchematicResult> future = owner.begin(name);
@@ -215,7 +238,11 @@ public final class SchematicRuntime {
                 owner.finish(future, SchematicResult.notFound(name));
                 return;
             }
-            engine().paste(target, x, y, z, source, copyEntities);
+            if (options.isIdentity()) {
+                engine().paste(target, x, y, z, source, copyEntities);
+            } else {
+                engine().paste(target, x, y, z, owner.store.transformed(name, source, options), false);
+            }
             owner.finish(future, SchematicResult.success(name));
         }));
         return future;
