@@ -75,6 +75,12 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
 
     /** Published atomically on reload; readers never see a half-applied config. */
     private volatile T values;
+    /**
+     * The values as the file holds them, without the language overlays laid over {@link #values}
+     * ({@link Languages#overlay}); the same object when none applies. Writes render these, so an overlay's text
+     * never lands in the base file.
+     */
+    private volatile T stored;
     private volatile List<ConfigIssue> issues = List.of();
 
     /**
@@ -104,6 +110,7 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
         this.localizedDefaults = localizedDefaults;
         locate();
         this.values = defaults();
+        this.stored = values;
     }
 
     /** Reads the file for the first time, creating it when absent. */
@@ -170,7 +177,7 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
                     + "and overwriting it would discard whatever is in there.");
             return;
         }
-        render(yaml, values);
+        render(yaml, stored);
         writeFile(yaml);
     }
 
@@ -199,7 +206,7 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
     public void update(@NotNull UnaryOperator<T> change) {
         synchronized (disk) {
             synchronized (this) {
-                values = change.apply(values);
+                apply(change);
             }
             save();
         }
@@ -209,7 +216,7 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
     public @NotNull CompletableFuture<Void> updateAsync(@NotNull UnaryOperator<T> change) {
         CompletableFuture<Void> write;
         synchronized (this) {
-            values = change.apply(values);
+            apply(change);
             if (queued != null) {
                 // Not started yet, and it writes the values as they are when it does.
                 return queued;
@@ -221,6 +228,13 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
             write(write);
         }
         return write;
+    }
+
+    /** Applies a change to the values read and, when an overlay sits over them, to the values the file holds. */
+    private void apply(UnaryOperator<T> change) {
+        boolean layered = stored != values;
+        values = change.apply(values);
+        stored = layered ? change.apply(stored) : values;
     }
 
     /** Hands a queued write to the plugin's async scheduler; false when it refuses. */
@@ -279,7 +293,7 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
                             + "and overwriting it would discard whatever is in there.");
                     return List.of();
                 }
-                render(yaml, values);
+                render(yaml, stored);
                 // As the loader writes it: a Duration or a record handed to Bukkit raw
                 // comes out under a global YAML tag the next load refuses.
                 yaml.set(key, Binder.serialise(value));
@@ -396,7 +410,6 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
         boolean received = receiveMoved(yaml);
 
         T bound = Binder.read(yaml, schema, defaults(), "", name, found);
-        values = bound;
 
         // Writing back is what makes new keys appear in existing files. Only a
         // real change writes: every write re-renders the whole file, which
@@ -407,12 +420,37 @@ public final class ConfigFileImpl<T> implements ConfigFile<T> {
             render(yaml, bound);
             writeFile(yaml);
         }
+        stored = bound;
+        values = layered(yaml, bound, found);
 
         issues = List.copyOf(found);
         // A migration of this file may have taken values for another one that
         // was already read, which reads them now rather than next start.
         Configs.deliverMoved(plugin);
         return issues;
+    }
+
+    /**
+     * The values with the plugin's language overlays laid over the file, or {@code bound} when none applies.
+     *
+     * <p>Read from a copy: the file itself, and what is written back to it, stay the base.
+     */
+    private T layered(YamlConfiguration yaml, T bound, List<ConfigIssue> found) {
+        if (!translated || Languages.overlayFiles(plugin, name + ".yml").isEmpty()) {
+            return bound;
+        }
+        try {
+            YamlConfiguration copy = new YamlConfiguration();
+            copy.loadFromString(yaml.saveToString());
+            Languages.overlaid(plugin, name + ".yml", copy);
+            List<ConfigIssue> own = new ArrayList<>();
+            T layered = Binder.read(copy, schema, defaults(), "", name, own);
+            own.stream().filter(issue -> issue.type() != ConfigIssue.Type.MISSING_KEY && !found.contains(issue))
+                    .forEach(found::add);
+            return layered;
+        } catch (InvalidConfigurationException impossible) {
+            return bound;
+        }
     }
 
     /**

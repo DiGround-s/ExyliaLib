@@ -209,6 +209,73 @@ class LanguagesTest {
     }
 
     @Test
+    void anOverlayLaysItsKeysOverTheBaseAndNeverWritesThemIntoIt() throws Exception {
+        pack("lang/en/overlays/lang-towns/lang-ovl-messages.yml", "greeting: Hello, mayor\n");
+        pack("lang/es/overlays/lang-towns/lang-ovl-messages.yml", "greeting: Hola, alcalde\n");
+        pack("lang/en/overlays/lang-towns/menus/main.yml", "title: Your town\nlore:\n- Town line\n");
+        onDisk("config.yml", "language: es\n");
+        onDisk("lang/es/menus/main.yml", "title: Tu clan\nfooter: Cerrar\nlore:\n- Clan\n- Otra\n");
+        try {
+            assertTrue(Languages.overlay(plugin, LanguagesTest.class, "lang-towns", true));
+            assertFalse(Languages.overlay(plugin, LanguagesTest.class, "lang-towns", true), "already on");
+            assertEquals(List.of("lang-towns"), Languages.overlays(plugin));
+            assertTrue(Files.isRegularFile(folder.resolve("lang/es/overlays/lang-towns/menus/main.yml")),
+                    "an overlay only English packages still arrives, in English");
+
+            ConfigFile<Messages> messages = Configs.define(plugin, "lang-ovl-messages", Messages.class)
+                    .translated().load();
+            assertEquals("Hola, alcalde", messages.get().greeting());
+            assertEquals("Bye", messages.get().farewell(), "a key the overlay leaves out comes from the base");
+            assertFalse(read("lang/es/lang-ovl-messages.yml").contains("alcalde"), "the base file stays the base");
+
+            // The owner edits the base: what the overlay does not rewrite follows.
+            onDisk("lang/es/lang-ovl-messages.yml", "greeting: Hola\nfarewell: Chao\n");
+            messages.reload();
+            assertEquals("Hola, alcalde", messages.get().greeting());
+            assertEquals("Chao", messages.get().farewell());
+
+            messages.update(values -> new Messages(values.greeting(), "Adios"));
+            String written = read("lang/es/lang-ovl-messages.yml");
+            assertTrue(written.contains("Adios") && !written.contains("alcalde"), written);
+
+            YamlConfiguration menu = Languages.yaml(plugin, "menus/main.yml");
+            assertEquals("Your town", menu.getString("title"));
+            assertEquals("Cerrar", menu.getString("footer"));
+            assertEquals(List.of("Town line"), menu.getStringList("lore"), "a list is one value");
+
+            assertTrue(Languages.overlay(plugin, LanguagesTest.class, "lang-towns", false));
+            messages.reload();
+            assertEquals("Hola", messages.get().greeting());
+            assertEquals("Tu clan", Languages.yaml(plugin, "menus/main.yml").getString("title"));
+        } finally {
+            Languages.overlay(plugin, LanguagesTest.class, "lang-towns", false);
+        }
+    }
+
+    @Test
+    void anOverlayIsInstalledAgainWhenTheLanguageChanges() throws Exception {
+        pack("lang/en/overlays/lang-relang/words.yml", "a: town\n");
+        pack("lang/fr/overlays/lang-relang/words.yml", "a: ville\n");
+        onDisk("config.yml", "language: es\n");
+        try {
+            assertTrue(Languages.overlay(plugin, LanguagesTest.class, "lang-relang", true));
+            onDisk("config.yml", "language: fr\n");
+            assertTrue(Languages.overlay(plugin, LanguagesTest.class, "lang-relang", true), "new language");
+            assertEquals("ville", Languages.yaml(plugin, "words.yml").getString("a"));
+        } finally {
+            Languages.overlay(plugin, LanguagesTest.class, "lang-relang", false);
+        }
+    }
+
+    @Test
+    void aPluginWithNoOverlayReadsItsFileAsItIs() throws Exception {
+        onDisk("lang/en/menus/plain.yml", "title: Plain\n");
+        assertTrue(Languages.overlays(plugin).isEmpty());
+        assertTrue(Languages.overlayFiles(plugin, "menus/plain.yml").isEmpty());
+        assertEquals("Plain", Languages.yaml(plugin, "menus/plain.yml").getString("title"));
+    }
+
+    @Test
     void anOldMessagesFileMovesWithItsEdits() throws Exception {
         onDisk("config.yml", "language: custom\n");
         onDisk("lang-old.yml", "greeting: Howdy\n");

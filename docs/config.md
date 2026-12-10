@@ -447,6 +447,36 @@ its reviewed defaults, so its untranslated text is offered in `/exylialib update
 stays deleted. A plugin with a delete button marks what its old folder was already missing as removed before
 adopting, or those files come back.
 
+### Wording overlays
+
+Since 1.779.0. A named variant of a plugin's wording, such as a clans plugin that can say town, mayor and
+resident instead of clan, leader and member (ExyliaClans' `towns-mode` is the reference). The variant is not a
+language of its own: it holds only the keys it rewrites and is read on top of the language in force.
+
+```java
+// on enable and on every reload, after config.yml and before the files that follow the language
+if (Languages.overlay(plugin, MyPlugin.class, "towns", settings.townsMode())) {
+    Configs.reloadAll(plugin);                                     // what was already read
+}
+YamlConfiguration menu = Languages.yaml(plugin, "menus/main.yml"); // menus the plugin reads itself
+```
+
+- **Files.** The jar ships `lang/<code>/overlays/<name>/...` with the same paths as the language folder and
+  only the rewritten keys (`lang/es/overlays/towns/messages.yml`, `.../menus/main.yml`,
+  `.../screens/clan_hub.yml`). `lang/en/overlays/<name>/` is laid under every other language, as usual.
+  Turning the overlay on installs them at the same path in the data folder like `refresh` does, so the owner
+  may edit them, and changed defaults wait in `/exylialib updates`.
+- **What reads through it.** Translated configs (`translated()`), screen words, `Phrases.seeded` and
+  `Languages.yaml` (in place of `YamlConfiguration.loadConfiguration(Languages.file(...))`). `Languages.overlaid`
+  lays them over a file already read; `Languages.overlayFiles` lists them. Key by key, section by section:
+  a key the overlay has replaces the base's, **a list is one value**, and every other key, an owner's edit
+  to the base included, comes from the base.
+- **Never written into the base.** A translated config keeps writing what its own file holds; the overlay
+  is only on the values it hands out.
+- `Languages.code` stays the base language, so the library's own lines (`Phrases`) keep it.
+- `Languages.overlay(..., false)` turns it off; both directions return whether anything read changed. A
+  plugin that never calls it reads exactly what it did before.
+
 ## When the file is wrong
 
 A typo in the user's file never crashes the plugin: each problem becomes a

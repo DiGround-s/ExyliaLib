@@ -175,6 +175,12 @@ public final class Phrases {
                     read(reader, loaded);
                 }
             }
+            // The plugin's language overlays (1.779.0), line by line over the table.
+            for (java.io.File overlay : Languages.overlayFiles(plugin, "seeded.yml")) {
+                try (Reader reader = Files.newBufferedReader(overlay.toPath(), StandardCharsets.UTF_8)) {
+                    read(reader, loaded);
+                }
+            }
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().log(Level.WARNING, "Could not read " + resource + "; seeded words stay English", failure);
         }

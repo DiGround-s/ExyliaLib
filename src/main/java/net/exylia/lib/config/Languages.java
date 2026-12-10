@@ -4,6 +4,7 @@ import net.exylia.lib.config.internal.BundledResources;
 import net.exylia.lib.config.internal.DefaultsMerge;
 import net.exylia.lib.config.internal.InstalledFiles;
 import net.exylia.lib.debug.Debug;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
@@ -18,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -69,6 +71,10 @@ import java.util.regex.Pattern;
  * entry, {@code lang/<code>/items/<id>.yml} only its text, and {@link #refresh} installs the two laid together.
  * A plugin that moves a catalogue here after it already had a language calls {@link #adoptCatalogue} first.
  *
+ * <p><b>Overlays</b> (1.779.0) are a named variant of the wording, such as a clans plugin that says town instead of
+ * clan: {@code lang/<code>/overlays/<name>/} holds only the keys it rewrites, and while {@link #overlay} has it on,
+ * every translated file is read as the base file with those keys laid on top. See {@code docs/config.md}.
+ *
  * @since 1.214.0
  */
 public final class Languages {
@@ -110,6 +116,11 @@ public final class Languages {
 
     private record ReadCode(long modified, long size, String code) {
     }
+
+    private static final String OVERLAYS = "overlays";
+
+    /** The overlays each plugin has on, by plugin name, in the order turned on, each with the language it was installed in. */
+    private static final Map<String, Map<String, String>> ACTIVE = new ConcurrentHashMap<>();
 
     private Languages() {
     }
@@ -254,6 +265,157 @@ public final class Languages {
             Debug.of(plugin).warn("Could not refresh bundled directory \"" + target + "\": "
                     + failure.getMessage());
             return false;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Overlays
+    // ------------------------------------------------------------------
+
+    /**
+     * Turns a named overlay of the plugin's wording on or off.
+     *
+     * <p>An overlay holds only the keys it rewrites, packaged at {@code lang/<code>/overlays/<name>/} the same
+     * way as the language folders ({@code lang/en/overlays/<name>/} under every other language). Turning it on
+     * installs those files for the current language like {@link #refresh} does, so the owner may edit them too.
+     * While it is on, {@link #yaml}, translated configs, screen words and {@link #overlaid} read each file's base
+     * and lay the overlay's keys on top: a key the overlay leaves out, an owner's edit included, comes from the
+     * base. A plugin that never calls this reads exactly what it did before.
+     *
+     * <p>Call it on enable and on every reload, after {@code config.yml} is read and before the files that follow
+     * the language; when it returns {@code true}, reload what was already read.
+     *
+     * @param plugin  the plugin
+     * @param anchor  a class packaged with the overlay's files
+     * @param name    the overlay, letters, digits, {@code -} and {@code _}, such as {@code towns}
+     * @param enabled whether it is on
+     * @return whether what the files read changed: it was turned on or off, or installed for a new language
+     * @since 1.779.0
+     */
+    public static synchronized boolean overlay(@NotNull Plugin plugin, @NotNull Class<?> anchor,
+                                               @NotNull String name, boolean enabled) {
+        String clean = name.trim().toLowerCase(Locale.ROOT);
+        if (!CODE.matcher(clean).matches()) {
+            throw new IllegalArgumentException("\"" + name + "\" is not an overlay name (letters, digits, - and _)");
+        }
+        Map<String, String> active = new LinkedHashMap<>(ACTIVE.getOrDefault(plugin.getName(), Map.of()));
+        if (!enabled) {
+            boolean removed = active.remove(clean) != null;
+            store(plugin, active);
+            return removed;
+        }
+        String code = code(plugin);
+        if (code.equals(active.get(clean))) {
+            return false;
+        }
+        String resource = OVERLAYS + "/" + clean;
+        if (BundledFiles.packaged(anchor, FOLDER + "/" + ENGLISH + "/" + resource)
+                || BundledFiles.packaged(anchor, FOLDER + "/" + code + "/" + resource)) {
+            refresh(plugin, anchor, resource);
+        }
+        active.put(clean, code);
+        store(plugin, active);
+        return true;
+    }
+
+    private static void store(Plugin plugin, Map<String, String> active) {
+        if (active.isEmpty()) {
+            ACTIVE.remove(plugin.getName());
+        } else {
+            // A fresh map each time, never changed after: readers take it without the lock.
+            ACTIVE.put(plugin.getName(), java.util.Collections.unmodifiableMap(active));
+        }
+    }
+
+    /**
+     * The overlays a plugin has on, in the order they were turned on: a later one wins over an earlier one.
+     *
+     * @param plugin the plugin
+     * @return the overlay names, empty for a plugin with none
+     * @since 1.779.0
+     */
+    public static @NotNull List<String> overlays(@NotNull Plugin plugin) {
+        return List.copyOf(ACTIVE.getOrDefault(plugin.getName(), Map.of()).keySet());
+    }
+
+    /**
+     * The overlay files laid over a translated file, lowest first; only those that exist.
+     *
+     * @param plugin   the plugin
+     * @param resource the path inside a language folder, such as {@code menus/main.yml}
+     * @return {@code lang/<code>/overlays/<name>/<resource>} for each overlay on
+     * @since 1.779.0
+     */
+    public static @NotNull List<File> overlayFiles(@NotNull Plugin plugin, @NotNull String resource) {
+        List<String> names = overlays(plugin);
+        if (names.isEmpty()) {
+            return List.of();
+        }
+        String inner = slashed(BundledResources.relative(resource));
+        File language = new File(plugin.getDataFolder(), FOLDER + "/" + code(plugin));
+        List<File> files = new ArrayList<>();
+        for (String name : names) {
+            File file = new File(language, OVERLAYS + "/" + name + "/" + inner);
+            if (file.isFile()) {
+                files.add(file);
+            }
+        }
+        return files;
+    }
+
+    /**
+     * Lays the plugin's overlays for a translated file over its base, already read.
+     *
+     * <p>Section by section: a key the overlay holds replaces the base's, a list included (a list is one value),
+     * and every other key keeps the base's. An overlay that does not parse is reported and skipped.
+     *
+     * @param plugin   the plugin
+     * @param resource the path inside a language folder
+     * @param base     the base file's contents, changed in place
+     * @return {@code base}
+     * @since 1.779.0
+     */
+    public static @NotNull YamlConfiguration overlaid(@NotNull Plugin plugin, @NotNull String resource,
+                                                      @NotNull YamlConfiguration base) {
+        for (File file : overlayFiles(plugin, resource)) {
+            YamlConfiguration overlay = new YamlConfiguration();
+            try {
+                overlay.load(file);
+            } catch (IOException | InvalidConfigurationException broken) {
+                Debug.of(plugin).warn("The overlay " + file.getPath() + " could not be read, so "
+                        + resource + " shows without it: " + broken.getMessage());
+                continue;
+            }
+            layOver(overlay, base);
+        }
+        return base;
+    }
+
+    /**
+     * A translated file as the plugin reads it: the base file in its language with the overlays on top.
+     *
+     * <p>What a plugin reading its own YAML (menus) uses in place of
+     * {@code YamlConfiguration.loadConfiguration(Languages.file(plugin, resource))}.
+     *
+     * @param plugin   the plugin
+     * @param resource the path inside a language folder, such as {@code menus/main.yml}
+     * @return the merged contents, empty when the file is missing
+     * @since 1.779.0
+     */
+    public static @NotNull YamlConfiguration yaml(@NotNull Plugin plugin, @NotNull String resource) {
+        return overlaid(plugin, resource, YamlConfiguration.loadConfiguration(file(plugin, resource)));
+    }
+
+    /** Copies every key of {@code from} into {@code to}, section by section; anything else replaces whole. */
+    static void layOver(ConfigurationSection from, ConfigurationSection to) {
+        for (String key : from.getKeys(false)) {
+            Object value = from.get(key);
+            if (value instanceof ConfigurationSection section) {
+                ConfigurationSection target = to.getConfigurationSection(key);
+                layOver(section, target != null ? target : to.createSection(key));
+            } else {
+                to.set(key, value);
+            }
         }
     }
 

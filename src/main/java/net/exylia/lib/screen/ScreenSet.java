@@ -289,8 +289,13 @@ public final class ScreenSet {
     private Map<String, String> words(String id) {
         Map<String, String> out = new HashMap<>();
         // The folder's shared words first (1.533.0): a screen's own file wins over them.
-        read(wordsFile(SHARED_WORDS), out);
-        read(wordsFile(id), out);
+        // Each followed by the plugin's language overlays (1.779.0), whose keys win over its base.
+        for (String file : List.of(SHARED_WORDS, id)) {
+            read(wordsFile(file), out);
+            for (java.io.File overlay : Languages.overlayFiles(plugin, folder + "/" + file + ".yml")) {
+                read(overlay.toPath(), out);
+            }
+        }
         return out;
     }
 
@@ -444,6 +449,9 @@ public final class ScreenSet {
         List<Path> roots = new ArrayList<>(List.of(dir(), networkTheme()));
         roots.add(wordsFile(SHARED_WORDS));
         for (String id : markups.keySet()) roots.add(wordsFile(id));
+        for (String overlay : Languages.overlays(plugin)) {
+            roots.add(Languages.file(plugin, "overlays/" + overlay + "/" + folder).toPath());
+        }
         for (Path root : roots) {
             if (!Files.exists(root)) continue;
             try (var files = Files.walk(root, 4)) {
