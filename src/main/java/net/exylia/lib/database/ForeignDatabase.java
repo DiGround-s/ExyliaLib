@@ -128,34 +128,95 @@ public final class ForeignDatabase implements AutoCloseable {
     }
 
     /**
-     * Opens a MySQL or MariaDB database read-only.
+     * Opens a MySQL or MariaDB database read-only, over TLS.
      *
      * @param host     the host, or {@code host:port} (3306 when no port is written)
      * @param database the schema
      * @param user     the user
      * @param password the password
      * @return the open database; close it when done
-     * @throws SQLException when the server cannot be reached or refuses the login
+     * @throws SQLException when the server cannot be reached, refuses the login, or has no TLS
+     * @see #mysql(String, String, String, String, boolean)
      */
     public static @NotNull ForeignDatabase mysql(@NotNull String host, @NotNull String database,
                                                  @NotNull String user, @NotNull String password)
             throws SQLException {
+        return mysql(host, database, user, password, true);
+    }
+
+    /**
+     * Opens a MySQL or MariaDB database read-only.
+     *
+     * <p>With {@code tls} the connection is encrypted ({@code sslMode=REQUIRED}: the
+     * certificate is not verified, since most database servers sign their own) and a
+     * server without TLS is refused. Turn it off only for a server that has none, for
+     * example when the old plugin's own config says {@code useSSL: false}: the login
+     * and every row then travel in the clear.
+     *
+     * @param host     the host, or {@code host:port} (3306 when no port is written)
+     * @param database the schema
+     * @param user     the user
+     * @param password the password
+     * @param tls      whether to require an encrypted connection
+     * @return the open database; close it when done
+     * @throws SQLException when the server cannot be reached or refuses the login
+     * @since 1.785.0
+     */
+    public static @NotNull ForeignDatabase mysql(@NotNull String host, @NotNull String database,
+                                                 @NotNull String user, @NotNull String password, boolean tls)
+            throws SQLException {
         String address = host.contains(":") ? host : host + ":3306";
-        Connection connection = DriverManager.getConnection("jdbc:mysql://" + address + "/" + database
-                + "?useSSL=false&allowPublicKeyRetrieval=true", user, password);
+        Connection connection;
+        try {
+            connection = DriverManager.getConnection(mysqlUrl(address, database, tls), user, password);
+        } catch (SQLException failed) {
+            if (tls && aboutTls(failed)) {
+                throw new SQLException("Could not open an encrypted connection to " + address + " ("
+                        + failed.getMessage() + "). If that server has no TLS, the importer must be told to"
+                        + " connect without it (the old plugin's useSSL: false).", failed);
+            }
+            throw failed;
+        }
         connection.setReadOnly(true);
         return new ForeignDatabase(connection);
     }
 
+    /** The JDBC URL: TLS required, or (only when asked) plain with the key retrieval plain logins need. */
+    static String mysqlUrl(String address, String database, boolean tls) {
+        return "jdbc:mysql://" + address + "/" + database
+                + (tls ? "?sslMode=REQUIRED" : "?sslMode=DISABLED&allowPublicKeyRetrieval=true");
+    }
+
+    private static boolean aboutTls(Throwable failure) {
+        for (Throwable at = failure; at != null; at = at.getCause()) {
+            if (at instanceof javax.net.ssl.SSLException) return true;
+            String message = at.getMessage();
+            if (message != null && (message.contains("SSL") || message.contains("TLS"))) return true;
+        }
+        return false;
+    }
+
     /**
-     * Opens a MySQL or MariaDB database read-only, the port apart.
+     * Opens a MySQL or MariaDB database read-only over TLS, the port apart.
      *
      * @see #mysql(String, String, String, String)
      */
     public static @NotNull ForeignDatabase mysql(@NotNull String host, int port, @NotNull String database,
                                                  @NotNull String user, @NotNull String password)
             throws SQLException {
-        return mysql(host + ":" + port, database, user, password);
+        return mysql(host + ":" + port, database, user, password, true);
+    }
+
+    /**
+     * Opens a MySQL or MariaDB database read-only, the port apart.
+     *
+     * @see #mysql(String, String, String, String, boolean)
+     * @since 1.785.0
+     */
+    public static @NotNull ForeignDatabase mysql(@NotNull String host, int port, @NotNull String database,
+                                                 @NotNull String user, @NotNull String password, boolean tls)
+            throws SQLException {
+        return mysql(host + ":" + port, database, user, password, tls);
     }
 
     /** The connection itself, for what the helpers here do not cover. Read-only. */

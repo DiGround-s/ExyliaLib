@@ -88,4 +88,12 @@ class ForeignDatabaseTest {
         assertThrows(SQLException.class, () -> ForeignDatabase.h2(folder.resolve("missing")));
         assertTrue(!java.nio.file.Files.exists(folder.resolve("missing.mv.db")), "a missing file is not created");
     }
+
+    @Test
+    void mysqlRequiresTlsUnlessToldOtherwise() {
+        String secure = ForeignDatabase.mysqlUrl("db:3306", "old", true);
+        assertTrue(secure.contains("sslMode=REQUIRED"), secure);
+        assertTrue(!secure.contains("allowPublicKeyRetrieval"), "no key retrieval over TLS: " + secure);
+        assertTrue(ForeignDatabase.mysqlUrl("db:3306", "old", false).contains("sslMode=DISABLED"));
+    }
 }
