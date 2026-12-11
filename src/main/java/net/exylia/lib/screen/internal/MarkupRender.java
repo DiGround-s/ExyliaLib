@@ -722,6 +722,8 @@ public final class MarkupRender {
             node = words(tint == null ? sprite : "<color:" + tint + ">" + sprite + "</color>", text);
         } else if (el.elements().isEmpty() && !el.text().isEmpty()) {
             String drawn = fill(el.text(), scope, true);
+            // A text whose value is Lines.OMIT is left out, as an item lore line is (1.793.0).
+            if (net.exylia.lib.text.Lines.OMIT.equals(drawn.trim())) return List.of();
             changed = drawn;
             if (el.attr("count-up") != null) {
                 boolean[] going = new boolean[1];
@@ -740,8 +742,10 @@ public final class MarkupRender {
                 for (Object one : drawn) if (one instanceof Inst) elements++;
                 int at = 0;
                 for (Object one : drawn) {
-                    if (one instanceof Words words) node.add(words(fill(words.text(), scope, true), text));
-                    else if (one instanceof Inst child) {
+                    if (one instanceof Words words) {
+                        String run = fill(words.text(), scope, true);
+                        if (!net.exylia.lib.text.Lines.OMIT.equals(run.trim())) node.add(words(run, text));
+                    } else if (one instanceof Inst child) {
                         for (Node built : build(child, here, text, ++at, elements)) {
                             node.add(child.id() != null ? built.id(child.id()) : built);
                         }

@@ -138,7 +138,10 @@ public final class WorldTemplates {
      * once both count. Retires it once the total reaches {@code maxUses}. Off the main thread.
      *
      * @return whether this use retired it
+     * @deprecated counted after the copy is handed out, so two servers can both take the last use; reserve it first
+     * with {@link #reserveUse}
      */
+    @Deprecated
     public synchronized boolean recordUse(@NotNull WorldTemplate template, int maxUses) {
         String name = server.get().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_-]", "_");
         Path file = template.folder.resolve(WorldTemplate.USES + name + ".count");
@@ -149,11 +152,50 @@ public final class WorldTemplates {
         } catch (IOException e) {
             log.warning("[worlds] Cannot count a use of " + template.id() + ": " + e);
         }
-        template.uses = template.storedUses() + WorldTemplate.countedUses(template.folder);
+        template.uses = total(template);
         if (template.retired || template.uses < maxUses) return false;
         template.retired = true;
         save(template);
         return true;
+    }
+
+    /**
+     * Takes one of a template's {@code maxUses} before a copy of it is handed out, atomically across every server
+     * sharing its folder: each use is a file {@code uses-<n>.claim} created exclusively, so when two servers race for
+     * the last use only one creates it. Retires the template once the uses reach {@code maxUses}. When the folder
+     * cannot be written the use is allowed (and logged), as {@link #recordUse} did. Off the main thread.
+     *
+     * @return whether a use was free and is now this caller's; {@code false} means the template is used up
+     * @since 1.793.0
+     */
+    public synchronized boolean reserveUse(@NotNull WorldTemplate template, int maxUses) {
+        if (template.retired) return false;
+        for (int n = total(template); n < maxUses; n = Math.max(n + 1, total(template))) {
+            try {
+                Files.createFile(template.folder.resolve(WorldTemplate.USES + n + WorldTemplate.CLAIM));
+            } catch (java.nio.file.FileAlreadyExistsException taken) {
+                continue;
+            } catch (IOException e) {
+                log.warning("[worlds] Cannot reserve a use of " + template.id() + ": " + e);
+                return true;
+            }
+            template.uses = total(template);
+            if (template.uses >= maxUses) retireUsedUp(template);
+            return true;
+        }
+        template.uses = total(template);
+        retireUsedUp(template);
+        return false;
+    }
+
+    private static int total(WorldTemplate template) {
+        return template.storedUses() + WorldTemplate.countedUses(template.folder);
+    }
+
+    private void retireUsedUp(WorldTemplate template) {
+        if (template.retired) return;
+        template.retired = true;
+        save(template);
     }
 
     /** Marks a template as being read, so it is not deleted meanwhile; close the result when done. */

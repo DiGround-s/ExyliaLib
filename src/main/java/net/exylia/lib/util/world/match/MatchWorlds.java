@@ -551,18 +551,35 @@ public final class MatchWorlds {
             if (template == null) return CompletableFuture.failedFuture(new IllegalStateException("no " + kind + " template is ready"));
             loaded = load(template);
         }
-        return loaded.thenApply(copy -> {
+        return loaded.thenCompose(copy -> reserve(copy.template(), k.maxUses).thenCompose(granted -> {
+            if (!granted) {
+                // Another server took its last use meanwhile: this copy is not played, another template is.
+                discard(copy);
+                plugin.getLogger().info("[worlds] Template " + copy.template().id() + " is used up; taking another");
+                return acquire(kind, requester, filter);
+            }
             if (requester != null) lastByRequester.put(requester, copy.template().id());
-            copy.template().uses++;
             live.incrementAndGet();
-            tasks.runAsync(() -> {
-                if (store.recordUse(copy.template(), k.maxUses)) {
-                    plugin.getLogger().info("[worlds] Template " + copy.template().id() + " retired after " + copy.template().uses() + " uses");
-                }
-            });
+            if (copy.template().retired()) {
+                plugin.getLogger().info("[worlds] Template " + copy.template().id() + " retired after " + copy.template().uses() + " uses");
+            }
             tasks.run(this::refillWarm);
-            return copy;
+            return CompletableFuture.completedFuture(copy);
+        }));
+    }
+
+    /** {@link WorldTemplates#reserveUse} off the main thread, completing back on it. */
+    private CompletableFuture<Boolean> reserve(WorldTemplate template, int maxUses) {
+        CompletableFuture<Boolean> out = new CompletableFuture<>();
+        tasks.runAsync(() -> {
+            try {
+                boolean granted = store.reserveUse(template, maxUses);
+                tasks.run(() -> out.complete(granted));
+            } catch (RuntimeException e) {
+                out.completeExceptionally(e);
+            }
         });
+        return out;
     }
 
     /** Throws a copy away once the match is over. Its players must have left. */

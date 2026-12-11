@@ -295,7 +295,7 @@ in about a second and thrown away afterwards. Lifted from ExyliaUhcCore's map fa
 MatchWorlds worlds = MatchWorlds.of(plugin)
         .names("mh_", "mhfactory_")                    // copies mh_1, mh_1_nether, mh_1_the_end
         .store(localFolder, sharedFolder, produceShared)  // optional: a folder the network shares
-        .server(() -> serverId)                         // names this server's use count files
+        .server(() -> serverId)                         // names this server's legacy use count file
         .diskBudget(5L << 30)                           // stop making templates past 5 GB
         .kind(MatchWorlds.Kind.of("classic")
                 .dimension(World.Environment.NORMAL, 384)
@@ -322,8 +322,11 @@ at a time: `Pregeneration` (radius plus `margin`, pace halving while ticks are s
 `Recipe#files` adds files, and the template is published atomically into the local or shared folder.
 
 **The pool.** `acquire` takes a warm copy or copies the least used template (never the one the same `requester` got
-last time, when another exists), counts the use in this server's own file and retires the template at `maxUses`;
-the factory replaces it. `warm(n)` keeps copies loaded in advance; `ahead(kind -> n)` adds more for matches about
+last time, when another exists), reserves one of its uses before handing the copy out and retires the template at
+`maxUses`; the factory replaces it. A use is reserved with `WorldTemplates#reserveUse` (1.793.0): one empty
+`uses-<n>.claim` file per use, created exclusively, so servers sharing the folder never both take the last use; the
+loser throws its copy away and takes another template. A plugin with its own pool calls `reserveUse` before it hands
+a copy out (`recordUse`, which counted afterwards, is deprecated). `warm(n)` keeps copies loaded in advance; `ahead(kind -> n)` adds more for matches about
 to start. `available(kind)` says whether one can be handed out now; `status()` and `progress()` feed an admin line
 or a "preparing worlds" bar.
 

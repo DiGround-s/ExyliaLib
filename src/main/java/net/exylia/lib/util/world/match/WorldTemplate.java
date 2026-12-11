@@ -31,6 +31,8 @@ public final class WorldTemplate {
     public static final String FILE = "template.yml";
     /** The prefix of each server's use count file in a template folder. */
     static final String USES = "uses-";
+    /** The suffix of a use reserved across servers ({@code uses-<n>.claim}, one empty file per use). */
+    static final String CLAIM = ".claim";
 
     private final YamlConfiguration yaml;
     private final String id;
@@ -177,11 +179,15 @@ public final class WorldTemplate {
         return storedUses;
     }
 
-    /** Every server's use count file added up. */
+    /** Every server's use count file added up, plus every reserved use. */
     static int countedUses(Path folder) {
         int total = 0;
-        try (var files = Files.newDirectoryStream(folder, USES + "*.count")) {
-            for (Path file : files) total += readCount(file);
+        try (var files = Files.newDirectoryStream(folder, USES + "*")) {
+            for (Path file : files) {
+                String name = file.getFileName().toString();
+                if (name.endsWith(".count")) total += readCount(file);
+                else if (name.endsWith(CLAIM)) total++;
+            }
         } catch (IOException unreadable) {
             // Not listable now: the next scan counts them.
         }

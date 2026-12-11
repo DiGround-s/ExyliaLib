@@ -55,6 +55,24 @@ public final class LampGlue {
     /** Read to the next space, drawn by the client as a name: never red, never a selector list. */
     private static final ArgumentType<?> WORD = new TokenArgument();
 
+    /**
+     * Paper before 1.21.4 registers a lifecycle command's plain label ({@code /acadmin}) as a Brigadier redirect to
+     * {@code /<plugin>:acadmin} instead of a copy, and Lamp's Brigadier bridge then fails every subcommand with
+     * "Expected acadmin, found status". There Lamp registers plain Bukkit commands instead (tab completion and
+     * argument parsing still work; only the client-side argument colouring is lost). The class carrying those
+     * redirects is the probe: it is gone from servers that copy the label.
+     */
+    private static final boolean LABELS_REDIRECT = hasClass("io.papermc.paper.command.brigadier.PluginCommandNode");
+
+    private static boolean hasClass(String name) {
+        try {
+            Class.forName(name, false, LampGlue.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError absent) {
+            return false;
+        }
+    }
+
     private LampGlue() {
     }
 
@@ -73,6 +91,7 @@ public final class LampGlue {
                 // BukkitLamp.builder(plugin) answers completions asynchronously too.
                 .enableAsyncCompletion()
                 .argumentTypes(types -> types.addTypeFactory(LampGlue::brigadierType))
+                .disableBrigadier(LABELS_REDIRECT)
                 .build();
         Lamp.Builder<BukkitCommandActor> builder = BukkitLamp.builder(config)
                 .parameterTypes(types -> types

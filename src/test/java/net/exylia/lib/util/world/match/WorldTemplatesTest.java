@@ -63,6 +63,64 @@ class WorldTemplatesTest {
     }
 
     @Test
+    void serversRacingForTheLastUsesNeverOveruseATemplate() throws Exception {
+        Path shared = root.resolve("shared");
+        Path folder = shared.resolve("classic-2");
+        Files.createDirectories(folder.resolve("world"));
+        Files.writeString(folder.resolve(WorldTemplate.FILE), "format: 1\nid: classic-2\nkind: classic\nseed: 1\nuses: 1\n");
+        Files.writeString(folder.resolve("uses-old.count"), "2");   // counted by a server on an older library
+        int maxUses = 8;
+        int servers = 12;
+
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(servers);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.List<java.util.concurrent.Future<Integer>> granted = new java.util.ArrayList<>();
+        for (int i = 0; i < servers; i++) {
+            String id = "s" + i;
+            // One store per server: nothing in memory is shared, only the folder.
+            WorldTemplates store = new WorldTemplates(Logger.getAnonymousLogger(), root.resolve(id), shared, () -> id);
+            store.refresh();
+            WorldTemplate template = store.find("classic-2");
+            assertNotNull(template);
+            granted.add(pool.submit(() -> {
+                start.await();
+                int won = 0;
+                while (store.reserveUse(template, maxUses)) won++;
+                return won;
+            }));
+        }
+        start.countDown();
+        int total = 0;
+        for (var future : granted) total += future.get();
+        pool.shutdown();
+
+        assertEquals(maxUses - 3, total, "every server together takes exactly the uses left");
+        WorldTemplates after = new WorldTemplates(Logger.getAnonymousLogger(), root.resolve("x"), shared, () -> "x");
+        after.refresh();
+        assertEquals(maxUses, after.find("classic-2").uses());
+        assertTrue(after.find("classic-2").retired(), "the last use retired it");
+    }
+
+    @Test
+    void oneServerReservesUntilMaxUses() throws Exception {
+        Path local = root.resolve("local");
+        Path folder = local.resolve("solo");
+        Files.createDirectories(folder.resolve("world"));
+        Files.writeString(folder.resolve(WorldTemplate.FILE), "format: 1\nid: solo\nkind: classic\nseed: 1\n");
+        WorldTemplates store = new WorldTemplates(Logger.getAnonymousLogger(), local, null, () -> "a");
+        store.refresh();
+        WorldTemplate template = store.find("solo");
+
+        assertTrue(store.reserveUse(template, 2));
+        assertEquals(1, template.uses());
+        assertFalse(template.retired());
+        assertTrue(store.reserveUse(template, 2));
+        assertTrue(template.retired());
+        assertFalse(store.reserveUse(template, 2));
+        assertEquals(2, template.uses());
+    }
+
+    @Test
     void readsUhcTemplatesAndRetiresOldFormats() throws Exception {
         Path local = root.resolve("local");
         Path old = local.resolve("500-abc");

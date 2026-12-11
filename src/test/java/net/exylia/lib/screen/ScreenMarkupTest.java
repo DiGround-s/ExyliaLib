@@ -100,6 +100,22 @@ class ScreenMarkupTest {
     }
 
     @Test
+    void aTextWhoseValueIsOmitIsLeftOut() {
+        ScreenMarkup markup = ScreenMarkup.parse("omit", """
+                <screen>
+                  <list source="hats"><card><b>%hat%</b><small>%line%</small></card></list>
+                  <text>a %line% b</text>
+                </screen>""");
+        markup.source("hats", s -> List.of(
+                Map.<String, Object>of("hat", "Crown", "line", "Worn by 3"),
+                Map.<String, Object>of("hat", "Cap", "line", net.exylia.lib.text.Lines.OMIT)));
+        Fake session = new Fake(markup.screen());
+        List<String> shown = texts(session.render());
+        assertEquals(List.of("Crown", "Worn by 3", "Cap", "a %line% b"), shown, shown.toString());
+        assertTrue(markup.problems().isEmpty(), markup.problems().toString());
+    }
+
+    @Test
     void twoGridsOfOneSourceInBranchesEachKeepTheirColumns() {
         ScreenMarkup markup = ScreenMarkup.parse("grid", """
                 <screen>
