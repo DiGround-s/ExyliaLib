@@ -222,7 +222,7 @@ public final class TabRuntime {
                 continue;
             }
             try {
-                return fn.apply(player);
+                return net.exylia.lib.text.Lines.dropOmitted(fn.apply(player));
             } catch (RuntimeException e) {
                 report(h, e);
                 return (String) diff.last(slot);

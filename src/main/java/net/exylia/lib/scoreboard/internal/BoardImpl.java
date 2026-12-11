@@ -279,6 +279,8 @@ final class BoardImpl implements Board {
             List<String> pairs = pairs(lineTemplates[t]);
             resolved.add(pairs);
             String text = text(lineTemplates[t], pairs);
+            // A placeholder that returns Lines.OMIT hides its line, as in item lore.
+            if (text.contains(net.exylia.lib.text.Lines.OMIT) && text.indexOf('\n') < 0) continue;
             if (text.indexOf('\n') < 0) {
                 rendered.add(text);
                 sources.add(t);
@@ -423,11 +425,12 @@ final class BoardImpl implements Board {
         int start = 0;
         int end = text.indexOf('\n');
         while (end >= 0 && out.size() < SidebarHandle.MAX_LINES) {
-            out.add(text.substring(start, end));
+            String line = text.substring(start, end);
+            if (!line.contains(net.exylia.lib.text.Lines.OMIT)) out.add(line);
             start = end + 1;
             end = text.indexOf('\n', start);
         }
-        if (out.size() < SidebarHandle.MAX_LINES) {
+        if (out.size() < SidebarHandle.MAX_LINES && !text.substring(start).contains(net.exylia.lib.text.Lines.OMIT)) {
             out.add(text.substring(start));
         }
     }

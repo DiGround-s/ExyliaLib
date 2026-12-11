@@ -56,6 +56,23 @@ public final class Lines {
      */
     public static final String OMIT = "<omit>";
 
+    /**
+     * Drops every line of a multi-line text that mentions {@link #OMIT}, as a lore line is: for
+     * sidebars and tab headers whose placeholders return it when their section has nothing to show.
+     *
+     * @since 1.795.0
+     */
+    public static @Nullable String dropOmitted(@Nullable String text) {
+        if (text == null || !text.contains(OMIT)) return text;
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n", -1)) {
+            if (line.contains(OMIT)) continue;
+            if (!out.isEmpty()) out.append('\n');
+            out.append(line);
+        }
+        return out.toString();
+    }
+
     private static final String CARRIAGE_RETURN = "\r";
     private static final String WINDOWS_NEWLINE = "\r\n";
     private static final String LINE_FEED = "\n";
