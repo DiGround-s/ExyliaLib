@@ -608,6 +608,10 @@ final class PlacedNpcImpl implements PlacedNpc {
         if (removed || !player.isOnline() || player.getWorld() != at.getWorld()) {
             return false;
         }
+        // An open screen covers the view; a statue's glow outline would still draw through it.
+        if (net.exylia.lib.screen.internal.ScreenRuntime.isOpen(player.getUniqueId())) {
+            return false;
+        }
         double range = spec.viewDistance();
         // From where they see: a camera filming this NPC draws it for them. Distance first: the
         // consumer's filter may read permissions or placeholders, and most players are out of range.
