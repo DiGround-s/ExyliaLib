@@ -79,6 +79,7 @@ public final class TabRuntime {
         HANDLES.clear();
         STATE.clear();
         REPORTED.clear();
+        gridReady = null;
     }
 
     /** Called when a player leaves. */
@@ -164,6 +165,9 @@ public final class TabRuntime {
         if (resolve && diff.show(TabDiff.NAME, n)) {
             player.playerListName(n);
         }
+        if (resolve) {
+            grid(player, diff);
+        }
         if (resolve && Features.playerListOrder()) {
             Integer order = order(player);
             if (diff.changed(TabDiff.ORDER, order)) {
@@ -229,6 +233,63 @@ public final class TabRuntime {
             }
         }
         return null;
+    }
+
+    /** Whether PacketEvents can draw a grid; asked once. */
+    private static volatile Boolean gridReady;
+
+    /** Shows, updates or takes down the player's grid, sending only the cells that changed. */
+    private static void grid(Player player, TabDiff diff) {
+        List<List<String>> columns = null;
+        for (int i = HANDLES.size() - 1; i >= 0; i--) {
+            PluginTabList h = HANDLES.get(i);
+            if (h.grid() == null || h.removed(player.getUniqueId())) {
+                continue;
+            }
+            try {
+                columns = h.grid().apply(player);
+            } catch (RuntimeException e) {
+                report(h, e);
+                return;
+            }
+            break;
+        }
+        if (columns == null && !diff.hasGrid() || !gridReady()) {
+            return;
+        }
+        String[] cells = columns == null ? null : TabGrid.cells(columns);
+        boolean fresh = !diff.hasGrid();
+        int[] slots = diff.grid(cells);
+        if (slots == null) {
+            GridPackets.hide(player);
+            return;
+        }
+        if (slots.length == 0) {
+            return;
+        }
+        Component[] built = new Component[TabGrid.SLOTS];
+        for (int slot : slots) {
+            built[slot] = cells[slot].isEmpty() ? Component.empty() : parse(cells[slot]).component();
+        }
+        if (fresh) {
+            GridPackets.show(player, built);
+        } else {
+            GridPackets.update(player, slots, built);
+        }
+    }
+
+    private static boolean gridReady() {
+        Boolean ready = gridReady;
+        if (ready == null) {
+            try {
+                ready = GridPackets.ready();
+            } catch (Throwable absent) {
+                // Without PacketEvents the class does not even load.
+                ready = false;
+            }
+            gridReady = ready;
+        }
+        return ready;
     }
 
     private static Integer order(Player player) {

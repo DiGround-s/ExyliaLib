@@ -58,4 +58,25 @@ final class TabDiff {
     synchronized boolean moving() {
         return moving[HEADER] || moving[FOOTER];
     }
+
+    /** The grid cells on screen, or {@code null} while there is no grid. */
+    private String[] grid;
+
+    /**
+     * Records the grid now wanted and answers the slots to send: every slot
+     * when it appears, none when it is unchanged, {@code null} when it went
+     * away (or was never there).
+     */
+    synchronized int[] grid(String[] cells) {
+        String[] before = grid;
+        grid = cells;
+        if (cells == null) {
+            return before == null ? new int[0] : null;
+        }
+        return TabGrid.changed(before, cells);
+    }
+
+    synchronized boolean hasGrid() {
+        return grid != null;
+    }
 }

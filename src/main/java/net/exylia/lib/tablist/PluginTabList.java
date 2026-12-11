@@ -5,6 +5,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,6 +36,7 @@ public final class PluginTabList {
     private volatile Function<Player, String> footer;
     private volatile Function<Player, String> name;
     private volatile ToIntFunction<Player> order;
+    private volatile Function<Player, List<List<String>>> grid;
     private volatile Duration interval = Duration.ofSeconds(1);
 
     /** Internal: use {@link TabLists#of}. */
@@ -125,6 +128,48 @@ public final class PluginTabList {
     }
 
     /**
+     * Fills the whole list with text, as the classic HCF tab: 4 columns of 20
+     * cells, per viewer. Each inner list is a column, top to bottom; a column
+     * or cell left out, or a cell that answers
+     * {@link net.exylia.lib.text.Lines#OMIT}, is blank. While a grid is up the
+     * real players drop off the list (it only ever shows 80 entries); the
+     * header and footer stay. Only the cells whose text changed are resent.
+     * Needs PacketEvents; without it nothing is drawn. See
+     * {@code docs/tablist.md}.
+     *
+     * @param columns the columns for a viewer, up to 4 of up to 20 cells, or
+     *                {@code null} for no grid for that viewer
+     * @return this
+     * @since 1.796.0
+     */
+    public @NotNull PluginTabList grid(@NotNull Function<Player, List<List<String>>> columns) {
+        this.grid = columns;
+        return changed();
+    }
+
+    /**
+     * Sets the grid from templates resolved for each viewer, as
+     * {@link #header(String)}: each cell keeps only the colours of its values.
+     *
+     * @param columns up to 4 columns of up to 20 templates
+     * @return this
+     * @since 1.796.0
+     */
+    public @NotNull PluginTabList grid(@NotNull List<List<String>> columns) {
+        return grid(player -> {
+            List<List<String>> out = new ArrayList<>(columns.size());
+            for (List<String> column : columns) {
+                List<String> cells = new ArrayList<>(column.size());
+                for (String cell : column) {
+                    cells.add(net.exylia.lib.placeholder.Placeholders.applySafe(cell, player));
+                }
+                out.add(cells);
+            }
+            return out;
+        });
+    }
+
+    /**
      * Sets how often everything is re-resolved. Default one second, minimum
      * one tick. The fastest interval among all plugins is used.
      *
@@ -158,6 +203,7 @@ public final class PluginTabList {
     public Function<Player, String> footer() { return footer; }
     public Function<Player, String> name() { return name; }
     public ToIntFunction<Player> order() { return order; }
+    public Function<Player, List<List<String>>> grid() { return grid; }
     public @NotNull Duration interval() { return interval; }
     public boolean removed(@NotNull UUID id) { return removed.contains(id); }
     public void forget(@NotNull UUID id) { removed.remove(id); }
