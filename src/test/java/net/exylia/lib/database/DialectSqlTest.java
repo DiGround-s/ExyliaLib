@@ -588,7 +588,8 @@ class DialectSqlTest {
     @DisplayName("SELECT lists columns in model order, filters and orders")
     void select() {
         assertEquals("SELECT \"uuid\", \"elo\" FROM \"totals\" WHERE \"clan\" = ?"
-                        + " AND \"banned\" = ? ORDER BY \"elo\" DESC, \"uuid\" LIMIT ? OFFSET ?",
+                        + " AND \"banned\" = ? ORDER BY \"clan\" DESC, \"banned\" DESC, \"elo\" DESC, \"uuid\""
+                        + " LIMIT ? OFFSET ?",
                 H2.select(EntityModel.of(Totals.class), List.of("clan", "banned"),
                         List.of(Dialect.Sort.desc("elo"), Dialect.Sort.asc("uuid")), 25, 0));
     }

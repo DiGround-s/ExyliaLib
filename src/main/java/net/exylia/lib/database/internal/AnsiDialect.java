@@ -265,11 +265,12 @@ abstract class AnsiDialect implements Dialect {
         appendWhere(sql, whereColumns);
         if (!order.isEmpty()) {
             sql.append(" ORDER BY ");
-            for (int index = 0; index < order.size(); index++) {
+            List<Sort> sorts = leadingFilters(whereColumns, order);
+            for (int index = 0; index < sorts.size(); index++) {
                 if (index > 0) {
                     sql.append(", ");
                 }
-                Sort sort = order.get(index);
+                Sort sort = sorts.get(index);
                 sql.append(quote(identifier(sort.column())));
                 if (sort.descending()) {
                     sql.append(" DESC");
@@ -277,6 +278,33 @@ abstract class AnsiDialect implements Dialect {
             }
         }
         return sql.append(page(limit, offset)).toString();
+    }
+
+    /**
+     * The order with the filtered columns put first, in the direction of the
+     * first sort.
+     *
+     * <p>Every filter is an equality, so those columns hold one value in the
+     * result and sorting by them changes nothing. It changes the plan: H2 only
+     * reads an index in order when the {@code ORDER BY} starts with the index's
+     * first column, so {@code WHERE "server" = ? ORDER BY "id" LIMIT 500} over
+     * an index on {@code (server, id)} sorted every row of the server instead
+     * of reading 500. On Nixxo Survival (2026-12-10) that sort spilled
+     * ExyliaStaff's outbox to a 102 MB temp file in Wings' 100 MB {@code /tmp}
+     * and every drain after it failed. MySQL, MariaDB and Postgres drop a
+     * constant sort key on their own.
+     */
+    private static @NotNull List<Sort> leadingFilters(@NotNull List<String> whereColumns,
+                                                      @NotNull List<Sort> order) {
+        boolean descending = order.get(0).descending();
+        List<Sort> sorts = new ArrayList<>(whereColumns.size() + order.size());
+        for (String column : whereColumns) {
+            if (order.stream().noneMatch(sort -> sort.column().equals(column))) {
+                sorts.add(new Sort(column, descending));
+            }
+        }
+        sorts.addAll(order);
+        return sorts;
     }
 
     @Override

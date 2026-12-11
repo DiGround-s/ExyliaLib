@@ -352,6 +352,43 @@ class SqlBackendTest {
         assertEquals(480, top.get(9).elo());
     }
 
+    @Test
+    @DisplayName("a filtered, ordered page reads the composite index in order instead of sorting")
+    void aFilteredPageIsIndexSorted() throws SQLException {
+        @Table("outbox_order")
+        @Index(columns = {"server", "id"})
+        record Outbox(@Id(length = 36) String id, @Column(length = 64) String server) {
+        }
+        EntityModel<Outbox> outbox = EntityModel.of(Outbox.class);
+        backend.ensureTable(outbox);
+        List<Outbox> rows = new ArrayList<>();
+        for (int index = 0; index < 300; index++) {
+            rows.add(new Outbox(String.format("%05d", index), index % 3 == 0 ? "a" : "b"));
+        }
+        backend.saveAll(outbox, rows);
+
+        // The SQL the dialect writes, not a hand-written one: without the filter
+        // in front of the ORDER BY, H2 sorted every row of the server for each
+        // page, and a big enough outbox spilled that sort to java.io.tmpdir.
+        String sql = backend.dialect().select(outbox, List.of("server"), List.of(Dialect.Sort.asc("id")), 10, 0);
+        String plan;
+        try (Connection connection = connect();
+             java.sql.PreparedStatement explain = connection.prepareStatement("EXPLAIN " + sql)) {
+            explain.setString(1, "a");
+            explain.setInt(2, 10);
+            explain.setInt(3, 0);
+            try (ResultSet explained = explain.executeQuery()) {
+                assertTrue(explained.next());
+                plan = explained.getString(1).toLowerCase();
+            }
+        }
+        assertTrue(plan.contains("index sorted"), plan);
+
+        List<Outbox> page = backend.select(outbox, List.of("server"), List.of("a"),
+                List.of(Dialect.Sort.asc("id")), 3, 1);
+        assertEquals(List.of("00003", "00006", "00009"), page.stream().map(Outbox::id).toList());
+    }
+
     /**
      * The columns one index covers, in key order, read from the metadata.
      *
