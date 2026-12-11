@@ -174,6 +174,16 @@ class CenteringTest {
     }
 
     @Test
+    @DisplayName("a value inside a click's command takes no width")
+    void valueInsideATagIsNotMeasured() {
+        String centred = Text.of("[center]<click:run_command:'/events join %id%'>CLICK TO JOIN</click>")
+                .with("%id%", "harvest_fields")
+                .plain();
+
+        assertEquals(Centering.center("CLICK TO JOIN"), centred);
+    }
+
+    @Test
     @DisplayName("a value that spans several lines centres each of them")
     void centresEveryLineOfAMultiLineValue() {
         String centred = Text.of("[center]%rewards%")

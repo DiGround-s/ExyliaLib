@@ -818,6 +818,9 @@ public final class Text {
         if (!breaks) {
             int width = Centering.pixelWidth(source);
             for (Marked value : marked) {
+                if (!shown(source, value.marker())) {
+                    continue;
+                }
                 width -= Centering.pixelWidth(value.marker());
                 width += Centering.pixelWidth(value.value(), value.measuredSmall());
             }
@@ -835,8 +838,11 @@ public final class Text {
                 continue;
             }
             width += Centering.pixelWidth(source.substring(from, at));
-            from = at + 1;
             Marked value = marked.get(c - MARKER_BASE);
+            if (!shown(source, value.marker())) {
+                continue;
+            }
+            from = at + 1;
             String[] lines = value.value().split("\n", -1);
             for (int i = 0; i < lines.length; i++) {
                 if (i > 0) {
@@ -859,7 +865,7 @@ public final class Text {
             int index = c - MARKER_BASE;
             Marked value = marked.get(index);
             String[] lines = value.value().split("\n", -1);
-            if (lines.length == 1) {
+            if (lines.length == 1 || !shown(source, value.marker())) {
                 continue;
             }
             StringBuilder padded = new StringBuilder(lines[0]);
@@ -871,6 +877,16 @@ public final class Text {
             marked.set(index, value.withValue(padded.toString()));
         }
         return Centering.paddingFor(widths.get(0), Centering.CHAT_WIDTH_PX) + source;
+    }
+
+    /**
+     * Whether a marker is read on screen rather than sitting inside a tag,
+     * such as a click's command: only a value the player reads moves the
+     * centre. A marker inside a tag is skipped by the measure, so taking it
+     * out leaves the width as it was.
+     */
+    private static boolean shown(String source, String marker) {
+        return Centering.pixelWidth(source) != Centering.pixelWidth(source.replace(marker, ""));
     }
 
     /** Where the private-use markers start, well clear of anything a font draws. */
