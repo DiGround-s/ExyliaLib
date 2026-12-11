@@ -1,5 +1,7 @@
 package net.exylia.lib.region.internal;
 
+import net.exylia.lib.region.RegionSnapshot;
+import net.exylia.lib.task.Tasks;
 import net.exylia.lib.util.combat.Culprits;
 import net.exylia.lib.region.internal.RegionEnforcement.Check;
 import org.bukkit.Location;
@@ -9,6 +11,8 @@ import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Trident;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,18 +27,21 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectTypeCategory;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Applies the common policies of the regions whose owner asked for it.
@@ -51,9 +58,21 @@ import java.util.List;
  * and re-given blocks belong to {@link PlacedBlockRuntime}.
  *
  * <p>Every handler returns on {@link RegionEnforcement#active()} first. Handlers run on
- * the thread that owns the event, as Folia requires, and schedule nothing.
+ * the thread that owns the event, as Folia requires, and schedule nothing but the
+ * projectile check of {@code projectiles_stay_inside}, which follows the projectile.
  */
 public final class EnforcementListener implements Listener {
+
+    /** How often a bound projectile is checked, in ticks. */
+    private static final long PROJECTILE_CHECK_TICKS = 5;
+    /** Checks before a bound projectile is removed anyway: a minute. */
+    private static final int PROJECTILE_MAX_CHECKS = 240;
+
+    private final Plugin plugin;
+
+    public EnforcementListener(Plugin plugin) {
+        this.plugin = plugin;
+    }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
@@ -196,6 +215,37 @@ public final class EnforcementListener implements Listener {
         if (!RegionEnforcement.active()) return;
         if (!(event.getEntity() instanceof Player player)) return;
         if (denies(player, player.getLocation(), Check.ITEM_PICKUP)) event.setCancelled(true);
+    }
+
+    /**
+     * {@code projectiles_stay_inside}: a player's projectile is removed once it leaves the
+     * footprint of the region it was launched in, or after a minute. Drakense FFA piled up
+     * 14,655 wind charges hanging in the non-ticking chunks around one arena, reloaded with
+     * the chunks every time a player came near.
+     *
+     * <p>{@code MONITOR}: only a launch that happened is bound. The check runs on the
+     * projectile's own thread and its timer ends when the projectile does.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLaunch(ProjectileLaunchEvent event) {
+        if (!RegionEnforcement.active()) return;
+        Projectile projectile = event.getEntity();
+        if (projectile instanceof Trident || !(projectile.getShooter() instanceof Player player)) return;
+        Location at = projectile.getLocation();
+        List<RegionSnapshot> bounds = RegionEnforcement.projectileBounds(player,
+                projectile.getWorld().getUID(), at.getX(), at.getY(), at.getZ());
+        if (bounds.isEmpty()) return;
+        double launchY = at.getY();
+        int[] checks = {0};
+        Tasks.of(plugin).runAtEntityTimer(projectile, PROJECTILE_CHECK_TICKS, PROJECTILE_CHECK_TICKS, handle -> {
+            Location now = projectile.getLocation();
+            UUID worldId = projectile.getWorld().getUID();
+            if (++checks[0] >= PROJECTILE_MAX_CHECKS
+                    || RegionEnforcement.leftBounds(bounds, worldId, now.getX(), launchY, now.getZ())) {
+                projectile.remove();
+                handle.cancel();
+            }
+        });
     }
 
     /**

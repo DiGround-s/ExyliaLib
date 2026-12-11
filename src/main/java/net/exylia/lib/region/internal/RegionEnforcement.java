@@ -131,6 +131,46 @@ public final class RegionEnforcement {
     }
 
     /**
+     * The regions a player's projectile launched at a point must not leave: for each
+     * enforcing owner, the highest region applying to the player that declares
+     * {@code projectiles_stay_inside}, when it declares it true.
+     */
+    public static @NotNull List<RegionSnapshot> projectileBounds(@NotNull Player player, @NotNull UUID worldId,
+                                                                 double x, double y, double z) {
+        if (!active) return List.of();
+        List<RegionSnapshot> bounds = null;
+        for (Map.Entry<String, BiPredicate<Player, RegionSnapshot>> entry : AUDIENCES.entrySet()) {
+            for (RegionSnapshot region : RegionRuntime.queryOwner(entry.getKey(), worldId, x, y, z)) {
+                if (!accepts(entry.getValue(), player, region)) continue;
+                java.util.Optional<Boolean> declared =
+                        region.policySet().explicit(CommonRegionPolicies.PROJECTILES_STAY_INSIDE);
+                if (declared.isEmpty()) continue;
+                if (declared.get()) {
+                    if (bounds == null) bounds = new ArrayList<>(2);
+                    bounds.add(region);
+                }
+                break;
+            }
+        }
+        return bounds == null ? List.of() : bounds;
+    }
+
+    /**
+     * Whether a projectile has left the footprint of any region it must stay in.
+     *
+     * <p>Measured at the height it was launched from, so a pearl arcing over an arena's
+     * ceiling and coming back down is not an exit.
+     */
+    public static boolean leftBounds(@NotNull List<RegionSnapshot> bounds, @NotNull UUID worldId,
+                                     double x, double launchY, double z) {
+        for (int index = 0; index < bounds.size(); index++) {
+            RegionSnapshot region = bounds.get(index);
+            if (!region.worldId().equals(worldId) || !region.shape().contains(x, launchY, z)) return true;
+        }
+        return false;
+    }
+
+    /**
      * Whether an explosion must leave a block standing: some enforcing owner's regions at
      * the block declare {@code explosion_player_blocks_only} and no player placed it.
      *

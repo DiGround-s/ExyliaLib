@@ -243,7 +243,7 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // Enforcement of the common policies, for the owners that asked for it.
         // Dormant otherwise: every handler reads one volatile flag and returns.
         getServer().getPluginManager().registerEvents(
-                new net.exylia.lib.region.internal.EnforcementListener(), this);
+                new net.exylia.lib.region.internal.EnforcementListener(this), this);
         getServer().getPluginManager().registerEvents(new SelectionListener(), this);
         getServer().getPluginManager().registerEvents(
                 new net.exylia.lib.region.internal.PolicyEditorListener(), this);

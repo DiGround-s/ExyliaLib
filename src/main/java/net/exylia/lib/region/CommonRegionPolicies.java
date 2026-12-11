@@ -27,6 +27,20 @@ public final class CommonRegionPolicies {
      */
     public static final PolicyKey<Boolean> EXPLOSION_PLAYER_BLOCKS_ONLY =
             bool("explosion_player_blocks_only", false);
+    /**
+     * A player's projectile launched inside the region is removed once it leaves the
+     * region's footprint, or a minute after launch.
+     *
+     * <p>Thrown out of an arena, an arrow, pearl or wind charge flies on until it reaches
+     * chunks that load but no longer tick, and hangs there: saved with the chunk and
+     * loaded again whenever someone comes near. Enforced by {@link PluginRegions#enforce()}
+     * for the players its audience accepts. Off by default, so a survival spawn still
+     * lets a pearl out; arenas turn it on. Tridents are exempt, since removing one
+     * deletes the player's item.
+     *
+     * @since 1.792.0
+     */
+    public static final PolicyKey<Boolean> PROJECTILES_STAY_INSIDE = bool("projectiles_stay_inside", false);
     public static final PolicyKey<Boolean> ALLOWED_BLOCKS_ONLY = bool("allowed_blocks_only", false);
     public static final PolicyKey<Boolean> BREAKABLE_BLOCKS_ONLY = bool("breakable_blocks_only", false);
     public static final PolicyKey<Boolean> TEMPORARY_BLOCKS = bool("temporary_blocks", false);

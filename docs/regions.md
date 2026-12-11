@@ -366,6 +366,7 @@ thread on Folia — so it must be cheap and read only thread-safe state.
 | `pvp` | a player hurting a player, directly or through an arrow, TNT, a crystal, a harmful potion or a tamed pet, when a region applying to the victim at the victim's place, or to the attacker at the attacker's, says no |
 | `fall_damage` | fall damage at the player's position |
 | `item_drop` / `item_pickup` | dropping / picking up at the player's position |
+| `projectiles_stay_inside` | a player's projectile (arrow, pearl, wind charge, snowball, potion; not a trident) outliving the region it was launched in: it is removed once it leaves the region's footprint (measured at launch height, so an arc over the ceiling is not an exit) or a minute after launch. Off by default; arenas turn it on. Without it, projectiles thrown out of an arena hang in the non-ticking chunks around it and are saved with them (since 1.792.0) |
 
 Refusals happen at `HIGH` with `ignoreCancelled`, so the owning plugin can
 still overrule one at `HIGHEST` — a duel room re-allowing PvP in a no-PvP

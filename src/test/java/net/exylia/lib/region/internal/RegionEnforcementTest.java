@@ -23,7 +23,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -267,5 +270,38 @@ class RegionEnforcementTest {
                 (self, method, args) -> method.getName().equals("getGameMode")
                         ? GameMode.CREATIVE
                         : method.invoke(base, args));
+    }
+    private List<RegionSnapshot> projectileBounds() {
+        return RegionEnforcement.projectileBounds(player, world.getUID(), 5, 5, 5);
+    }
+
+    @Test
+    @DisplayName("projectiles_stay_inside binds a projectile to its region's footprint, for the audience only")
+    void projectilesStayInside() {
+        register(regions, "arena", 0, PolicySet.of(CommonRegionPolicies.PROJECTILES_STAY_INSIDE, true));
+        assertTrue(projectileBounds().isEmpty(), "nothing until the owner enforces");
+
+        regions.enforce();
+        List<RegionSnapshot> bounds = projectileBounds();
+        assertEquals(1, bounds.size());
+        assertFalse(RegionEnforcement.leftBounds(bounds, world.getUID(), 10, 5, 10));
+        assertTrue(RegionEnforcement.leftBounds(bounds, world.getUID(), 40, 5, 10), "out of the footprint");
+        assertTrue(RegionEnforcement.leftBounds(bounds, world.getUID(), 10, 5, -1), "out by one block");
+        assertTrue(RegionEnforcement.leftBounds(bounds, UUID.randomUUID(), 10, 5, 10), "another world");
+
+        regions.enforce((who, region) -> false);
+        assertTrue(projectileBounds().isEmpty(), "a region the audience leaves out binds nothing");
+    }
+
+    @Test
+    @DisplayName("projectiles_stay_inside: off by default, and the highest region declaring it decides")
+    void projectilesStayInsideFirstExplicitWins() {
+        register(regions, "arena", 0, PolicySet.of(CommonRegionPolicies.PVP, true));
+        regions.enforce();
+        assertTrue(projectileBounds().isEmpty(), "undeclared keeps the default, off");
+
+        register(regions, "floor", 1, PolicySet.of(CommonRegionPolicies.PROJECTILES_STAY_INSIDE, true));
+        register(regions, "lobby", 5, PolicySet.of(CommonRegionPolicies.PROJECTILES_STAY_INSIDE, false));
+        assertTrue(projectileBounds().isEmpty(), "the higher region lets projectiles out");
     }
 }
