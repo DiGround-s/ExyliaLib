@@ -149,8 +149,29 @@ public final class Centering {
      * @return its width in pixels
      */
     static int pixelWidth(@NotNull String message, boolean smallCaps) {
+        return scan(message, smallCaps, new boolean[1]);
+    }
+
+    /**
+     * Returns how wide a line is on screen when it starts in bold or not: a
+     * value inserted after {@code &l} is drawn bold, and so is the template
+     * text that follows a value.
+     */
+    static int pixelWidth(@NotNull String message, boolean smallCaps, boolean bold) {
+        return scan(message, smallCaps, new boolean[] {bold});
+    }
+
+    /** Whether text written after this line is drawn bold. */
+    static boolean boldAfter(@NotNull String message) {
+        boolean[] bold = new boolean[1];
+        scan(message, false, bold);
+        return bold[0];
+    }
+
+    /** Measures a line, starting from and leaving the bold state in {@code state[0]}. */
+    private static int scan(String message, boolean smallCaps, boolean[] state) {
         int width = 0;
-        boolean bold = false;
+        boolean bold = state[0];
 
         for (int i = 0; i < message.length(); i++) {
             char current = message.charAt(i);
@@ -214,6 +235,7 @@ public final class Centering {
             // Every character is followed by a one-pixel gap.
             width++;
         }
+        state[0] = bold;
         return width;
     }
 

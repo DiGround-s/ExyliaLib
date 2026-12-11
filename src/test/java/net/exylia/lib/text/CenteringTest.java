@@ -184,6 +184,16 @@ class CenteringTest {
     }
 
     @Test
+    @DisplayName("a value after a bold code is measured bold")
+    void valueAfterBoldIsMeasuredBold() {
+        String centred = Text.of("[center]&l%name%")
+                .with("%name%", "Harvest Fields")
+                .plain();
+
+        assertEquals(Centering.center("&lHarvest Fields").replace("&l", ""), centred);
+    }
+
+    @Test
     @DisplayName("a value that spans several lines centres each of them")
     void centresEveryLineOfAMultiLineValue() {
         String centred = Text.of("[center]%rewards%")

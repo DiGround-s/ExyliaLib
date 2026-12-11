@@ -821,8 +821,9 @@ public final class Text {
                 if (!shown(source, value.marker())) {
                     continue;
                 }
-                width -= Centering.pixelWidth(value.marker());
-                width += Centering.pixelWidth(value.value(), value.measuredSmall());
+                boolean bold = Centering.boldAfter(source.substring(0, source.indexOf(value.marker())));
+                width -= Centering.pixelWidth(value.marker(), false, bold);
+                width += Centering.pixelWidth(value.value(), value.measuredSmall(), bold);
             }
             return Centering.paddingFor(width, Centering.CHAT_WIDTH_PX) + source;
         }
@@ -837,7 +838,9 @@ public final class Text {
             if (c < MARKER_BASE || c > MARKER_LAST) {
                 continue;
             }
-            width += Centering.pixelWidth(source.substring(from, at));
+            width += Centering.pixelWidth(source.substring(from, at), net.exylia.lib.text.internal.SmallText.enabled(),
+                    Centering.boldAfter(source.substring(0, from)));
+            boolean bold = Centering.boldAfter(source.substring(0, at));
             Marked value = marked.get(c - MARKER_BASE);
             if (!shown(source, value.marker())) {
                 continue;
@@ -849,10 +852,11 @@ public final class Text {
                     widths.add(width);
                     width = 0;
                 }
-                width += Centering.pixelWidth(lines[i], value.measuredSmall());
+                width += Centering.pixelWidth(lines[i], value.measuredSmall(), bold);
             }
         }
-        widths.add(width + Centering.pixelWidth(source.substring(from)));
+        widths.add(width + Centering.pixelWidth(source.substring(from), net.exylia.lib.text.internal.SmallText.enabled(),
+                Centering.boldAfter(source.substring(0, from))));
 
         // The first line is padded in front of the template; every other line
         // starts inside a value, so its padding goes after that break.
