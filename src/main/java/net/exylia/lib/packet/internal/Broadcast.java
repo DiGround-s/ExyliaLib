@@ -24,7 +24,17 @@ import java.util.List;
  * <p>They are identical because a server writes a packet in its own format. What
  * a client on an older version receives is translated for it further down its
  * own pipeline, by ViaVersion, from exactly these bytes. So the packet is
- * written once and every player is handed their own reader over it.
+ * written once and every player is handed their own copy of the bytes.
+ *
+ * <h2>A copy, never a shared view</h2>
+ * Each player gets a copy, not a duplicate over the same memory. A packet
+ * listener that rewrites a packet for one player ({@code markForReEncode}: a
+ * guide panel added back to a player's own passenger list, a mask, a palette)
+ * has PacketEvents clear that player's buffer and write the new packet into it,
+ * in place. Over shared memory that rewrite lands in every other player's packet
+ * too, which then carries the new contents with its old length: the client reads
+ * past the end and is disconnected. Copying the bytes is cheap next to writing
+ * the packet, which is still done only once.
  *
  * <p>A proxy is the exception: there a packet is written per client version, and
  * one buffer would be wrong for everyone it was not written for. There, and
@@ -101,7 +111,9 @@ public final class Broadcast {
                         continue;
                     }
                     for (Object buffer : written) {
-                        Object copy = ByteBufHelper.retainedDuplicate(buffer);
+                        // Their own memory: a listener may rewrite this player's
+                        // packet in place (see the class comment).
+                        Object copy = ByteBufHelper.copy(buffer);
                         if (silent) {
                             PacketEvents.getAPI().getProtocolManager().sendPacketSilently(channel, copy);
                         } else {

@@ -284,7 +284,8 @@ SilentBroadcast.send(wearer.getTrackedBy(), frame);   // the wrapper is spent af
 ```
 
 Sends one PacketEvents packet to many players, written once (each viewer gets
-a duplicate of the same bytes) and past every packet listener, this library's
+its own copy of the bytes, so a listener rewriting one viewer's packet cannot
+corrupt another's) and past every packet listener, this library's
 included: for a packet already in its final shape that a plugin sends often,
 such as an animation frame. Behind a proxy, or for one viewer, it falls back
 to one silent write each. Players who left and fake players without a
