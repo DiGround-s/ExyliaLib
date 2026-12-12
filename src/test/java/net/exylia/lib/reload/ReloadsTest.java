@@ -310,7 +310,7 @@ class ReloadsTest {
         assertEquals(1, menus.get(), "the same language rebuilds straight away, as ever");
         assertEquals(1, other.get());
 
-        java.nio.file.Files.writeString(config, "language: fr\n");
+        changeLanguage(config, "fr");
         Reloads.fireLibraryReload();
         assertEquals(1, menus.get(), "nothing in the tick of the command");
         assertEquals(1, other.get());
@@ -338,7 +338,7 @@ class ReloadsTest {
         FakeServer.tick(20);
         assertEquals(0, read.get(), "the same language has nothing to read again");
 
-        for (java.nio.file.Path config : configs) java.nio.file.Files.writeString(config, "language: fr\n");
+        for (java.nio.file.Path config : configs) changeLanguage(config, "fr");
         Reloads.fireLibraryReload();
         assertEquals(0, read.get(), "nothing runs in the tick of the command");
 
@@ -363,5 +363,15 @@ class ReloadsTest {
         reloads.run();
 
         assertEquals(1, rebuilt.get());
+    }
+
+    /**
+     * Writes a new language and moves the file's time forward: the language cache keys on time and size, "es" and
+     * "fr" are the same size, and a quick rewrite can land on the same coarse file time.
+     */
+    private static void changeLanguage(java.nio.file.Path config, String code) throws java.io.IOException {
+        java.nio.file.Files.writeString(config, "language: " + code + "\n");
+        java.nio.file.Files.setLastModifiedTime(config,
+                java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() + 2_000));
     }
 }
