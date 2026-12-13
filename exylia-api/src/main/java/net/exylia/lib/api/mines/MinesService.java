@@ -6,6 +6,8 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -96,5 +98,31 @@ public interface MinesService {
     @NotNull
     default Optional<MineInstances> instances() {
         return Optional.empty();
+    }
+
+    /**
+     * The classic mines configured on this server, enabled or not, ordered by id.
+     *
+     * <p>Not the runtime mines of {@link #instances()}. Reads memory only, so it is safe to call
+     * every second from a hologram or a leaderboard.
+     *
+     * @return a snapshot of each mine, or empty on an ExyliaMines too old to list them
+     * @since 3.18.0
+     */
+    @NotNull
+    default Collection<MineView> mines() {
+        return List.of();
+    }
+
+    /**
+     * One configured classic mine.
+     *
+     * @param id the mine's id
+     * @return its snapshot, or empty when there is no such mine here
+     * @since 3.18.0
+     */
+    @NotNull
+    default Optional<MineView> mine(@NotNull String id) {
+        return mines().stream().filter(view -> view.id().equalsIgnoreCase(id)).findFirst();
     }
 }
