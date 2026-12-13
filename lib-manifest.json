@@ -8734,9 +8734,18 @@
       "requiresRestart": true,
       "releaseTag": "v1.797.3",
       "sourceCommit": "db69020fadb64e45a36204ae50c885df1f353097"
+    },
+    "1.798.0": {
+      "version": "1.798.0",
+      "url": "https://github.com/DiGround-s/ExyliaLib/releases/download/v1.798.0/ExyliaLib-1.798.0.jar",
+      "sha256": "442cfd8897cc6ce4449722b729d6f822f97168aba37d258be8598032ef71ebb1",
+      "major": 1,
+      "requiresRestart": true,
+      "releaseTag": "v1.798.0",
+      "sourceCommit": "802e92dcaa70ffd284657b36975115d16aa0b6d6"
     }
   },
   "latest": {
-    "major1": "1.797.3"
+    "major1": "1.798.0"
   }
 }
