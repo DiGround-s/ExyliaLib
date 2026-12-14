@@ -102,6 +102,7 @@ combat plugin constructs and calls them; a listener only listens.
 | `CombatUntagEvent` | after the tag is gone | no | `getPlayer()`, `getReason()` (`EXPIRED`, `KILLED`, `DIED`, `LOGOUT`, `KICKED`, `ADMIN`, `API`, `OTHER`) |
 | `CombatLogEvent` | a tagged player quits, before the punishment | yes: no punishment | `getPlayer()`, `getOpponent()` (nullable), `getRemaining()` |
 | `KillJudgedEvent` (1.724.0) | once per PvP kill, after the death, when `judgesKills()` | no | `getKiller()`, `getVictim()`, `counts()`, `getReason()` (nullable) |
+| `CombatLoggerKilledEvent` (1.799.0) | the stand-in of a player who logged out in combat is killed while they are away | no | `getPlayerId()`, `getPlayerName()`, `getKiller()` (nullable), `getLocation()`, `getInventory()`, `getArmor()`, `getOffHand()` (nullable), `isDropped()` |
 
 ```java
 @EventHandler
@@ -119,6 +120,12 @@ tag(target, attacker, event.getDuration());
 A plugin that pays or charges for kills (hearts, money) and finds `Combat.judgesKills()` true waits for the
 `KillJudgedEvent` of a death instead of running anti-farm checks of its own, so the server keeps one set of
 rules. ExyliaCombat judges kills while its `kill-abuse` module is on.
+
+A player killed through their stand-in (a logout NPC) is offline, so the server fires no
+`PlayerDeathEvent` for it. `CombatLoggerKilledEvent` is that death: it names the owner by id, the killer,
+the place, and the items the stand-in held, copied before they are dropped. A plugin that records deaths
+(ExyliaStaff's inventory backups) listens to both. The death the combat plugin applies when the player
+returns carries nothing, because everything already fell with the stand-in.
 
 `KILLED` means the player killed their opponent; `DIED` means they died. A
 logout fires `CombatLogEvent` first, then `CombatUntagEvent` with `LOGOUT`.
@@ -214,6 +221,6 @@ library stops.
 
 | | |
 | --- | --- |
-| API | `net.exylia.lib.util.combat` — `Combat`, `CombatBridge`, `CombatStats`, `Culprits`, `CombatTagEvent`, `CombatUntagEvent`, `CombatLogEvent` |
+| API | `net.exylia.lib.util.combat` — `Combat`, `CombatBridge`, `CombatStats`, `Culprits`, `CombatTagEvent`, `CombatUntagEvent`, `CombatLogEvent`, `KillJudgedEvent`, `CombatLoggerKilledEvent` |
 | Internal | `net.exylia.lib.util.combat.internal` — `CombatRuntime`, `CombatProvider`, `DeluxeCombatProvider`, `PvpManagerProvider`, `CulpritTracker` |
 | Tests | `src/test/java/net/exylia/lib/util/combat/internal/CombatTest.java`, `src/test/java/net/exylia/lib/util/combat/CulpritsTest.java` |
