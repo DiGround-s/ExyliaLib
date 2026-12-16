@@ -1322,9 +1322,11 @@ public final class ReloadCommand {
             return null;
         }
         String plugins = String.join(", ", pending.stream().map(DefaultUpdates.Pending::plugin).distinct().toList());
-        return Text.of(pending.size() == 1
-                        ? Phrases.tr("{primary}✦ {info}%count% {letters}default change to review {letters_black}» {letters}%plugins% <click:run_command:'/exylialib updates'>{warning}[Review]</click>")
-                        : Phrases.tr("{primary}✦ {info}%count% {letters}default changes to review {letters_black}» {letters}%plugins% <click:run_command:'/exylialib updates'>{warning}[Review]</click>"))
+        return Text.of((pending.size() == 1
+                        ? Phrases.tr("{primary}✦ {letters}A plugin update brought {info}%count% {letters}new default text or setting {letters_black}» {letters}%plugins%{letters}. Your current values were kept.")
+                        : Phrases.tr("{primary}✦ {letters}Plugin updates brought {info}%count% {letters}new default texts or settings {letters_black}» {letters}%plugins%{letters}. Your current values were kept."))
+                        + " <click:run_command:'/exylialib updates'><hover:show_text:'" + Phrases.tr("{letters}An update changed some of its default values.<newline>{letters}So nothing changes behind your back, they wait<newline>{letters}in a list: apply or keep each one, or all at once.") + "'>"
+                        + Phrases.tr("{warning}[See changes]") + "</hover></click>")
                 .with("%count%", pending.size())
                 .with("%plugins%", plugins);
     }
