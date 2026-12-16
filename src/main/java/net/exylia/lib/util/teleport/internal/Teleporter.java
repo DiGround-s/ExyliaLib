@@ -274,7 +274,10 @@ public final class Teleporter {
      * {@code teleportAsync}, its only way to move a player.
      */
     private static CompletableFuture<Boolean> moveInTick(Plugin plugin, Player player, Location target) {
-        if (Platform.isFolia()) return player.teleportAsync(target);
+        if (Platform.isFolia()) {
+            unmount(player);
+            return player.teleportAsync(target);
+        }
         CompletableFuture<Boolean> moved = new CompletableFuture<>();
         target.getWorld().getChunkAtAsyncUrgently(target).whenComplete((chunk, failure) -> {
             if (failure != null) {
@@ -283,6 +286,7 @@ public final class Teleporter {
             }
             boolean scheduled = player.getScheduler().run(plugin, task -> {
                 try {
+                    unmount(player);
                     moved.complete(player.teleport(target));
                 } catch (RuntimeException refused) {
                     moved.completeExceptionally(refused);
@@ -291,6 +295,21 @@ public final class Teleporter {
             if (!scheduled) moved.complete(false);
         });
         return moved;
+    }
+
+    /**
+     * Gets the player off whatever they ride and drops whatever rides them.
+     *
+     * <p>The server refuses to move a player who carries a passenger, and a
+     * sit plugin (GSit's player sit) stacks one player on another's head: the
+     * move failed for both and they were left where they stood, a minigame's
+     * players kept in its lobby while the game went on without them. Vanilla's
+     * own {@code /tp} dismounts too.
+     */
+    private static void unmount(Player player) {
+        if (player.isInsideVehicle()) player.leaveVehicle();
+        java.util.List<org.bukkit.entity.Entity> riders = player.getPassengers();
+        if (riders != null && !riders.isEmpty()) player.eject();
     }
 
     /**

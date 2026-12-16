@@ -1,5 +1,6 @@
 package net.exylia.lib.hook.skill.internal;
 
+import net.exylia.lib.platform.Attributes;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -51,6 +52,7 @@ final class VanillaAttributes implements StatHolds.Hold {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private static volatile @Nullable Attributable playerDefaults;
+    private static volatile boolean noDefaults;
 
     /** Players carrying the multiplier now, so a held player who never asked costs nothing. */
     private final Set<UUID> applied = ConcurrentHashMap.newKeySet();
@@ -160,11 +162,24 @@ final class VanillaAttributes implements StatHolds.Hold {
     /** The base value a new player has: the player's own defaults, else the attribute's. */
     private static double vanillaBase(Attribute attribute, AttributeInstance instance) {
         Attributable defaults = playerDefaults;
-        if (defaults == null) {
-            defaults = Bukkit.getUnsafe().getDefaultEntityAttributes(EntityType.PLAYER.getKey());
-            playerDefaults = defaults;
+        if (defaults == null && !noDefaults) {
+            try {
+                defaults = Bukkit.getUnsafe().getDefaultEntityAttributes(EntityType.PLAYER.getKey());
+                playerDefaults = defaults;
+            } catch (LinkageError removed) {
+                // Gone from the API on 26.x: asked once, then the known player bases below.
+                noDefaults = true;
+            }
         }
-        AttributeInstance base = defaults.getAttribute(attribute);
-        return base == null ? instance.getDefaultValue() : base.getBaseValue();
+        AttributeInstance base = defaults == null ? null : defaults.getAttribute(attribute);
+        if (base != null) return base.getBaseValue();
+        return playerBase(attribute, instance.getDefaultValue());
+    }
+
+    /** The only two attributes a player is born with off the attribute's own default. */
+    static double playerBase(Attribute attribute, double attributeDefault) {
+        if (attribute == Attributes.MOVEMENT_SPEED) return 0.1d;
+        if (attribute == Attributes.ATTACK_DAMAGE) return 1.0d;
+        return attributeDefault;
     }
 }
