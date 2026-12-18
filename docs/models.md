@@ -468,6 +468,37 @@ the way, once a tick. It never becomes an attack.
 **Ending.** `die`, `comeApart`, `fade` and `remove` work as on a carrier: the
 model lets go of its body (walks end, Bedrock mobs go) and dies where it stood.
 
+## Placed models that react (since 1.800.0)
+
+A model that stands somewhere and answers the players around it: a lobby statue that grows
+while looked at, greets whoever walks up and plays an animation when clicked. No entity is
+involved; every viewer is drawn a copy of their own (a [body](#models-with-no-entity-bodies-since-17280)
+pinned in place), so what one player does to it shows only to them.
+
+```java
+PlacedModel knight = Models.of(this).place("practice", "knight", location,
+        ModelOptions.DEFAULT.withScale(1.2).withViewRange(32),
+        ModelReactions.DEFAULT.withHover(8, 1.18, -1, "ITEM_ARMOR_EQUIP_DIAMOND|0.8|1.2"));
+knight.onClick((player, left) -> sendToServer(player, "practice"));
+```
+
+| Reaction | What happens |
+| --- | --- |
+| Hover | The player looks at its box (the model's width and height times its scale) from within `hoverRange`, with no block in the way: it grows to `hoverScale` over half a second, outlines in `hoverGlow`, plays `hoverAnimation` (`notice` by default) and the player hears `hoverSound`. It shrinks back as they look away. |
+| Greet | A player walks within `greetRange`: it plays `greetAnimation` (`greet`) for them, at most once per `greetCooldown`, and not while they look at it. |
+| Click | A click on the model, or a swing anywhere while hovering it: it plays `clickAnimation` (`click`), the player hears `clickSound`, then the handler runs on their thread. |
+
+- The model's own `idle` plays all the time, and its head turns to the viewer when the options
+  have `lookAt`. An animation the model lacks is skipped.
+- `moveTo`, `glow`, `reactions` and `visibleIf` change it without drawing it again; `update`
+  (another model or other options) draws every copy again.
+- `paused(true)` stops its hover, greeting and click animation; clicks still reach the handler.
+- Bedrock players are never drawn one: show them an NPC or a mob of your own.
+- Every copy is a whole model: a placed model costs its cube count per viewer within the view
+  range. Keep lobby statues to the few that matter, or lower `viewRange`.
+
+Source: `PlacedModel`, `ModelReactions`, `internal/PlacedModelImpl`, `internal/PlacedModelRuntime`.
+
 ## A budget per viewer (since 1.728.0)
 
 A spawn with forty pets would send every player forty full models. A model

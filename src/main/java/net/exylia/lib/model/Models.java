@@ -97,12 +97,14 @@ public final class Models {
 
     /** Takes off one plugin's models and forgets its view. Called by the library when it is disabled. */
     public static void release(@NotNull String pluginName) {
+        net.exylia.lib.model.internal.PlacedModelRuntime.release(pluginName);
         ModelRuntime.release(pluginName);
         BY_PLUGIN.remove(pluginName);
     }
 
     /** Takes every model off, on shutdown. */
     public static void releaseAll() {
+        net.exylia.lib.model.internal.PlacedModelRuntime.releaseAll();
         ModelRuntime.releaseAll();
         BY_PLUGIN.clear();
     }

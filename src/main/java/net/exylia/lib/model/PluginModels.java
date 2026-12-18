@@ -2,6 +2,7 @@ package net.exylia.lib.model;
 
 import net.exylia.lib.model.internal.ModelFolder;
 import net.exylia.lib.model.internal.ModelRuntime;
+import net.exylia.lib.model.internal.PlacedModelRuntime;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -13,6 +14,7 @@ import java.io.File;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeSet;
 
 /**
@@ -155,6 +157,41 @@ public final class PluginModels {
         return new ModelTweakEditor(plugin, this, model, options);
     }
 
+    /**
+     * Places a model that stands there until removed, drawn for each player near it and answering
+     * them: growing while looked at, greeting who walks up, playing an animation on a click. See
+     * {@link PlacedModel}. Replaces this plugin's placed model of the same id.
+     *
+     * @param id        unique within this plugin
+     * @param model     the model's name in this plugin's folder; one that is missing is drawn as
+     *                  soon as it is saved there
+     * @param at        where it stands, facing the location's yaw
+     * @param options   how it is drawn; its view range is how near a player has to be. Its audience
+     *                  is ignored: use {@link PlacedModel#visibleIf}
+     * @param reactions how it answers players
+     * @return the placed model
+     * @since 1.800.0
+     */
+    public @NotNull PlacedModel place(@NotNull String id, @NotNull String model, @NotNull Location at,
+                                      @NotNull ModelOptions options, @NotNull ModelReactions reactions) {
+        return PlacedModelRuntime.place(plugin, this, id, model, at, options, reactions);
+    }
+
+    /** This plugin's placed model of that id. @since 1.800.0 */
+    public @NotNull Optional<PlacedModel> placed(@NotNull String id) {
+        return PlacedModelRuntime.placed(plugin.getName(), id);
+    }
+
+    /** Every model this plugin placed. @since 1.800.0 */
+    public @NotNull Collection<PlacedModel> allPlaced() {
+        return PlacedModelRuntime.all(plugin.getName());
+    }
+
+    /** Removes this plugin's placed model of that id, if there is one. @since 1.800.0 */
+    public void unplace(@NotNull String id) {
+        placed(id).ifPresent(PlacedModel::remove);
+    }
+
     /** The model a carrier wears, whoever put it on, or {@code null}. */
     public @Nullable ModelInstance worn(@NotNull Entity carrier) {
         return ModelRuntime.of(carrier);
@@ -167,6 +204,7 @@ public final class PluginModels {
 
     /** Takes off every model it put on. Done for it when the plugin is disabled. */
     public void removeAll() {
+        PlacedModelRuntime.release(plugin.getName());
         ModelRuntime.release(plugin.getName());
     }
 
