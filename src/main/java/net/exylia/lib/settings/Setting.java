@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,7 +58,7 @@ public final class Setting {
         TOGGLE,
         /** One of a fixed list of option ids; left click goes forward, right click back. */
         CHOICE,
-        /** A number between a minimum and a maximum; left click adds a step, right click takes one. */
+        /** A number between a minimum and a maximum; left click adds a step, right click takes one, shift moves ten and Q types it. */
         NUMBER
     }
 
@@ -316,7 +317,7 @@ public final class Setting {
      * The value one click away.
      *
      * @param current   the value now
-     * @param direction {@code 1} forward, {@code -1} back
+     * @param direction {@code 1} forward, {@code -1} back; a larger number moves that many steps at once
      * @return the next value
      */
     public @NotNull String next(@NotNull String current, int direction) {
@@ -327,7 +328,9 @@ public final class Setting {
                 yield options.get(Math.floorMod(at + direction, options.size()));
             }
             case NUMBER -> {
-                String moved = normalise(format(parse(current) + direction * step));
+                // Decimal arithmetic: 3.2 + 0.1 as doubles is 3.3000000000000003, which the menu would show.
+                String moved = normalise(format(BigDecimal.valueOf(parse(current))
+                        .add(BigDecimal.valueOf(step).multiply(BigDecimal.valueOf(direction))).doubleValue()));
                 yield moved == null ? defaultValue : moved;
             }
         };

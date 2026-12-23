@@ -20,6 +20,8 @@ this_server: '{letters_black}Only on this server'
 hint:
   toggle: '{letters_black}Click · switch'
   step: '{letters_black}Click · next   Right · back'
+  number: '{letters_black}Click · +%entry_step%   Right · -%entry_step%'
+  type: 'Type a value'
   open: '{letters_black}Click · open'
 empty:
   title: 'Nothing to set here'

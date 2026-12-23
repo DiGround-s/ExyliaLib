@@ -9,6 +9,7 @@ import net.exylia.lib.settings.Setting;
 import net.exylia.lib.settings.Settings;
 import net.exylia.lib.task.Tasks;
 import net.exylia.lib.text.Text;
+import net.exylia.lib.ui.ClickKind;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -338,6 +339,45 @@ class SettingsTest {
             net.exylia.lib.ui.Menus.releaseAll();
             net.exylia.lib.action.Actions.releaseAll();
         }
+    }
+
+    @Test
+    @DisplayName("shift moves a number ten steps, and only a number")
+    void shiftMovesTen() {
+        Setting effects = Setting.number("fov-effects", 100, 0, 100, 1).build();
+        assertEquals(-10, SettingsMenu.steps(effects, ClickKind.SHIFT_RIGHT, -1));
+        assertEquals(10, SettingsMenu.steps(effects, ClickKind.SHIFT_LEFT, 1));
+        assertEquals(-1, SettingsMenu.steps(effects, ClickKind.RIGHT, -1));
+        assertEquals(1, SettingsMenu.steps(effects, null, 1), "a screen names no click");
+        assertEquals("90", effects.next("100", -10));
+        assertEquals("0", effects.next("4", -10), "stops at the end of the range");
+
+        Setting choice = Setting.choice("mode", "all", "all", "friends", "none").build();
+        assertEquals(1, SettingsMenu.steps(choice, ClickKind.SHIFT_LEFT, 1), "a choice still walks one option");
+
+        Setting speed = Setting.number("speed", 3, 0.1, 10, 0.1).build();
+        assertEquals("3.3", speed.next("3.2", 1), "no floating point tail");
+        assertEquals("1", SettingsMenu.amount(speed, SettingsMenu.BIG_STEP));
+        assertFalse(SettingsMenu.whole(speed));
+        assertTrue(SettingsMenu.whole(effects));
+        String lore = SettingsMenu.lore(effects, true, true, null);
+        assertTrue(lore.contains("±10") && lore.contains("Press Q"), lore);
+    }
+
+    @Test
+    @DisplayName("a file written before Q typed numbers gains it, and one that draws numbers itself keeps its own")
+    void numbersAreTypeable() {
+        Plugin library = FakeServer.newPlugin("ExyliaLib", folder.resolve("lib").toFile());
+        String template = "pagination." + SettingsMenu.NUMBER_TEMPLATE + "_template";
+        YamlConfiguration page = SettingsMenu.typeable(SettingsMenu.read(library, "settings_page"));
+        assertEquals("%icon%", page.getString(template + ".material"));
+        assertEquals(List.of("left,shift_left: exylialib:settings_click 1", "right,shift_right: exylialib:settings_click -1",
+                "drop: exylialib:settings_type"), page.getStringList(template + ".actions"));
+        assertEquals(2, page.getStringList("pagination.item_template.actions").size(), "other cards take no Q");
+
+        YamlConfiguration owned = SettingsMenu.read(library, "settings_page");
+        owned.set(template + ".material", "STONE");
+        assertEquals(1, SettingsMenu.typeable(owned).getConfigurationSection(template).getKeys(false).size());
     }
 
     @Test

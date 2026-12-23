@@ -20,6 +20,8 @@ this_server: '{letters_black}Só neste servidor'
 hint:
   toggle: '{letters_black}Clique · alternar'
   step: '{letters_black}Clique · próximo   Direito · anterior'
+  number: '{letters_black}Clique · +%entry_step%   Direito · -%entry_step%'
+  type: 'Digitar um valor'
   open: '{letters_black}Clique · abrir'
 empty:
   title: 'Nada para ajustar aqui'

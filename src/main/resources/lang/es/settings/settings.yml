@@ -20,6 +20,8 @@ this_server: '{letters_black}Solo en este servidor'
 hint:
   toggle: '{letters_black}Clic · cambiar'
   step: '{letters_black}Clic · siguiente   Derecho · anterior'
+  number: '{letters_black}Clic · +%entry_step%   Derecho · -%entry_step%'
+  type: 'Escribir un valor'
   open: '{letters_black}Clic · abrir'
 empty:
   title: 'Nada que ajustar aquí'

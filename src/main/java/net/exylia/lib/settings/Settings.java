@@ -216,7 +216,7 @@ public final class Settings {
     /**
      * Moves a setting one click in a direction.
      *
-     * @param direction {@code 1} forward, {@code -1} back
+     * @param direction {@code 1} forward, {@code -1} back; a larger number moves that many steps at once
      * @return {@code false} when nothing changed because the key is unknown or
      *         the player's values are not read yet
      */

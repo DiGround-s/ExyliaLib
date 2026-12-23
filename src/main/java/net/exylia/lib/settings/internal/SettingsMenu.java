@@ -6,6 +6,8 @@ import net.exylia.lib.action.Actions;
 import net.exylia.lib.action.PluginActions;
 import net.exylia.lib.config.Languages;
 import net.exylia.lib.debug.Debug;
+import net.exylia.lib.input.Inputs;
+import net.exylia.lib.input.PluginInputs;
 import net.exylia.lib.screen.ScreenSet;
 import net.exylia.lib.screen.Screens;
 import net.exylia.lib.settings.Setting;
@@ -16,10 +18,12 @@ import net.exylia.lib.text.Lines;
 import net.exylia.lib.text.Lore;
 import net.exylia.lib.text.Phrases;
 import net.exylia.lib.text.Text;
+import net.exylia.lib.ui.ClickKind;
 import net.exylia.lib.ui.PluginMenus;
 import net.exylia.lib.ui.UiEntry;
 import net.exylia.lib.ui.UiKeys;
 import net.exylia.lib.ui.UiSession;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -27,6 +31,8 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -67,6 +73,12 @@ public final class SettingsMenu {
 
     /** Cards a hub or sub-page centres on one row before the list takes over. */
     static final int ROW = 7;
+
+    /** Steps a shift-click moves a number, so a long range takes a few clicks. */
+    static final int BIG_STEP = 10;
+
+    /** The template a number is drawn with: a plain row that Q also types on. */
+    static final String NUMBER_TEMPLATE = "number";
 
     static final String MODE_SETTINGS = "settings";
     static final String MODE_ANNOUNCEMENTS = "announcements";
@@ -120,6 +132,7 @@ public final class SettingsMenu {
             return ActionResult.success();
         });
         actions.registerSync("settings_click", (context, arguments) -> click(context, arguments.integer(0, 1)));
+        actions.registerSync("settings_type", (context, arguments) -> type(context));
         actions.registerSync("settings_back", (context, arguments) -> {
             back(context.require(UiKeys.SESSION)).open().accept(context.player());
             return ActionResult.success();
@@ -133,10 +146,10 @@ public final class SettingsMenu {
     public static void load(@NotNull PluginMenus target) {
         Map<String, YamlConfiguration> files = files(target.plugin());
         target.load(ROOT, files.get(ROOT));
-        target.load(LIST, files.get(LIST));
+        target.load(LIST, typeable(files.get(LIST)));
         for (int count = 1; count <= ROW; count++) {
             target.load(HUB + count, centred(files.get("settings_hub"), 18, count));
-            target.load(PAGE + count, centred(files.get("settings_page"), 9, count));
+            target.load(PAGE + count, typeable(centred(files.get("settings_page"), 9, count)));
         }
         menus = target;
         screens(target.plugin());
@@ -290,12 +303,84 @@ public final class SettingsMenu {
         PluginStore store = SettingsRuntime.find(entry.plugin()).orElse(null);
         Setting setting = store == null ? null : store.setting(entry.key());
         if (setting == null || !setting.allowed(player) || !setting.available()) return;
-        if (!Settings.step(player, store.plugin(), setting.key(), direction)) {
-            Text.of(Phrases.tr("[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Your settings are still loading. Try again in a moment."))
-                    .send(player);
+        int steps = steps(setting, context.get(UiKeys.CLICK).orElse(null), direction);
+        if (!Settings.step(player, store.plugin(), setting.key(), steps)) {
+            stillLoading(player);
             return;
         }
         context.get(UiKeys.SESSION).ifPresent(UiSession::refresh);
+    }
+
+    /**
+     * How far a click moves a setting. The shift is read from the click rather than from the menu file, so it also
+     * works in a file the owner already has, whose shift-clicks run the plain click's action.
+     */
+    static int steps(Setting setting, @Nullable ClickKind click, int direction) {
+        boolean big = setting.kind() == Setting.Kind.NUMBER && click != null && click.isShift();
+        return big ? direction * BIG_STEP : direction;
+    }
+
+    /** Asks for a number's exact value, prefilled with the current one, then shows its page again. */
+    private static ActionResult type(ActionContext context) {
+        PluginMenus library = menus;
+        if (library == null || !(context.get(UiKeys.ENTRY).orElse(null) instanceof SettingRow entry)) return ActionResult.success();
+        Player player = context.player();
+        PluginStore store = SettingsRuntime.find(entry.plugin()).orElse(null);
+        Setting setting = store == null ? null : store.setting(entry.key());
+        if (setting == null || setting.kind() != Setting.Kind.NUMBER || !setting.allowed(player) || !setting.available()) {
+            return ActionResult.success();
+        }
+        if (!(setting.store() != null ? setting.store().loaded(player) : store.isLoaded(player.getUniqueId()))) {
+            stillLoading(player);
+            return ActionResult.success();
+        }
+        String value = Settings.value(player, store.plugin(), setting.key());
+        BigDecimal current = new BigDecimal(value == null ? setting.defaultValue() : value);
+        String prompt = Phrases.tr("{primary}&lNEW {0}", setting.name());
+        Runnable back = () -> reopen(player, entry);
+        player.closeInventory();
+        PluginInputs inputs = Inputs.of(library.plugin());
+        if (whole(setting)) {
+            inputs.answered(player, inputs.integer(player, prompt)
+                    .range((long) setting.min(), (long) setting.max())
+                    .defaultValue(current.setScale(0, RoundingMode.HALF_UP).longValue()).open(),
+                    typed -> typed(player, entry, typed.toString()), back);
+        } else {
+            inputs.answered(player, inputs.decimal(player, prompt)
+                    .range(BigDecimal.valueOf(setting.min()), BigDecimal.valueOf(setting.max()))
+                    .defaultValue(current).open(),
+                    typed -> typed(player, entry, typed.toPlainString()), back);
+        }
+        return ActionResult.success();
+    }
+
+    /** Whether a number setting only ever holds whole numbers when it is clicked. */
+    static boolean whole(Setting setting) {
+        return setting.min() == Math.rint(setting.min()) && setting.max() == Math.rint(setting.max())
+                && setting.step() == Math.rint(setting.step());
+    }
+
+    private static void typed(Player player, SettingRow entry, String value) {
+        // Looked up again: the plugin may have been disabled while the player was typing.
+        SettingsRuntime.find(entry.plugin())
+                .ifPresent(store -> Settings.set(player, store.plugin(), entry.key(), value));
+        reopen(player, entry);
+    }
+
+    private static void reopen(Player player, SettingRow entry) {
+        PluginStore store = SettingsRuntime.find(entry.plugin()).orElse(null);
+        Setting setting = store == null ? null : store.setting(entry.key());
+        if (setting == null) {
+            open(player);
+            return;
+        }
+        String mode = setting.category().equals(Setting.ANNOUNCEMENTS) ? MODE_ANNOUNCEMENTS : MODE_SETTINGS;
+        openCategory(player, mode, store, setting.category());
+    }
+
+    private static void stillLoading(Player player) {
+        Text.of(Phrases.tr("[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Your settings are still loading. Try again in a moment."))
+                .send(player);
     }
 
     // ------------------------------------------------------------------ rows
@@ -382,8 +467,10 @@ public final class SettingsMenu {
                     String current = value == null ? setting.defaultValue() : value;
                     return setting.kind() == Setting.Kind.CHOICE ? setting.label(current) : current;
                 })
+                .with("entry_step", setting.kind() == Setting.Kind.NUMBER ? amount(setting, 1) : "")
                 .with("entry_server", setting.perServer() ? 1 : 0)
-                .template(allowed && available ? null : "inert")
+                .template(!allowed || !available ? "inert"
+                        : setting.kind() == Setting.Kind.NUMBER ? NUMBER_TEMPLATE : null)
                 .build();
     }
 
@@ -434,13 +521,17 @@ public final class SettingsMenu {
                 lore.click(Phrases.tr("Right-click"), Phrases.tr("previous option"));
             }
             case NUMBER -> {
-                double raw = setting.step();
-                String step = raw == Math.rint(raw) ? Long.toString((long) raw) : Double.toString(raw);
-                lore.click(Phrases.tr("Left-click"), "+" + step);
-                lore.click(Phrases.tr("Right-click"), "-" + step);
+                lore.action(Phrases.tr("Left / Right-click {letters_black}· {letters}+{0} / -{0}", amount(setting, 1)));
+                lore.action(Phrases.tr("Shift-click {letters_black}· {letters}±{0}", amount(setting, BIG_STEP)));
+                lore.action(Phrases.tr("Press Q {letters_black}· {letters}type a value"));
             }
         }
         return String.join(Lines.NEWLINE, lore.lines());
+    }
+
+    /** What this many steps of a number add up to, as text. */
+    static String amount(Setting setting, int steps) {
+        return BigDecimal.valueOf(setting.step()).multiply(BigDecimal.valueOf(steps)).stripTrailingZeros().toPlainString();
     }
 
     // ------------------------------------------------------------------ screens
@@ -507,6 +598,26 @@ public final class SettingsMenu {
         }
         yaml.set("pagination.slots", columns(count).stream().map(column -> String.valueOf(rowStart + column))
                 .collect(Collectors.joining(",")));
+        return yaml;
+    }
+
+    /**
+     * Adds the row a number is drawn with: the file's own plain row, whose Q asks for a value. Built here because a
+     * file the owner already has never gains a changed list, and its cards would name a key that does nothing. A
+     * file with its own {@code number_template} keeps it.
+     */
+    static YamlConfiguration typeable(YamlConfiguration yaml) {
+        String path = "pagination." + NUMBER_TEMPLATE + "_template";
+        ConfigurationSection plain = yaml.getConfigurationSection("pagination.item_template");
+        if (plain == null || yaml.contains(path)) return yaml;
+        ConfigurationSection number = yaml.createSection(path);
+        plain.getValues(true).forEach((key, value) -> {
+            if (!(value instanceof ConfigurationSection)) number.set(key, value);
+        });
+        List<String> actions = new ArrayList<>(plain.isString("actions")
+                ? List.of(plain.getString("actions", "")) : plain.getStringList("actions"));
+        actions.add("drop: exylialib:settings_type");
+        number.set("actions", actions);
         return yaml;
     }
 

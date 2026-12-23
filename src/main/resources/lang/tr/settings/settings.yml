@@ -20,6 +20,8 @@ this_server: '{letters_black}Sadece bu sunucuda'
 hint:
   toggle: '{letters_black}Tıkla · değiştir'
   step: '{letters_black}Tıkla · sonraki   Sağ · önceki'
+  number: '{letters_black}Tıkla · +%entry_step%   Sağ · -%entry_step%'
+  type: 'Değer yaz'
   open: '{letters_black}Tıkla · aç'
 empty:
   title: 'Burada ayarlanacak bir şey yok'

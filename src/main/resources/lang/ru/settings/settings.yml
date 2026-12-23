@@ -20,6 +20,8 @@ this_server: '{letters_black}Только на этом сервере'
 hint:
   toggle: '{letters_black}Клик · переключить'
   step: '{letters_black}Клик · далее   ПКМ · назад'
+  number: '{letters_black}Клик · +%entry_step%   ПКМ · -%entry_step%'
+  type: 'Ввести значение'
   open: '{letters_black}Клик · открыть'
 empty:
   title: 'Здесь нечего настраивать'

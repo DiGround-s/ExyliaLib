@@ -20,6 +20,8 @@ this_server: '{letters_black}Seulement sur ce serveur'
 hint:
   toggle: '{letters_black}Clic · basculer'
   step: '{letters_black}Clic · suivant   Droit · précédent'
+  number: '{letters_black}Clic · +%entry_step%   Droit · -%entry_step%'
+  type: 'Saisir une valeur'
   open: '{letters_black}Clic · ouvrir'
 empty:
   title: 'Rien à régler ici'

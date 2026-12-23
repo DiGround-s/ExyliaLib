@@ -35,6 +35,8 @@ grid { gap: 5px; }
 .about { width: 80px; max-width: 80px; font-size: 5px; color: var(--letters-black); text-align: center; }
 .status { flex-direction: row; gap: 3px; align-items: center; }
 .status small { font-size: 6px; }
+.type { padding: 2px 6px; background: var(--info)20; }
+.type:hover { background: var(--info)50; }
 .note, .hint { font-size: 5px; }
 
 button.small { padding: 3px 6px; font-size: 7px; }

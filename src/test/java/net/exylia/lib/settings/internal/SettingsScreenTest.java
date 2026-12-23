@@ -1,7 +1,13 @@
 package net.exylia.lib.settings.internal;
 
+import net.exylia.lib.FakePlayer;
+import net.exylia.lib.FakeServer;
 import net.exylia.lib.screen.ScreenMarkup;
+import net.exylia.lib.screen.internal.Layout;
+import net.exylia.lib.ui.UiEntry;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -38,5 +44,32 @@ class SettingsScreenTest {
                     Path.of("src/main/resources/lang", code, "settings", "settings.yml").toFile());
             for (String key : keys) assertTrue(yaml.isString(key), code + " misses " + key);
         }
+    }
+
+    @Test
+    void aNumberCardHoldsItsButton() throws IOException {
+        FakeServer.install();
+        Player steve = new FakePlayer("Steve").player();
+        for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl", "it", "de")) {
+            ScreenMarkup markup = ScreenMarkup.loadWithWords(DIR.resolve("settings.html"),
+                    Path.of("src/main/resources/lang", code, "settings", "settings.yml"), DIR.resolve("theme.css"));
+            markup.rows("main", session -> List.of(UiEntry.of("row").with("icon", "SUGAR").with("entry_name", "FOV effects")
+                    .withFormatted("entry_about", "Your game's FOV Effects, so the<nl>HUD holds still while you sprint.")
+                    .with("entry_kind", "number").with("entry_state", "set").with("entry_value", "100")
+                    .with("entry_step", "1").with("entry_server", 0).build()));
+            List<Layout.Placed> laid = Layout.lay(markup.node(steve), 400, 225);
+            Layout.Placed button = laid.stream().filter(box -> words(box).contains("✎")).findFirst().orElseThrow();
+            Layout.Placed hint = laid.stream().filter(box -> words(box).contains("+1")).findFirst().orElseThrow();
+            Layout.Placed card = laid.stream().filter(box -> box.node().onClick() != null && box != button
+                    && box.x() <= button.x() && box.y() <= button.y() && box.x() + box.w() >= button.x()
+                    && box.y() + box.h() >= button.y()).findFirst().orElseThrow();
+            assertTrue(button.node().onClick() != null, code + ": the value is a button");
+            assertTrue(hint.y() + hint.h() <= card.y() + card.h(), code + " runs out of the card: " + hint + " in " + card);
+            assertTrue(hint.w() <= card.w(), code + " hint is wider than the card: " + hint.w() + " > " + card.w());
+        }
+    }
+
+    private static String words(Layout.Placed box) {
+        return box.node().text() == null ? "" : PlainTextComponentSerializer.plainText().serialize(box.node().text());
     }
 }

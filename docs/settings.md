@@ -30,7 +30,7 @@ Broadcasts.send(deaths, Text.from(this, messages.death()).with("player", victim.
 | --- | --- | --- |
 | `Setting.toggle(key, default)` | `true` / `false` | flips it |
 | `Setting.choice(key, default, options...)` | one option id; `.label(id, text)` names it on screen | left forward, right back, wrapping |
-| `Setting.number(key, default, min, max, step)` | a number, kept between `min` and `max` | left `+step`, right `-step` |
+| `Setting.number(key, default, min, max, step)` | a number, kept between `min` and `max` | left `+step`, right `-step`; shift moves ten steps, `Q` types the value |
 
 Optional on every builder: `category`, `icon` (anything a menu's `material:`
 accepts), `name` (plain text, drawn in capitals), `description` (body lines,
@@ -124,7 +124,9 @@ start and `/exylialib reload`. An update only adds keys the file is missing; a
 changed default waits in `/exylialib updates` and an owner's value is never
 overwritten (`Languages.refresh`, the same as any plugin's player menus). The
 hub and page files leave `pagination.slots` to the library, which centres the
-cards on their row. A file that does not parse is reported and the packaged
+cards on their row. Numbers are drawn with `pagination.number_template`: a file
+without one gets its `item_template` plus `drop: exylialib:settings_type`, so
+files written before 1.805.0 gain Q too. A file that does not parse is reported and the packaged
 English one is shown until it is fixed. The rows' own text (names, states, click
 prompts) is the library's phrase table (`lang/<code>/phrases.yml`).
 
@@ -143,8 +145,9 @@ close. It routes every id above (state `view`: `root` or `list`) and reads the
 same rows, which also carry `entry_name`, `entry_about` (lines split by `<nl>`),
 `entry_kind` (`plugin`, `channels`, `category`, `toggle`, `choice`, `number`),
 `entry_state` (`open`, `on`, `off`, `set`, `locked`, `unavailable`),
-`entry_value`, `entry_count`, `entry_muted` and `entry_server`. Left and right
-clicks do what they do in the chest. A file the owner broke keeps the chest
+`entry_value`, `entry_step` (a number's step), `entry_count`, `entry_muted` and `entry_server`. Left and right
+clicks do what they do in the chest; a number's value is a button
+(`exylialib:settings_type`) that asks for it. A file the owner broke keeps the chest
 menus.
 
 ## The command

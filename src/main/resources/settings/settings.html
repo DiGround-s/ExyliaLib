@@ -10,9 +10,10 @@
   Values: settings_section (SETTINGS or ANNOUNCEMENTS), settings_title, settings_parent (where back leads).
   Rows (source="main"): icon, entry_name, entry_about (lines split by <nl>), entry_kind (plugin, channels, category,
   toggle, choice, number), entry_state (open; for a setting on, off, set, locked, unavailable), entry_value (a
-  choice's label or a number), entry_count, entry_muted (channels muted), entry_server (1: only this server).
+  choice's label or a number), entry_step (a number's step), entry_count, entry_muted (channels muted), entry_server (1: only this server).
   State: view (root on the first screen, list on the others).
-  Actions: exylialib:settings_open settings|announcements, exylialib:settings_click 1|-1, exylialib:settings_back.
+  Actions: exylialib:settings_open settings|announcements, exylialib:settings_click 1|-1, exylialib:settings_type (asks for a
+  number), exylialib:settings_back.
 -->
 <screen backdrop="linear-gradient(to bottom, var(--primary)14, var(--info)06)"
         routes="settings:view=root settings_list:view=list
@@ -60,12 +61,15 @@
           <small else if="entry_kind == 'channels'" t="channels">{info}%entry_count% {letters_black}channels · {error}%entry_muted% {letters_black}muted</small>
           <small else if="entry_state == 'on'" t="on">{success}● On</small>
           <small else if="entry_state == 'off'" t="off">{error}● Off</small>
+          <small else if="entry_state == 'set' && entry_kind == 'number'" class="value type" action="exylialib:settings_type"
+                 t-tooltip="hint.type" tooltip="Type a value" tooltip-style="hint">{info}✎ %entry_value%</small>
           <small else if="entry_state == 'set'" class="value">{info}%entry_value%</small>
           <small else if="entry_state == 'locked'" t="locked">{error}✘ {letters_black}Not in your rank</small>
           <small else t="unavailable">{letters_black}Off on this server</small>
         </row>
         <small if="entry_server == 1" class="note" t="this_server">{letters_black}Only on this server</small>
         <small if="entry_state == 'on' || entry_state == 'off'" class="hint" t="hint.toggle">{letters_black}Click · switch</small>
+        <small else if="entry_state == 'set' && entry_kind == 'number'" class="hint" t="hint.number">{letters_black}Click · +%entry_step%   Right · -%entry_step%</small>
         <small else if="entry_state == 'set'" class="hint" t="hint.step">{letters_black}Click · next   Right · back</small>
         <small else if="entry_state == 'open'" class="hint" t="hint.open">{letters_black}Click · open</small>
       </card>

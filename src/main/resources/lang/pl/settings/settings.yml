@@ -20,6 +20,8 @@ this_server: '{letters_black}Tylko na tym serwerze'
 hint:
   toggle: '{letters_black}Klik · przełącz'
   step: '{letters_black}Klik · dalej   PPM · wstecz'
+  number: '{letters_black}Klik · +%entry_step%   PPM · -%entry_step%'
+  type: 'Wpisz wartość'
   open: '{letters_black}Klik · otwórz'
 empty:
   title: 'Nic do ustawienia'

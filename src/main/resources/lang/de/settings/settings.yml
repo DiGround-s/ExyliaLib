@@ -20,6 +20,8 @@ this_server: '{letters_black}Nur auf diesem Server'
 hint:
   toggle: '{letters_black}Klick · umschalten'
   step: '{letters_black}Klick · weiter   Rechts · zurück'
+  number: '{letters_black}Klick · +%entry_step%   Rechts · -%entry_step%'
+  type: 'Wert eingeben'
   open: '{letters_black}Klick · öffnen'
 empty:
   title: 'Hier gibt es nichts einzustellen'
