@@ -175,6 +175,10 @@ public final class PlacedModelRuntime {
         return null;
     }
 
+    /** Models already reported as failing, so each says it once. */
+    private static final Map<PlacedModelImpl, Boolean> FAILED =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     private static void pass(Plugin tasks) {
         if (BY_OWNER.values().stream().allMatch(Map::isEmpty)) {
             return;
@@ -199,7 +203,17 @@ public final class PlacedModelRuntime {
         PlacedModelImpl aimed = null;
         double closest = Double.POSITIVE_INFINITY;
         for (PlacedModelImpl placed : all) {
-            double hit = placed.see(player, feet, eye, direction, now);
+            double hit;
+            try {
+                hit = placed.see(player, feet, eye, direction, now);
+            } catch (RuntimeException failure) {
+                // One broken model must not hide every other one from the player.
+                if (FAILED.put(placed, Boolean.TRUE) == null) {
+                    Bukkit.getLogger().log(java.util.logging.Level.WARNING,
+                            "[ExyliaLib] A placed model could not be shown", failure);
+                }
+                continue;
+            }
             if (hit != Aim.MISS && hit < closest) {
                 closest = hit;
                 aimed = placed;

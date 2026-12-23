@@ -272,6 +272,32 @@ public final class RowCache {
     }
 
     /**
+     * Keeps a row just read from the database, unless somebody wrote it meanwhile.
+     *
+     * <p>The read left before this and may be older than what is here by now: a
+     * copy already in memory or in Redis came from a write, and wins. Nothing is
+     * published, because nothing changed.
+     */
+    <T> void fill(@NotNull EntityModel<T> model, @NotNull Object id, @NotNull T row) {
+        String key = keyOf(model, id);
+        if (key == null || noticesOnly) {
+            return;
+        }
+        register(model);
+        if (local.asMap().putIfAbsent(key, row) != null) {
+            return;
+        }
+        try {
+            if (!client.setIfAbsent(key, RowCodec.encode(model, row), settings.ttlSeconds() * 1000L)) {
+                // Another server's newer row: the next read takes it from Redis.
+                local.asMap().remove(key, row);
+            }
+        } catch (Throwable unreachable) {
+            report(unreachable);
+        }
+    }
+
+    /**
      * Replaces this server's copy of a row with one just read from the
      * database, or forgets it when the row is gone. Nothing is published: the
      * database already holds this value, so no peer is wrong about it.

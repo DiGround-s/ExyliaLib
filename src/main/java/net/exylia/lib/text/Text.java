@@ -838,13 +838,13 @@ public final class Text {
             if (c < MARKER_BASE || c > MARKER_LAST) {
                 continue;
             }
+            Marked value = marked.get(c - MARKER_BASE);
+            if (!shown(source, value.marker())) {
+                continue; // before measuring: what is in front of it is counted by the next cut
+            }
             width += Centering.pixelWidth(source.substring(from, at), net.exylia.lib.text.internal.SmallText.enabled(),
                     Centering.boldAfter(source.substring(0, from)));
             boolean bold = Centering.boldAfter(source.substring(0, at));
-            Marked value = marked.get(c - MARKER_BASE);
-            if (!shown(source, value.marker())) {
-                continue;
-            }
             from = at + 1;
             String[] lines = value.value().split("\n", -1);
             for (int i = 0; i < lines.length; i++) {

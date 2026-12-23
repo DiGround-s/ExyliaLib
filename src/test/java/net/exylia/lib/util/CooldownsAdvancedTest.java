@@ -296,6 +296,20 @@ class CooldownsAdvancedTest {
     }
 
     @Test
+    @DisplayName("a long cooldown is not shed by leaving with little of it left")
+    void survivesARelogNearItsEnd() {
+        withStore();
+        UUID id = player.player().getUniqueId();
+        Cooldowns.start(player.player(), "kit", Duration.ofMinutes(10));
+        advance(Duration.ofMinutes(7));
+        Cooldowns.start(player.player(), "daily", Duration.ofHours(6)); // rewrites the file
+        Cooldowns.forget(id);
+        Cooldowns.load(id);
+
+        assertEquals(3 * 60_000L, Cooldowns.remaining(id, "kit"));
+    }
+
+    @Test
     @DisplayName("a cooldown that expired while the server was down does not come back")
     void expiredWhileDownIsGone() {
         withStore();

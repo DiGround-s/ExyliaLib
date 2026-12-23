@@ -201,6 +201,18 @@ class SqlBusTest {
         assertEquals("6", left.get(0).getValue().get("i"));
     }
 
+    @Test
+    @DisplayName("\"a busy stream does not trim a quiet one\"")
+    void trimsEachStreamOnItsOwn() throws Exception {
+        SqlBus bus = server();
+        bus.streamGroup("quiet", "g");
+        bus.streamAdd("quiet", Map.of("i", "0"), 4);
+        for (int i = 0; i < 10; i++) bus.streamAdd("busy", Map.of("i", Integer.toString(i)), 4);
+        bus.streamAdd("quiet", Map.of("i", "1"), 4);
+
+        assertEquals(2, bus.streamRead("quiet", "g", "c", 100).size());
+    }
+
     private void insert(long id, String channel, String payload) throws Exception {
         try (Connection connection = raw(); Statement statement = connection.createStatement()) {
             statement.executeUpdate("INSERT INTO " + SqlBus.MESSAGES + " (id, channel, payload, created) VALUES ("

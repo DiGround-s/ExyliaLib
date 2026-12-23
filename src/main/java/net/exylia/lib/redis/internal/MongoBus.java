@@ -198,7 +198,13 @@ final class MongoBus extends DatabaseBus {
         entries.insertOne(new Document("_id", id).append("stream", stream).append("fields", new Document(
                 new LinkedHashMap<>(fields))));
         if (maxLength > 0) {
-            entries.deleteMany(Filters.and(Filters.eq("stream", stream), Filters.lte("_id", id - maxLength)));
+            // Counted in this stream's own entries: the numbers are shared between streams.
+            Document oldest = entries.find(Filters.eq("stream", stream)).sort(Sorts.descending("_id"))
+                    .skip((int) Math.min(Integer.MAX_VALUE, maxLength)).limit(1).first();
+            if (oldest != null) {
+                entries.deleteMany(Filters.and(Filters.eq("stream", stream),
+                        Filters.lte("_id", oldest.getLong("_id"))));
+            }
         }
         return Long.toString(id);
     }

@@ -193,7 +193,7 @@ public final class CachedStorage implements Storage {
                         // update, and a first join writes exactly that row moments
                         // later — so the absence is the one thing guaranteed to be
                         // wrong almost immediately.
-                        current.put(model, id, row);
+                        current.fill(model, id, row);
                     }
                 }));
     }

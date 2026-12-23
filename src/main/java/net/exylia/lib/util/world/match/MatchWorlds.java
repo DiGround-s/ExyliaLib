@@ -551,7 +551,10 @@ public final class MatchWorlds {
             if (template == null) return CompletableFuture.failedFuture(new IllegalStateException("no " + kind + " template is ready"));
             loaded = load(template);
         }
-        return loaded.thenCompose(copy -> reserve(copy.template(), k.maxUses).thenCompose(granted -> {
+        return loaded.thenCompose(copy -> reserve(copy.template(), k.maxUses).whenComplete((granted, failure) -> {
+            // Nobody will ever be handed this copy, so nobody would throw it away.
+            if (failure != null) tasks.run(() -> discard(copy));
+        }).thenCompose(granted -> {
             if (!granted) {
                 // Another server took its last use meanwhile: this copy is not played, another template is.
                 discard(copy);

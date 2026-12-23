@@ -331,7 +331,7 @@ public final class PlacedBlockRuntime {
         int y = unpackY(entry.key());
         int z = unpackZ(entry.key());
         Tasks.of(owner).runAtLocation(new Location(world, x, y, z), () -> {
-            if (!untrack(regionId, x, y, z)) return;
+            if (replaced(regionId, entry) || !untrack(regionId, x, y, z)) return;
             Block block = world.getBlockAt(x, y, z);
             if (block.getType() != entry.material()) return;
             ReplayRuntime.changing(block);
@@ -339,6 +339,22 @@ public final class PlacedBlockRuntime {
             told(new Location(world, x, y, z), entry.material());
             reGive(owner, entry);
         });
+    }
+
+    /**
+     * Whether the block was broken and placed again since: the new one has a
+     * clock of its own, and the first one's must not take it away.
+     */
+    // ponytail: walks the region's queue once per expiry; index it by position if a region ever holds tens of thousands
+    static boolean replaced(RegionId id, Temporary entry) {
+        ArrayDeque<Temporary> queue = EXPIRING.get(id);
+        if (queue == null) return false;
+        synchronized (queue) {
+            for (Temporary later : queue) {
+                if (later.key() == entry.key()) return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -350,12 +366,19 @@ public final class PlacedBlockRuntime {
      * the bridge somebody was standing on has just been taken away, so it keeps
      * showing them walking on it.
      */
-    private static final java.util.List<java.util.function.BiConsumer<Location, Material>>
-            WATCHERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<Watcher> WATCHERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    /** Adds somebody to be told when a temporary block is cleared. */
-    public static void watch(java.util.function.BiConsumer<Location, Material> watcher) {
-        WATCHERS.add(watcher);
+    private record Watcher(@Nullable String plugin, java.util.function.BiConsumer<Location, Material> told) {
+    }
+
+    /** Adds somebody to be told when a temporary block is cleared, until their plugin is disabled. */
+    public static void watch(@Nullable String plugin, java.util.function.BiConsumer<Location, Material> watcher) {
+        WATCHERS.add(new Watcher(plugin, watcher));
+    }
+
+    /** Forgets one plugin's watchers. */
+    public static void unwatch(@NotNull String plugin) {
+        WATCHERS.removeIf(watcher -> plugin.equals(watcher.plugin()));
     }
 
     /** Forgets every watcher, on shutdown. */
@@ -364,9 +387,9 @@ public final class PlacedBlockRuntime {
     }
 
     private static void told(Location at, Material was) {
-        for (java.util.function.BiConsumer<Location, Material> watcher : WATCHERS) {
+        for (Watcher watcher : WATCHERS) {
             try {
-                watcher.accept(at, was);
+                watcher.told().accept(at, was);
             } catch (RuntimeException failure) {
                 // One watcher that throws must not stop the block being cleared
                 // or the next watcher being told.
@@ -384,6 +407,15 @@ public final class PlacedBlockRuntime {
                 () -> player.getInventory().addItem(new ItemStack(entry.material(), 1)));
     }
 
+    /** For tests: takes the entry that would expire next. */
+    static Temporary pollForTests(RegionId id) {
+        ArrayDeque<Temporary> queue = EXPIRING.get(id);
+        synchronized (queue) {
+            PENDING.decrementAndGet();
+            return queue.pollFirst();
+        }
+    }
+
     static int unpackX(long key) {
         return (int) (key >> 38);
     }
@@ -397,7 +429,7 @@ public final class PlacedBlockRuntime {
     }
 
     /** One temporary block waiting for its time. */
-    private record Temporary(long key, UUID worldId, @Nullable UUID playerId,
+    record Temporary(long key, UUID worldId, @Nullable UUID playerId,
                              Material material, long expiresAt) {
     }
 

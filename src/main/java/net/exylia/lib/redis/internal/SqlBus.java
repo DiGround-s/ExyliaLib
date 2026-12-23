@@ -356,13 +356,25 @@ final class SqlBus extends DatabaseBus {
                         }
                     }
                     if (maxLength > 0) {
-                        // About maxLength, like Redis's ~ trim: numbers are shared
-                        // between streams, so this keeps at least that many.
-                        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + ENTRIES
-                                + " WHERE stream = ? AND id <= ?")) {
+                        // Counted in this stream's own entries: the numbers are shared
+                        // between streams, so subtracting from one would empty a quiet
+                        // stream next to a busy one.
+                        long oldest = -1;
+                        try (PreparedStatement statement = connection.prepareStatement("SELECT id FROM " + ENTRIES
+                                + " WHERE stream = ? ORDER BY id DESC LIMIT 1 OFFSET ?")) {
                             statement.setString(1, stream);
-                            statement.setLong(2, id - maxLength);
-                            statement.executeUpdate();
+                            statement.setLong(2, maxLength);
+                            try (ResultSet found = statement.executeQuery()) {
+                                if (found.next()) oldest = found.getLong(1);
+                            }
+                        }
+                        if (oldest >= 0) {
+                            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM " + ENTRIES
+                                    + " WHERE stream = ? AND id <= ?")) {
+                                statement.setString(1, stream);
+                                statement.setLong(2, oldest);
+                                statement.executeUpdate();
+                            }
                         }
                     }
                     connection.commit();

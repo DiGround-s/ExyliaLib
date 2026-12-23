@@ -111,16 +111,35 @@ public final class PlacedBlocks {
      * otherwise keep showing a bridge that was taken away under somebody's
      * feet.
      *
+     * <p>The watcher goes with the plugin: a plugin enabled again asks again.
+     *
+     * @param plugin  the plugin asking
+     * @param watcher told where the block was and what it had been
+     * @since 1.803.0
+     */
+    public static void watchExpiry(@NotNull Plugin plugin,
+            @NotNull java.util.function.BiConsumer<org.bukkit.Location, Material> watcher) {
+        net.exylia.lib.region.internal.PlacedBlockRuntime.watch(
+                Objects.requireNonNull(plugin, "plugin").getName(), Objects.requireNonNull(watcher, "watcher"));
+    }
+
+    /**
+     * Asks to be told when a block placed with a lifetime is cleared, until the server stops.
+     *
      * @param watcher told where the block was and what it had been
      * @since 1.179.0
+     * @deprecated nothing removes the watcher when its plugin is disabled, so a reload adds a second one and
+     *         keeps the old plugin in memory; use {@link #watchExpiry(Plugin, java.util.function.BiConsumer)}
      */
+    @Deprecated
     public static void watchExpiry(
             @NotNull java.util.function.BiConsumer<org.bukkit.Location, Material> watcher) {
-        net.exylia.lib.region.internal.PlacedBlockRuntime.watch(watcher);
+        net.exylia.lib.region.internal.PlacedBlockRuntime.watch(null, watcher);
     }
 
     /** Forgets what a plugin asked to track, materials and custom ids. What was recorded stays. */
     public static void release(@NotNull String pluginName) {
         PlacedBlockTracker.release(pluginName);
+        net.exylia.lib.region.internal.PlacedBlockRuntime.unwatch(pluginName);
     }
 }

@@ -130,6 +130,17 @@ public final class MemoryClient implements RedisClient {
     }
 
     @Override
+    public boolean setIfAbsent(@NotNull String key, @NotNull String value, long ttlMillis) {
+        check();
+        if (failingWrites) {
+            throw new IllegalStateException("Redis refused the write");
+        }
+        Entry fresh = new Entry(value, network.now + ttlMillis / 1000L);
+        return network.values.compute(key, (k, current) ->
+                current == null || current.expiresAt <= network.now ? fresh : current) == fresh;
+    }
+
+    @Override
     public void setUntil(@NotNull String key, @NotNull String value, long expireAtMillis) {
         set(key, value, expireAtMillis == 0 ? Integer.MAX_VALUE
                 : (int) Math.max(1, (expireAtMillis - System.currentTimeMillis()) / 1000));

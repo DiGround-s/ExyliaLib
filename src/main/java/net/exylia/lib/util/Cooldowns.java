@@ -91,6 +91,9 @@ public final class Cooldowns {
     private static final Map<CooldownScope, Map<String, Long>> COOLDOWNS
             = new ConcurrentHashMap<>();
 
+    /** Scope to the keys started long enough to be saved, whatever is left of them. */
+    private static final Map<CooldownScope, Set<String>> LONG = new ConcurrentHashMap<>();
+
     /** Scopes whose persistent cooldowns changed and have not been written. */
     private static final Set<CooldownScope> DIRTY = ConcurrentHashMap.newKeySet();
 
@@ -149,6 +152,11 @@ public final class Cooldowns {
         });
 
         if (millis >= PERSIST_THRESHOLD.toMillis()) {
+            LONG.computeIfAbsent(scope, s -> ConcurrentHashMap.newKeySet()).add(key);
+            markDirty(scope);
+        } else if (LONG.getOrDefault(scope, Set.of()).contains(key)) {
+            // Started again for less: what the file says of it no longer holds.
+            LONG.get(scope).remove(key);
             markDirty(scope);
         }
     }
@@ -385,6 +393,7 @@ public final class Cooldowns {
 
     /** Ends every cooldown an owner has. */
     public static void clearAll(@NotNull CooldownScope scope) {
+        LONG.remove(scope);
         if (COOLDOWNS.remove(scope) != null) {
             markDirty(scope);
         }
@@ -399,12 +408,14 @@ public final class Cooldowns {
         CooldownScope scope = CooldownScope.player(player);
         flush(scope);
         COOLDOWNS.remove(scope);
+        LONG.remove(scope);
     }
 
     /** Forgets everybody, writing whatever is pending first. */
     public static void clearEverything() {
         flushAll();
         COOLDOWNS.clear();
+        LONG.clear();
         DIRTY.clear();
     }
 
@@ -427,6 +438,7 @@ public final class Cooldowns {
         if (saved.isEmpty()) {
             return;
         }
+        LONG.computeIfAbsent(scope, s -> ConcurrentHashMap.newKeySet()).addAll(saved.keySet());
         // putIfAbsent, not put: anything started since the server came up is
         // newer than the file and must win.
         COOLDOWNS.compute(scope, (s, owned) -> {
@@ -471,6 +483,11 @@ public final class Cooldowns {
                 owned.values().removeIf(expiry -> expiry <= now);
                 return owned.isEmpty() ? null : owned;
             });
+            LONG.computeIfPresent(scope, (s, keys) -> {
+                Map<String, Long> owned = COOLDOWNS.get(s);
+                keys.removeIf(key -> owned == null || !owned.containsKey(key));
+                return keys.isEmpty() ? null : keys;
+            });
         }
     }
 
@@ -487,19 +504,20 @@ public final class Cooldowns {
     /**
      * The cooldowns of an owner that are worth saving.
      *
-     * <p>Only the ones still far enough from expiry to matter after a restart:
-     * a cooldown with four minutes left is not written, because by the time
-     * anybody reads the file it will be gone.
+     * <p>The ones that were long when they started, however little is left:
+     * judging them by what remains let a ten-minute one be shed by leaving
+     * halfway through and coming back.
      */
     private static Map<String, Long> persistentOf(CooldownScope scope) {
         Map<String, Long> owned = COOLDOWNS.get(scope);
         if (owned == null || owned.isEmpty()) {
             return Map.of();
         }
-        long threshold = clock.getAsLong() + PERSIST_THRESHOLD.toMillis();
+        Set<String> lasting = LONG.getOrDefault(scope, Set.of());
+        long now = clock.getAsLong();
         Map<String, Long> snapshot = new HashMap<>();
         owned.forEach((key, expiry) -> {
-            if (expiry >= threshold) {
+            if (expiry > now && lasting.contains(key)) {
                 snapshot.put(key, expiry);
             }
         });

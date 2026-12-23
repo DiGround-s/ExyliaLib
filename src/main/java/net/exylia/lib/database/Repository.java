@@ -191,9 +191,14 @@ public final class Repository<T> {
     private <R> CompletableFuture<R> ordered(List<Object> keys, Supplier<CompletableFuture<R>> write) {
         CompletableFuture<R> mine = new CompletableFuture<>();
         List<CompletableFuture<?>> before = new ArrayList<>(keys.size());
-        for (Object key : keys) {
-            CompletableFuture<?> previous = lastWrite.put(key, mine);
-            if (previous != null) before.add(previous.handle((result, failure) -> null));
+        if (keys.size() == 1) {
+            queue(keys.get(0), mine, before);
+        } else {
+            // All of a batch's rows at once: two batches sharing two rows, each
+            // registered first on one of them, would wait for each other for good.
+            synchronized (lastWrite) {
+                for (Object key : keys) queue(key, mine, before);
+            }
         }
         CompletableFuture<?> ready = before.isEmpty()
                 ? CompletableFuture.completedFuture(null)
@@ -213,6 +218,12 @@ public final class Repository<T> {
             }
         }));
         return mine;
+    }
+
+    /** Puts a write behind the last one to its row. */
+    private void queue(Object key, CompletableFuture<?> mine, List<CompletableFuture<?>> before) {
+        CompletableFuture<?> previous = lastWrite.put(key, mine);
+        if (previous != null) before.add(previous.handle((result, failure) -> null));
     }
 
     /** Runs a completion now, or past {@link #MAX_SETTLE_DEPTH} once the outermost one on this thread returns. */
@@ -604,7 +615,7 @@ public final class Repository<T> {
         if (frozen) {
             return CompletableFuture.completedFuture(null);
         }
-        return reported("increment", storage.increment(model, row, target));
+        return reported("increment", ordered(List.of(keyOf(row)), () -> storage.increment(model, row, target)));
     }
 
     /**

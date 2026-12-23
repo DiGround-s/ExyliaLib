@@ -244,6 +244,22 @@ class PlacedBlockTest {
     }
 
     @Test
+    @DisplayName("the clock of a broken block does not take away the one placed after it")
+    void replacedKeepsItsOwnClock() {
+        RegionSnapshot arena = regions.register(arena("arena",
+                PolicySet.of(CommonRegionPolicies.TEMPORARY_BLOCKS, true)
+                        .with(CommonRegionPolicies.TEMPORARY_BLOCKS_SECONDS, 30)));
+        PlacedBlockRuntime.placed(arena, null, Material.STONE, 2, 3, 4);
+        assertFalse(PlacedBlockRuntime.replaced(arena.id(), PlacedBlockRuntime.pollForTests(arena.id())));
+
+        PlacedBlockRuntime.placed(arena, null, Material.STONE, 2, 3, 4);
+        PlacedBlockRuntime.untrack(arena.id(), 2, 3, 4);
+        PlacedBlockRuntime.placed(arena, null, Material.STONE, 2, 3, 4);
+        assertTrue(PlacedBlockRuntime.replaced(arena.id(), PlacedBlockRuntime.pollForTests(arena.id())));
+        assertFalse(PlacedBlockRuntime.replaced(arena.id(), PlacedBlockRuntime.pollForTests(arena.id())));
+    }
+
+    @Test
     @DisplayName("a temporary block with no lifetime never enters the queue")
     void zeroSecondsDoesNotSchedule() {
         RegionSnapshot arena = regions.register(arena("arena",

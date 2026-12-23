@@ -117,6 +117,27 @@ class CachedStorageTest {
     }
 
     @Test
+    @DisplayName("\"a slow read does not replace the row another server wrote meanwhile\"")
+    void aLateFillLosesToAWrite() throws Exception {
+        MemoryClient redis = new MemoryClient();
+        RowCache here = cacheOn(redis);
+        UUID player = UUID.randomUUID();
+        CompletableFuture<Object> reading = new CompletableFuture<>();
+        Storage database = (Storage) Proxy.newProxyInstance(Storage.class.getClassLoader(),
+                new Class<?>[]{Storage.class},
+                (proxy, method, arguments) -> method.getName().equals("toString") ? "SlowDatabase" : reading);
+        CachedStorage storage = new CachedStorage(database, here, background);
+
+        CompletableFuture<Effect> found = storage.find(MODEL, player);
+        background.submit(() -> { }).get(5, TimeUnit.SECONDS); // Redis has been asked, and had nothing
+        cacheOn(redis).put(MODEL, player, new Effect(player, "flame", 9));
+        reading.complete(new Effect(player, "flame", 7));
+        found.get(5, TimeUnit.SECONDS);
+
+        assertEquals(9, storage.find(MODEL, player).get(5, TimeUnit.SECONDS).level());
+    }
+
+    @Test
     @DisplayName("\"a refused executor skips the cache step instead of running it on the caller\"")
     void aRefusedStepIsSkipped() throws Exception {
         WatchedClient client = new WatchedClient();
@@ -183,6 +204,12 @@ class CachedStorageTest {
         public void set(String key, String value, int ttlSeconds) {
             note();
             memory.set(key, value, ttlSeconds);
+        }
+
+        @Override
+        public boolean setIfAbsent(String key, String value, long ttlMillis) {
+            note();
+            return memory.setIfAbsent(key, value, ttlMillis);
         }
 
         @Override

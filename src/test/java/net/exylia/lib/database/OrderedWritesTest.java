@@ -63,6 +63,40 @@ class OrderedWritesTest {
         assertEquals(1010, readNow(other));
     }
 
+    @Test
+    @DisplayName("an increment made after a save is not overtaken by it")
+    void incrementsKeepTheirOrder() {
+        UUID id = UUID.randomUUID();
+        repository.save(new Rating(id, 100));
+        repository.increment(new Rating(id, 5), "elo");
+        drainNewestFirst();
+
+        assertEquals(105, readNow(id));
+    }
+
+    @Test
+    @DisplayName("batches sharing rows never wait for each other")
+    void overlappingBatchesFinish() throws Exception {
+        Repository<Rating> pooled = new Repository<>(new SqlStorage(backend,
+                java.util.concurrent.ForkJoinPool.commonPool(), warning -> { }), MODEL);
+        List<Rating> rows = java.util.stream.IntStream.range(0, 40)
+                .mapToObj(i -> new Rating(UUID.randomUUID(), i)).toList();
+        List<Rating> reversed = rows.reversed();
+        List<java.util.concurrent.CompletableFuture<?>> writes =
+                java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        Runnable forward = () -> { for (int i = 0; i < 150; i++) writes.add(pooled.saveAll(rows)); };
+        Runnable backward = () -> { for (int i = 0; i < 150; i++) writes.add(pooled.saveAll(reversed)); };
+        Thread one = new Thread(forward);
+        Thread two = new Thread(backward);
+        one.start();
+        two.start();
+        one.join();
+        two.join();
+
+        java.util.concurrent.CompletableFuture.allOf(writes.toArray(java.util.concurrent.CompletableFuture[]::new))
+                .get(30, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
     private int readNow(UUID id) {
         var found = repository.find(id);
         drainNewestFirst();
