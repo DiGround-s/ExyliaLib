@@ -1,6 +1,7 @@
 package net.exylia.lib.config;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -116,6 +117,9 @@ public final class YamlStore {
      * the old one: the change is expected to compare against the old default
      * and leave anything an owner edited alone.
      *
+     * <p>A file that cannot be read (a typo in it) is reported and left as it is:
+     * saving what could be read of it would erase the rest.
+     *
      * @param name   the path under the data folder, without the extension
      * @param change applied to the file's contents; answers whether it changed them
      */
@@ -124,7 +128,13 @@ public final class YamlStore {
         if (!target.exists()) {
             return;
         }
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(target);
+        YamlConfiguration config = new YamlConfiguration();
+        try {
+            config.load(target);
+        } catch (IOException | InvalidConfigurationException unreadable) {
+            plugin.getLogger().log(Level.SEVERE, "Could not read " + name + ".yml, so it was left as it is", unreadable);
+            return;
+        }
         if (!change.test(config)) {
             return;
         }

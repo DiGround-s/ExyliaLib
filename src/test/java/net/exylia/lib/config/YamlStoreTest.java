@@ -49,4 +49,16 @@ class YamlStoreTest {
         store.update("absent", yaml -> true);
         assertEquals(false, store.file("absent").exists());
     }
+
+    @Test
+    void updateLeavesAFileWithATypoAsItIs() throws Exception {
+        String broken = "items:\n  dirt: 1\n bad: [unclosed\n";
+        Path file = folder.resolve("prices.yml");
+        java.nio.file.Files.writeString(file, broken);
+        store().update("prices", yaml -> {
+            yaml.set("version", 2);
+            return true;
+        });
+        assertEquals(broken, java.nio.file.Files.readString(file));
+    }
 }
