@@ -32,6 +32,9 @@ class ForeignDatabaseTest {
             assertEquals(2, db.rows(table).size());
             List<Map<String, Object>> high = db.query("SELECT * FROM jobs WHERE lvl > ?", 10);
             assertEquals("b", ForeignDatabase.text(high.getFirst(), "player"));
+            // Asked in the old plugin's own spelling, as importers do.
+            assertEquals("b", ForeignDatabase.text(high.getFirst(), "Player"));
+            assertEquals(12, ForeignDatabase.number(high.getFirst(), "Lvl", 0));
             assertThrows(IllegalArgumentException.class, () -> db.rows("jobs; DROP TABLE jobs"));
         }
     }

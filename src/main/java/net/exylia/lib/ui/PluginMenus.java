@@ -189,13 +189,15 @@ public final class PluginMenus {
     }
 
     /**
-     * Forgets every registered menu.
+     * Forgets every registered menu of this {@linkplain #namespace() namespace}.
+     * A plugin that keeps its player and staff menus under two namespaces
+     * reloads one without losing the other (since 1.804.0; before, both went).
      *
      * <p>For a reload: the definitions go, and menus already on screen keep
      * working until they close. Re-registering is what a reload does next.
      */
     public void unload() {
-        runtime.clearDefinitions();
+        runtime.clearDefinitions(namespace());
     }
 
     /**

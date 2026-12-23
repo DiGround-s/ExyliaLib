@@ -438,6 +438,7 @@ thread; changes apply on the body's next tick.
 | `teleport(to)` | there at once, ending any walk |
 | `moveTo(target, blocksPerSecond)` | a straight walk; the future completes on arrival or when a newer walk, a teleport or a removal replaces it, on the body's thread |
 | `follow(leader)` | a companion, like a tamed wolf: past 4 blocks it walks after the leader (faster the further behind, up to 10 blocks a second) and stops 2-3 blocks short, each body a little different; standing, it strolls a little every 4-8 s and its head watches the leader; it is teleported behind the leader past 12 blocks, in another world, or after 3 s without getting closer. `null` stops. A `moveTo` takes over until it ends |
+| `station(side, back)` (1.804.0) | its own place in a pack: blocks to the leader's right (negative: left) and further behind, so several companions of one leader do not walk inside each other. Call it again when the pack changes |
 | `lookAt(point)` | the head turns there; `null` goes back to the leader or the nearest player |
 | `face(yaw)` | turns its body there, 10° a tick, while it stands |
 | `flying(true)` | no gravity: it hovers about 1.2 blocks over the ground and glides as the ground rises and falls (base `fly`) |

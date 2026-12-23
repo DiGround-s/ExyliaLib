@@ -105,4 +105,22 @@ class PluginMenusUpdateTest {
 
         assertFalse(menus.update(new FakePlayer("Steve").player(), "levels", Map.of("mine_id", "spawn")));
     }
+
+    @Test
+    @DisplayName("unloading one namespace keeps the plugin's other menus")
+    void unloadStaysInItsNamespace() {
+        org.bukkit.plugin.Plugin plugin = FakeServer.newPlugin("Shop");
+        org.bukkit.configuration.file.YamlConfiguration file = new org.bukkit.configuration.file.YamlConfiguration();
+        file.set("title", "Shop");
+        file.set("size", 27);
+        PluginMenus player = Menus.of(plugin, "shop");
+        PluginMenus staff = Menus.of(plugin, "shopadmin");
+        player.load("menus/shop", file);
+        staff.load("menus/hub", file);
+
+        staff.unload();
+
+        assertTrue(player.definition("menus/shop").isPresent());
+        assertTrue(staff.definition("menus/hub").isEmpty());
+    }
 }

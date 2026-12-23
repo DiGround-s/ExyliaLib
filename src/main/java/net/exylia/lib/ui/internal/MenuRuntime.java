@@ -243,9 +243,9 @@ public final class MenuRuntime {
         return Map.copyOf(definitions);
     }
 
-    /** Forgets every registered menu, keeping open ones alive until they close. */
-    public void clearDefinitions() {
-        definitions.clear();
+    /** Forgets the menus registered under a namespace, keeping open ones alive until they close. */
+    public void clearDefinitions(String namespace) {
+        definitions.keySet().removeIf(id -> id.startsWith(namespace + ':'));
     }
 
     /**

@@ -211,7 +211,7 @@ public final class PackBuilder {
         Map<String, byte[]> files = models(prefix, rig, plan);
         for (int texture : used(rig, plan)) {
             files.put("assets/" + NAMESPACE + "/textures/item/model/" + prefix + "/" + texture + ".png",
-                    png(rig.textures().get(texture)));
+                    png(rig.texture(texture)));
         }
         if (plan.separated() > 0) {
             report.accept(plan.separated() + " cube(s) turned off the 22.5° steps or about two axes are a display"
@@ -232,7 +232,7 @@ public final class PackBuilder {
                 digest.update(file.getValue());
             }
             for (int texture : used(rig, plan)) {
-                BufferedImage image = rig.textures().get(texture);
+                BufferedImage image = rig.texture(texture);
                 int[] texels = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
                 java.nio.ByteBuffer buffer = java.nio.ByteBuffer.allocate(8 + texels.length * 4);
                 buffer.putInt(image.getWidth()).putInt(image.getHeight());

@@ -165,7 +165,22 @@ final class BodyPhysics {
         if (walking) {
             return distance <= stop ? Order.STOP : Order.WALK;
         }
-        return distance > START ? Order.WALK : Order.STAY;
+        return distance > start(stop) ? Order.WALK : Order.STAY;
+    }
+
+    /** How far a body that stops {@code stop} short lets its leader go before it walks: never nearer than it stops. */
+    static double start(double stop) {
+        return Math.max(START, stop + 1);
+    }
+
+    /** The direction to the right of someone facing {@code yaw}, along x. */
+    static double rightX(float yaw) {
+        return -Math.cos(Math.toRadians(yaw));
+    }
+
+    /** The direction to the right of someone facing {@code yaw}, along z. */
+    static double rightZ(float yaw) {
+        return -Math.sin(Math.toRadians(yaw));
     }
 
     /** How far short of its leader a body stops, 2-3 blocks, different per body so a pack spreads. */

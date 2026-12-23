@@ -17,11 +17,21 @@ import java.util.Locale;
  * @param parts the cubes, in the file's order
  * @param min   the corner of the rest pose's bounds with the smallest coordinates, in pixels
  * @param max   the opposite corner
- * @param textures the project's textures, by index; {@code null} for one that is not embedded
+ * @param textures the project's textures, by index, encoded as the file holds them (a decoded one is a quarter of
+ *                 a megabyte, and a server may hold hundreds of models); {@code null} for one that is not embedded
  */
 @ApiStatus.Internal
 public record Rig(List<Bone> bones, List<Part> parts, double[] min, double[] max,
-                  List<java.awt.image.BufferedImage> textures) {
+                  List<byte[]> textures) {
+
+    /** One texture, decoded now. */
+    public java.awt.image.BufferedImage texture(int index) {
+        try {
+            return javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(textures.get(index)));
+        } catch (java.io.IOException impossible) {
+            throw new java.io.UncheckedIOException(impossible);
+        }
+    }
 
     /** A rig with no textures of its own. */
     public Rig(List<Bone> bones, List<Part> parts, double[] min, double[] max) {

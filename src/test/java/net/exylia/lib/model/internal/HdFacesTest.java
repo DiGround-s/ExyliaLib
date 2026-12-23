@@ -117,7 +117,7 @@ class HdFacesTest {
     }
 
     private static HdFaces.Picture picture(int side, int w, int h) {
-        return new HdFaces.Picture(side, w, h, new int[w * h], net.kyori.adventure.text.Component.empty());
+        return new HdFaces.Picture(side, w, h, new int[w * h]);
     }
 
     @Test

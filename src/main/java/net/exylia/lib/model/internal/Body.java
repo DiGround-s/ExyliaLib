@@ -69,7 +69,10 @@ final class Body implements ModelBody {
 
     private @Nullable Entity leader;
     private boolean chasing;
-    private final double stop;
+    private final double ownStop;
+    private double stop;
+    /** Blocks to its leader's right that it keeps to. */
+    private double side;
     private long strollAt;
     private @Nullable Location leaderEye;
 
@@ -130,7 +133,8 @@ final class Body implements ModelBody {
         this.physics = new BodyPhysics(at.getX(), at.getY(), at.getZ());
         physics.onGround = false;
         this.yaw = at.getYaw();
-        this.stop = BodyPhysics.stopDistance(ThreadLocalRandom.current().nextLong());
+        this.ownStop = BodyPhysics.stopDistance(ThreadLocalRandom.current().nextLong());
+        this.stop = ownStop;
         this.shown = at.clone();
     }
 
@@ -199,6 +203,16 @@ final class Body implements ModelBody {
             if (walk == null) {
                 walking = false;
             }
+        });
+    }
+
+    @Override
+    public void station(double side, double back) {
+        double across = Double.isFinite(side) ? Math.clamp(side, -8, 8) : 0;
+        double behind = Double.isFinite(back) ? Math.clamp(back, 0, 6) : 0;
+        asked.add(() -> {
+            this.side = across;
+            this.stop = ownStop + behind;
         });
     }
 
@@ -338,11 +352,13 @@ final class Body implements ModelBody {
             return;
         }
         boolean same = at.getWorld() == world;
+        leaderEye = same ? at.clone().add(0, after.getHeight() * 0.85, 0) : null;
+        // From here on the leader stands where this body's own place in the pack is.
+        at.add(BodyPhysics.rightX(at.getYaw()) * side, 0, BodyPhysics.rightZ(at.getYaw()) * side);
         double dx = at.getX() - physics.x;
         double dy = at.getY() - physics.y;
         double dz = at.getZ() - physics.z;
         double distance = same ? Math.sqrt(dx * dx + dy * dy + dz * dz) : Double.POSITIVE_INFINITY;
-        leaderEye = same ? at.clone().add(0, after.getHeight() * 0.85, 0) : null;
         switch (BodyPhysics.follow(distance, same, chasing, stop)) {
             case TELEPORT -> {
                 // Behind the leader, as far as it would have stopped.
@@ -375,7 +391,7 @@ final class Body implements ModelBody {
                     if (strollAt > 0) {
                         // A short stroll around the leader, staying close.
                         double angle = random.nextDouble(Math.PI * 2);
-                        double radius = random.nextDouble(stop, BodyPhysics.START - 0.5);
+                        double radius = random.nextDouble(stop, BodyPhysics.start(stop) - 0.4);
                         startWalk(at.getX() + Math.cos(angle) * radius, at.getY(),
                                 at.getZ() + Math.sin(angle) * radius, 1.2);
                     }

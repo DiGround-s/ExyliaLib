@@ -180,4 +180,17 @@ class BodyPhysicsTest {
         assertTrue(high - low > 0.8, "bodies spread out");
         assertTrue(BodyPhysics.followSpeed(11, 2.5) > BodyPhysics.followSpeed(5, 2.5), "further behind, faster");
     }
+
+    @Test
+    void aPackKeepsToItsLeadersRightAndNeverWalksInsideItsStop() {
+        // Facing south (yaw 0) the right hand points west (-x); facing west (90), north (-z).
+        assertEquals(-1, BodyPhysics.rightX(0), 1e-6);
+        assertEquals(0, BodyPhysics.rightZ(0), 1e-6);
+        assertEquals(0, BodyPhysics.rightX(90), 1e-6);
+        assertEquals(-1, BodyPhysics.rightZ(90), 1e-6);
+        // A body further back starts walking past its own stop, one without a place exactly as before.
+        assertEquals(BodyPhysics.START, BodyPhysics.start(3));
+        assertEquals(BodyPhysics.Order.STAY, BodyPhysics.follow(6, true, false, 5.5));
+        assertEquals(BodyPhysics.Order.WALK, BodyPhysics.follow(6.6, true, false, 5.5));
+    }
 }

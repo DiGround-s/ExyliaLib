@@ -192,9 +192,9 @@ public final class BbModelReader {
             max = new double[3];
             report.say("has no cube to draw");
         }
-        List<BufferedImage> images = new ArrayList<>();
+        List<byte[]> images = new ArrayList<>();
         for (Texture texture : textures) {
-            images.add(texture.embedded() ? texture.image() : null);
+            images.add(texture.encoded());
         }
         Rig rig = new Rig(List.copyOf(bones), List.copyOf(parts), min, max,
                 java.util.Collections.unmodifiableList(images));
@@ -488,7 +488,7 @@ public final class BbModelReader {
             for (int side = 0; side < 6; side++) {
                 index[side] = -1;
                 Face face = faces[side];
-                if (face == null || !face.texture().embedded()) {
+                if (face == null || face.texture().encoded() == null) {
                     continue;
                 }
                 for (int at = 0; at < textures.size(); at++) {
@@ -557,16 +557,18 @@ public final class BbModelReader {
      * @param image    the picture
      * @param uvWidth  how many UV units its width is
      * @param uvHeight how many UV units its height is
+     * @param encoded  the picture as the file holds it, or {@code null} when it is not embedded
+     * @param argb     its pixels, read once: a model asks for thousands
      */
     private record Texture(String id, String uuid, BufferedImage image, double uvWidth, double uvHeight,
-                           boolean embedded) {
+                           byte @Nullable [] encoded, int[] argb) {
 
         int pixel(double u, double v) {
             int x = (int) Math.floor(u / uvWidth * image.getWidth());
             int y = (int) Math.floor(v / uvHeight * image.getHeight());
             x = Math.clamp(x, 0, image.getWidth() - 1);
             y = Math.clamp(y, 0, image.getHeight() - 1);
-            return image.getRGB(x, y);
+            return argb[y * image.getWidth() + x];
         }
     }
 
@@ -581,16 +583,17 @@ public final class BbModelReader {
             String source = string(texture, "source", "");
             int comma = source.indexOf(',');
             BufferedImage image = null;
+            byte[] bytes = null;
             if (source.startsWith("data:image") && comma > 0) {
                 try {
-                    byte[] bytes = Base64.getDecoder().decode(source.substring(comma + 1));
+                    bytes = Base64.getDecoder().decode(source.substring(comma + 1));
                     image = ImageIO.read(new ByteArrayInputStream(bytes));
                 } catch (IOException | IllegalArgumentException broken) {
                     image = null;
                 }
             }
-            boolean embedded = image != null;
             if (image == null) {
+                bytes = null;
                 report.say("texture " + string(texture, "name", "?") + " is not embedded in the project;"
                         + " save the project with its textures and its cubes take their colours");
                 // Kept as a blank so the indices of the textures after it still match.
@@ -600,7 +603,7 @@ public final class BbModelReader {
             double uvHeight = number(texture.get("uv_height"), resolutionHeight);
             textures.add(new Texture(string(texture, "id", String.valueOf(textures.size())),
                     string(texture, "uuid", ""), image, uvWidth <= 0 ? 16 : uvWidth, uvHeight <= 0 ? 16 : uvHeight,
-                    embedded));
+                    bytes, image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth())));
         }
         return textures;
     }

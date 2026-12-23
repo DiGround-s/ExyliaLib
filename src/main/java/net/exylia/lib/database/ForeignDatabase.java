@@ -332,6 +332,12 @@ public final class ForeignDatabase implements AutoCloseable {
 
     // ------------------------------------------------------------- values
 
+    /** Rows hold their labels lower-cased; a column may be asked for in the old plugin's own spelling. */
+    private static @Nullable Object value(Map<String, Object> row, String column) {
+        Object value = row.get(column);
+        return value != null ? value : row.get(column.toLowerCase(Locale.ROOT));
+    }
+
     /**
      * A column as text, whatever the driver handed back: bytes are read as
      * UTF-8, anything else through {@code toString}.
@@ -339,7 +345,7 @@ public final class ForeignDatabase implements AutoCloseable {
      * @return the text, or {@code null} when the column is absent or null
      */
     public static @Nullable String text(@NotNull Map<String, Object> row, @NotNull String column) {
-        Object value = row.get(column);
+        Object value = value(row, column);
         if (value == null) return null;
         if (value instanceof byte[] bytes) return new String(bytes, StandardCharsets.UTF_8);
         return value.toString();
@@ -363,7 +369,7 @@ public final class ForeignDatabase implements AutoCloseable {
      * @param fallback what an absent, null or non-numeric column reads as
      */
     public static double decimal(@NotNull Map<String, Object> row, @NotNull String column, double fallback) {
-        Object value = row.get(column);
+        Object value = value(row, column);
         if (value instanceof Number number) return number.doubleValue();
         if (value instanceof Boolean flag) return flag ? 1 : 0;
         if (value == null) return fallback;
@@ -381,7 +387,7 @@ public final class ForeignDatabase implements AutoCloseable {
      * @return the bytes, or {@code null} when the column holds neither or cannot be read
      */
     public static byte @Nullable [] bytes(@NotNull Map<String, Object> row, @NotNull String column) {
-        Object value = row.get(column);
+        Object value = value(row, column);
         if (value instanceof byte[] bytes) return bytes;
         if (value instanceof Blob blob) {
             try {

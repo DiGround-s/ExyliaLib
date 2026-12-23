@@ -71,16 +71,52 @@ public final class HdFaces {
         }
     }
 
-    /**
-     * One face drawn as a picture.
-     *
-     * @param side   which, in the reader's head order (up, down, west, south, east, north)
-     * @param width  texels across, as seen from outside
-     * @param height texels down
-     * @param argb   the texels, shade baked in, each fully opaque or fully clear
-     * @param text   the picture as glyph lines, built once and shared by every wearer
-     */
-    public record Picture(int side, int width, int height, int[] argb, Component text) {
+    /** One face drawn as a picture. */
+    public static final class Picture {
+
+        private final int side;
+        private final int width;
+        private final int height;
+        private final int[] argb;
+        private volatile @Nullable Component text;
+
+        /**
+         * @param side   which, in the reader's head order (up, down, west, south, east, north)
+         * @param width  texels across, as seen from outside
+         * @param height texels down
+         * @param argb   the texels, shade baked in, each fully opaque or fully clear
+         */
+        Picture(int side, int width, int height, int[] argb) {
+            this.side = side;
+            this.width = width;
+            this.height = height;
+            this.argb = argb;
+        }
+
+        public int side() {
+            return side;
+        }
+
+        public int width() {
+            return width;
+        }
+
+        public int height() {
+            return height;
+        }
+
+        public int[] argb() {
+            return argb;
+        }
+
+        /** The picture as glyph lines, built the first time it is drawn and shared by every wearer. */
+        public Component text() {
+            Component built = text;
+            if (built == null) {
+                text = built = Pictures.build(argb, width, height, 0);
+            }
+            return built;
+        }
     }
 
     /** A face's colour at a point, each axis 0 to 1 as the face is seen from outside. */
@@ -229,7 +265,7 @@ public final class HdFaces {
                 }
             }
         }
-        return new Picture(side, nw, nh, out, Pictures.build(out, nw, nh, 0));
+        return new Picture(side, nw, nh, out);
     }
 
     /** How close (RGB distance) a texel must be to the run it follows to be drawn in its colour. */

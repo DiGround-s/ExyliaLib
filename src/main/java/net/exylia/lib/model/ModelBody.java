@@ -59,6 +59,17 @@ public interface ModelBody {
      */
     void follow(@Nullable Entity leader);
 
+    /**
+     * Gives it a place of its own beside its leader, so several companions of one
+     * leader walk as a pack instead of inside each other. Without one it keeps
+     * right behind.
+     *
+     * @param side blocks to the leader's right, negative for the left
+     * @param back blocks further behind than it would stop by itself, 0 or more
+     * @since 1.804.0
+     */
+    void station(double side, double back);
+
     /** Turns its head towards a point; {@code null} looks at the nearest player again. */
     void lookAt(@Nullable Location point);
 

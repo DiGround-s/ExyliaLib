@@ -158,9 +158,26 @@ public final class SkinCubes {
      *                 as that block and never uploaded
      * @param dominant the block most of its front and back are, for drawing it
      *                 while its texture is on its way
+     * @param texels   a painted piece's six faces, which its picture is made from when it is uploaded: a server
+     *                 holds thousands of model cubes, and a picture is ten times their size. {@code null} on a
+     *                 skin's piece and on a plain one
      */
     public record Cube(Region region, @Nullable BufferedImage image, String hash, @Nullable Material plain,
-                       Material dominant) {
+                       Material dominant, int @Nullable [] texels) {
+
+        Cube(Region region, @Nullable BufferedImage image, String hash, @Nullable Material plain, Material dominant) {
+            this(region, image, hash, plain, dominant, null);
+        }
+
+        /** Whether it has a picture to upload. */
+        public boolean pictured() {
+            return image != null || texels != null;
+        }
+
+        /** The picture to upload, or {@code null} when it has none. */
+        public @Nullable BufferedImage picture() {
+            return image != null || texels == null ? image : head(texels);
+        }
 
         /** The part it was cut from. */
         public RagdollPart part() {
@@ -173,7 +190,7 @@ public final class SkinCubes {
          * read only by the one upload that sends it.
          */
         public Cube withoutImage() {
-            return image == null ? this : new Cube(region, null, hash, plain, dominant);
+            return pictured() ? new Cube(region, null, hash, plain, dominant) : this;
         }
     }
 
@@ -210,7 +227,6 @@ public final class SkinCubes {
      * @since 1.317.0
      */
     public static Cube painted(Painter painter) {
-        BufferedImage head = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         int[] all = new int[6 * HEAD * HEAD];
         int seen = 0;
         Material plain = null;
@@ -223,7 +239,6 @@ public final class SkinCubes {
                         painted = FILL;
                     }
                     painted |= 0xFF000000;
-                    head.setRGB(HEAD_BASE.x(face) + column, HEAD_BASE.y(face) + row, painted);
                     if (!mixed) {
                         Material block = BlockPalette.material(painted);
                         plain = plain == null ? block : plain;
@@ -233,7 +248,19 @@ public final class SkinCubes {
                 }
             }
         }
-        return new Cube(null, head, hash(head), mixed ? null : plain, BlockPalette.dominant(all));
+        return new Cube(null, null, hash(head(all)), mixed ? null : plain, BlockPalette.dominant(all),
+                mixed ? all : null);
+    }
+
+    /** A head whose six faces are {@code texels}, face by face and row by row. */
+    private static BufferedImage head(int[] texels) {
+        BufferedImage head = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int seen = 0;
+        for (Face face : Face.values()) {
+            head.setRGB(HEAD_BASE.x(face), HEAD_BASE.y(face), HEAD, HEAD, texels, seen, HEAD);
+            seen += HEAD * HEAD;
+        }
+        return head;
     }
 
     /** The six faces of a box, as the skin lays them out. */
