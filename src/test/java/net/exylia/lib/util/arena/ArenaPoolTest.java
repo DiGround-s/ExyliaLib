@@ -297,12 +297,42 @@ class ArenaPoolTest {
     @Test
     void unregisteringRemovesRegionsAndRefusesAcquires() {
         pool.register(template("forest", 2));
-        take("forest");
+        ArenaLease original = take("forest");
         take("forest").release();
+        original.release();
         placement.finishRegenerations();
         assertTrue(pool.unregister("forest"));
         assertTrue(placement.regions.isEmpty());
         assertTrue(pool.acquire("forest").join().isEmpty());
         assertFalse(pool.unregister("forest"));
+    }
+
+    @Test
+    void anArenaTurnedOffAndOnDuringAMatchStaysTaken() {
+        pool.register(template("forest", 0));
+        ArenaLease lease = take("forest");
+
+        pool.unregister("forest");
+        assertEquals(Set.of("duel_forest"), placement.regions, "the match still needs its arena rules");
+        pool.register(template("forest", 0));
+        assertTrue(pool.acquire("forest").join().isEmpty(), "a second match would share the blocks");
+
+        lease.release();
+        placement.finishRegenerations();
+        assertEquals(Set.of("duel_forest"), placement.regions);
+        assertTrue(pool.acquire("forest").join().isPresent());
+    }
+
+    @Test
+    void anArenaTurnedOffDuringAMatchLosesItsRegionAfterIt() {
+        pool.register(template("forest", 0));
+        ArenaLease lease = take("forest");
+        pool.unregister("forest");
+        pool.register(template("forest", 0));
+        pool.unregister("forest");
+        assertFalse(placement.regions.isEmpty());
+        lease.release();
+        placement.finishRegenerations();
+        assertTrue(placement.regions.isEmpty());
     }
 }

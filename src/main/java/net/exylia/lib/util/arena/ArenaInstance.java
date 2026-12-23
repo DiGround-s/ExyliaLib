@@ -93,9 +93,13 @@ final class ArenaInstance {
         return regenerated.whenComplete((ok, failure) -> entry.pool.placement.forgetPlaced(region));
     }
 
-    /** Takes a free copy of a closed template out for good. */
+    /** Takes a free instance of a closed template out for good. */
     void retire() {
-        if (copy > 0 && state.compareAndSet(State.FREE, State.CLOSED)) {
+        if (copy == 0) {
+            entry.pool.dropOriginal(entry);
+            return;
+        }
+        if (state.compareAndSet(State.FREE, State.CLOSED)) {
             entry.pool.placement.unregister(region);
         }
     }

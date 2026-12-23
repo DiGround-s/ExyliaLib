@@ -118,6 +118,8 @@ public final class ArenaPool {
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     /** Copy numbers per id, never reset: a replaced template's busy copies keep theirs. */
     private final Map<String, AtomicInteger> numbers = new ConcurrentHashMap<>();
+    /** Unregistered templates whose original is still taken: it keeps its region and stays taken until released. */
+    private final Map<String, Entry> leaving = new ConcurrentHashMap<>();
 
     ArenaPool(Placement placement, String prefix) {
         this.placement = placement;
@@ -141,19 +143,23 @@ public final class ArenaPool {
      *
      * <p>A replaced template's copies are dropped — the ones in a match once it
      * releases them — and new copies are made for the new one. Its original keeps
-     * its state: an original in a match stays taken until that match releases it.
+     * its state: an original in a match stays taken until that match releases it,
+     * also when its template was unregistered meanwhile.
      *
      * @param template the template
      */
     public void register(@NotNull ArenaTemplate template) {
+        // Before its region is registered again: from here on, the release of that match leaves it alone.
+        Entry left = leaving.remove(template.id());
         RegionId region = placement.register(key(template.id(), 0), template.world(),
                 template.bounds(), template.policies());
         Entry[] replaced = new Entry[1];
         entries.compute(template.id(), (id, old) -> {
             Entry entry = new Entry(this, template);
             // The original is the same blocks either way: a match in it keeps it taken.
-            AtomicReference<ArenaInstance.State> state = old != null
-                    ? old.instances.getFirst().state
+            Entry before = old != null ? old : left;
+            AtomicReference<ArenaInstance.State> state = before != null
+                    ? before.instances.getFirst().state
                     : new AtomicReference<>(ArenaInstance.State.FREE);
             entry.instances.add(new ArenaInstance(entry, 0, template.world(), 0, 0, region, state));
             replaced[0] = old;
@@ -166,7 +172,8 @@ public final class ArenaPool {
 
     /**
      * Removes a template and the regions of its original and its free copies.
-     * Leases already out still work and still regenerate when released.
+     * Leases already out still work and still regenerate when released; an
+     * original in a match keeps its region until then.
      *
      * @param id the template's id
      * @return whether there was one
@@ -177,8 +184,24 @@ public final class ArenaPool {
             return false;
         }
         entry.close();
-        placement.unregister(entry.instances.getFirst().region);
+        leaving.put(id, entry);
+        if (entry.instances.getFirst().state.get() == ArenaInstance.State.FREE) {
+            dropOriginal(entry);
+        }
         return true;
+    }
+
+    /**
+     * Drops the region of an unregistered template's original once nobody is in it; does nothing
+     * otherwise. The match may hold it through an older registration: they share its state.
+     */
+    void dropOriginal(Entry entry) {
+        String id = entry.template.id();
+        Entry gone = leaving.get(id);
+        if (gone != null && gone.instances.getFirst().state == entry.instances.getFirst().state
+                && leaving.remove(id, gone)) {
+            placement.unregister(gone.instances.getFirst().region);
+        }
     }
 
     /** @return the template registered under {@code id} */
