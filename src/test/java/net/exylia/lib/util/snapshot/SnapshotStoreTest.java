@@ -189,6 +189,36 @@ class SnapshotStoreTest {
     }
 
     @Test
+    @DisplayName("a row the database would not delete is not given back twice, and goes once it can")
+    void failedDeleteDoesNotRestoreAgain() throws Exception {
+        SnapshotPlayer player = geared("DiGround");
+        await(snapshots.save(player.player(), "ffa"));
+        try (java.sql.Connection other = java.sql.DriverManager.getConnection(
+                "jdbc:h2:mem:snapshots" + DATABASE.get() + ";DB_CLOSE_DELAY=-1", "sa", "");
+             java.sql.Statement sql = other.createStatement()) {
+            // A row pointing at the snapshot is what makes the engine refuse to delete it.
+            sql.execute("CREATE TABLE holder AS SELECT \"key\" AS k FROM \"exylia_snapshots\"");
+            sql.execute("ALTER TABLE holder ADD CONSTRAINT held FOREIGN KEY (k) REFERENCES \"exylia_snapshots\"(\"key\")");
+
+            assertTrue(await(snapshots.restore(player.player(), "ffa")), "they have their things back");
+            assertTrue(await(snapshots.has(player.id(), "ffa")), "the row is still there");
+            assertFalse(await(snapshots.restore(player.player(), "ffa")));
+            assertEquals(0, await(snapshots.restoreAll(player.player(), null)));
+            assertEquals(1, player.dataSaves(), "applied once");
+
+            sql.execute("DROP TABLE holder");
+        }
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS);
+        while (await(snapshots.has(player.id(), "ffa")) && System.nanoTime() < deadline) {
+            FakeServer.tick(20);
+        }
+        assertFalse(await(snapshots.has(player.id(), "ffa")), "deleted on a later try");
+
+        await(snapshots.save(player.player(), "ffa"));
+        assertTrue(await(snapshots.restore(player.player(), "ffa")), "a new snapshot is not a spent one");
+    }
+
+    @Test
     @DisplayName("this server only leaves a snapshot saved on another server alone")
     void thisServerOnlySkipsOtherServers() {
         SnapshotPlayer player = geared("DiGround");

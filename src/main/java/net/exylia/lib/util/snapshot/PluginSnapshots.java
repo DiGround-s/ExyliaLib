@@ -478,7 +478,7 @@ public final class PluginSnapshots {
             return null;
         }
         SnapshotRow row = found.get();
-        return row.snapshot() == null ? null : row;
+        return row.snapshot() == null || isSpent(row) ? null : row;
     }
 
     /**
@@ -536,9 +536,51 @@ public final class PluginSnapshots {
                 // The player went away between the read and the apply. Their
                 // snapshot stays where it is.
                 () -> applied.complete(false));
-        return applied.thenCompose(restored -> restored
-                ? repository.delete(row.key()).thenApply(ignored -> true)
-                : CompletableFuture.completedFuture(false));
+        return applied.thenCompose(restored -> {
+            if (!restored) {
+                return CompletableFuture.completedFuture(false);
+            }
+            return repository.delete(row.key()).handle((deleted, failure) -> {
+                if (failure != null) {
+                    // They have their things: the caller is told so, and the row is spent.
+                    spent.put(row.key(), row.savedAt());
+                    deleteLater(repository, row, 1);
+                }
+                return true;
+            });
+        });
+    }
+
+    /**
+     * Rows already given back that the database would not delete, by key, with
+     * the stamp they were saved under: a later save under the key is not spent.
+     */
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> spent =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int DELETE_ATTEMPTS = 10;
+    private static final long DELETE_RETRY_TICKS = 100L;
+
+    private boolean isSpent(@NotNull SnapshotRow row) {
+        return Long.valueOf(row.savedAt()).equals(spent.get(row.key()));
+    }
+
+    // ponytail: kept in memory, so a restart while the database still refuses gives the row back again.
+    private void deleteLater(@NotNull Repository<SnapshotRow> repository, @NotNull SnapshotRow row, int attempt) {
+        if (attempt > DELETE_ATTEMPTS) {
+            debug.error("The snapshot " + row.key() + " was given back but could not be deleted; delete it by hand,"
+                    + " or the player gets it again after a restart.");
+            return;
+        }
+        // The stamp too: by then the key may hold a newer snapshot.
+        tasks.runAsyncLater(DELETE_RETRY_TICKS * attempt, () -> repository
+                .where("key", row.key()).where("savedAt", row.savedAt()).delete()
+                .whenComplete((count, failure) -> {
+                    if (failure == null) {
+                        spent.remove(row.key(), row.savedAt());
+                    } else {
+                        deleteLater(repository, row, attempt + 1);
+                    }
+                }));
     }
 
     /**
@@ -901,7 +943,7 @@ public final class PluginSnapshots {
                 .thenApply(rows -> {
                     List<String> contexts = new ArrayList<>(rows.size());
                     for (SnapshotRow row : rows) {
-                        if (!LegacyImport.isMarker(row) && (!thisServerOnly || savedHere(row))) {
+                        if (!LegacyImport.isMarker(row) && !isSpent(row) && (!thisServerOnly || savedHere(row))) {
                             contexts.add(row.contextId());
                         }
                     }
