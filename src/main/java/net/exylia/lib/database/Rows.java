@@ -94,7 +94,8 @@ public final class Rows {
 
     static <T> CompletableFuture<Optional<T>> readBack(Repository<T> repo, Object id, int attempt, long delayMillis) {
         CompletableFuture<Optional<T>> answer = new CompletableFuture<>();
-        repo.find(id).whenComplete((row, failure) -> {
+        // Past every cache: a copy from before the write says it never landed.
+        repo.findFresh(id).whenComplete((row, failure) -> {
             if (failure == null) {
                 answer.complete(row);
                 return;

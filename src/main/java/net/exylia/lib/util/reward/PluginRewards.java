@@ -83,6 +83,9 @@ public final class PluginRewards {
      */
     private final Map<UUID, Long> waiting = new ConcurrentHashMap<>();
 
+    /** Deliveries waiting for their player's thread. */
+    private final java.util.Set<Delivery> underway = ConcurrentHashMap.newKeySet();
+
     private static final long RETRY_TICKS = 20L * 30;
     /** Long enough for {@link PendingRewards#keep}'s scheduled write to land. */
     private static final long SETTLE_MILLIS = 5_000L;
@@ -673,13 +676,39 @@ public final class PluginRewards {
             giveLater(player, rewards);
             return;
         }
+        Delivery delivery = new Delivery(player, rewards);
+        underway.add(delivery);
         tasks.runAtEntity(online, () -> {
+            if (!underway.remove(delivery)) return;
             if (online.isOnline()) {
                 give(online, rewards);
             } else {
                 giveLater(player, rewards);
             }
-        }, () -> giveLater(player, rewards));
+        }, () -> {
+            if (underway.remove(delivery)) giveLater(player, rewards);
+        });
+    }
+
+    /** Rewards on their way to the thread of the player who gets them. Compared by identity. */
+    private static final class Delivery {
+        private final UUID player;
+        private final List<RewardEntry> rewards;
+
+        private Delivery(UUID player, List<RewardEntry> rewards) {
+            this.player = player;
+            this.rewards = rewards;
+        }
+    }
+
+    /**
+     * Keeps what was still on its way for the next join. A disabled plugin's tasks are cancelled,
+     * so a delivery asked for in its last tick would otherwise be lost.
+     */
+    void keepUnderway() {
+        for (Delivery delivery : List.copyOf(underway)) {
+            if (underway.remove(delivery)) giveLater(delivery.player, delivery.rewards);
+        }
     }
 
     /**

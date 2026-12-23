@@ -865,6 +865,34 @@ class RewardDeliveryTest {
         assertTrue(rewards.eligible(player.player(), RewardEntry.item("DIAMOND").chance(0.0).build()));
     }
 
+    @Test
+    @DisplayName("a delivery still waiting when the plugin stops is kept, once")
+    void deliveryUnderwayAtShutdownIsKept() {
+        RecordingStore store = new RecordingStore();
+        rewards.pending(store);
+        rewards.deliver(player.player().getUniqueId(), List.of(RewardEntry.item("DIAMOND").itemAmount(3).build()));
+        assertTrue(bag.given.isEmpty(), "it waits for the player's thread");
+
+        Rewards.release(plugin);
+        FakeServer.tick(3);
+
+        assertEquals(1, store.kept.size());
+        assertTrue(bag.given.isEmpty(), "kept and given would be a duplicate");
+    }
+
+    @Test
+    @DisplayName("a delivery that arrived is not kept at shutdown")
+    void deliveredIsNotKept() {
+        RecordingStore store = new RecordingStore();
+        rewards.pending(store);
+        rewards.deliver(player.player().getUniqueId(), List.of(RewardEntry.item("DIAMOND").itemAmount(3).build()));
+        FakeServer.tick(3);
+        Rewards.release(plugin);
+
+        assertEquals(List.of("DIAMOND x3"), bag.given);
+        assertTrue(store.kept.isEmpty());
+    }
+
     /** A pending store that keeps everything in a list. */
     private static final class RecordingStore implements PendingRewards {
 

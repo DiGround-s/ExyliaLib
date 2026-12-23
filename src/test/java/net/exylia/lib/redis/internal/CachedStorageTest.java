@@ -168,6 +168,28 @@ class CachedStorageTest {
         assertTrue(client.threads.contains(BACKGROUND), "the late cache should have been written");
     }
 
+    @Test
+    @DisplayName("\"a delete that failed forgets the cached row, since it may have landed\"")
+    void aFailedWriteForgetsTheRow() throws Exception {
+        RowCache cache = cacheOn(new WatchedClient());
+        UUID player = UUID.randomUUID();
+        cache.put(MODEL, player, new Effect(player, "flame", 7));
+        Storage database = (Storage) Proxy.newProxyInstance(Storage.class.getClassLoader(),
+                new Class<?>[]{Storage.class},
+                (proxy, method, arguments) -> switch (method.getName()) {
+                    case "toString" -> "LostAnswer";
+                    case "delete" -> CompletableFuture.failedFuture(new IllegalStateException("timed out"));
+                    default -> CompletableFuture.completedFuture(false);
+                });
+        CachedStorage storage = new CachedStorage(database, cache, background);
+
+        var failed = org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.ExecutionException.class,
+                () -> storage.delete(MODEL, player).get(5, TimeUnit.SECONDS));
+
+        assertEquals("timed out", failed.getCause().getMessage(), "the caller hears the database's own failure");
+        assertFalse(storage.exists(MODEL, player).get(5, TimeUnit.SECONDS));
+    }
+
     private static RowCache cacheOn(RedisClient client) {
         RedisSettings settings = new RedisSettings(true, "localhost", 6379, "", 0, 8,
                 1800, 300, 10_000, "exylia", "lobby-1");

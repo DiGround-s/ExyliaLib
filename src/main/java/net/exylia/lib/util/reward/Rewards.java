@@ -294,14 +294,15 @@ public final class Rewards {
     /**
      * Forgets one plugin's view.
      *
-     * <p>Called by the library when the plugin is disabled. Nothing has to be
-     * stopped: a delivery is over by the time it returns, and a pending store
-     * belongs to the plugin that is going away.
+     * <p>Called by the library when the plugin is disabled, while its database is
+     * still open: deliveries that had not reached their player are kept for the
+     * next join.
      *
      * @param pluginName the plugin's name
      */
     public static void release(@NotNull String pluginName) {
-        BY_PLUGIN.remove(pluginName);
+        PluginRewards rewards = BY_PLUGIN.remove(pluginName);
+        if (rewards != null) rewards.keepUnderway();
     }
 
     /**
@@ -314,13 +315,17 @@ public final class Rewards {
      * @since 1.64.0
      */
     public static void release(@NotNull Plugin plugin) {
-        BY_PLUGIN.computeIfPresent(plugin.getName(),
-                (ignored, rewards) -> rewards.ownedBy(plugin) ? null : rewards);
+        PluginRewards rewards = BY_PLUGIN.get(plugin.getName());
+        if (rewards != null && rewards.ownedBy(plugin) && BY_PLUGIN.remove(plugin.getName(), rewards)) {
+            rewards.keepUnderway();
+        }
     }
 
     /** Forgets every plugin's view, on shutdown. */
     public static void releaseAll() {
+        List<PluginRewards> views = List.copyOf(BY_PLUGIN.values());
         BY_PLUGIN.clear();
+        views.forEach(PluginRewards::keepUnderway);
     }
 
     /**

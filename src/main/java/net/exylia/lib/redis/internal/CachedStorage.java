@@ -159,6 +159,27 @@ public final class CachedStorage implements Storage {
         });
     }
 
+    /**
+     * {@link #after} for a write of one row, which also forgets the row when the write fails.
+     *
+     * <p>A failed write may have landed, so what is cached is unknown either way. Forgotten
+     * before the caller hears of the failure: the first thing it does is read the row back.
+     */
+    private <R> CompletableFuture<R> written(CompletableFuture<R> stored, EntityModel<?> model, Supplier<Object> id,
+                                             BiConsumer<RowCache, R> step) {
+        return after(stored.exceptionallyCompose(failure -> {
+            RowCache cache = cache();
+            if (cache == null) return CompletableFuture.failedFuture(failure);
+            try {
+                return CompletableFuture.runAsync(() -> cache.drop(model, id.get()), background)
+                        .handle((dropped, ignored) -> null)
+                        .thenCompose(ignored -> CompletableFuture.failedFuture(failure));
+            } catch (RuntimeException refused) {
+                return CompletableFuture.failedFuture(failure);
+            }
+        }), step);
+    }
+
     // ------------------------------------------------------------------ read
 
     @Override
@@ -255,7 +276,7 @@ public final class CachedStorage implements Storage {
         // After the database, not before. The cache must never hold a value the
         // database rejected: a constraint violation would otherwise leave every
         // server in the network reading a row that does not exist.
-        return after(delegate.save(model, record),
+        return written(delegate.save(model, record), model, () -> model.id().decode(model.idOf(record)),
                 (cache, ignored) -> cache.put(model, model.id().decode(model.idOf(record)), record));
     }
 
@@ -265,7 +286,7 @@ public final class CachedStorage implements Storage {
         // The same order as save, for the same reason: a peer told to re-read
         // before the row is written would cache exactly the value it was told
         // to drop.
-        return after(delegate.update(model, record),
+        return written(delegate.update(model, record), model, () -> model.id().decode(model.idOf(record)),
                 (cache, ignored) -> cache.put(model, model.id().decode(model.idOf(record)), record));
     }
 
@@ -274,7 +295,7 @@ public final class CachedStorage implements Storage {
                                                           @NotNull ColumnModel column) {
         // Dropped, not put: the database computed the new value and this side
         // never saw it.
-        return after(delegate.increment(model, record, column),
+        return written(delegate.increment(model, record, column), model, () -> model.id().decode(model.idOf(record)),
                 (cache, ignored) -> cache.drop(model, model.id().decode(model.idOf(record))));
     }
 
@@ -284,7 +305,7 @@ public final class CachedStorage implements Storage {
                                                             @Nullable Object expected) {
         // A loser most likely compared against a stale cached row, so its copy
         // goes too and the next read reaches the database.
-        return after(delegate.updateIf(model, record, column, expected), (cache, won) -> {
+        return written(delegate.updateIf(model, record, column, expected), model, () -> model.id().decode(model.idOf(record)), (cache, won) -> {
             Object id = model.id().decode(model.idOf(record));
             if (won) {
                 cache.put(model, id, record);
@@ -313,7 +334,7 @@ public final class CachedStorage implements Storage {
                                                                   @NotNull T record) {
         // A winner caches what it wrote; a loser drops its copy, which most
         // likely missed the row the other writer created.
-        return after(delegate.insertIfAbsent(model, record), (cache, won) -> {
+        return written(delegate.insertIfAbsent(model, record), model, () -> model.id().decode(model.idOf(record)), (cache, won) -> {
             Object id = model.id().decode(model.idOf(record));
             if (won) {
                 cache.put(model, id, record);
@@ -401,7 +422,7 @@ public final class CachedStorage implements Storage {
     @Override
     public @NotNull CompletableFuture<Boolean> delete(@NotNull EntityModel<?> model,
                                                       @NotNull Object id) {
-        return after(delegate.delete(model, id), (cache, removed) -> {
+        return written(delegate.delete(model, id), model, () -> id, (cache, removed) -> {
             // Dropped whether or not a row was there. A delete that reports
             // "nothing to remove" against a cache that still holds the row is
             // the one case where the two disagree and the cache is wrong.
