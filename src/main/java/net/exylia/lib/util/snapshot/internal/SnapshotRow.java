@@ -51,6 +51,9 @@ import java.util.UUID;
  *                     rows from before 1.109.0 hold a six-part Location and
  *                     read back as a place on whichever server reads them
  * @param savedAt      when it was taken, in epoch milliseconds
+ * @param plugin       the plugin that stored it, since plugins on one shared
+ *                     database keep theirs in this same table; {@code null} on
+ *                     rows from before 1.807.0
  */
 @ApiStatus.Internal
 @Table(value = "exylia_snapshots", data = DataKind.PROGRESS)
@@ -74,7 +77,9 @@ public record SnapshotRow(
 
         @Column ExyliaLocation lastLocation,
 
-        @Column long savedAt) {
+        @Column long savedAt,
+
+        @Column(length = 64) @Nullable String plugin) {
 
     /**
      * The stored key for a player in a context.
@@ -95,11 +100,22 @@ public record SnapshotRow(
      * @param snapshot  their state
      * @param where     where they were, or {@code null}
      * @param savedAt   when it was taken
+     * @param plugin    who stores it, or {@code null} when not known
      * @return the row
      */
     public static @NotNull SnapshotRow of(@NotNull UUID uuid, @NotNull String contextId,
                                           @NotNull Snapshot snapshot, @Nullable ExyliaLocation where,
-                                          long savedAt) {
-        return new SnapshotRow(key(uuid, contextId), uuid, contextId, snapshot, where, savedAt);
+                                          long savedAt, @Nullable String plugin) {
+        return new SnapshotRow(key(uuid, contextId), uuid, contextId, snapshot, where, savedAt, plugin);
+    }
+
+    /**
+     * Whether a plugin may treat this row as its own.
+     *
+     * @param name the plugin's name
+     * @return whether it stored the row, or nobody knows who did
+     */
+    public boolean ownedBy(@NotNull String name) {
+        return plugin == null || plugin.equals(name);
     }
 }

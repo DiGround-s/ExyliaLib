@@ -225,7 +225,7 @@ class SnapshotStoreTest {
         Repository<SnapshotRow> rows = Databases.of(plugin).repository(SnapshotRow.class);
         Snapshot elsewhere = Snapshot.of(player.player());
         await(rows.save(SnapshotRow.of(player.id(), "arena", elsewhere,
-                ExyliaLocation.of("arena-7", new Location(world, 1, 2, 3)), System.currentTimeMillis())));
+                ExyliaLocation.of("arena-7", new Location(world, 1, 2, 3)), System.currentTimeMillis(), null)));
         await(snapshots.save(player.player(), "lobby"));
 
         assertEquals(List.of("lobby"), await(snapshots.contexts(player.id(), true)));
@@ -235,6 +235,57 @@ class SnapshotStoreTest {
 
         assertEquals(1, await(snapshots.restoreAll(player.player(), null)), "the default still restores it");
         assertFalse(await(snapshots.has(player.id(), "arena")));
+    }
+
+    @Test
+    @DisplayName("saving a context another server still holds moves that row aside")
+    void savingKeepsTheOtherServersRow() {
+        SnapshotPlayer player = geared("DiGround");
+        Repository<SnapshotRow> rows = Databases.of(plugin).repository(SnapshotRow.class);
+        await(rows.save(SnapshotRow.of(player.id(), "sandbox", Snapshot.of(player.player()),
+                ExyliaLocation.of("arena-7", new Location(world, 1, 2, 3)), 5L, plugin.getName())));
+
+        await(snapshots.save(player.player(), "sandbox"));
+
+        assertEquals(List.of("sandbox"), await(snapshots.contexts(player.id(), true)));
+        SnapshotRow kept = await(rows.find(SnapshotRow.key(player.id(), "sandbox@arena-7"))).orElseThrow();
+        assertEquals(5L, kept.savedAt());
+        assertEquals("arena-7", kept.lastLocation().server());
+        assertTrue(await(snapshots.returnAndRestore(player.player(), "sandbox", null, SnapshotPart.ALL, true)));
+        assertFalse(await(snapshots.has(player.id(), "sandbox")));
+        assertTrue(await(snapshots.has(player.id(), "sandbox@arena-7")), "still there for the server that saved it");
+    }
+
+    @Test
+    @DisplayName("a row moved aside for this server is found by its context")
+    void aRowMovedAsideIsRestored() {
+        SnapshotPlayer player = geared("DiGround");
+        Repository<SnapshotRow> rows = Databases.of(plugin).repository(SnapshotRow.class);
+        String here = net.exylia.lib.util.teleport.Teleports.of(plugin).serverId();
+        Snapshot theirs = Snapshot.of(player.player());
+        await(rows.save(SnapshotRow.of(player.id(), "sandbox", theirs,
+                ExyliaLocation.of("arena-7", new Location(world, 1, 2, 3)), 9L, plugin.getName())));
+        await(rows.save(SnapshotRow.of(player.id(), "sandbox@" + here, theirs,
+                ExyliaLocation.of(here, new Location(world, 4, 5, 6)), 5L, plugin.getName())));
+
+        assertTrue(await(snapshots.has(player.id(), "sandbox")));
+        assertTrue(await(snapshots.returnAndRestore(player.player(), "sandbox", null, SnapshotPart.ALL, true)));
+        assertFalse(await(snapshots.has(player.id(), "sandbox@" + here)), "given back");
+        assertTrue(await(snapshots.has(player.id(), "sandbox")), "the other server's row is kept for it");
+    }
+
+    @Test
+    @DisplayName("giving back everything leaves what another plugin stored in the same table")
+    void restoreAllLeavesOtherPluginsRows() {
+        SnapshotPlayer player = geared("DiGround");
+        Repository<SnapshotRow> rows = Databases.of(plugin).repository(SnapshotRow.class);
+        await(rows.save(SnapshotRow.of(player.id(), "staff", Snapshot.of(player.player()), null,
+                System.currentTimeMillis(), "AnotherPlugin")));
+        await(snapshots.save(player.player(), "lobby"));
+
+        assertEquals(List.of("lobby"), await(snapshots.contexts(player.id())));
+        assertEquals(1, await(snapshots.restoreAll(player.player(), null)));
+        assertTrue(await(snapshots.has(player.id(), "staff")), "still there for the plugin that stored it");
     }
 
     @Test
@@ -570,7 +621,7 @@ class SnapshotStoreTest {
                 SnapshotRuntime::report);
         assertNotNull(broken, "one bad item does not discard a snapshot");
         await(rows.save(SnapshotRow.of(player.id(), "ffa", broken, null,
-                System.currentTimeMillis())));
+                System.currentTimeMillis(), null)));
 
         assertTrue(await(snapshots.restore(player.player(), "ffa")));
 
@@ -625,7 +676,7 @@ class SnapshotStoreTest {
         Snapshot newer = SnapshotCodec.decode(SnapshotCodec.encode(
                 PlayerState.capture(online.holding(0, TestItem.of("NETHERITE_SWORD")).player())));
         assertNotNull(newer);
-        await(rows.save(SnapshotRow.of(player, "ffa", newer, null, System.currentTimeMillis())));
+        await(rows.save(SnapshotRow.of(player, "ffa", newer, null, System.currentTimeMillis(), null)));
 
         // A second plugin opening its own store runs the import check again.
         Snapshots.release(plugin.getName());

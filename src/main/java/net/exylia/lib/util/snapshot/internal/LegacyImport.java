@@ -149,7 +149,7 @@ public final class LegacyImport {
             long savedAt = row.updatedAt() > 0 ? row.updatedAt() : row.createdAt();
             converted.add(SnapshotRow.of(uuid, context, snapshot,
                     row.lastLocation() == null ? null : ExyliaLocation.of(row.lastLocation()),
-                    savedAt > 0 ? savedAt : System.currentTimeMillis()));
+                    savedAt > 0 ? savedAt : System.currentTimeMillis(), null));
         }
         if (unreadable > 0) {
             debug.warn(unreadable + " row(s) in snapshot_player_states could not be read and"
@@ -161,7 +161,7 @@ public final class LegacyImport {
     private static CompletableFuture<Integer> mark(Repository<SnapshotRow> rows, Debug debug,
                                                    int moved) {
         SnapshotRow marker = new SnapshotRow(markerKey(), MARKER_PLAYER, MARKER_CONTEXT,
-                null, null, System.currentTimeMillis());
+                null, null, System.currentTimeMillis(), null);
         return rows.save(marker).thenApply(ignored -> {
             if (moved > 0) {
                 debug.success("Imported " + moved + " snapshot(s) from ExyliaCommons."

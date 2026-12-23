@@ -149,10 +149,10 @@ public final class PluginSnapshots {
         // the snapshot holds it instead of the next mode inheriting it.
         PlayerState.emptyCraftingGrid(player, true);
         SnapshotRow row = SnapshotRow.of(player.getUniqueId(), contextId, Snapshot.of(player),
-                teleports().here(player), SnapshotRuntime.stamp());
+                teleports().here(player), SnapshotRuntime.stamp(), plugin.getName());
         // A snapshot is taken on the way out of one mode into another.
         TransitHolds.begin(player.getUniqueId());
-        return store().thenCompose(repository -> repository.save(row));
+        return write(row);
     }
 
     /**
@@ -172,8 +172,8 @@ public final class PluginSnapshots {
                                                  @NotNull Snapshot snapshot,
                                                  @Nullable Location where) {
         SnapshotRow row = SnapshotRow.of(uuid, contextId, snapshot,
-                where == null ? null : teleports().here(where), SnapshotRuntime.stamp());
-        return store().thenCompose(repository -> repository.save(row));
+                where == null ? null : teleports().here(where), SnapshotRuntime.stamp(), plugin.getName());
+        return write(row);
     }
 
     /**
@@ -312,9 +312,8 @@ public final class PluginSnapshots {
                                                        @NotNull Set<SnapshotPart> parts) {
         UUID uuid = player.getUniqueId();
         return held(uuid, oneAtATime(SnapshotRow.key(uuid, contextId), () -> store()
-                .thenCompose(repository -> repository.find(SnapshotRow.key(uuid, contextId))
-                .thenCompose(found -> {
-                    SnapshotRow row = readable(found);
+                .thenCompose(repository -> lookup(repository, uuid, contextId, false)
+                .thenCompose(row -> {
                     if (row == null) {
                         return CompletableFuture.completedFuture(false);
                     }
@@ -388,10 +387,9 @@ public final class PluginSnapshots {
                                                                 boolean thisServerOnly) {
         UUID uuid = player.getUniqueId();
         return held(uuid, oneAtATime(SnapshotRow.key(uuid, contextId), () -> store()
-                .thenCompose(repository -> repository.find(SnapshotRow.key(uuid, contextId))
-                .thenCompose(found -> {
-                    SnapshotRow row = readable(found);
-                    if (row == null || thisServerOnly && !savedHere(row)) {
+                .thenCompose(repository -> lookup(repository, uuid, contextId, thisServerOnly)
+                .thenCompose(row -> {
+                    if (row == null) {
                         return CompletableFuture.completedFuture(false);
                     }
                     return goneHome(player, liveHere(row.lastLocation()), goHome)
@@ -461,6 +459,50 @@ public final class PluginSnapshots {
             done.complete(null);
         });
         return result;
+    }
+
+    /**
+     * Writes a row without losing what another server still holds under its key.
+     *
+     * <p>The key is the player and the context. On a network sharing one
+     * database, a player who left server A mid-stay and enters the same context
+     * on B would have A's row, their only inventory there, replaced by B's. A's
+     * row is moved aside first, to a context that names A, where A finds it.
+     */
+    private @NotNull CompletableFuture<Void> write(@NotNull SnapshotRow row) {
+        return store().thenCompose(repository -> repository.find(row.key()).thenCompose(found -> {
+            SnapshotRow other = readable(found);
+            if (other == null || savedHere(other)) {
+                return repository.save(row);
+            }
+            String context = aside(other.contextId(), Objects.requireNonNull(other.lastLocation()).server());
+            return repository.save(new SnapshotRow(SnapshotRow.key(other.uuid(), context), other.uuid(), context,
+                            other.snapshot(), other.lastLocation(), other.savedAt(), other.plugin()))
+                    .thenCompose(ignored -> repository.save(row));
+        }));
+    }
+
+    /** The context a row moved aside for its server is kept under, within what the column holds. */
+    private static @NotNull String aside(@NotNull String contextId, @NotNull String server) {
+        String context = contextId + "@" + server;
+        return context.length() > 64 ? context.substring(0, 64) : context;
+    }
+
+    /** The row to restore from: the context's own, or this server's when another server moved it aside. */
+    private @NotNull CompletableFuture<@Nullable SnapshotRow> lookup(@NotNull Repository<SnapshotRow> repository,
+                                                                     @NotNull UUID uuid, @NotNull String contextId,
+                                                                     boolean thisServerOnly) {
+        return repository.find(SnapshotRow.key(uuid, contextId)).thenCompose(found -> {
+            SnapshotRow row = readable(found);
+            if (row != null && (!thisServerOnly || savedHere(row))) {
+                return CompletableFuture.completedFuture(row);
+            }
+            if (found.isPresent() && row == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return repository.find(SnapshotRow.key(uuid, aside(contextId, teleports().serverId())))
+                    .thenApply(this::readable);
+        });
     }
 
     private boolean savedHere(@NotNull SnapshotRow row) {
@@ -913,7 +955,9 @@ public final class PluginSnapshots {
     public @NotNull CompletableFuture<Boolean> has(@NotNull UUID uuid,
                                                    @NotNull String contextId) {
         return store().thenCompose(repository ->
-                repository.exists(SnapshotRow.key(uuid, contextId)));
+                repository.exists(SnapshotRow.key(uuid, contextId)).thenCompose(there -> there
+                        ? CompletableFuture.completedFuture(true)
+                        : repository.exists(SnapshotRow.key(uuid, aside(contextId, teleports().serverId())))));
     }
 
     /**
@@ -930,6 +974,11 @@ public final class PluginSnapshots {
      * Every context a player has a snapshot in, newest first, optionally only
      * those saved on this server.
      *
+     * <p>Only what this plugin stored: plugins on one shared database keep
+     * their snapshots in the same table, and giving back everything a player
+     * has stored must not give back what another plugin still holds (since
+     * 1.807.0; rows from before then name nobody and are still listed).
+     *
      * @param uuid           the player
      * @param thisServerOnly whether to leave out snapshots saved on another server
      * @return the context ids
@@ -943,7 +992,8 @@ public final class PluginSnapshots {
                 .thenApply(rows -> {
                     List<String> contexts = new ArrayList<>(rows.size());
                     for (SnapshotRow row : rows) {
-                        if (!LegacyImport.isMarker(row) && !isSpent(row) && (!thisServerOnly || savedHere(row))) {
+                        if (!LegacyImport.isMarker(row) && !isSpent(row) && row.ownedBy(plugin.getName())
+                                && (!thisServerOnly || savedHere(row))) {
                             contexts.add(row.contextId());
                         }
                     }

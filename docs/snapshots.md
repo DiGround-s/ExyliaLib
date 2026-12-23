@@ -201,6 +201,15 @@ crossing servers on purpose is a supported flow: a snapshot taken on the lobby
 and given back on the arena (`restoreAndReturn`, a handover) reads a row saved
 elsewhere by design.
 
+Two more things hold on their own since 1.807.0:
+
+- Saving a context that another server still holds a row for no longer replaces
+  that row: it is moved aside to `<context>@<server>`, and the server that saved
+  it still finds it, by context or through the restore-all forms.
+- `contexts`, `restoreAll` and `returnAndRestoreAll` only see what this plugin
+  stored. Plugins on one shared database keep their snapshots in the same table,
+  and one plugin's join recovery used to give back what another still held.
+
 | Your plugin | Use |
 | --- | --- |
 | One server, or a network where only one server ever saves for this plugin | the plain forms |
