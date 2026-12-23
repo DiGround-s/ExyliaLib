@@ -70,7 +70,7 @@ final class TitlePackets extends PacketListenerAbstract {
         if (!ready()) {
             return false;
         }
-        PacketEvents.getAPI().getEventManager().registerListener(new TitlePackets());
+        net.exylia.lib.internal.LibPacketListeners.register(new TitlePackets());
         return true;
     }
 

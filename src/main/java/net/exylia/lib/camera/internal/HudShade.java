@@ -86,7 +86,7 @@ final class HudShade extends PacketListenerAbstract {
             return;
         }
         installed = new HudShade();
-        PacketEvents.getAPI().getEventManager().registerListener(installed);
+        net.exylia.lib.internal.LibPacketListeners.register(installed);
     }
 
     static boolean active() {

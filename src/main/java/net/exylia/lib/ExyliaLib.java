@@ -414,7 +414,15 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // Wipes: the network channel, the login gate during a wipe, and the
         // vanilla player files a full wipe asked to delete before this start.
         net.exylia.lib.database.wipe.internal.WipeRuntime.init(this);
-        LibCommands.register(this);
+        // A command framework that cannot start on this server version must
+        // not take the whole library down with it: every other module still
+        // works without the library's own commands.
+        try {
+            LibCommands.register(this);
+        } catch (Throwable failure) {
+            getLogger().log(java.util.logging.Level.SEVERE,
+                    "Could not register the library's commands; everything else keeps running.", failure);
+        }
         net.exylia.lib.internal.UpdatesMenu.init(this);
         net.exylia.lib.internal.SetupWizard.init(this);
         net.exylia.lib.network.internal.ServerPresence.start(this);
@@ -765,6 +773,9 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        // First, before anything else can fail: PacketEvents outlives this jar
+        // and would keep calling listeners whose classes can no longer load.
+        net.exylia.lib.internal.LibPacketListeners.unregisterAll();
         // Before the tasks go: a report scheduled on a stopped plugin would run
         // inline, on the shutdown thread.
         net.exylia.lib.metrics.internal.MetricsRuntime.stop();

@@ -112,8 +112,8 @@ final class ScreenPackets extends PacketListenerAbstract {
     static synchronized void install() {
         if (installed != null) return;
         installed = new ScreenPackets();
-        PacketEvents.getAPI().getEventManager().registerListener(installed);
-        PacketEvents.getAPI().getEventManager().registerListener(new ChatLines());
+        net.exylia.lib.internal.LibPacketListeners.register(installed);
+        net.exylia.lib.internal.LibPacketListeners.register(new ChatLines());
     }
 
     /**

@@ -72,7 +72,7 @@ final class ReplayCapture extends PacketListenerAbstract {
 
     static void register() {
         try {
-            PacketEvents.getAPI().getEventManager().registerListener(new ReplayCapture());
+            net.exylia.lib.internal.LibPacketListeners.register(new ReplayCapture());
         } catch (Throwable missing) {
             // No PacketEvents: replays fall back to the sounds they work out.
         }

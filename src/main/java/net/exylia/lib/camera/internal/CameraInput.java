@@ -40,7 +40,7 @@ final class CameraInput extends PacketListenerAbstract {
             return;
         }
         installed = new CameraInput();
-        PacketEvents.getAPI().getEventManager().registerListener(installed);
+        net.exylia.lib.internal.LibPacketListeners.register(installed);
     }
 
     @Override

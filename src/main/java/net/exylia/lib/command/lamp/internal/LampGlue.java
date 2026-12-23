@@ -64,6 +64,27 @@ public final class LampGlue {
      */
     private static final boolean LABELS_REDIRECT = hasClass("io.papermc.paper.command.brigadier.PluginCommandNode");
 
+    /**
+     * Whether Lamp's vanilla Brigadier argument types resolve on this server. Lamp builds them by reflection when
+     * {@code BukkitArgumentTypes} initialises, and a server newer than the Lamp release (Minecraft 26.4 with Lamp
+     * 4.0.0-rc.17: "argument type 'entity' is not available") fails that initialiser, which would otherwise throw out of
+     * every {@link #builder} call and stop the plugin from enabling. Without them Lamp registers plain Bukkit
+     * commands, the same fallback {@link #LABELS_REDIRECT} uses.
+     */
+    private static final boolean VANILLA_TYPES = initialises("revxrsal.commands.bukkit.brigadier.BukkitArgumentTypes");
+
+    private static boolean initialises(String name) {
+        try {
+            Class.forName(name, true, LampGlue.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError broken) {
+            org.bukkit.Bukkit.getLogger().warning("[ExyliaLib] Lamp's Brigadier argument types are not available on"
+                    + " this server version; commands run as plain Bukkit commands (no client-side argument"
+                    + " colouring). Cause: " + (broken.getCause() != null ? broken.getCause() : broken));
+            return false;
+        }
+    }
+
     private static boolean hasClass(String name) {
         try {
             Class.forName(name, false, LampGlue.class.getClassLoader());
@@ -87,12 +108,15 @@ public final class LampGlue {
                                  Map<String, Function<CommandSender, ? extends Collection<String>>> sets,
                                  Set<String> loose,
                                  List<Consumer<Object>> tweaks) {
-        BukkitLampConfig<BukkitCommandActor> config = BukkitLampConfig.<BukkitCommandActor>builder(plugin)
+        BukkitLampConfig.Builder<BukkitCommandActor> configBuilder = BukkitLampConfig.<BukkitCommandActor>builder(plugin)
                 // BukkitLamp.builder(plugin) answers completions asynchronously too.
                 .enableAsyncCompletion()
-                .argumentTypes(types -> types.addTypeFactory(LampGlue::brigadierType))
-                .disableBrigadier(LABELS_REDIRECT)
-                .build();
+                .disableBrigadier(LABELS_REDIRECT || !VANILLA_TYPES);
+        if (VANILLA_TYPES) {
+            // Touching the argument types initialises BukkitArgumentTypes, so only where that is known to work.
+            configBuilder.argumentTypes(types -> types.addTypeFactory(LampGlue::brigadierType));
+        }
+        BukkitLampConfig<BukkitCommandActor> config = configBuilder.build();
         Lamp.Builder<BukkitCommandActor> builder = BukkitLamp.builder(config)
                 .parameterTypes(types -> types
                         .addParameterType(Player.class, new Online())
