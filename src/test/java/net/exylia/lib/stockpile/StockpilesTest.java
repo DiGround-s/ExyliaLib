@@ -102,6 +102,33 @@ class StockpilesTest {
     }
 
     @Test
+    void unreadableCountsAreNeverOverwritten() {
+        StockpileRow broken = new StockpileRow(id, 3, "{\"BONE\":7", 5);
+        store.rows.put(id, broken);
+
+        storage.load().join();
+        assertEquals(1, warnings.size());
+        fill(4, 0);
+        assertTrue(storage.flush(id).handle((ignored, failure) -> failure != null).join());
+        assertEquals(broken, store.rows.get(id));
+    }
+
+    @Test
+    void aFlushOfManyWritesThemAll() {
+        List<UUID> ids = new ArrayList<>();
+        for (int i = 0; i < 1201; i++) {
+            UUID one = UUID.randomUUID();
+            ids.add(one);
+            storage.track(one);
+            storage.add(one, Map.of("BONE", 1L), 0, 10, 10);
+        }
+        store.rows.put(ids.getFirst(), new StockpileRow(ids.getFirst(), 1, "broken", 0));
+
+        assertTrue(storage.flushAll().handle((ignored, failure) -> failure != null).join());
+        assertEquals(1200, ids.stream().skip(1).filter(one -> store.stored(one).getOrDefault("BONE", 0L) == 1L).count());
+    }
+
+    @Test
     void productionIsCappedAndWrittenBehind() {
         storage.track(id);
         long added = storage.add(id, Map.of("BONE", 70L, "ARROW", 70L), 500, 100, 300);

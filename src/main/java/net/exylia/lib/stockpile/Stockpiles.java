@@ -63,7 +63,14 @@ public final class Stockpiles {
         return store.all().thenApply(rows -> {
             for (StockpileRow row : rows) {
                 Ledger ledger = new Ledger(row.id());
-                ledger.adopt(row);
+                try {
+                    ledger.adopt(row);
+                } catch (IllegalStateException unreadable) {
+                    // Not taken as empty: the first write would erase what it holds.
+                    warn.accept("Stockpile " + row.id() + " was not loaded and its row is left as it is: "
+                            + unreadable.getMessage());
+                    continue;
+                }
                 ledgers.put(row.id(), ledger);
             }
             return rows.size();
@@ -256,12 +263,21 @@ public final class Stockpiles {
         return transact(id, null, "flush", view -> Change.none(null)).thenApply(ignored -> null);
     }
 
+    /** Writes at once, at most: the database queue is shared by every plugin and refuses work past its end. */
+    private static final int FLUSH_WINDOW = 500;
+
     public CompletableFuture<Void> flush(Collection<UUID> ids) {
-        List<CompletableFuture<Void>> writes = new ArrayList<>();
-        for (UUID id : ids) {
-            if (dirty(id)) writes.add(flush(id));
-        }
-        return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+        return flush(ids.stream().filter(this::dirty).toList(), 0);
+    }
+
+    private CompletableFuture<Void> flush(List<UUID> ids, int from) {
+        int to = Math.min(ids.size(), from + FLUSH_WINDOW);
+        CompletableFuture<Void> window = CompletableFuture.allOf(ids.subList(from, to).stream().map(this::flush)
+                .toArray(CompletableFuture[]::new));
+        if (to == ids.size()) return window;
+        // The rest is written whether or not this window was; a failure is still the answer.
+        return window.handle((ignored, failure) -> failure).thenCompose(failure -> flush(ids, to).thenCompose(
+                ignored -> failure == null ? CompletableFuture.completedFuture(null) : CompletableFuture.failedFuture(failure)));
     }
 
     public CompletableFuture<Void> flushAll() {
@@ -376,7 +392,7 @@ public final class Stockpiles {
             Map<String, Long> read = GSON.fromJson(stored, COUNTS);
             return read == null ? new LinkedHashMap<>() : read;
         } catch (RuntimeException unreadable) {
-            return new LinkedHashMap<>();
+            throw new IllegalStateException("its stored counts cannot be read", unreadable);
         }
     }
 
