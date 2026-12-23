@@ -14,6 +14,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * The codecs the library ships with.
@@ -42,6 +46,10 @@ public final class Codecs {
     private static final String LOCATION_FORMAT = "%s,%.2f,%.2f,%.2f,%.2f,%.2f";
 
     private static final Map<Class<?>, Codec<?>> BUILT_IN = new ConcurrentHashMap<>();
+
+    private static final long WARN_EVERY_NANOS = TimeUnit.MINUTES.toNanos(1);
+
+    private static final AtomicLong lastWarning = new AtomicLong();
 
     private Codecs() {
     }
@@ -123,8 +131,22 @@ public final class Codecs {
         try {
             return net.exylia.lib.item.internal.ItemBytes.read(Base64.getDecoder().decode(stored));
         } catch (RuntimeException unreadable) {
+            unreadable("an item", unreadable);
             return null;
         }
+    }
+
+    /**
+     * Says that stored items read as nothing: writing that record back erases them, so somebody
+     * has to hear about it. At most one line a minute, since one bad row is read again and again.
+     */
+    private static void unreadable(String what, Exception why) {
+        long now = System.nanoTime();
+        long last = lastWarning.get();
+        if ((last != 0L && now - last < WARN_EVERY_NANOS) || !lastWarning.compareAndSet(last, now)) return;
+        Logger.getLogger("ExyliaLib").log(Level.WARNING, "Stored items could not be read: " + what
+                + " came back empty. They were probably saved by a newer Minecraft version; saving that"
+                + " record from this server would erase them.", why);
     }
 
     /**
@@ -146,7 +168,8 @@ public final class Codecs {
             out.flush();
             return Base64.getEncoder().encodeToString(bytes.toByteArray());
         } catch (Exception unwritable) {
-            return null;
+            // Never null: that would be written over the items the row already holds.
+            throw new IllegalStateException("These items could not be written, so nothing was saved", unwritable);
         }
     }
 
@@ -178,6 +201,7 @@ public final class Codecs {
             in.setObjectInputFilter(ITEMS_FILTER);
             int length = in.readInt();
             if (length < 0 || length > 1024) {
+                unreadable("a whole inventory", new IllegalStateException("its length reads " + length));
                 return null;
             }
             ItemStack[] items = new ItemStack[length];
@@ -186,10 +210,12 @@ public final class Codecs {
                     items[index] = (ItemStack) in.readObject();
                 } catch (Exception unreadableSlot) {
                     items[index] = null;
+                    unreadable("slot " + index + " of an inventory", unreadableSlot);
                 }
             }
             return items;
         } catch (Exception unreadable) {
+            unreadable("a whole inventory", unreadable);
             return null;
         }
     }

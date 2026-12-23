@@ -58,4 +58,22 @@ class ItemsFilterTest {
         assertThrows(InvalidClassException.class,
                 () -> roundTrip(new java.util.concurrent.atomic.AtomicLong(1)));
     }
+
+    /** A failed write must fail: answering null blanked the items the row already held. */
+    @Test
+    void itemsThatCannotBeWrittenFailTheWrite() {
+        assertThrows(IllegalStateException.class, () -> Codecs.builtIn(org.bukkit.inventory.ItemStack[].class)
+                .encode(new org.bukkit.inventory.ItemStack[]{new Broken()}));
+    }
+
+    private static final class Broken extends org.bukkit.inventory.ItemStack {
+        Broken() {
+            super();
+        }
+
+        @Override
+        public Map<String, Object> serialize() {
+            throw new IllegalStateException("broken item");
+        }
+    }
 }
