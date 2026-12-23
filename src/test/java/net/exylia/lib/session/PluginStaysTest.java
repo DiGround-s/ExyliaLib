@@ -249,6 +249,40 @@ class PluginStaysTest {
     }
 
     @Test
+    void nothingIsSavedOverWhatAFailedLeaveCouldNotGiveBack() {
+        backend.quiet = true;
+        backend.nextRestore = CompletableFuture.failedFuture(new IllegalStateException("database down"));
+        stays.enter(player, "match", null);
+        stays.leave(player).exceptionally(failure -> null).join();
+        assertTrue(Sessions.isFree(player.getUniqueId()));
+
+        backend.nextRestore = new CompletableFuture<>();
+        assertTrue(stays.enter(player, "match", null).isEmpty(), "their own things are still stored");
+        assertEquals(1, backend.calls.stream().filter("save"::equals).count());
+
+        backend.nextRestore.complete(true);
+        assertTrue(stays.enter(player, "match", null).isPresent(), "given back on the second try");
+    }
+
+    @Test
+    void aFailedRecoveryIsTriedAgainOnceThePlayerIsFree() {
+        backend.quiet = true;
+        backend.nextRecover = CompletableFuture.failedFuture(new IllegalStateException("database down"));
+        stays.recoverLocal(player);
+        Claim theirs = other.claim(player.getUniqueId(), "arena", null).orElseThrow();
+        backend.nextRecover = CompletableFuture.completedFuture(1);
+
+        backend.runLater();
+        assertEquals(List.of("restoreAllLocal"), backend.calls, "another plugin dresses them now");
+        theirs.release();
+        backend.runLater();
+        assertEquals(List.of("restoreAllLocal", "restoreAllLocal"), backend.calls);
+        backend.runLater();
+        assertEquals(2, backend.calls.size(), "nothing left to give back");
+        assertTrue(stays.enter(player, "match", null).isPresent());
+    }
+
+    @Test
     void allowedCommandsPassWhileRecovering() {
         backend.nextRecover = new CompletableFuture<>();
         stays.allowWhileRecovering("/MSG", "login");
@@ -323,6 +357,19 @@ class PluginStaysTest {
         public CompletableFuture<Void> onEntity(Player player, Runnable work) {
             work.run();
             return CompletableFuture.completedFuture(null);
+        }
+
+        final List<Runnable> later = new ArrayList<>();
+
+        @Override
+        public void later(Player player, Runnable work, Runnable gone) {
+            later.add(work);
+        }
+
+        void runLater() {
+            List<Runnable> now = List.copyOf(later);
+            later.clear();
+            now.forEach(Runnable::run);
         }
 
         @Override

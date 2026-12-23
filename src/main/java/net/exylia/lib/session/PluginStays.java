@@ -53,6 +53,8 @@ public final class PluginStays {
     private final Set<UUID> leaving = ConcurrentHashMap.newKeySet();
     /** The snapshot context of each stay entered under a name of its own. */
     private final Map<UUID, String> contexts = new ConcurrentHashMap<>();
+    /** Players whose own things are still stored because giving them back failed. */
+    private final Map<UUID, Debt> owed = new ConcurrentHashMap<>();
     /** Command labels a player may still run while this plugin recovers them. */
     private volatile Set<String> allowedWhileRecovering = Set.of();
     private volatile boolean holdsSkillsBack;
@@ -95,7 +97,8 @@ public final class PluginStays {
      * @param player    the player
      * @param kind      what they will be doing, as {@link Sessions} reports it to other plugins
      * @param onRelease how to give them back when another plugin asks; must end in {@link #leave}
-     * @return the stay, or empty when another plugin, or another stay of this one, has them
+     * @return the stay, or empty when another plugin, or another stay of this one, has them, or when
+     *         their things from an earlier stay could not be given back yet (since 1.807.0)
      */
     public @NotNull Optional<Stay> enter(@NotNull Player player, @NotNull String kind,
                                          @Nullable BooleanSupplier onRelease) {
@@ -120,7 +123,7 @@ public final class PluginStays {
     public @NotNull Optional<Stay> enter(@NotNull Player player, @NotNull String kind,
                                          @Nullable BooleanSupplier onRelease, @NotNull String context) {
         UUID uuid = player.getUniqueId();
-        if (sessions.mine(uuid).isPresent() || leaving.contains(uuid) || Recovering.any(uuid)) {
+        if (sessions.mine(uuid).isPresent() || leaving.contains(uuid) || Recovering.any(uuid) || stillOwed(uuid)) {
             return Optional.empty();
         }
         return sessions.claim(uuid, kind, onRelease).map(claim -> keep(player, claim, context));
@@ -154,7 +157,8 @@ public final class PluginStays {
      */
     public @NotNull Optional<Stay> enter(@NotNull Player player, @NotNull Claim claim, @NotNull String context) {
         UUID uuid = player.getUniqueId();
-        if (sessions.mine(uuid).filter(claim::equals).isEmpty() || leaving.contains(uuid) || Recovering.any(uuid)) {
+        if (sessions.mine(uuid).filter(claim::equals).isEmpty() || leaving.contains(uuid) || Recovering.any(uuid)
+                || stillOwed(uuid)) {
             return Optional.empty();
         }
         return Optional.of(keep(player, claim, context));
@@ -199,6 +203,8 @@ public final class PluginStays {
             return Optional.empty();
         }
         return sessions.claim(uuid, kind, onRelease).map(claim -> {
+            // This stay gives the stored snapshot back when it ends.
+            owed.remove(uuid);
             if (CONTEXT.equals(context)) {
                 contexts.remove(uuid);
             } else {
@@ -366,7 +372,9 @@ public final class PluginStays {
                         : goHome.apply(null))
                 .whenComplete((ignored, failure) -> {
                     if (failure != null) {
-                        backend.error("Could not give " + player.getName() + " back", failure);
+                        backend.error("Could not give " + player.getName() + " back; trying again", failure);
+                        owe(player, () -> backend.returnAndRestore(player, context,
+                                goHome == null ? null : goHome::apply, parts, false).thenApply(restored -> restored ? 1 : 0));
                     }
                     contexts.remove(uuid, context);
                     leaving.remove(uuid);
@@ -481,6 +489,7 @@ public final class PluginStays {
                                                java.util.function.Supplier<CompletableFuture<Integer>> recovery) {
         UUID uuid = player.getUniqueId();
         Object hold = Recovering.begin(uuid, plugin == null ? "" : plugin.getName(), allowedWhileRecovering);
+        owed.remove(uuid);
         CompletableFuture<Integer> running;
         try {
             running = recovery.get();
@@ -488,7 +497,51 @@ public final class PluginStays {
             Recovering.end(uuid, hold);
             throw failure;
         }
-        return running.whenComplete((ignored, failure) -> Recovering.end(uuid, hold));
+        return running.whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                owe(player, recovery);
+            }
+            Recovering.end(uuid, hold);
+        });
+    }
+
+    /**
+     * Remembers that a player's own things are still stored because giving them
+     * back failed, and tries again shortly. Until it works no new stay takes
+     * them: its save would replace the only copy there is.
+     */
+    private void owe(Player player, java.util.function.Supplier<CompletableFuture<Integer>> again) {
+        Debt debt = new Debt(player, again);
+        owed.put(player.getUniqueId(), debt);
+        settleLater(debt);
+    }
+
+    private void settleLater(Debt debt) {
+        UUID uuid = debt.player().getUniqueId();
+        // Gone: their next join recovers them.
+        backend.later(debt.player(), () -> settle(debt), () -> owed.remove(uuid, debt));
+    }
+
+    private void settle(Debt debt) {
+        UUID uuid = debt.player().getUniqueId();
+        if (owed.get(uuid) != debt) return;
+        if (!Sessions.isFree(uuid) || Recovering.any(uuid)) {
+            // Somebody has them now, and what they hold is that plugin's to replace.
+            settleLater(debt);
+            return;
+        }
+        guarded(debt.player(), debt.again());
+    }
+
+    /** Whether something of the player's is still stored; asking tries to give it back right away. */
+    private boolean stillOwed(UUID player) {
+        Debt debt = owed.get(player);
+        if (debt == null) return false;
+        if (Sessions.isFree(player)) guarded(debt.player(), debt.again());
+        return true;
+    }
+
+    private record Debt(Player player, java.util.function.Supplier<CompletableFuture<Integer>> again) {
     }
 
     /**
@@ -581,6 +634,9 @@ public final class PluginStays {
         /** Runs on the player's thread and completes after, or at once when they are gone. */
         CompletableFuture<Void> onEntity(Player player, Runnable work);
 
+        /** Runs on the player's thread some seconds from now, or {@code gone} when they left. */
+        void later(Player player, Runnable work, Runnable gone);
+
         boolean owns(Player player);
 
         void close(Player player);
@@ -603,6 +659,7 @@ public final class PluginStays {
 
         private final Plugin plugin;
         private final PluginSnapshots snapshots;
+        private static final long RETRY_TICKS = 20L * 10;
 
         LiveBackend(Plugin plugin) {
             this.plugin = plugin;
@@ -645,6 +702,19 @@ public final class PluginStays {
                 }
             }, () -> done.complete(null));
             return done;
+        }
+
+        @Override
+        public void later(Player player, Runnable work, Runnable gone) {
+            // A stopped plugin's tasks run on the spot, which would ask again without end.
+            if (!plugin.isEnabled()) return;
+            Tasks.of(plugin).runAtEntityLater(player, RETRY_TICKS, () -> {
+                if (player.isOnline()) {
+                    work.run();
+                } else {
+                    gone.run();
+                }
+            }, gone);
         }
 
         @Override

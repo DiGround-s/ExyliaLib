@@ -156,6 +156,10 @@ works, which every arena plugin used to learn on its own:
 - **No restore before its save has landed.** Database writes run concurrently;
   a restore read ahead of the save finds nothing, and the late save is restored
   again on the next join.
+- **A failed give-back is owed, not forgotten** (since 1.807.0). When the restore
+  fails (the database is down), it is tried again every 10 seconds while nobody
+  holds the player, and `enter` is refused until it works: its save would replace
+  the only copy of what they own.
 - **Released last.** Releasing tells every plugin the player is free; nothing may
   dress them while their things are still on the way back.
 
