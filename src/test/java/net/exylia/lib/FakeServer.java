@@ -579,6 +579,7 @@ public final class FakeServer {
                     continue;
                 }
                 try {
+                    method.setAccessible(true);
                     method.invoke(listener, event);
                 } catch (ReflectiveOperationException failed) {
                     throw new IllegalStateException(

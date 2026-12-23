@@ -757,6 +757,27 @@ class RewardDeliveryTest {
     }
 
     @Test
+    @DisplayName("a join does not claim while the player's own things are on their way back")
+    void joinWaitsForTheirOwnThings() {
+        RecordingStore store = new RecordingStore();
+        store.kept.add(RewardEntry.item("DIAMOND").itemAmount(3).build());
+        rewards.pending(store).claimOnJoin();
+
+        java.util.concurrent.CompletableFuture<Boolean> restore = new java.util.concurrent.CompletableFuture<>();
+        net.exylia.lib.session.internal.TransitHolds.during(player.player().getUniqueId(), restore, back -> false);
+        FakeServer.dispatch(new org.bukkit.event.player.PlayerJoinEvent(player.player(),
+                net.kyori.adventure.text.Component.empty()));
+        FakeServer.tick(2);
+        assertEquals(1, store.kept.size(), "still owed");
+
+        restore.complete(false);
+        FakeServer.dispatch(new org.bukkit.event.player.PlayerJoinEvent(player.player(),
+                net.kyori.adventure.text.Component.empty()));
+        FakeServer.tick(2);
+        assertEquals(0, store.kept.size(), "handed over on a join with nothing in between");
+    }
+
+    @Test
     @DisplayName("claiming with nothing owed does nothing")
     void claimNothing() {
         rewards.pending(new RecordingStore());

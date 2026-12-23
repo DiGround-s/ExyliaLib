@@ -1,6 +1,8 @@
 package net.exylia.lib.util.reward;
 
 import net.exylia.lib.debug.Debug;
+import net.exylia.lib.session.Stays;
+import net.exylia.lib.session.Transits;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
 import net.exylia.lib.text.Text;
@@ -195,6 +197,10 @@ public final class PluginRewards {
      * full, is retried every 30 seconds once they have a free slot rather than
      * at their next join. {@code then} hears about those deliveries too.
      *
+     * <p>A player a stay keeps, or is still giving their own things back to,
+     * is retried the same way (since 1.807.0): the inventory they hold then is
+     * replaced, and a reward put in it would go with it.
+     *
      * @param then what to do with the delivery, on the player's thread
      * @return this
      * @since 1.128.0
@@ -205,16 +211,26 @@ public final class PluginRewards {
             if (claimingOnJoin) return this;
             claimingOnJoin = true;
         }
-        plugin.getServer().getPluginManager().registerEvents(new Listener() {
-            @EventHandler
+        org.bukkit.Bukkit.getPluginManager().registerEvents(new Listener() {
+            // Last: whoever recovers a stay on this join has started by now.
+            @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
             public void onJoin(PlayerJoinEvent event) {
                 Player player = event.getPlayer();
+                if (borrowed(player.getUniqueId())) {
+                    waiting.put(player.getUniqueId(), System.currentTimeMillis());
+                    return;
+                }
                 waiting.remove(player.getUniqueId());
                 claim(player, delivery -> then.accept(player, delivery));
             }
         }, plugin);
         tasks.runAsyncTimer(RETRY_TICKS, RETRY_TICKS, () -> retry(then));
         return this;
+    }
+
+    /** Whether what the player holds is about to be replaced by their own things, and a reward with it. */
+    private static boolean borrowed(UUID player) {
+        return Stays.isRecovering(player) || Stays.keeper(player).isPresent() || Transits.isHeld(player);
     }
 
     private void retry(java.util.function.BiConsumer<Player, RewardDelivery> then) {
@@ -229,7 +245,7 @@ public final class PluginRewards {
             }
             tasks.runAtEntity(player, () -> {
                 // Claiming into a full inventory would only queue it again.
-                if (player.getInventory().firstEmpty() == -1) return;
+                if (player.getInventory().firstEmpty() == -1 || borrowed(id)) return;
                 if (waiting.remove(id) != null) {
                     claim(player, delivery -> then.accept(player, delivery));
                 }

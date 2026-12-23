@@ -304,7 +304,9 @@ With `claimOnJoin()` (since 1.340.0) a player who is owed something while still
 online is not left waiting for their next join: every 30 seconds the library
 checks whether they have a free slot and, if so, claims for them, and the
 `claimOnJoin` callback hears about it as it would on a join. Whatever still does
-not fit is queued again and retried on the next pass.
+not fit is queued again and retried on the next pass. A player whose own things
+a stay is holding or still giving back is retried the same way (since 1.807.0):
+what they carry then is replaced, and the reward would go with it.
 
 ---
 
