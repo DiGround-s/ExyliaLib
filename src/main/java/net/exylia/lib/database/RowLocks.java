@@ -75,6 +75,9 @@ public final class RowLocks {
     }
 
     private final Repository<LockRow> rows;
+    /** The length of the lock table's id column. */
+    private static final int MAX_ID = 64;
+
     private final String namespace;
     private final String holder;
     private final Map<String, CompletableFuture<Void>> chains = new ConcurrentHashMap<>();
@@ -303,9 +306,19 @@ public final class RowLocks {
         });
     }
 
+    /**
+     * The row a key is locked by. One too long for the column is hashed: the database would refuse
+     * it on every try, which reads the same as another server holding it.
+     */
+    private String id(String key) {
+        String id = namespace + ':' + key;
+        return id.length() <= MAX_ID ? id
+                : "#" + java.util.UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     private <T> CompletableFuture<Optional<T>> hold(String key, boolean renewing,
                                                     Function<? super Lease, ? extends CompletableFuture<T>> work) {
-        String id = namespace + ':' + key;
+        String id = id(key);
         return inTurn(id, () -> acquire(id, 1).thenCompose(version -> {
             if (version == null) {
                 return CompletableFuture.completedFuture(Optional.<T>empty());
@@ -338,7 +351,7 @@ public final class RowLocks {
      * @return completes with whether there was a row
      */
     public @NotNull CompletableFuture<Boolean> forget(@NotNull String key) {
-        return rows.delete(namespace + ':' + key);
+        return rows.delete(id(key));
     }
 
     /**

@@ -104,6 +104,19 @@ class RowLocksTest {
     }
 
     @Test
+    @DisplayName("a key longer than the lock table's column is still one lock across servers")
+    void longKeys() {
+        String key = java.util.UUID.randomUUID() + ":a-reward-with-a-name-longer-than-the-column";
+        RowLocks first = server();
+        RowLocks second = server().attempts(1, Duration.ofMillis(5));
+
+        assertEquals(Optional.of(true), await(first.hold(key, () -> second.hold(key,
+                () -> CompletableFuture.completedFuture(1)).thenApply(Optional::isEmpty))));
+        assertEquals(Optional.of(1), await(second.hold(key, () -> CompletableFuture.completedFuture(1))));
+        assertTrue(await(first.forget(key)));
+    }
+
+    @Test
     @DisplayName("a lock whose holder crashed is taken over once its lease ran out")
     void expiredLeaseIsTakenOver() {
         Repository<LockRow> rows = Databases.of(plugin).repository(LockRow.class);
