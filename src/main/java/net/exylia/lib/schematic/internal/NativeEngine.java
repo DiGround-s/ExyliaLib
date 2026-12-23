@@ -2,6 +2,9 @@ package net.exylia.lib.schematic.internal;
 
 import net.exylia.lib.replay.internal.ReplayRuntime;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Chest;
+import org.bukkit.block.Container;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import net.exylia.lib.debug.Debug;
@@ -79,7 +82,8 @@ import java.util.function.Consumer;
  * Every block whose state differs, air included and without physics, so what
  * the last match built is cleared. Then every block entity the file holds that
  * {@link NativeCodec} understands, whether or not the block changed: a looted
- * chest is the same {@code BlockData} as a full one. A block state the server
+ * chest is the same {@code BlockData} as a full one. For the same reason a
+ * container the file holds no block entity for is emptied. A block state the server
  * does not know — a removed or modded block — is left alone and reported once
  * per paste, not once per block.
  *
@@ -223,6 +227,15 @@ final class NativeEngine implements SchematicEngine {
         await(job, chunks);
     }
 
+    /** Whether a position is inside the schematic, in a state the server knows, with no block entity stored for it. */
+    static boolean unlisted(SpongeSchematic schematic, Object[] palette, int x, int y, int z) {
+        if (x < 0 || y < 0 || z < 0 || x >= schematic.width() || y >= schematic.height() || z >= schematic.length()) {
+            return false;
+        }
+        int index = schematic.index(x, y, z);
+        return palette[schematic.stateAt(index)] != null && !schematic.blockEntities().containsKey(index);
+    }
+
     /** One chunk of a paste, from snapshot to the last write. */
     private final class ChunkPaste {
 
@@ -250,6 +263,7 @@ final class NativeEngine implements SchematicEngine {
         private int[] changes;
         private int nextBlock;
         private int nextBlockEntity;
+        private boolean emptied;
         private int nextEntity;
 
         private ChunkPaste(Job job, World world, int chunkX, int chunkZ, SpongeSchematic schematic,
@@ -320,6 +334,10 @@ final class NativeEngine implements SchematicEngine {
                 // loose entities that may stand on either.
                 nextBlock = budget.run(nextBlock, blocks, BLOCK_BATCH, this::writeBlock);
                 if (nextBlock == blocks) {
+                    if (!emptied) {
+                        emptied = true;
+                        emptyUnlisted();
+                    }
                     nextBlockEntity = budget.run(nextBlockEntity, blockEntities.size(), 1,
                             this::writeBlockEntity);
                 }
@@ -347,6 +365,20 @@ final class NativeEngine implements SchematicEngine {
             // A direct write fires no block event: the replays hear of it here, only for what changed.
             ReplayRuntime.changing(block);
             block.setBlockData(data, false);
+        }
+
+        /**
+         * Containers the file holds as bare blocks, with no block entity to restore: they are
+         * the same {@code BlockData} full or empty, so what players left in one would stay.
+         */
+        private void emptyUnlisted() {
+            if (schematic == null) return;
+            for (BlockState state : chunk.getTileEntities(block -> unlisted(schematic, palette,
+                    block.getX() - originX, block.getY() - originY, block.getZ() - originZ), false)) {
+                // A chest's own half: its other one may be listed, or stand outside the box.
+                if (state instanceof Chest chest) chest.getBlockInventory().clear();
+                else if (state instanceof Container container) container.getInventory().clear();
+            }
         }
 
         private void writeBlockEntity(int position) {

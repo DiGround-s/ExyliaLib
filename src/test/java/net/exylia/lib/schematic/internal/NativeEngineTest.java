@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -116,6 +117,25 @@ class NativeEngineTest {
                 (x, y, z) -> "minecraft:glass");
 
         assertEquals(List.of("0:318:0=minecraft:stone"), decode(changes, schematic, 0, 0, -64));
+    }
+
+    @Test
+    @DisplayName("only a container of the schematic without a stored block entity is emptied")
+    void unlistedContainers() {
+        SpongeSchematic schematic = box(2, 1, 2, (x, y, z) -> x + 1, "minecraft:air", "minecraft:barrel", "mod:crate");
+        String[] palette = schematic.palette().clone();
+        palette[2] = null; // the server does not know it, so it is left alone
+        assertTrue(NativeEngine.unlisted(schematic, palette, 0, 0, 1));
+        assertFalse(NativeEngine.unlisted(schematic, palette, 1, 0, 1));
+        assertFalse(NativeEngine.unlisted(schematic, palette, -1, 0, 0), "a neighbour's chest");
+        assertFalse(NativeEngine.unlisted(schematic, palette, 0, 1, 0), "above the box");
+
+        SpongeSchematic.Indices blocks = SpongeSchematic.Indices.of(3, 4);
+        for (int index = 0; index < 4; index++) blocks.set(index, 1);
+        SpongeSchematic listed = new SpongeSchematic(2, 1, 2, 0, 0, 0, new int[3], 3953, schematic.palette(), blocks,
+                Map.of(schematic.index(0, 0, 1), new SpongeSchematic.BlockEntity("minecraft:barrel", Map.of())), List.of());
+        assertFalse(NativeEngine.unlisted(listed, palette, 0, 0, 1), "restored from the file instead");
+        assertTrue(NativeEngine.unlisted(listed, palette, 0, 0, 0));
     }
 
     // ------------------------------------------------------------------
