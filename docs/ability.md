@@ -452,8 +452,9 @@ What makes it cheap, and the contract other plugins rely on:
   (`BlockData.isPreferredTool`, cached per material for the operation) are left
   out while planning. A vein is a bounded breadth-first walk over the plan
   itself with a primitive visited set: no recursion.
-- **No event per block by default.** Protection is one `Regions.resolve(...,
-  break)` per block plus the caller's `check`. `compatEvents` is for jobs and
+- **No event per block by default.** Every block is asked of
+  `BuildZones.canBreak` (ExyliaLib regions, WorldGuard and claim plugins; only
+  ExyliaLib regions before 1.807.0) plus the caller's `check`. `compatEvents` is for jobs and
   skills plugins, capped; while those events fire `AreaBreaks.isBreaking()` is
   true, and abilities ignore them, so an area break never sets off `BLOCK_BREAK`
   abilities.

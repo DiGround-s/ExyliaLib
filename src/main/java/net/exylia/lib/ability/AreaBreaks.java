@@ -34,9 +34,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *       liquids, unbreakables, the blacklist and blocks the tool is not
  *       effective on are left out while planning, with the tool check cached
  *       per material.</li>
- *   <li>No {@code BlockBreakEvent} per block by default. Protection is one
- *       ExyliaLib region lookup ({@code break}) per block, plus the caller's
- *       {@link AreaBreak#check}. {@link AreaBreak#compatEvents(int)} fires
+ *   <li>No {@code BlockBreakEvent} per block by default. Every block
+ *       is asked of {@link net.exylia.lib.util.BuildZones} (regions, WorldGuard
+ *       and claim plugins), plus the caller's {@link AreaBreak#check}. {@link AreaBreak#compatEvents(int)} fires
  *       real events for jobs and skills plugins, off by default and capped.</li>
  *   <li>A budget of blocks per tick (64 by default); the rest continues next
  *       tick on the breaker's scheduler. A 3x3x3 or a 64-block vein ends in the

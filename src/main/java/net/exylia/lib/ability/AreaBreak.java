@@ -2,8 +2,7 @@ package net.exylia.lib.ability;
 
 import net.exylia.lib.ability.internal.AreaPlanner;
 import net.exylia.lib.ability.internal.PackedBlocks;
-import net.exylia.lib.region.CommonRegionPolicies;
-import net.exylia.lib.region.Regions;
+import net.exylia.lib.util.BuildZones;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
@@ -310,8 +309,9 @@ public final class AreaBreak {
         if (!tasks.isOwnedBy(scratch)) return;
         Material type = world.getType(x, y, z);
         if (!breakable(type)) return;
-        if (!Regions.resolve(world.getUID(), x + 0.5, y + 0.5, z + 0.5, CommonRegionPolicies.BREAK).value()) return;
         Block block = world.getBlockAt(x, y, z);
+        // Only the origin went through a real break event: the claim next to it was never asked.
+        if (!BuildZones.canBreak(breaker, block)) return;
         if (check != null && !check.allows(breaker, block)) return;
         if (replace != null) {
             BlockData next = replace.into(block);
