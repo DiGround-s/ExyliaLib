@@ -305,6 +305,36 @@ public interface CurrencyProvider {
     }
 
     /**
+     * Adds to a balance exactly once per receipt, across every server sharing the database.
+     *
+     * <p>A provider that can make the change and remember its receipt in one
+     * commit overrides this. The default refuses, with nothing moved: a
+     * currency that cannot promise "once" must not pretend to.
+     *
+     * @param receipt a permanent id for this change, never reused for another one
+     * @return {@link EconomyResponse#isAlreadyApplied() already applied} on a
+     *         repeat; completes exceptionally only when the outcome is unknown,
+     *         and asking again with the same receipt is then safe
+     * @since 1.801.0
+     */
+    default @NotNull CompletableFuture<EconomyResponse> depositOnce(@NotNull UUID player, @NotNull BigDecimal amount,
+                                                                    @NotNull Transaction transaction,
+                                                                    @NotNull String receipt) {
+        return CompletableFuture.completedFuture(EconomyResponse.failure(Economy.NO_RECEIPTS));
+    }
+
+    /**
+     * Removes from a balance exactly once per receipt; see {@link #depositOnce}.
+     *
+     * @since 1.801.0
+     */
+    default @NotNull CompletableFuture<EconomyResponse> withdrawOnce(@NotNull UUID player, @NotNull BigDecimal amount,
+                                                                     @NotNull Transaction transaction,
+                                                                     @NotNull String receipt) {
+        return CompletableFuture.completedFuture(EconomyResponse.failure(Economy.NO_RECEIPTS));
+    }
+
+    /**
      * Sets a balance, carrying why.
      *
      * @since 1.150.0

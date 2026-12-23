@@ -535,10 +535,30 @@ public final class SqlBackend implements AutoCloseable {
                     boolean landed = switch (step.kind()) {
                         case UPDATE_IF -> updateIf(connection, model, step.record(), step.column(), step.expected());
                         case INSERT -> {
+                            if (model.generatedId()) {
+                                String sql = statements.computeIfAbsent("insert:" + model.key(),
+                                        key -> dialect.insertGenerated(model));
+                                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                                    List<ColumnModel> columns = model.insertColumns();
+                                    Object[] values = model.insertValues(step.record());
+                                    for (int index = 0; index < columns.size(); index++) {
+                                        bind(statement, index + 1, columns.get(index), values[index]);
+                                    }
+                                    yield statement.executeUpdate() > 0;
+                                }
+                            }
                             String sql = statements.computeIfAbsent("insertRow:" + model.key(),
                                     key -> dialect.insert(model));
                             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                                 bindRow(statement, model, model.values(step.record()));
+                                yield statement.executeUpdate() > 0;
+                            }
+                        }
+                        case DELETE -> {
+                            String sql = statements.computeIfAbsent("delete:" + model.key(),
+                                    key -> dialect.delete(model, List.of(model.id().name())));
+                            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                                bind(statement, 1, model.id(), model.id().encode(model.idOf(step.record())));
                                 yield statement.executeUpdate() > 0;
                             }
                         }

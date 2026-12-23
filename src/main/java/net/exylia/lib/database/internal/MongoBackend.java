@@ -672,7 +672,12 @@ public final class MongoBackend implements AutoCloseable {
                                 java.util.Arrays.asList(model.id().decode(model.idOf(step.record())), step.expected()))),
                                 document).getMatchedCount() > 0;
                         case INSERT -> {
-                            collection(model).insertOne(session, document);
+                            // A generated key comes from the counter, outside the transaction: a unit
+                            // rolled back only skips a number.
+                            collection(model).insertOne(session, model.generatedId()
+                                    ? document(MongoDocuments.toDocument(model,
+                                            model.withId(step.record(), nextKey(model.table()))))
+                                    : document);
                             yield true;
                         }
                         case SAVE -> {
@@ -680,6 +685,8 @@ public final class MongoBackend implements AutoCloseable {
                                     new ReplaceOptions().upsert(true));
                             yield true;
                         }
+                        case DELETE -> collection(model).deleteOne(session,
+                                Filters.eq(MongoDocuments.ID_FIELD, id)).getDeletedCount() > 0;
                     };
                     if (!landed) {
                         session.abortTransaction();
@@ -740,11 +747,16 @@ public final class MongoBackend implements AutoCloseable {
             EntityModel model = step.model();
             boolean landed = switch (step.kind()) {
                 case UPDATE_IF -> updateIf(model, step.record(), step.column(), step.expected());
-                case INSERT -> insertIfAbsent(model, step.record());
+                case INSERT -> {
+                    if (!model.generatedId()) yield insertIfAbsent(model, step.record());
+                    insert(model, step.record());
+                    yield true;
+                }
                 case SAVE -> {
                     save(model, step.record());
                     yield true;
                 }
+                case DELETE -> delete(model, model.idOf(step.record()));
             };
             if (!landed) {
                 if (!wrote) return false;

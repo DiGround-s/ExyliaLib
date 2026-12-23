@@ -360,6 +360,12 @@ public final class Economy {
      *
      * @since 1.26.0
      */
+    /** How long a receipt of {@link CurrencyView#depositOnce} may be. @since 1.801.0 */
+    public static final int RECEIPT_LENGTH = 128;
+
+    /** What a currency that cannot apply a change once by receipt answers. @since 1.801.0 */
+    public static final String NO_RECEIPTS = "This currency cannot apply a change exactly once";
+
     public static final class CurrencyView {
 
         private final String id;
@@ -473,6 +479,77 @@ public final class Economy {
                 }
                 if (response.isSuccess()) {
                     changed(p, player, response.balance().add(response.amount()), response.balance(), transaction);
+                }
+                return response;
+            });
+        }
+
+        /**
+         * Adds an amount exactly once per receipt, on every server sharing the database.
+         *
+         * <p>For a grant that may be asked again (a store retrying a delivery, a
+         * reward replayed after a crash): the change and its receipt commit
+         * together, so a repeat answers {@link EconomyResponse#isAlreadyApplied()}
+         * and moves nothing. Works for a player on this server, on another one
+         * or offline; the balance change event fires once, where it lands.
+         *
+         * <p>Completes off the server thread. A {@code FAILURE} response with
+         * {@link #UNKNOWN_OUTCOME} means the database did not answer: ask again
+         * with the same receipt. A currency that cannot keep receipts refuses
+         * with {@link Economy#NO_RECEIPTS}.
+         *
+         * @param receipt a permanent id for this change, up to {@link Economy#RECEIPT_LENGTH}
+         *                characters; never reuse one for a different change
+         * @since 1.801.0
+         */
+        public @NotNull java.util.concurrent.CompletableFuture<EconomyResponse> depositOnce(
+                @NotNull UUID player, @NotNull BigDecimal amount, @NotNull Transaction transaction,
+                @NotNull String receipt) {
+            return once(player, amount, transaction, receipt, true);
+        }
+
+        /**
+         * Removes an amount exactly once per receipt; see {@link #depositOnce}.
+         *
+         * @since 1.801.0
+         */
+        public @NotNull java.util.concurrent.CompletableFuture<EconomyResponse> withdrawOnce(
+                @NotNull UUID player, @NotNull BigDecimal amount, @NotNull Transaction transaction,
+                @NotNull String receipt) {
+            return once(player, amount, transaction, receipt, false);
+        }
+
+        /** What {@link #depositOnce} answers when the database's answer was lost. @since 1.801.0 */
+        public static final String UNKNOWN_OUTCOME = "Unknown outcome; ask again with the same receipt";
+
+        private java.util.concurrent.CompletableFuture<EconomyResponse> once(
+                UUID player, BigDecimal amount, Transaction transaction, String receipt, boolean deposit) {
+            requirePlayer(player);
+            requireAmount(amount);
+            java.util.Objects.requireNonNull(transaction, "transaction");
+            if (receipt == null || receipt.isBlank() || receipt.length() > RECEIPT_LENGTH) {
+                throw new IllegalArgumentException("receipt must be 1-" + RECEIPT_LENGTH + " characters");
+            }
+            Optional<CurrencyProvider> provider = provider();
+            if (provider.isEmpty()) {
+                return java.util.concurrent.CompletableFuture.completedFuture(EconomyResponse.notAvailable());
+            }
+            // Vault served by one of the registered currencies is that currency: it keeps the receipts.
+            CurrencyProvider owner = "vault".equals(provider.get().id()) ? CurrencyRegistry.servingVault() : null;
+            CurrencyProvider p = owner != null ? owner : provider.get();
+            java.util.concurrent.CompletableFuture<EconomyResponse> pending;
+            try {
+                pending = deposit ? p.depositOnce(player, amount, transaction, receipt)
+                        : p.withdrawOnce(player, amount, transaction, receipt);
+                if (pending == null) pending = java.util.concurrent.CompletableFuture.completedFuture(null);
+            } catch (RuntimeException failure) {
+                pending = java.util.concurrent.CompletableFuture.failedFuture(failure);
+            }
+            return pending.handle((response, failure) -> {
+                if (failure != null || response == null) return EconomyResponse.failure(UNKNOWN_OUTCOME);
+                if (response.isSuccess()) {
+                    BigDecimal moved = deposit ? response.amount() : response.amount().negate();
+                    changed(p, player, response.balance().subtract(moved), response.balance(), transaction);
                 }
                 return response;
             });

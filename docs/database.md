@@ -206,6 +206,13 @@ and a crash between two steps leaves the earlier ones written; a single-node
 replica set is enough to close that. A cached table's
 rows are dropped from the cache after the unit, landed or not.
 
+Since 1.801.0 a unit can also take a row: `delete(repository, row)` deletes the
+row with that record's key, and a row that is not there fails the unit (`false`,
+nothing written), so of two units taking the same queued row only one commits.
+An `insert` into a table with a generated key (`@Id(generated = true)`) gets a
+new key from the engine, as `Repository#insert` does; before 1.801.0 it wrote
+the record's placeholder key.
+
 ### Locks across servers (since 1.163.0)
 
 `RowLocks` holds a key for one server at a time, and a crash cannot leave it held:

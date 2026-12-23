@@ -26,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>{@link #commit} answers {@code true} when every write landed, and
  * {@code false} when an {@link #updateIf} matched no row, an {@link #insert}
- * found its key taken, or the database broke a deadlock by giving up on this
+ * found its key taken, a {@link #delete} found no row, or the database broke a deadlock by giving up on this
  * one: then nothing was written. A failed future means the database could not
  * be asked, or the answer to the commit was lost, and the writes may or may not
  * have landed; a unique key among them (an operation id) is what makes asking
@@ -76,6 +76,9 @@ public final class Atomic {
     /**
      * Creates a row under the key it carries; a key already taken fails the unit.
      *
+     * <p>A table whose key the database hands out (a generated id) gets a new
+     * key, as {@link Repository#insert} would; the record's own is ignored.
+     *
      * @return this unit
      */
     public <T> @NotNull Atomic insert(@NotNull Repository<T> repository, @NotNull T row) {
@@ -89,6 +92,19 @@ public final class Atomic {
      */
     public <T> @NotNull Atomic save(@NotNull Repository<T> repository, @NotNull T row) {
         return add(repository, new AtomicStep(AtomicStep.Kind.SAVE, repository.model(), row, null, null));
+    }
+
+    /**
+     * Deletes the row with this record's key; a row that is not there fails the unit.
+     *
+     * <p>How a unit takes something exactly once: of two units deleting the same
+     * row, only one commits.
+     *
+     * @return this unit
+     * @since 1.801.0
+     */
+    public <T> @NotNull Atomic delete(@NotNull Repository<T> repository, @NotNull T row) {
+        return add(repository, new AtomicStep(AtomicStep.Kind.DELETE, repository.model(), row, null, null));
     }
 
     private Atomic add(Repository<?> repository, AtomicStep step) {

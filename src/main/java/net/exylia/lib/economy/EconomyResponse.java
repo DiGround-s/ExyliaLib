@@ -32,7 +32,15 @@ public final class EconomyResponse {
         /** No provider could serve the currency. */
         NOT_AVAILABLE,
         /** The provider was called and refused, for a reason it named. */
-        FAILURE
+        FAILURE,
+        /**
+         * A change made once by receipt was already made under that receipt:
+         * nothing moved this time. Not a success, so a caller that hands
+         * something over on success does not hand it over twice.
+         *
+         * @since 1.801.0
+         */
+        ALREADY_APPLIED
     }
 
     private static final EconomyResponse INVALID_AMOUNT =
@@ -92,6 +100,26 @@ public final class EconomyResponse {
     public static @NotNull EconomyResponse failure(@NotNull String message) {
         return new EconomyResponse(Type.FAILURE, false, message,
                 BigDecimal.ZERO, BigDecimal.ZERO);
+    }
+
+    /**
+     * The receipt was already applied: nothing moved this time.
+     *
+     * @param amount the amount that was asked for
+     * @return the response
+     * @since 1.801.0
+     */
+    public static @NotNull EconomyResponse alreadyApplied(@NotNull BigDecimal amount) {
+        return new EconomyResponse(Type.ALREADY_APPLIED, false, "Already applied", amount, BigDecimal.ZERO);
+    }
+
+    /**
+     * Whether a change made once by receipt had already been made, so nothing moved now.
+     *
+     * @since 1.801.0
+     */
+    public boolean isAlreadyApplied() {
+        return type == Type.ALREADY_APPLIED;
     }
 
     /** The amount was not usable. */

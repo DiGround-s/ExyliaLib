@@ -63,4 +63,42 @@ class AtomicTest {
         assertEquals(4, rows.findFresh(row.id()).join().orElseThrow().keys(), "a change landed beside a taken key");
         assertEquals(List.of("one"), pending.findAll().join().stream().map(PendingRewardRow::id).toList());
     }
+
+    @Table("atomic_queue")
+    record Queued(@Id(generated = true) long id, @Column String what) {
+    }
+
+    @Table("atomic_marks")
+    record Mark(@Id String id, @Column long at) {
+    }
+
+    @Test
+    void aDeleteTakesARowOnceAndAGeneratedKeyIsHandedOut() {
+        FakeServer.reset();
+        FakeServer.runAsyncForReal();
+        Plugin plugin = FakeServer.newPlugin("AtomicDelete");
+        TestDatabases.memory(plugin, "atomic-delete");
+        PluginDatabase database = Databases.of(plugin);
+        Repository<Queued> queue = database.repository(Queued.class);
+        Repository<Mark> marks = database.repository(Mark.class);
+
+        // Two generated rows in one unit: each gets its own key.
+        assertTrue(database.atomic().insert(queue, new Queued(0L, "a")).insert(queue, new Queued(0L, "b"))
+                .commit().join());
+        List<Queued> rows = queue.findAll().join().stream().sorted(java.util.Comparator.comparingLong(Queued::id)).toList();
+        assertEquals(2, rows.size());
+        Queued first = rows.get(0);
+
+        // Taken once: the second delete finds nothing, and the mark beside it is rolled back.
+        assertTrue(database.atomic().delete(queue, first).insert(marks, new Mark("one", 1L)).commit().join());
+        assertFalse(database.atomic().delete(queue, first).insert(marks, new Mark("two", 1L)).commit().join());
+        assertFalse(queue.exists(first.id()).join());
+        assertTrue(marks.exists("one").join());
+        assertFalse(marks.exists("two").join(), "a write landed beside a delete that found nothing");
+
+        // A taken key rolls the delete back.
+        Queued second = rows.get(1);
+        assertFalse(database.atomic().delete(queue, second).insert(marks, new Mark("one", 2L)).commit().join());
+        assertTrue(queue.exists(second.id()).join(), "a delete landed beside a taken key");
+    }
 }

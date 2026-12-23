@@ -122,11 +122,13 @@ economy call fails are what a command branches on.
 | `INVALID_AMOUNT` | the currency cannot represent the amount |
 | `NOT_AVAILABLE` | no provider could serve this currency |
 | `FAILURE` | the provider was called and refused, giving a reason |
+| `ALREADY_APPLIED` | a change by receipt was made before under that receipt; nothing moved (since 1.801.0) |
 
 | Accessor | |
 | --- | --- |
 | `type()` | one of the above |
 | `isSuccess()` | |
+| `isAlreadyApplied()` | the `ALREADY_APPLIED` type (since 1.801.0) |
 | `message()` | the provider's reason, or `null` |
 | `amount()` | the amount that moved, or was asked for |
 | `balance()` | the balance afterwards, or the balance that was too low |
@@ -723,6 +725,36 @@ the Vault backend bare. While the library is inside that Vault call,
 thread: a backend publishing a currency to Vault (ExyliaEconomy) or a
 pass-through in front of Vault (ExyliaAnalytics) keeps `sell:shop` instead of
 guessing `vault:<plugin>` from the stack. Outside such a call it is `null`.
+
+### Exactly once, by receipt (since 1.801.0)
+
+A grant that may be asked again — a store retrying a delivery, a reward replayed
+after a crash — carries a permanent receipt id:
+
+```java
+Economy.of("gems").depositOnce(uuid, amount, Transaction.of("rewards:daily"), "rewards:daily:" + uuid + ":" + day)
+        .thenAccept(response -> {
+            if (response.isSuccess()) { ... }             // paid now
+            else if (response.isAlreadyApplied()) { ... } // paid before: nothing moved
+            else { ... }                                  // refused, or the outcome is unknown
+        });
+```
+
+`withdrawOnce` is the same for a charge. The provider commits the change and the
+receipt together, so a repeat answers `ALREADY_APPLIED` (not a success: a caller
+that hands something over on success does not hand it over twice). A `FAILURE`
+carrying `CurrencyView.UNKNOWN_OUTCOME` means the database's answer was lost:
+ask again with the same receipt. Both complete off the server thread and never
+complete exceptionally. A receipt is 1 to `Economy.RECEIPT_LENGTH` (128)
+characters and is never reused for a different change.
+
+The plain `deposit`/`withdraw` calls are unchanged. A provider that can keep
+receipts overrides `CurrencyProvider#depositOnce` and `#withdrawOnce`; the
+defaults refuse with `Economy.NO_RECEIPTS` and move nothing, because a currency
+that cannot promise "once" must not pretend to. ExyliaEconomy's stored
+currencies implement them for players on this server, on another server and
+offline, and fire `BalanceChangeEvent` once where the change lands. Through
+`vault`, the currency serving Vault answers.
 
 ### How a currency looks
 

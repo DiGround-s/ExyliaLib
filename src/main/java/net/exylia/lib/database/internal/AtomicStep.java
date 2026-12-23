@@ -24,7 +24,9 @@ public record AtomicStep(@NotNull Kind kind, @NotNull EntityModel<?> model, @Not
         /** Creates the row; one that already exists fails the whole unit. */
         INSERT,
         /** Writes the row, creating it when there is none. */
-        SAVE
+        SAVE,
+        /** Deletes the row with the record's key; no such row fails the whole unit. @since 1.801.0 */
+        DELETE
     }
 
     /** The record's key, decoded, for a cache that must forget the row. */
