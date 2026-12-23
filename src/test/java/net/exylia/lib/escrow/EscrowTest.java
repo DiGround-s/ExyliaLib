@@ -172,6 +172,42 @@ class EscrowTest {
     }
 
     @Test
+    @DisplayName("a payout still on its way when the plugin is disabled is owed, once")
+    void payoutUnderwayAtDisable() {
+        Escrow escrow = escrow();
+        escrow.hold("d1", id(alice), "gems", new BigDecimal("40")).join();
+        escrow.settle("d1", id(alice)).join();
+
+        Escrow.release(plugin);
+        FakeServer.tick(1);
+
+        assertBalance(alice, "60");
+        await(() -> !owed.all().find().join().isEmpty());
+        List<OwedRow> rows = owed.all().find().join();
+        assertEquals(1, rows.size());
+        assertEquals(0, new BigDecimal("40").compareTo(rows.getFirst().amount()));
+
+        Escrow.release(plugin);
+        assertEquals(1, owed.all().find().join().size());
+    }
+
+    @Test
+    @DisplayName("a currency that charges less than was asked is paid back what it charged")
+    void chargedLessThanAsked() {
+        gems.whole = true;
+        Escrow escrow = escrow();
+        assertEquals(Escrow.Hold.HELD, escrow.hold("d1", id(alice), "gems", new BigDecimal("1.9")).join());
+        assertEquals(Escrow.Hold.HELD, escrow.hold("d1", id(bob), "gems", new BigDecimal("1.9")).join());
+        gems.whole = false;
+
+        escrow.settle("d1", id(alice)).join();
+        FakeServer.tick(1);
+
+        assertBalance(alice, "101");
+        assertBalance(bob, "99");
+    }
+
+    @Test
     @DisplayName("a settle racing a refund moves each stake once")
     void raceSettleRefund() {
         Escrow escrow = escrow();
@@ -553,6 +589,8 @@ class EscrowTest {
     /** An in-memory currency; synchronised, since racing settles pay from several threads. */
     private static final class Gems implements CurrencyProvider {
         final Map<UUID, BigDecimal> balances = new ConcurrentHashMap<>();
+        /** Drops the fraction of a charge, as a currency without decimals does. */
+        volatile boolean whole;
 
         @Override public @NotNull String id() { return "gems"; }
         @Override public @NotNull String displayName() { return "Gems"; }
@@ -569,7 +607,8 @@ class EscrowTest {
         }
 
         @Override
-        public synchronized @NotNull EconomyResponse withdraw(@NotNull UUID player, @NotNull BigDecimal amount) {
+        public synchronized @NotNull EconomyResponse withdraw(@NotNull UUID player, @NotNull BigDecimal asked) {
+            BigDecimal amount = whole ? asked.setScale(0, java.math.RoundingMode.DOWN) : asked;
             BigDecimal current = balance(player);
             if (current.compareTo(amount) < 0) return EconomyResponse.insufficientFunds(amount, current);
             BigDecimal next = current.subtract(amount);

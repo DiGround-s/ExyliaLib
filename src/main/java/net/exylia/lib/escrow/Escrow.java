@@ -203,6 +203,8 @@ public final class Escrow {
     private final Cache<String, Boolean> closedMoney = closedCache();
     private final Cache<String, Boolean> closedItems = closedCache();
     private volatile CompletableFuture<Void> recovered = CompletableFuture.completedFuture(null);
+    /** Payouts waiting for their player's thread. Their rows already say paid, so only this knows of them. */
+    private final java.util.Set<OwedRow> underway = ConcurrentHashMap.newKeySet();
     /** Players owed items while dead, handed them on respawn rather than on their next join. */
     private final java.util.Set<UUID> owedWhileDead = ConcurrentHashMap.newKeySet();
 
@@ -384,13 +386,21 @@ public final class Escrow {
                 .thenCompose(response -> charged(pending, response, target));
     }
 
+    /**
+     * What a charge really took: a currency with fewer decimals than the stake drops the rest, and
+     * paying back the amount asked would hand out money nobody paid in.
+     */
+    private static BigDecimal taken(BigDecimal asked, BigDecimal charged) {
+        return charged.signum() > 0 && charged.compareTo(asked) < 0 ? charged : asked;
+    }
+
     private CompletableFuture<Hold> charged(StakeRow pending, EconomyResponse response, StakeState target) {
         if (!response.isSuccess()) {
             Hold answer = response.type() == EconomyResponse.Type.INSUFFICIENT_FUNDS ? Hold.CANNOT_PAY : Hold.FAILED;
             // A pending row that fails to become VOID is voided by the next start anyway.
             return stakes.save(pending.with(StakeState.VOID)).handle((ignored, failure) -> answer);
         }
-        StakeRow held = pending.with(target);
+        StakeRow held = pending.with(target, taken(pending.amount(), response.amount()));
         return stakes.save(held).handle((ignored, failure) -> {
             if (failure != null) {
                 // The row still reads PENDING, which a restart voids and never refunds: give it back now.
@@ -979,12 +989,7 @@ public final class Escrow {
 
     /** Pays a player on their own thread, or owes it when they are not here or the economy refuses. */
     private void pay(UUID player, String currency, BigDecimal amount, String reason) {
-        Player online = Bukkit.getPlayer(player);
-        if (online == null) {
-            owe(OwedRow.money(name, player, currency, amount, reason));
-            return;
-        }
-        tasks.runAtEntity(online, () -> {
+        hand(OwedRow.money(name, player, currency, amount, reason), online -> {
             EconomyResponse response;
             try {
                 response = Economy.of(currency).deposit(player, amount, Transaction.of(reason));
@@ -997,17 +1002,50 @@ public final class Escrow {
                         + response.type() + "); it is paid on their next join.");
                 owe(OwedRow.money(name, player, currency, amount, reason));
             }
-        }, () -> owe(OwedRow.money(name, player, currency, amount, reason)));
+        });
+    }
+
+    /**
+     * Runs a delivery on the player's thread, or owes it when they are not here. Until it runs it is
+     * {@link #underway}: a disabled plugin's tasks are cancelled, and {@link #oweUnderway} keeps what
+     * they would have given.
+     */
+    private void hand(OwedRow row, java.util.function.Consumer<Player> delivery) {
+        Player online = Bukkit.getPlayer(row.player());
+        if (online == null) {
+            owe(row);
+            return;
+        }
+        underway.add(row);
+        Runnable gone = () -> {
+            if (underway.remove(row)) {
+                owe(row);
+            }
+        };
+        if (!plugin.isEnabled()) {
+            // Settled from onDisable or by a write answering after it: no task of this plugin runs any more.
+            gone.run();
+            return;
+        }
+        tasks.runAtEntity(online, () -> {
+            if (underway.remove(row)) {
+                delivery.accept(online);
+            }
+        }, gone);
+    }
+
+    /** Writes down what had not reached its player yet, for their next join. The database is still open. */
+    private void oweUnderway() {
+        for (OwedRow row : List.copyOf(underway)) {
+            if (underway.remove(row)) {
+                owe(row);
+            }
+        }
     }
 
     /** Gives items on the player's own thread; what does not fit, or all of it when they are not here, is owed. */
     private void give(UUID player, String items, String reason) {
-        Player online = Bukkit.getPlayer(player);
-        if (online == null) {
-            owe(OwedRow.items(name, player, items, reason));
-            return;
-        }
-        tasks.runAtEntity(online, () -> {
+        hand(OwedRow.items(name, player, items, reason), online -> {
             if (online.isDead()) {
                 // A dead player's inventory is cleared on respawn: owed, and handed over then.
                 owe(OwedRow.items(name, player, items, reason));
@@ -1028,7 +1066,7 @@ public final class Escrow {
             // The row that held these is already settled, refunded or deleted:
             // a crash before the next autosave would load the player without them.
             save(online);
-        }, () -> owe(OwedRow.items(name, player, items, reason)));
+        });
     }
 
     /**
@@ -1157,15 +1195,21 @@ public final class Escrow {
 
     /**
      * Forgets a plugin's escrow when it is disabled &mdash; this load only.
-     * Nothing is written: every stake was a row the moment it was taken.
-     * Called by the library.
+     * Every stake was a row the moment it was taken; only payouts that had not
+     * reached their player are written, as owed. Called by the library while
+     * the plugin's database is still open.
      */
     public static void release(@NotNull Plugin plugin) {
-        OPEN.computeIfPresent(plugin.getName(), (key, open) -> open.plugin == plugin ? null : open);
+        Escrow escrow = OPEN.get(plugin.getName());
+        if (escrow != null && escrow.plugin == plugin && OPEN.remove(plugin.getName(), escrow)) {
+            escrow.oweUnderway();
+        }
     }
 
     /** Forgets every plugin, on shutdown. Called by the library. */
     public static void releaseAll() {
+        List<Escrow> open = List.copyOf(OPEN.values());
         OPEN.clear();
+        open.forEach(Escrow::oweUnderway);
     }
 }

@@ -74,6 +74,10 @@ public record StakeRow(
     }
 
     public StakeRow with(StakeState next) {
-        return new StakeRow(id, plugin, server, matchId, player, currency, amount, next, System.currentTimeMillis());
+        return with(next, amount);
+    }
+
+    public StakeRow with(StakeState next, BigDecimal nextAmount) {
+        return new StakeRow(id, plugin, server, matchId, player, currency, nextAmount, next, System.currentTimeMillis());
     }
 }
