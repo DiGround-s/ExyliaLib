@@ -738,6 +738,25 @@ class RewardDeliveryTest {
     }
 
     @Test
+    @DisplayName("claiming with a full inventory keeps the items owed, whatever the overflow policy")
+    void claimWithoutRoom() {
+        for (OverflowPolicy policy : OverflowPolicy.values()) {
+            RecordingStore store = new RecordingStore();
+            store.kept.add(RewardEntry.item("DIAMOND").itemAmount(3).build());
+            bag.roomFor(1);
+            rewards.overflow(policy).pending(store);
+
+            rewards.claim(player.player(), delivery ->
+                    assertEquals(RewardOutcome.QUEUED, delivery.results().get(0).outcome()));
+            FakeServer.tick(2);
+
+            assertEquals(List.of(), bag.dropped, policy.name());
+            assertEquals(1, store.kept.size(), policy.name());
+            assertEquals(2, Rolls.amount(store.kept.get(0), fixed(0)), policy.name());
+        }
+    }
+
+    @Test
     @DisplayName("claiming with nothing owed does nothing")
     void claimNothing() {
         rewards.pending(new RecordingStore());

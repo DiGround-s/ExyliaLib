@@ -812,6 +812,10 @@ public final class PluginRewards {
      * thread and the delivery comes back onto the player's, so a plugin does not
      * arrange either.
      *
+     * <p>An item that does not fit goes back to the store and is reported
+     * {@link RewardOutcome#QUEUED}, whatever the {@link #overflow(OverflowPolicy)
+     * overflow policy}: what was kept for a player is never dropped by claiming it.
+     *
      * @param player who is claiming
      * @param then   told what became of them, on the player's thread; not called
      *               at all when nothing was owed, or when the store could not be
@@ -869,7 +873,7 @@ public final class PluginRewards {
             // read was in flight has their entity task dropped, and the rewards
             // would go with it: they are owed them again instead, and claim them
             // on their next join.
-            tasks.runAtEntity(player, () -> then.accept(give(player, owed)), () -> {
+            tasks.runAtEntity(player, () -> then.accept(giveOwed(player, owed)), () -> {
                 debug.warn(id + " was gone before the rewards they claimed reached them;"
                         + " they are owed them again.");
                 store.keep(id, owed);
@@ -878,6 +882,15 @@ public final class PluginRewards {
     }
 
     // ------------------------------------------------------------------ inside
+
+    /** What still does not fit goes back to the store it came from, whatever the plugin's overflow policy. */
+    private RewardDelivery giveOwed(Player player, List<RewardEntry> owed) {
+        List<RewardResult> results = new ArrayList<>(owed.size());
+        for (RewardEntry entry : Rolls.ordered(owed)) {
+            results.add(deliver(entry, player, items, OverflowPolicy.QUEUE));
+        }
+        return new RewardDelivery(results);
+    }
 
     private RewardResult deliver(RewardEntry entry, Player player) {
         return deliver(entry, player, items);

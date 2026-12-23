@@ -189,7 +189,7 @@ RewardDelivery delivery = rewards.give(player, event.rewards());
 | `roll(Player, List<RewardEntry>)` | picks one by weight and gives it |
 | `pick(List<RewardEntry>)` | chooses one without giving it |
 | `giveLater(UUID, List<RewardEntry>)` | keeps them for a player who is not here |
-| `claim(Player, Consumer<RewardDelivery>)` | hands over everything they were owed; the callback runs only if there was something |
+| `claim(Player, Consumer<RewardDelivery>)` | hands over everything they were owed; the callback runs only if there was something. An item that does not fit goes back to the store (`QUEUED`), whatever the overflow policy (since 1.807.0) |
 
 `give` must be called on the thread that owns the player.
 `giveOnPlayerThread` is the one to call from a database callback or any other
