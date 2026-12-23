@@ -355,8 +355,8 @@ thread on Folia — so it must be cheap and read only thread-safe state.
 
 | Policy | Refused |
 | --- | --- |
-| `break` | breaking a block; filling a bucket from one |
-| `build` | placing a block (both halves of a door or bed); emptying a bucket |
+| `break` | breaking a block; filling a bucket from one; breaking a painting, an item frame (or taking its item by hitting it) or an armour stand (since 1.808.0) |
+| `build` | placing a block (both halves of a door or bed); emptying a bucket; hanging a painting or a frame (since 1.808.0) |
 | `breakable_blocks_only` | when it holds, `breakable_blocks` alone decides for the material, even where `break` is false |
 | `allowed_blocks_only` | when it holds, `allowed_blocks` alone decides; a bucket counts as its item, such as `WATER_BUCKET` |
 | `player_build_only` | breaking (or scooping) what no player placed; independent of `break`, which still refuses on its own |
@@ -367,6 +367,12 @@ thread on Folia — so it must be cheap and read only thread-safe state.
 | `fall_damage` | fall damage at the player's position |
 | `item_drop` / `item_pickup` | dropping / picking up at the player's position |
 | `projectiles_stay_inside` | a player's projectile (arrow, pearl, wind charge, snowball, potion; not a trident) outliving the region it was launched in: it is removed once it leaves the region's footprint (measured at launch height, so an arc over the ceiling is not an exit) or a minute after launch. Off by default; arenas turn it on. Without it, projectiles thrown out of an arena hang in the non-ticking chunks around it and are saved with them (since 1.792.0) |
+
+Since 1.808.0 `break` and `build` also stop what reaches over a region's edge with no
+player behind it: a piston pushing in or pulling out, water or lava flowing in, a
+dispenser emptying a bucket and a falling block landing. It is refused only when the
+region says no at the block and not at the place it comes from, so machines and
+fountains inside a region keep working. No audience is asked.
 
 Refusals happen at `HIGH` with `ignoreCancelled`, so the owning plugin can
 still overrule one at `HIGHEST` — a duel room re-allowing PvP in a no-PvP

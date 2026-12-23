@@ -232,6 +232,26 @@ class RegionEnforcementTest {
     }
 
     @Test
+    @DisplayName("a piston or a fluid does not reach into a region that denies it, and works inside")
+    void machinesStopAtTheEdge() {
+        register(regions, "spawn", 0, PolicySet.of(CommonRegionPolicies.BUILD, false).with(CommonRegionPolicies.BREAK, false));
+        assertFalse(across(16, 15, Check.BUILD), "nothing is refused until the owner enforces");
+        regions.enforce((who, region) -> false);
+        assertTrue(across(16, 15, Check.BUILD), "pushed in from outside, whoever the audience is");
+        assertTrue(across(16, 15, Check.BREAK), "pulled out from outside");
+        assertFalse(across(14, 15, Check.BUILD), "a machine of the region itself");
+        assertFalse(across(15, 16, Check.BUILD), "out of the region, into free land");
+        assertFalse(across(17, 16, Check.BUILD), "nowhere near it");
+
+        register(regions, "market", 5, PolicySet.of(CommonRegionPolicies.BUILD, true));
+        assertFalse(across(16, 15, Check.BUILD), "the higher region allows building there");
+    }
+
+    private boolean across(int fromX, int toX, Check check) {
+        return RegionEnforcement.deniesAcross(world.getUID(), fromX, 5, 5, toX, 5, 5, check, Material.STONE);
+    }
+
+    @Test
     @DisplayName("PvP is refused from either end, and hurting yourself never is")
     void pvpEitherSide() {
         register(regions, "safe", 0, PolicySet.of(CommonRegionPolicies.PVP, false));

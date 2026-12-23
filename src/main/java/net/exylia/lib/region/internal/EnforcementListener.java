@@ -7,9 +7,16 @@ import net.exylia.lib.region.internal.RegionEnforcement.Check;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Directional;
 import org.bukkit.entity.AreaEffectCloud;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
+import org.bukkit.entity.GlowItemFrame;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Painting;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Trident;
@@ -19,15 +26,23 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.hanging.HangingBreakByEntityEvent;
+import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -125,6 +140,112 @@ public final class EnforcementListener implements Listener {
     public void onBlockExplode(BlockExplodeEvent event) {
         if (!RegionEnforcement.active() || !PlacedBlockRuntime.tracking()) return;
         spareMap(event.blockList());
+    }
+
+    /** Nothing is pushed into a region, or out of it, by a piston standing outside. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPistonExtend(BlockPistonExtendEvent event) {
+        if (!RegionEnforcement.active()) return;
+        Block piston = event.getBlock();
+        // The head itself takes the block in front.
+        if (across(piston, piston.getRelative(event.getDirection()), Check.BUILD, Material.PISTON_HEAD)
+                || moves(piston, event.getBlocks(), event.getDirection())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPistonRetract(BlockPistonRetractEvent event) {
+        if (!RegionEnforcement.active()) return;
+        if (moves(event.getBlock(), event.getBlocks(), event.getDirection())) event.setCancelled(true);
+    }
+
+    private static boolean moves(Block piston, List<Block> blocks, BlockFace direction) {
+        for (Block block : blocks) {
+            if (across(piston, block, Check.BREAK, block.getType())
+                    || across(piston, block.getRelative(direction), Check.BUILD, block.getType())) return true;
+        }
+        return false;
+    }
+
+    /** Water and lava poured outside stop at the edge; a fountain inside flows on. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFlow(BlockFromToEvent event) {
+        if (!RegionEnforcement.active()) return;
+        if (across(event.getBlock(), event.getToBlock(), Check.BUILD, event.getBlock().getType())) event.setCancelled(true);
+    }
+
+    /** A dispenser on the edge empties its bucket into the block in front. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDispense(BlockDispenseEvent event) {
+        if (!RegionEnforcement.active() || !event.getItem().getType().name().endsWith("BUCKET")) return;
+        Block block = event.getBlock();
+        if (!(block.getBlockData() instanceof Directional facing)) return;
+        Block front = block.getRelative(facing.getFacing());
+        boolean scoops = event.getItem().getType() == Material.BUCKET;
+        if (across(block, front, scoops ? Check.BREAK : Check.BUILD,
+                scoops ? front.getType() : event.getItem().getType())) event.setCancelled(true);
+    }
+
+    /** Sand dropped or thrown from outside does not land inside. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLand(EntityChangeBlockEvent event) {
+        if (!RegionEnforcement.active()) return;
+        if (!(event.getEntity() instanceof FallingBlock falling) || event.getTo().isAir()) return;
+        Location origin = falling.getOrigin();
+        Block block = event.getBlock();
+        if (origin == null || !block.getWorld().equals(origin.getWorld())) return;
+        if (RegionEnforcement.deniesAcross(block.getWorld().getUID(), origin.getBlockX(), origin.getBlockY(), origin.getBlockZ(),
+                block.getX(), block.getY(), block.getZ(), Check.BUILD, event.getTo())) event.setCancelled(true);
+    }
+
+    /** Paintings and frames are part of the map, though they are entities: breaking one is a break. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHangingBreak(HangingBreakEvent event) {
+        if (!RegionEnforcement.active()) return;
+        Entity hanging = event.getEntity();
+        if (event instanceof HangingBreakByEntityEvent by && Culprits.playerBehind(by.getRemover()) instanceof Player player) {
+            if (breaksEntity(player, hanging)) event.setCancelled(true);
+        } else if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION) {
+            Block block = hanging.getLocation().getBlock();
+            if (RegionEnforcement.sparesFromExplosion(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ())) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHangingPlace(HangingPlaceEvent event) {
+        if (!RegionEnforcement.active() || event.getPlayer() == null) return;
+        Location at = event.getEntity().getLocation();
+        if (RegionEnforcement.denies(event.getPlayer(), at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(),
+                Check.BUILD, shape(event.getEntity()))) event.setCancelled(true);
+    }
+
+    /** Hitting a frame takes its item out, and hitting an armour stand breaks it. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHitDecoration(EntityDamageByEntityEvent event) {
+        if (!RegionEnforcement.active()) return;
+        if (!(event.getEntity() instanceof ItemFrame || event.getEntity() instanceof ArmorStand)) return;
+        Player player = Culprits.playerBehind(event);
+        if (player != null && breaksEntity(player, event.getEntity())) event.setCancelled(true);
+    }
+
+    private static boolean breaksEntity(Player player, Entity decoration) {
+        Location at = decoration.getLocation();
+        return RegionEnforcement.denies(player, at.getWorld().getUID(), at.getBlockX(), at.getBlockY(), at.getBlockZ(),
+                Check.BREAK, shape(decoration));
+    }
+
+    /** The item a decoration is placed with, which is what a block list names it by. */
+    private static Material shape(Entity decoration) {
+        if (decoration instanceof ArmorStand) return Material.ARMOR_STAND;
+        if (decoration instanceof GlowItemFrame) return Material.GLOW_ITEM_FRAME;
+        if (decoration instanceof ItemFrame) return Material.ITEM_FRAME;
+        return decoration instanceof Painting ? Material.PAINTING : Material.LEAD;
+    }
+
+    private static boolean across(Block from, Block to, Check check, Material material) {
+        return RegionEnforcement.deniesAcross(to.getWorld().getUID(), from.getX(), from.getY(), from.getZ(),
+                to.getX(), to.getY(), to.getZ(), check, material);
     }
 
     /**

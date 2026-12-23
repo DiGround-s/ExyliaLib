@@ -190,6 +190,37 @@ public final class RegionEnforcement {
     }
 
     /**
+     * Whether something no player holds (a piston, a flowing fluid, a dispenser, a falling
+     * block) must not change a block, because it reaches over the edge of a region: some
+     * enforcing owner's regions refuse the change at the block and do not refuse it where
+     * the push comes from. Machines inside a region keep working in it.
+     *
+     * <p>No audience is asked, for the same reason as {@link #sparesFromExplosion}.
+     *
+     * @param check {@link Check#BREAK} or {@link Check#BUILD}
+     */
+    public static boolean deniesAcross(@NotNull UUID worldId, int fromX, int fromY, int fromZ,
+                                       int x, int y, int z, @NotNull Check check, @NotNull Material material) {
+        if (!active) return false;
+        for (String owner : AUDIENCES.keySet()) {
+            if (refuses(RegionRuntime.queryOwner(owner, worldId, x, y, z), check, material)
+                    && !refuses(RegionRuntime.queryOwner(owner, worldId, fromX, fromY, fromZ), check, material)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean refuses(List<RegionSnapshot> regions, Check check, Material material) {
+        if (regions.isEmpty()) return false;
+        return check == Check.BREAK
+                ? !mayChange(regions, CommonRegionPolicies.BREAKABLE_BLOCKS_ONLY,
+                        CommonRegionPolicies.BREAKABLE_BLOCKS, CommonRegionPolicies.BREAK, material)
+                : !mayChange(regions, CommonRegionPolicies.ALLOWED_BLOCKS_ONLY,
+                        CommonRegionPolicies.ALLOWED_BLOCKS, CommonRegionPolicies.BUILD, material);
+    }
+
+    /**
      * One owner's verdict over its regions at the point, highest priority first.
      *
      * <p>A {@code *_only} flag that holds makes its list the whole answer for the
