@@ -166,9 +166,13 @@ public final class PluginEliminations implements Listener {
             debug.warn("Eliminations: could not read " + event.getName() + " at login; letting them in.");
             return;
         }
-        if (found.isEmpty()) return;
+        if (found.isEmpty()) {
+            online.remove(event.getUniqueId());
+            return;
+        }
         Elimination row = found.get();
         if (!row.active(System.currentTimeMillis())) {
+            online.remove(event.getUniqueId());
             rows.delete(row.id());
             revived.forEach(listener -> listener.accept(row));
             return;
@@ -180,7 +184,8 @@ public final class PluginEliminations implements Listener {
         online.put(event.getUniqueId(), row);
     }
 
-    @EventHandler
+    /** Last: a combat log puts its player out while the quit is being handled, and that row would stay here for good. */
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         online.remove(event.getPlayer().getUniqueId());
     }
