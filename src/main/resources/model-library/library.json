@@ -1,0 +1,1169 @@
+{
+ "ashen_colossus": {
+  "kind": "boss",
+  "icon": "MAGMA_BLOCK",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 61,
+  "animations": [
+   "attack",
+   "click",
+   "crush",
+   "death",
+   "enrage",
+   "greet",
+   "idle",
+   "notice",
+   "overheat",
+   "overheated",
+   "recover",
+   "stagger",
+   "sweep",
+   "vent",
+   "volley",
+   "walk"
+  ]
+ },
+ "auditor": {
+  "kind": "boss",
+  "icon": "WRITABLE_BOOK",
+  "author": "Vitória Vedana and Graham Bartley",
+  "license": "MIT",
+  "source": "https://github.com/grabartley/minecraft-heistcraft",
+  "cubes": 42,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "idle_one",
+   "idle_two",
+   "notice",
+   "react",
+   "walk"
+  ]
+ },
+ "bombard": {
+  "kind": "boss",
+  "icon": "TNT",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 66,
+  "animations": [
+   "alarm",
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "life",
+   "notice",
+   "walk"
+  ]
+ },
+ "burial_guardian": {
+  "kind": "boss",
+  "icon": "MOSSY_STONE_BRICKS",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 30,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "hurt",
+   "idle",
+   "notice",
+   "slam",
+   "sweep",
+   "unseal",
+   "walk"
+  ]
+ },
+ "dirge_lantern": {
+  "kind": "boss",
+  "icon": "SOUL_LANTERN",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 64,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "special",
+   "walk"
+  ]
+ },
+ "eclipsed_knight": {
+  "kind": "boss",
+  "icon": "NETHERITE_SWORD",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 58,
+  "animations": [
+   "attack",
+   "click",
+   "combo",
+   "death",
+   "eclipse",
+   "greet",
+   "hurt",
+   "idle",
+   "lunge",
+   "notice",
+   "parry",
+   "riposte",
+   "run",
+   "sidestep_left",
+   "sidestep_right",
+   "stagger",
+   "walk"
+  ]
+ },
+ "forgotten_watcher": {
+  "kind": "boss",
+  "icon": "AMETHYST_CLUSTER",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 80,
+  "animations": [
+   "attack",
+   "awaken_memory",
+   "beam",
+   "click",
+   "death",
+   "hurt",
+   "idle",
+   "notice",
+   "shield",
+   "shielded",
+   "teleport",
+   "volley"
+  ]
+ },
+ "rusted_guardian": {
+  "kind": "boss",
+  "icon": "COPPER_BLOCK",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 32,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "smash",
+   "sweep",
+   "walk"
+  ]
+ },
+ "shattered_oracle": {
+  "kind": "boss",
+  "icon": "PINK_STAINED_GLASS",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 86,
+  "animations": [
+   "absorb",
+   "attack",
+   "click",
+   "death",
+   "fracture",
+   "hurt",
+   "idle",
+   "illusion",
+   "notice",
+   "reconstruct",
+   "shield",
+   "smite",
+   "volley"
+  ]
+ },
+ "soul_collector": {
+  "kind": "boss",
+  "icon": "SOUL_CAMPFIRE",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 44,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "harvest",
+   "hurt",
+   "idle",
+   "mark",
+   "notice"
+  ]
+ },
+ "soulbound_knight": {
+  "kind": "boss",
+  "icon": "DIAMOND_SWORD",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 52,
+  "animations": [
+   "attack",
+   "click",
+   "combo",
+   "counter",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "lunge",
+   "notice",
+   "run",
+   "walk"
+  ]
+ },
+ "tollkeeper": {
+  "kind": "boss",
+  "icon": "BELL",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 51,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "run",
+   "spawn",
+   "walk"
+  ]
+ },
+ "ancient_vessel": {
+  "kind": "monster",
+  "icon": "DECORATED_POT",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 13,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "hurt",
+   "idle",
+   "notice",
+   "pulse",
+   "walk"
+  ]
+ },
+ "boneguard": {
+  "kind": "monster",
+  "icon": "SHIELD",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 44,
+  "animations": [
+   "attack",
+   "burst",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "run",
+   "spawn",
+   "walk"
+  ]
+ },
+ "catacomb_rat": {
+  "kind": "monster",
+  "icon": "CANDLE",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 22,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "crypt_lurker": {
+  "kind": "monster",
+  "icon": "BONE",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 46,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "emerge",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "pounce",
+   "walk"
+  ]
+ },
+ "ember_servitor": {
+  "kind": "monster",
+  "icon": "FIRE_CHARGE",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 17,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "fly",
+   "hurt",
+   "idle",
+   "notice",
+   "repair",
+   "shoot"
+  ]
+ },
+ "fallen_standard_bearer": {
+  "kind": "monster",
+  "icon": "BLUE_BANNER",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 48,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "rally",
+   "sweep",
+   "walk"
+  ]
+ },
+ "gear_diver": {
+  "kind": "monster",
+  "icon": "HEART_OF_THE_SEA",
+  "author": "AzulConspirator",
+  "license": "MIT",
+  "source": "https://github.com/AzulConspirator/AzulConspirator-Create-ContraptionCreatures",
+  "cubes": 18,
+  "animations": [
+   "attack",
+   "attack_smash",
+   "click",
+   "death",
+   "greet",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "gear_knight": {
+  "kind": "monster",
+  "icon": "IRON_AXE",
+  "author": "AzulConspirator",
+  "license": "MIT",
+  "source": "https://github.com/AzulConspirator/AzulConspirator-Create-ContraptionCreatures",
+  "cubes": 25,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "end_attack",
+   "greet",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "gravebound_soldier": {
+  "kind": "monster",
+  "icon": "WITHER_SKELETON_SKULL",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 37,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "spawn",
+   "sweep",
+   "thrust",
+   "walk"
+  ]
+ },
+ "grave_skitter": {
+  "kind": "monster",
+  "icon": "COBWEB",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 57,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "special",
+   "walk"
+  ]
+ },
+ "hollow_arbalist": {
+  "kind": "monster",
+  "icon": "CROSSBOW",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 52,
+  "animations": [
+   "aim",
+   "attack",
+   "click",
+   "death",
+   "fire",
+   "greet",
+   "hurt",
+   "idle",
+   "kick",
+   "notice",
+   "reload",
+   "walk"
+  ]
+ },
+ "hollow_sentinel": {
+  "kind": "monster",
+  "icon": "IRON_SWORD",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 51,
+  "animations": [
+   "attack",
+   "bash",
+   "block",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "spawn",
+   "strike",
+   "walk"
+  ]
+ },
+ "hootvalve": {
+  "kind": "monster",
+  "icon": "CLOCK",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 59,
+  "animations": [
+   "alarm",
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "life",
+   "notice",
+   "takeoff",
+   "walk"
+  ]
+ },
+ "marrowhound": {
+  "kind": "monster",
+  "icon": "BONE_MEAL",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 34,
+  "animations": [
+   "attack",
+   "burst",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "run",
+   "spawn",
+   "walk"
+  ]
+ },
+ "memory_wraith": {
+  "kind": "monster",
+  "icon": "ENCHANTED_BOOK",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 21,
+  "animations": [
+   "attack",
+   "blink",
+   "cast",
+   "click",
+   "death",
+   "drift",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "palebow": {
+  "kind": "monster",
+  "icon": "BOW",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 63,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "spawn",
+   "walk"
+  ]
+ },
+ "relic_stalker": {
+  "kind": "monster",
+  "icon": "GOLDEN_SWORD",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 35,
+  "animations": [
+   "ambush",
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "slash",
+   "walk"
+  ]
+ },
+ "shardling": {
+  "kind": "monster",
+  "icon": "PINK_DYE",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 11,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "hurt",
+   "idle",
+   "notice",
+   "shoot"
+  ]
+ },
+ "shroud": {
+  "kind": "monster",
+  "icon": "NETHERITE_HOE",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 36,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "spawn",
+   "walk"
+  ]
+ },
+ "sickleghast": {
+  "kind": "monster",
+  "icon": "GHAST_TEAR",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 54,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "special",
+   "walk"
+  ]
+ },
+ "ticktick": {
+  "kind": "monster",
+  "icon": "COPPER_INGOT",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 38,
+  "animations": [
+   "alarm",
+   "attack",
+   "beg",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "life",
+   "notice",
+   "sleep",
+   "walk"
+  ]
+ },
+ "bailiff": {
+  "kind": "character",
+  "icon": "IRON_CHESTPLATE",
+  "author": "Vitória Vedana and Graham Bartley",
+  "license": "MIT",
+  "source": "https://github.com/grabartley/minecraft-heistcraft",
+  "cubes": 32,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "idle_one",
+   "idle_two",
+   "notice",
+   "walk"
+  ]
+ },
+ "bellringer": {
+  "kind": "character",
+  "icon": "GOLD_NUGGET",
+  "author": "Vitória Vedana and Graham Bartley",
+  "license": "MIT",
+  "source": "https://github.com/grabartley/minecraft-heistcraft",
+  "cubes": 31,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "idle_one",
+   "idle_two",
+   "notice",
+   "run",
+   "walk"
+  ]
+ },
+ "clerk": {
+  "kind": "character",
+  "icon": "FEATHER",
+  "author": "Vitória Vedana and Graham Bartley",
+  "license": "MIT",
+  "source": "https://github.com/grabartley/minecraft-heistcraft",
+  "cubes": 26,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "idle_one",
+   "idle_two",
+   "notice",
+   "walk"
+  ]
+ },
+ "lost_pilgrim": {
+  "kind": "character",
+  "icon": "LEATHER_HELMET",
+  "author": "NAIZO / NightBeam",
+  "license": "Apache-2.0",
+  "source": "https://github.com/MeherBenSalem/Bosses",
+  "cubes": 22,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "disturbed",
+   "greet",
+   "hurt",
+   "idle",
+   "notice",
+   "strike",
+   "walk"
+  ]
+ },
+ "turnkey": {
+  "kind": "character",
+  "icon": "TRIPWIRE_HOOK",
+  "author": "Vitória Vedana and Graham Bartley",
+  "license": "MIT",
+  "source": "https://github.com/grabartley/minecraft-heistcraft",
+  "cubes": 32,
+  "animations": [
+   "attack",
+   "click",
+   "death",
+   "greet",
+   "hurt",
+   "idle",
+   "idle_one",
+   "idle_two",
+   "notice",
+   "walk"
+  ]
+ },
+ "crab": {
+  "kind": "animal",
+  "icon": "NAUTILUS_SHELL",
+  "author": "Hallfred",
+  "license": "CC0-1.0",
+  "source": "https://github.com/Hallfred/minecraft-redux",
+  "cubes": 13,
+  "animations": [
+   "click",
+   "greet",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "goose": {
+  "kind": "animal",
+  "icon": "EGG",
+  "author": "Okabintaro",
+  "license": "MIT",
+  "source": "https://github.com/UntitledDuckDevs/UntitledDuckMod",
+  "cubes": 12,
+  "animations": [
+   "attack",
+   "charge",
+   "click",
+   "greet",
+   "idle",
+   "idle_swim",
+   "notice",
+   "panic",
+   "sit",
+   "swim",
+   "walk"
+  ]
+ },
+ "griffin": {
+  "kind": "animal",
+  "icon": "GOLDEN_APPLE",
+  "author": "NavesDev",
+  "license": "MIT",
+  "source": "https://github.com/NavesDev/Grimoire-Knights",
+  "cubes": 31,
+  "animations": [
+   "attack",
+   "click",
+   "fly",
+   "glide",
+   "greet",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "mallard": {
+  "kind": "animal",
+  "icon": "LILY_PAD",
+  "author": "Okabintaro",
+  "license": "MIT",
+  "source": "https://github.com/UntitledDuckDevs/UntitledDuckMod",
+  "cubes": 11,
+  "animations": [
+   "click",
+   "fly",
+   "greet",
+   "idle",
+   "idle_swim",
+   "notice",
+   "panic",
+   "sit",
+   "sleep",
+   "swim",
+   "walk"
+  ]
+ },
+ "mountain_goat": {
+  "kind": "animal",
+  "icon": "GOAT_HORN",
+  "author": "FrenchKrab",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/FrenchKrab/mc-blockbench-models",
+  "cubes": 18,
+  "animations": [
+   "attack",
+   "click",
+   "idle",
+   "notice",
+   "walk"
+  ]
+ },
+ "penguin": {
+  "kind": "animal",
+  "icon": "SNOWBALL",
+  "author": "Hallfred",
+  "license": "CC0-1.0",
+  "source": "https://github.com/Hallfred/minecraft-redux",
+  "cubes": 7,
+  "animations": [
+   "click",
+   "greet",
+   "idle",
+   "idle_water",
+   "notice",
+   "swim",
+   "walk"
+  ]
+ },
+ "arcane_core": {
+  "kind": "prop",
+  "icon": "AMETHYST_BLOCK",
+  "author": "NavesDev",
+  "license": "MIT",
+  "source": "https://github.com/NavesDev/Grimoire-Knights",
+  "cubes": 20,
+  "animations": [
+   "active",
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "arcane_torch": {
+  "kind": "prop",
+  "icon": "SOUL_TORCH",
+  "author": "NavesDev",
+  "license": "MIT",
+  "source": "https://github.com/NavesDev/Grimoire-Knights",
+  "cubes": 9,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "awning": {
+  "kind": "prop",
+  "icon": "PINK_WOOL",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 49,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "bench": {
+  "kind": "prop",
+  "icon": "WARPED_STAIRS",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 31,
+  "animations": [
+   "click",
+   "notice"
+  ]
+ },
+ "bunting": {
+  "kind": "prop",
+  "icon": "STRING",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 62,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "cafe_table": {
+  "kind": "prop",
+  "icon": "CAKE",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 64,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "cargo_crates": {
+  "kind": "prop",
+  "icon": "BARREL",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 60,
+  "animations": [
+   "click",
+   "greet",
+   "idle",
+   "notice"
+  ]
+ },
+ "flower_planter": {
+  "kind": "prop",
+  "icon": "ALLIUM",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 57,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "gear_sign": {
+  "kind": "prop",
+  "icon": "OAK_HANGING_SIGN",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 28,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "gondola": {
+  "kind": "prop",
+  "icon": "WARPED_HANGING_SIGN",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 36,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "grave_spikes": {
+  "kind": "prop",
+  "icon": "POINTED_DRIPSTONE",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 48,
+  "animations": [
+   "click",
+   "idle",
+   "notice",
+   "sink",
+   "spawn"
+  ]
+ },
+ "great_cog": {
+  "kind": "prop",
+  "icon": "RAW_COPPER",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 39,
+  "animations": [
+   "click",
+   "idle",
+   "notice",
+   "turn"
+  ]
+ },
+ "handcart": {
+  "kind": "prop",
+  "icon": "CHEST_MINECART",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 60,
+  "animations": [
+   "click",
+   "notice",
+   "roll"
+  ]
+ },
+ "market_stall": {
+  "kind": "prop",
+  "icon": "EMERALD",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 51,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "music_organ": {
+  "kind": "prop",
+  "icon": "JUKEBOX",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 64,
+  "animations": [
+   "click",
+   "idle",
+   "notice",
+   "play"
+  ]
+ },
+ "spell_altar": {
+  "kind": "prop",
+  "icon": "LECTERN",
+  "author": "NavesDev",
+  "license": "MIT",
+  "source": "https://github.com/NavesDev/Grimoire-Knights",
+  "cubes": 32,
+  "animations": [
+   "activate",
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "spellbook": {
+  "kind": "prop",
+  "icon": "BOOK",
+  "author": "NavesDev",
+  "license": "MIT",
+  "source": "https://github.com/NavesDev/Grimoire-Knights",
+  "cubes": 18,
+  "animations": [
+   "click",
+   "close",
+   "flip",
+   "float",
+   "idle",
+   "notice",
+   "open"
+  ]
+ },
+ "street_clock": {
+  "kind": "prop",
+  "icon": "COMPASS",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 63,
+  "animations": [
+   "click",
+   "idle",
+   "notice"
+  ]
+ },
+ "street_lamp": {
+  "kind": "prop",
+  "icon": "LANTERN",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 31,
+  "animations": [
+   "click",
+   "idle",
+   "light",
+   "notice"
+  ]
+ },
+ "water_pump": {
+  "kind": "prop",
+  "icon": "WATER_BUCKET",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 37,
+  "animations": [
+   "click",
+   "idle",
+   "notice",
+   "pump"
+  ]
+ },
+ "workshop": {
+  "kind": "prop",
+  "icon": "SMITHING_TABLE",
+  "author": "Alexander Parent (AtlasEngine)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/AtlasEngineCa/WorldSeedEntityEngine",
+  "cubes": 68,
+  "animations": [
+   "click",
+   "idle",
+   "notice",
+   "work"
+  ]
+ }
+}

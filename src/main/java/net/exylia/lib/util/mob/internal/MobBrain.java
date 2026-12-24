@@ -133,7 +133,8 @@ final class MobBrain implements Goal<Mob> {
         Location home = mob.home();
         boolean sameWorld = home != null && home.getWorld() == at.getWorld();
         double gap = target == null ? Double.MAX_VALUE : gap(target);
-        Brain.Intent intent = Brain.decide(new Brain.Sense(target != null, gap, reach, spec.keepDistance(),
+        double near = spec.keepDistance() > 0 ? reach : Strikes.closing(attacks, readyAt, swinging, now);
+        Brain.Intent intent = Brain.decide(new Brain.Sense(target != null, gap, near, spec.keepDistance(),
                 body.getHealth() / MobEngine.maxHealth(body), spec.fleeBelow(),
                 sameWorld ? at.distance(home) : 0, mob.template().behaviour().roam(),
                 mob.template().has(MobFlag.WANDERS) || mob.template().behaviour().roam() > 0,

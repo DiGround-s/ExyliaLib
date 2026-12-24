@@ -144,4 +144,17 @@ class BodiesTest {
         assertEquals("attack_slam", MobAttack.melee("slam").state());
         assertEquals("smash", MobAttack.melee("slam").withAnimation("smash").state());
     }
+
+    @Test
+    @DisplayName("a mob with a long attack walks in for its short ones while the long one cools down")
+    void closesInForItsShorterBlows() {
+        List<MobAttack> attacks = List.of(MobAttack.melee("combo").withReach(2), MobAttack.melee("lunge").withReach(4),
+                MobAttack.ranged("bolt", "ARROW").withReach(16));
+        long now = 1000;
+        assertEquals(16, Strikes.closing(attacks, new long[]{0, 0, 0}, -1, now));
+        assertEquals(4, Strikes.closing(attacks, new long[]{0, 0, 5000}, -1, now));
+        assertEquals(2, Strikes.closing(attacks, new long[]{0, 5000, 5000}, -1, now));
+        assertEquals(2, Strikes.closing(attacks, new long[]{5000, 5000, 5000}, -1, now));
+        assertEquals(16, Strikes.closing(attacks, new long[]{0, 0, 5000}, 2, now), "it stands still while it throws");
+    }
 }

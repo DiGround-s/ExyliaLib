@@ -50,7 +50,23 @@ final class Strikes {
         return throwing;
     }
 
-    /** The furthest any of them reaches, blocks; what it closes to. */
+    /**
+     * How near its target it wants to be now, blocks: within the attack under way, else within the furthest one that
+     * is ready, else within its shortest. A mob that also has a long attack therefore walks in to use its blows
+     * while the long one cools down, rather than waiting for it where only that one reaches.
+     *
+     * @param swinging the attack under way, or {@code -1}
+     */
+    static double closing(List<MobAttack> attacks, long[] readyAt, int swinging, long now) {
+        if (swinging >= 0) return attacks.get(swinging).reach();
+        double ready = 0;
+        for (int index = 0; index < attacks.size(); index++) {
+            if (readyAt[index] <= now) ready = Math.max(ready, attacks.get(index).reach());
+        }
+        return ready > 0 ? ready : closest(attacks);
+    }
+
+    /** The furthest any of them reaches, blocks; how far a mob that keeps its distance may stay. */
     static double reach(List<MobAttack> attacks) {
         double reach = 0;
         for (MobAttack attack : attacks) {
@@ -59,7 +75,7 @@ final class Strikes {
         return reach;
     }
 
-    /** The shortest a blow reaches, blocks; how close it must be before it stops closing in. */
+    /** The shortest a blow reaches, blocks; how close it comes when nothing is ready. */
     static double closest(List<MobAttack> attacks) {
         double reach = Double.MAX_VALUE;
         for (MobAttack attack : attacks) {

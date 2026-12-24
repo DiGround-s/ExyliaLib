@@ -2,6 +2,7 @@ package net.exylia.lib.model;
 
 import net.exylia.lib.model.internal.ModelFolder;
 import net.exylia.lib.model.internal.ModelRuntime;
+import net.exylia.lib.model.internal.PackRuntime;
 import net.exylia.lib.model.internal.PlacedModelRuntime;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -11,11 +12,19 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * One plugin's models: the ones in its {@code models} folder, and the ones it
@@ -38,6 +47,8 @@ public final class PluginModels {
 
     private final Plugin plugin;
     private final ModelFolder folder;
+    /** The library models this plugin asked for: what the resource pack draws under its name. */
+    private final Map<String, Model> borrowed = new ConcurrentHashMap<>();
 
     PluginModels(@NotNull Plugin plugin) {
         this.plugin = plugin;
@@ -55,19 +66,74 @@ public final class PluginModels {
         return new TreeSet<>(folder.models().keySet());
     }
 
-    /** Every model in its folder. */
+    /** Every model in its folder; the library's are not among them (see {@link #available}). */
     public @NotNull Map<String, Model> models() {
         return folder.models();
     }
 
     /**
-     * A model from its folder.
+     * Every name {@link #model} answers to, sorted: its folder's and the library's ({@link ModelLibrary}). Reads no
+     * library model.
+     *
+     * @since 1.809.0
+     */
+    public @NotNull Collection<String> available() {
+        TreeSet<String> names = new TreeSet<>(folder.models().keySet());
+        ModelLibrary.entries().forEach(entry -> names.add(entry.name()));
+        return names;
+    }
+
+    /**
+     * A model from its folder, or since 1.809.0 the library's ({@link ModelLibrary}) when the folder has none by that
+     * name.
      *
      * @param name the file's name without {@code .bbmodel}, in any case
      * @return the model, or {@code null} when there is none by that name
      */
     public @Nullable Model model(@NotNull String name) {
-        return folder.model(name);
+        Model own = folder.model(name);
+        if (own != null) {
+            return own;
+        }
+        Model shared = ModelLibrary.model(name);
+        if (shared != null && borrowed.putIfAbsent(shared.name(), shared) == null) {
+            PackRuntime.rebuildSoon();
+        }
+        return shared;
+    }
+
+    /**
+     * Copies a library model into its folder, where the server can open it in Blockbench and change it: from then on
+     * the folder's is the one drawn. A file already there is left alone.
+     *
+     * @param name the library model's name
+     * @return whether it was copied
+     * @since 1.809.0
+     */
+    public boolean export(@NotNull String name) {
+        ModelLibrary.Entry entry = ModelLibrary.entry(name);
+        String project = entry == null ? null : ModelLibrary.project(name);
+        if (project == null) {
+            return false;
+        }
+        Path target = folder().toPath().resolve(entry.name() + ".bbmodel");
+        try {
+            Files.createDirectories(target.getParent());
+            Files.writeString(target, project, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+            return true;
+        } catch (FileAlreadyExistsException theirs) {
+            return false;
+        } catch (IOException failed) {
+            plugin.getLogger().warning("models/" + entry.name() + ".bbmodel could not be written: " + failed.getMessage());
+            return false;
+        }
+    }
+
+    /** Its folder's models and the library's it has drawn: what the resource pack holds for it. */
+    @NotNull Map<String, Model> drawn() {
+        Map<String, Model> all = new TreeMap<>(borrowed);
+        all.putAll(folder.models());
+        return all;
     }
 
     /**

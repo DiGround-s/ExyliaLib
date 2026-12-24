@@ -815,6 +815,9 @@ With any kind but `VANILLA`:
   used. The `ATTACK` skill trigger fires on each blow that lands.
 - **Nobody can trade with it, saddle, leash, ride or breed it**, as if it had
   `NO_INTERACT`.
+- **It closes in for its shorter blows** (since 1.809.0). A mob with attacks of different reach strikes with the long
+  one when it is ready and walks in to use the others while it cools down; before, it stayed where only the longest
+  reached. A body with `keepDistance` still stays at that distance.
 
 On Spigot there are no mob goals: the carrier is still chosen, sized and given
 its physics, but keeps its vanilla AI, reported once.

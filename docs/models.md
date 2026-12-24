@@ -89,6 +89,10 @@ migration, and `Keyframe.compileBedrockKeyframe`). Groups and cubes turn in
 Blockbench's own order, X then Y then Z about the fixed axes (`euler_order`
 `ZYX`, the default of every format), and a model faces north.
 
+A face's UV is measured against its texture's own size in the formats that have one per texture (`free`, `image`,
+OptiFine and Bedrock) and against the project's resolution in every other, as Blockbench does (since 1.809.0;
+before, a GeckoLib project whose textures carried a leftover `uv_width` was drawn blank).
+
 ### Naming for the engine
 
 | Name | What it gets |
@@ -97,6 +101,41 @@ Blockbench's own order, X then Y then Z about the fixed axes (`euler_order`
 | `leg`, `thigh`, `shin`, `calf`, `knee`, `foot`, `paw`, `hoof`, `toe`, `ankle`, as a word | its feet stand on the ground (see [Feet on the ground](#feet-on-the-ground-since-13210)) |
 | a timeline key `release` (else `impact`) | the moment a cast strikes (see [On a skill's beat](#on-a-skills-beat-since-13210)) |
 | an animation `walk_p2`, `golem_attack_p3` | what that state plays in a fight's second or third phase |
+
+## The library (since 1.809.0)
+
+ExyliaLib ships 65 finished models, so a mob or an NPC can wear one with no file anywhere. They are asked for by
+name like any other, from any plugin:
+
+```java
+Models.of(this).attach(mob, "soulbound_knight", ModelOptions.DEFAULT);
+ModelLibrary.entries();                 // name, kind, icon, cubes, animations, author, licence: for a picker
+Models.of(this).available();            // its own names and the library's: for tab completion
+Models.of(this).export("soulbound_knight"); // the Blockbench project, into plugins/<Plugin>/models
+```
+
+| Kind | Models |
+| --- | --- |
+| Bosses | `ashen_colossus`, `auditor`, `bombard`, `burial_guardian`, `dirge_lantern`, `eclipsed_knight`, `forgotten_watcher`, `rusted_guardian`, `shattered_oracle`, `soul_collector`, `soulbound_knight`, `tollkeeper` |
+| Monsters | `ancient_vessel`, `boneguard`, `catacomb_rat`, `crypt_lurker`, `ember_servitor`, `fallen_standard_bearer`, `gear_diver`, `gear_knight`, `grave_skitter`, `gravebound_soldier`, `hollow_arbalist`, `hollow_sentinel`, `hootvalve`, `marrowhound`, `memory_wraith`, `palebow`, `relic_stalker`, `shardling`, `shroud`, `sickleghast`, `ticktick` |
+| Characters | `bailiff`, `bellringer`, `clerk`, `lost_pilgrim`, `turnkey` |
+| Animals | `crab`, `goose`, `griffin`, `mallard`, `mountain_goat`, `penguin` |
+| Props | `arcane_core`, `arcane_torch`, `awning`, `bench`, `bunting`, `cafe_table`, `cargo_crates`, `flower_planter`, `gear_sign`, `gondola`, `grave_spikes`, `great_cog`, `handcart`, `market_stall`, `music_organ`, `spell_altar`, `spellbook`, `street_clock`, `street_lamp`, `water_pump`, `workshop` |
+
+- **The plugin's own folder wins.** `model(name)` looks there first, so an exported or same-named file is the one
+  drawn. `names()` and `models()` stay the folder's alone.
+- **Unused models cost nothing.** Each is read from the jar the first time it is asked for, never at start. Listing
+  them reads only `library.json`; do not call `model(name)` for every row of a screen.
+- **Every creature has** `idle`, `notice` and `click`, and nearly all `greet`. Bosses and monsters add `attack`,
+  `hurt`, `death`, their own skills and, except the few that float, `walk`: see `Entry.animations()`.
+- **None draws more than 48 HD pictures**; the cubes with the least to show are marked `@flat`.
+- **Licences.** Only CC0, CC-BY, MIT and Apache-2.0 work, credited in the jar's `model-library/CREDITS.md`. A model
+  with no clear licence, a re-upload or somebody else's character never goes in.
+
+Adding one: put it in the `LIST` of `tools/model-library/build.py` and its source's licence in
+`tools/model-library/licenses/`, then run
+`python3 -I tools/model-library/build.py <folder of cloned sources> src/main/resources/model-library`. It normalises the
+project, renames its animations and writes the index and the credits. `ModelLibraryTest` reads every model back.
 
 ## What a cube is drawn with
 

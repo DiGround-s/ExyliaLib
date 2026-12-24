@@ -68,7 +68,7 @@ public final class Models {
     @org.jetbrains.annotations.ApiStatus.Internal
     public static @NotNull Map<String, Map<String, Model>> loaded() {
         Map<String, Map<String, Model>> all = new java.util.TreeMap<>();
-        BY_PLUGIN.forEach((name, models) -> all.put(name, models.models()));
+        BY_PLUGIN.forEach((name, models) -> all.put(name, models.drawn()));
         return all;
     }
 

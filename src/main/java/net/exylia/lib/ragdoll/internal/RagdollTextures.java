@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -48,6 +49,9 @@ public final class RagdollTextures {
 
     /** One table per plugin that shows ragdolls, by plugin name. */
     private static final Map<String, Repository<RagdollTextureRow>> STORES = new ConcurrentHashMap<>();
+
+    /** The lookups under way, by store and piece: a lobby of models seen by many asks once for each. */
+    private static final Map<String, CompletableFuture<Void>> LOOKING = new ConcurrentHashMap<>();
 
     private static volatile Logger logger = Logger.getLogger(LIBRARY);
 
@@ -149,20 +153,40 @@ public final class RagdollTextures {
             return CompletableFuture.completedFuture(unknown);
         }
         List<CompletableFuture<Void>> finds = new ArrayList<>();
-        for (Repository<RagdollTextureRow> store : STORES.values()) {
+        STORES.forEach((name, store) -> {
             for (SkinCubes.Cube cube : unknown) {
-                finds.add(store.find(cube.hash())
+                finds.add(once(name + '/' + cube.hash(), () -> store.find(cube.hash())
                         .thenAccept(row -> row.ifPresent(found -> KNOWN.put(found.fingerprint(), found.texture())))
                         .exceptionally(unreadable -> {
                             logger.log(Level.FINE, "Could not look up a ragdoll skin texture", unreadable);
                             return null;
-                        }));
+                        })));
             }
-        }
+        });
         return CompletableFuture.allOf(finds.toArray(CompletableFuture[]::new))
                 .thenApply(done -> unknown.stream()
                         .filter(cube -> KNOWN.getIfPresent(cube.hash()) == null)
                         .toList());
+    }
+
+    /** The work under way for a key, or this one, started. */
+    static CompletableFuture<Void> once(String key, Supplier<CompletableFuture<Void>> work) {
+        CompletableFuture<Void> mine = new CompletableFuture<>();
+        CompletableFuture<Void> running = LOOKING.putIfAbsent(key, mine);
+        if (running != null) {
+            return running;
+        }
+        CompletableFuture<Void> started;
+        try {
+            started = work.get();
+        } catch (RuntimeException refused) {
+            started = CompletableFuture.failedFuture(refused);
+        }
+        started.whenComplete((done, failed) -> {
+            LOOKING.remove(key, mine);
+            mine.complete(null);
+        });
+        return mine;
     }
 
     /**

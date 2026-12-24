@@ -33,7 +33,7 @@ final class Brain {
      *
      * @param hasTarget      whether it has somebody to fight
      * @param distance       how far its target is, blocks
-     * @param reach          the furthest its attacks strike from, blocks
+     * @param reach          how near its target its attacks need it, blocks
      * @param keepDistance   the distance it keeps, blocks; {@code 0} closes in
      * @param health         its health as a share, {@code 0-1}
      * @param fleeBelow      the share below which it flees; {@code 0} never

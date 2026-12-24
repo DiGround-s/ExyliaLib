@@ -574,6 +574,12 @@ public final class BbModelReader {
 
     private static List<Texture> textures(JsonObject root, double resolutionWidth, double resolutionHeight,
                                           Reporter report) {
+        // Blockbench gives each texture a UV size of its own only in these formats; in the others (GeckoLib, modded
+        // entities, Java blocks) it writes one all the same, often 16, and draws by the project's resolution.
+        String format = root.has("meta") && root.get("meta").isJsonObject()
+                ? string(root.getAsJsonObject("meta"), "model_format", "free") : "free";
+        boolean ownSizes = format.equals("free") || format.equals("image") || format.startsWith("optifine")
+                || format.startsWith("bedrock");
         List<Texture> textures = new ArrayList<>();
         for (JsonElement element : array(root, "textures")) {
             if (!element.isJsonObject()) {
@@ -599,8 +605,8 @@ public final class BbModelReader {
                 // Kept as a blank so the indices of the textures after it still match.
                 image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
             }
-            double uvWidth = number(texture.get("uv_width"), resolutionWidth);
-            double uvHeight = number(texture.get("uv_height"), resolutionHeight);
+            double uvWidth = ownSizes ? number(texture.get("uv_width"), resolutionWidth) : resolutionWidth;
+            double uvHeight = ownSizes ? number(texture.get("uv_height"), resolutionHeight) : resolutionHeight;
             textures.add(new Texture(string(texture, "id", String.valueOf(textures.size())),
                     string(texture, "uuid", ""), image, uvWidth <= 0 ? 16 : uvWidth, uvHeight <= 0 ? 16 : uvHeight,
                     bytes, image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth())));
