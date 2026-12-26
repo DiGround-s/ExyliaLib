@@ -40,7 +40,7 @@ public final class SequenceCompiler {
     private static final java.util.Set<String> BUILT_IN = java.util.Set.of(
             "DELAY", "PARTICLE", "SOUND", "LIGHTNING", "EXPLOSION", "FIREWORK", "COMMAND",
             "POTION", "BLOCK_BREAK", "TITLE", "ACTION_BAR", "TOAST", "MESSAGE", "LID", "NPC",
-            "RAGDOLL", "CAMERA", "SHAKE");
+            "RAGDOLL", "SCENE", "CAMERA", "SHAKE");
 
     /**
      * Whether a token, upper case and without brackets, is one of the built-in effects
@@ -60,7 +60,7 @@ public final class SequenceCompiler {
      * under a caller that forgets to, so a server is never left with a body
      * dancing in an empty lobby until it restarts.
      */
-    private static final double LOOP_LIFE_SECONDS = 300.0;
+    static final double LOOP_LIFE_SECONDS = 300.0;
 
     /** How far two poses may differ and still count as the same one. */
     private static final double SAME_POSE = 0.001;
@@ -145,6 +145,7 @@ public final class SequenceCompiler {
             case "LID" -> lid(args, line, onArg);
             case "NPC" -> npc(args, line, onArg);
             case "RAGDOLL" -> ragdoll(args, line, onArg);
+            case "SCENE" -> scene(args, line, onArg);
             // Headless, like the other tokens whose first segment is a
             // parameter rather than a name: [CAMERA] keys:... would
             // otherwise read the whole shot as a head and throw it away.
@@ -789,6 +790,35 @@ public final class SequenceCompiler {
                 held(args, "offhand", onArg),
                 held(args, "hat", onArg),
                 crowd ? Math.max(0, args.count("seat", 0, onArg)) : -1);
+    }
+
+    /** {@code [SCENE] guillotina;size:1;y:0;face:true;follow:false}, a figure of the plugin's {@code scenes/}. */
+    private @Nullable SequenceStep scene(Args args, String line, Args.Problems onArg) {
+        if (args.headless()) {
+            problems.found(line, "needs a figure, the name of a file in scenes/ without its .yml");
+            return null;
+        }
+        SceneFolder.Ready scene;
+        try {
+            scene = SceneFolder.find(owner, args.head());
+        } catch (IllegalArgumentException missing) {
+            problems.found(line, missing.getMessage());
+            return null;
+        }
+        int ceiling = net.exylia.lib.display.internal.DisplayRuntime.maxPerEffect();
+        if (scene.parts().size() > ceiling) {
+            problems.found(line, "draws " + scene.parts().size() + " pieces; the server allows " + ceiling
+                    + " per effect. Raise max-per-effect in plugins/ExyliaLib/displays.yml, or use fewer cubes");
+            return null;
+        }
+        double size = args.number("size", 1.0, onArg);
+        if (!(size > 0) || Double.isInfinite(size)) {
+            onArg.found("size", "must be above zero, using 1");
+            size = 1.0;
+        }
+        args.reportUnknown(onArg, "size", "y", "face", "follow");
+        return new SceneStep(owner, scene, size, args.number("y", 0.0, onArg),
+                args.flag("face", true), args.flag("follow", false));
     }
 
     /**

@@ -205,7 +205,12 @@ final class DisplayPaint implements Paint {
      * down at once instead of leaving it to its life. Its run is over once it has gone, as its trail says.
      */
     private static void owned(@org.jetbrains.annotations.Nullable net.exylia.lib.display.DisplayHandle shown) {
-        net.exylia.lib.util.sequence.SequenceRun run = ShapeStep.DRAWING.get();
+        owned(ShapeStep.DRAWING.get(), shown);
+    }
+
+    /** The same, for a step that knows its run. */
+    static void owned(@org.jetbrains.annotations.Nullable net.exylia.lib.util.sequence.SequenceRun run,
+                      @org.jetbrains.annotations.Nullable net.exylia.lib.display.DisplayHandle shown) {
         if (shown == null || run == null) return;
         run.owns(new net.exylia.lib.task.TaskHandle() {
             private volatile boolean gone;

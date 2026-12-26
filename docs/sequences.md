@@ -226,6 +226,7 @@ arguments — so a migrating plugin edits no configuration files.
 | `[DISPLAY] NETHERITE_SWORD` | one display entity, since 1.85.0 — see [displays.md](displays.md) |
 | `[NPC] {victim}` | a body where it happened, since 1.88.2 — see [npcs.md](npcs.md) |
 | `[RAGDOLL] {victim}` | a body that comes apart into its own pieces, since 1.120.0 — see [ragdolls.md](ragdolls.md) |
+| `[SCENE] guillotine` | an animated figure made of block displays, read from `scenes/`, since 1.810.0 — see [Scenes](#scenes-since-18100) |
 | `[SHAKE] radius:10;times:2;every:0.08` | tilts the camera of the observers within `radius` blocks (10), as a hit does: no damage, no sound. `times:` tilts (1), `every:` apart (0.1 s). How far it tilts is each viewer's own damage-tilt setting. Since 1.197.0; see [vfx.md](vfx.md) |
 | `[CAMERA] keys:0 close \| 2 yaw=~360` | shows the subject themselves from outside, since 1.172.0 — `who:` is `source`, `target` or `both`, never the audience; see [cameras.md](cameras.md) |
 
@@ -326,6 +327,61 @@ ground, so a tumbled corner may dip a little into it. `scale()` and
 [spatial menu](spatial.md) preview (`preview.effect-scale`), the previews'
 mannequin mode (`mannequin.effect-scale`, [previews.md](previews.md)) and
 showcases (`effect-scale`, [showcases.md](showcases.md)).
+
+### Scenes (since 1.810.0)
+
+`[SCENE] guillotine;size:1;y:0;face:true;follow:false` draws
+`plugins/<Plugin>/scenes/guillotine.yml`: a figure whose parts move on their own
+and carry whatever hangs from them. No resource pack, no other plugin.
+
+| Parameter | |
+| --- | --- |
+| `size:` | how large the whole figure is (`1`) |
+| `y:` | how far it is raised, in blocks (`0`) |
+| `face:` | its front (+z) looks at whoever caused the effect, as a `[RAGDOLL]` does (`true`); off, it takes the location's yaw |
+| `follow:` | it travels with whoever caused the effect, its floor at their feet (`false`) |
+
+```yaml
+length: 3.6            # seconds, 30 at most; left out, the end of the last track
+loop: false            # true plays it again until the run is cancelled
+bones:
+  post:
+    parent: base       # optional; takes its place, turn and size
+    pivot: 0,1,0       # blocks, from the parent
+    rest: 0,90,0       # a fixed turn, in degrees
+    copies: 2          # spread round a circle
+    radius: 0.86       # this far from the middle, towards +z
+    angle: 90          # where the first copy is
+    sweep: 360         # the arc they fill; 360 is the whole circle
+    stagger: 0.05      # seconds each copy runs behind the one before
+    move: '0 0,-3.4,0 | 0.42 0,0,0 back_out'
+    turn: '0 0,0,0 | 1 0,360,0 linear'
+    size: '0 0 | 0.2 1 back_out'
+    cubes:
+      - 'dark_oak_log[axis=x] 2.2x0.24x0.3 at 0,1.8,0 rot 0,45,0 glow #55ff55 light 15'
+      - 'item:red_concrete 0.8x0.03x0.11'
+```
+
+- **Tracks** (`move`, `turn`, `size`) are keys split by `|`, each `second value curve`.
+  The second is counted from the start, not from the key before. One number stands
+  for all three axes. The curve says how the key is arrived at, takes the names of
+  `DisplayMotion.Easing`, and is `sine_in_out` when left out.
+- **Turns** are degrees `x,y,z`, applied as JOML's `rotationZYX(z, y, x)`: the copy's
+  own turn, then `rest`, then `turn`.
+- **Cubes** are a block with its states and `width x height x depth`; `at` is the
+  middle of the cube from its bone, `light` is 15 unless written (`-1` for the
+  world's own). `item:` draws an item display, which the client turns about its
+  middle: use it for what spins fast, since a block's corner moves in a straight line.
+- **Ceiling:** 90 pieces a figure, copies included.
+- **Reading.** The folder is read when a line first asks for it and again when a file
+  in it changed, so the plugin's own reload is enough. The library never writes there.
+  A file that is wrong is named in the console with its bone and value and skipped;
+  a line that asks for it is skipped too, and the rest of the effect plays.
+- **Cost.** Every pose is worked out when the file is read, and only the ones the
+  client would not guess are kept. Playing sends each piece when it starts to show.
+- **A miniature** (`scale`) has no ground, so what is still buried is not drawn.
+- **`loop: true`** makes the sequence endless, as a looping `[RAGDOLL]` does: whoever
+  plays it cancels it, and 5 minutes is the safety net. Leave it out of a kill effect.
 
 ### Shapes
 
@@ -466,4 +522,5 @@ bugs.
   `SequenceCompileTest` compiles real lines from ExyliaArrows and
   ExyliaKillEffect unchanged; `SequenceLineTest` asserts that a line taken apart
   by the editor and written back is the line it started as, and that every token
-  the compiler plays is one the picker offers.
+  the compiler plays is one the picker offers; `SceneTest` covers `[SCENE]`: files
+  with mistakes, the four sides a figure can face, cancelling halfway and miniatures.

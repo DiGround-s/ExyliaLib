@@ -144,7 +144,7 @@ class SequenceLineTest {
 
         for (String token : List.of("PARTICLE", "SOUND", "POTION", "FIREWORK", "TITLE",
                 "ACTION_BAR", "MESSAGE", "COMMAND", "LIGHTNING", "EXPLOSION",
-                "BLOCK_BREAK", "NPC", "SHAKE", "DELAY")) {
+                "BLOCK_BREAK", "NPC", "SCENE", "SHAKE", "DELAY")) {
             assertTrue(tokens.contains(token), token + " is missing from the picker");
         }
         // Every shape sits behind the one entry, on a page of its own.

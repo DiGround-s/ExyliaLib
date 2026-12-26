@@ -202,6 +202,7 @@ final class SequenceLine {
             case "DISPLAY" -> "ARMOR_STAND";
             case "NPC" -> "PLAYER_HEAD";
             case "RAGDOLL" -> "SKELETON_SKULL";
+            case "SCENE" -> "PISTON";
             case "CAMERA" -> "SPYGLASS";
             case "SHAKE" -> "ANVIL";
             case "" -> "BARRIER";
@@ -268,7 +269,10 @@ final class SequenceLine {
         PARTICLE,
         SOUND,
         POTION,
-        MATERIAL
+        MATERIAL,
+
+        /** A file of the plugin's {@code scenes} folder. */
+        SCENE
     }
 
     /** How a line's parameters are written. */
@@ -333,6 +337,7 @@ final class SequenceLine {
         tokens.add("COMMAND");
         tokens.add("NPC");
         tokens.add("RAGDOLL");
+        tokens.add("SCENE");
         tokens.add("CAMERA");
         tokens.add("SHAKE");
         tokens.add("DELAY");
@@ -392,6 +397,11 @@ final class SequenceLine {
             case "LIGHTNING" -> new Spec(token, Head.NONE, Form.NAMED, List.of(
                     new Field("volume", Phrases.tr("Volume"), "2"),
                     new Field("pitch", Phrases.tr("Pitch"), "1")));
+            case "SCENE" -> new Spec(token, Head.SCENE, Form.NAMED, List.of(
+                    new Field("size", Phrases.tr("Size"), "1"),
+                    new Field("y", Phrases.tr("Height above the anchor"), "0"),
+                    Field.flag("face", Phrases.tr("Turns to face whoever did it"), true),
+                    Field.flag("follow", Phrases.tr("Travels with whoever did it"), false)));
             case "SHAKE" -> new Spec(token, Head.NONE, Form.NAMED, List.of(
                     new Field("radius", Phrases.tr("Shakes players this close, in blocks"), "10"),
                     new Field("times", Phrases.tr("How many tilts"), "1"),

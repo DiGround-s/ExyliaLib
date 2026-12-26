@@ -470,6 +470,7 @@ Turns over its life: Vueltas a lo largo de su vida
 Turns to face the player: Gira para mirar al jugador
 Turns to face the viewer: Gira para mirar al espectador
 Turns to face whoever did it: Gira para mirar a quien lo hizo
+'Travels with whoever did it': 'Viaja con quien lo hizo'
 Twinkles: Centellea
 UNKNOWN: DESCONOCIDO
 Up to this much health, in percent: Hasta esta vida, en porcentaje
@@ -508,6 +509,7 @@ When it is hit: Al ser golpeado
 Where the camera goes, frame by frame: Adónde va la cámara, fotograma a fotograma
 Which: Cuál
 Which block: Qué bloque
+'Which figure': 'Qué figura'
 Which effect: Qué efecto
 Which one do you want to change?: ¿Cuál quieres cambiar?
 Which particle: Qué partícula
@@ -801,6 +803,7 @@ x, y or z: x, y o z
 '{primary}&lWHICH MATERIAL?': '{primary}&l¿QUÉ MATERIAL?'
 '{primary}&lWHICH PARTICLE?': '{primary}&l¿QUÉ PARTÍCULA?'
 '{primary}&lWHICH SHAPE?': '{primary}&l¿QUÉ FORMA?'
+'{primary}&lWHICH FIGURE?': '{primary}&l¿QUÉ FIGURA?'
 '{primary}&lWHICH SOUND?': '{primary}&l¿QUÉ SONIDO?'
 '{primary}&lWIND-UP LINES': '{primary}&lLÍNEAS DE CARGA'
 '{primary}&lWIND-UP LINES &8[{info}{0}&8]': '{primary}&lLÍNEAS DE CARGA &8[{info}{0}&8]'

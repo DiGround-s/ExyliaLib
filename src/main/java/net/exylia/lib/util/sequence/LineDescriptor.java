@@ -184,6 +184,14 @@ final class LineDescriptor implements EditorDescriptor<SequenceLine> {
             case SOUND -> pickers.sound(viewer);
             case POTION -> pickers.potionEffect(viewer);
             case MATERIAL -> pickers.material(viewer);
+            case SCENE -> Inputs.of(plugin).search(viewer, Phrases.tr("{primary}&lWHICH FIGURE?"),
+                            net.exylia.lib.util.sequence.internal.SceneFolder.names(plugin.getName()))
+                    .label(name -> name)
+                    .key(name -> name)
+                    .icon(name -> Material.PISTON)
+                    .open()
+                    .thenApply(result -> result.completed()
+                            ? Optional.of(result.value()) : Optional.<String>empty());
             case NONE -> CompletableFuture.completedFuture(Optional.<String>empty());
         };
     }
@@ -341,6 +349,7 @@ final class LineDescriptor implements EditorDescriptor<SequenceLine> {
             case SOUND -> Phrases.tr("Which sound");
             case POTION -> Phrases.tr("Which effect");
             case MATERIAL -> Phrases.tr("Which block");
+            case SCENE -> Phrases.tr("Which figure");
             case NONE -> Phrases.tr("Which");
         };
     }
@@ -351,6 +360,7 @@ final class LineDescriptor implements EditorDescriptor<SequenceLine> {
             case SOUND -> "ENTITY_PLAYER_LEVELUP";
             case POTION -> "SPEED";
             case MATERIAL -> "STONE";
+            case SCENE -> "guillotine";
             case NONE -> "FLAME";
         };
     }
