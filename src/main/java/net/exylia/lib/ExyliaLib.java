@@ -64,6 +64,7 @@ import net.exylia.lib.internal.LibCommands;
 import net.exylia.lib.internal.LibrarySettings;
 import net.exylia.lib.internal.cleanup.CleanupRuntime;
 import net.exylia.lib.debug.Debug;
+import net.exylia.lib.internal.Teardown;
 import net.exylia.lib.placeholder.Placeholders;
 import net.exylia.lib.redis.Channels;
 import net.exylia.lib.redis.internal.RedisRuntime;
@@ -276,6 +277,8 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         loadFormats();
         loadEconomy();
         loadInput();
+        // The server's own look for the blocks every menu shares; read when a menu asks for one.
+        net.exylia.lib.config.BundledFiles.refresh(this, ExyliaLib.class, "components.yml");
         loadScreens();
         loadDisplays();
         loadRigs();
@@ -773,13 +776,14 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        Teardown down = new Teardown(getLogger(), "ExyliaLib");
         // First, before anything else can fail: PacketEvents outlives this jar
         // and would keep calling listeners whose classes can no longer load.
-        net.exylia.lib.internal.LibPacketListeners.unregisterAll();
+        down.step("LibPacketListeners", () -> net.exylia.lib.internal.LibPacketListeners.unregisterAll());
         // Before the tasks go: a report scheduled on a stopped plugin would run
         // inline, on the shutdown thread.
-        net.exylia.lib.metrics.internal.MetricsRuntime.stop();
-        net.exylia.lib.web.internal.WebEditorRuntime.stop();
+        down.step("MetricsRuntime", () -> net.exylia.lib.metrics.internal.MetricsRuntime.stop());
+        down.step("WebEditorRuntime", () -> net.exylia.lib.web.internal.WebEditorRuntime.stop());
         // Stage any newer release now, while the server is on its way down.
         // The next start applies plugins/update/ before it loads anything, so
         // staging here is what turns updating into a single restart. Waited
@@ -805,154 +809,160 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
                     + SHUTDOWN_UPDATE_CHECK_MS / 1000 + " seconds; stopping without it.");
         }
 
-        EffectRuntime.stopEverything();
-        EffectRuntime.releaseAll();
-        Previews.releaseAll();
+        down.step("EffectRuntime", () -> EffectRuntime.stopEverything());
+        down.step("EffectRuntime", () -> EffectRuntime.releaseAll());
+        down.step("Previews", () -> Previews.releaseAll());
         // Before the sequences and NPCs a turn put on screen: cancelling the
         // turn is what takes them away, and its own task has to be cancelled
         // while the scheduler is still there.
-        Showcases.releaseAll();
+        down.step("Showcases", () -> Showcases.releaseAll());
         // Before the menus, blocks, actions and tasks a crate borrows, and
         // before the databases: reels in the air are paid out onto rows.
-        Crates.releaseAll();
-        net.exylia.lib.ability.Abilities.releaseAll();
-        net.exylia.lib.util.mob.Mobs.releaseAll();
-        net.exylia.lib.model.Models.releaseAll();
-        net.exylia.lib.pack.internal.PackServer.stop();
-        Teleports.releaseAll();
-        Sequences.releaseAll();
+        down.step("Crates", () -> Crates.releaseAll());
+        down.step("Abilities", () -> net.exylia.lib.ability.Abilities.releaseAll());
+        down.step("Mobs", () -> net.exylia.lib.util.mob.Mobs.releaseAll());
+        down.step("Models", () -> net.exylia.lib.model.Models.releaseAll());
+        down.step("PackServer", () -> net.exylia.lib.pack.internal.PackServer.stop());
+        down.step("Teleports", () -> Teleports.releaseAll());
+        down.step("Sequences", () -> Sequences.releaseAll());
         // After the sequences that drew them, for the same reason as above.
-        net.exylia.lib.spatial.SpatialMenus.releaseAll();
-        net.exylia.lib.screen.internal.ScreenRuntime.releaseAll();
-        Displays.releaseAll();
-        net.exylia.lib.stage.Stage.releaseAll();
-        net.exylia.lib.ragdoll.Ragdolls.releaseAll();
+        down.step("SpatialMenus", () -> net.exylia.lib.spatial.SpatialMenus.releaseAll());
+        down.step("ScreenRuntime", () -> net.exylia.lib.screen.internal.ScreenRuntime.releaseAll());
+        down.step("Displays", () -> Displays.releaseAll());
+        down.step("Stage", () -> net.exylia.lib.stage.Stage.releaseAll());
+        down.step("Ragdolls", () -> net.exylia.lib.ragdoll.Ragdolls.releaseAll());
         // Before the NPC module, for the reason its per-plugin release is.
-        Replays.releaseAll();
-        Npcs.releaseAll();
+        down.step("Replays", () -> Replays.releaseAll());
+        down.step("Npcs", () -> Npcs.releaseAll());
         // Before releasing tasks: their refresh drivers are among them.
-        BoardManager.stopEverything();
-        HologramRuntime.removeEverything();
-        net.exylia.lib.node.internal.NodeRuntime.removeEverything();
-        net.exylia.lib.clientmob.internal.MobRuntime.removeEverything();
+        down.step("BoardManager", () -> BoardManager.stopEverything());
+        down.step("HologramRuntime", () -> HologramRuntime.removeEverything());
+        down.step("NodeRuntime", () -> net.exylia.lib.node.internal.NodeRuntime.removeEverything());
+        down.step("MobRuntime", () -> net.exylia.lib.clientmob.internal.MobRuntime.removeEverything());
         // Before the modules it draws through, for the same reason as on a disable.
-        net.exylia.lib.guide.Guides.releaseAll();
-        ClientRuntime.shutdown();
-        NametagRuntime.shutdown();
+        down.step("Guides", () -> net.exylia.lib.guide.Guides.releaseAll());
+        down.step("ClientRuntime", () -> ClientRuntime.shutdown());
+        down.step("NametagRuntime", () -> NametagRuntime.shutdown());
         // Before the task module: its timer is one of them.
-        net.exylia.lib.tablist.internal.TabRuntime.shutdown();
+        down.step("TabRuntime", () -> net.exylia.lib.tablist.internal.TabRuntime.shutdown());
         // Before the packet module: giving a view back, unfreezing and drawing
         // a client as itself again all go through it.
-        Cameras.releaseAll();
-        Packets.releaseAll();
+        down.step("Cameras", () -> Cameras.releaseAll());
+        down.step("Packets", () -> Packets.releaseAll());
         // Before the task module, whose timers redraw them.
-        Overlays.releaseAll();
-        ClanRuntime.shutdown();
-        CombatRuntime.shutdown();
-        net.exylia.lib.util.combat.internal.CulpritTracker.shutdown();
-        net.exylia.lib.actionbar.internal.ActionBarRuntime.shutdown();
+        down.step("Overlays", () -> Overlays.releaseAll());
+        down.step("ClanRuntime", () -> ClanRuntime.shutdown());
+        down.step("CombatRuntime", () -> CombatRuntime.shutdown());
+        down.step("CulpritTracker", () -> net.exylia.lib.util.combat.internal.CulpritTracker.shutdown());
+        down.step("ActionBarRuntime", () -> net.exylia.lib.actionbar.internal.ActionBarRuntime.shutdown());
         // Writes the texture cache before tasks go away: the save is inline.
-        SkullRuntime.shutdown();
+        down.step("SkullRuntime", () -> SkullRuntime.shutdown());
         // A short inline flush of the webhook messages still queued: the async
         // scheduler that would have sent them is about to go.
-        net.exylia.lib.discord.Webhooks.releaseAll();
+        down.step("Webhooks", () -> net.exylia.lib.discord.Webhooks.releaseAll());
         // Before the task module, for the same reason a plugin's release is,
         // plus one: releasing the engine drops every loaded clipboard, and
         // those are tens of megabytes each.
-        SchematicRuntime.shutdown();
+        down.step("SchematicRuntime", () -> SchematicRuntime.shutdown());
         // After the schematics, so no paste is still writing into it.
-        net.exylia.lib.util.world.TemporaryWorld.shutdown();
+        down.step("TemporaryWorld", () -> net.exylia.lib.util.world.TemporaryWorld.shutdown());
         // Before the task module, because the shared timer is one of its tasks,
         // and because a fire dispatched on the way down would schedule work on
         // a plugin that has already stopped.
-        ScheduleRuntime.stop();
-        Schedules.releaseAll();
+        down.step("ScheduleRuntime", () -> ScheduleRuntime.stop());
+        down.step("Schedules", () -> Schedules.releaseAll());
         // Writes whatever is pending before the maps are emptied.
-        Cooldowns.clearEverything();
-        SidebarLibrary.close();
+        down.step("Cooldowns", () -> Cooldowns.clearEverything());
+        down.step("SidebarLibrary", () -> SidebarLibrary.close());
         // Before the modules a run borrows from, for the same reason its
         // per-plugin release goes first: ending one gives back a question, a
         // block selector and a menu.
-        Wizards.releaseAll();
+        down.step("Wizards", () -> Wizards.releaseAll());
         // Before the task module: a pending question owns a timeout task, and
         // a player left staring at a form nobody will answer is worse than one
         // told the server is stopping.
-        InputRuntime.shutdown();
-        Inputs.releaseAll();
+        down.step("InputRuntime", () -> InputRuntime.shutdown());
+        down.step("Inputs", () -> Inputs.releaseAll());
         // Before the menu module, for the same reason its per-plugin release
         // goes first: an editor lives in a window, and closing the window first
         // would strand the working copy nobody approved.
-        EditorRuntime.releaseAll();
-        net.exylia.lib.internal.UpdatesMenu.release();
-        net.exylia.lib.database.wipe.internal.WipeRuntime.release();
-        Menus.releaseAll();
-        net.exylia.lib.trade.Trades.releaseAll();
-        Regions.releaseAll();
-        Blocks.releaseAll();
-        net.exylia.lib.region.internal.PlacedBlockRuntime.unwatch();
-        Chats.releaseAll();
-        Cosmetics.releaseAll();
-        net.exylia.lib.cosmetic.Unlockables.releaseAll();
-        Watchers.releaseAll();
-        net.exylia.lib.util.Effects.releaseAll();
+        down.step("EditorRuntime", () -> EditorRuntime.releaseAll());
+        down.step("UpdatesMenu", () -> net.exylia.lib.internal.UpdatesMenu.release());
+        down.step("WipeRuntime", () -> {
+            net.exylia.lib.database.wipe.internal.WipeRuntime.release();
+        });
+        down.step("Menus", () -> Menus.releaseAll());
+        down.step("Trades", () -> net.exylia.lib.trade.Trades.releaseAll());
+        down.step("Regions", () -> Regions.releaseAll());
+        down.step("Blocks", () -> Blocks.releaseAll());
+        down.step("PlacedBlockRuntime", () -> net.exylia.lib.region.internal.PlacedBlockRuntime.unwatch());
+        down.step("Chats", () -> Chats.releaseAll());
+        down.step("Cosmetics", () -> Cosmetics.releaseAll());
+        down.step("Unlockables", () -> net.exylia.lib.cosmetic.Unlockables.releaseAll());
+        down.step("Watchers", () -> Watchers.releaseAll());
+        down.step("Effects", () -> net.exylia.lib.util.Effects.releaseAll());
         // Before the database module, for the same reason a plugin's release is:
         // a pending store is somebody's repository.
-        Rewards.releaseAll();
+        down.step("Rewards", () -> Rewards.releaseAll());
         // Same reason, and nothing else: every stored snapshot was durable the
         // moment it was taken, so a shutdown has nothing left to write.
-        Snapshots.releaseAll();
-        net.exylia.lib.util.NetworkCooldowns.releaseAll();
-        net.exylia.lib.kits.Kits.releaseAll();
-        net.exylia.lib.notice.Notices.releaseAll();
-        net.exylia.lib.escrow.Escrow.releaseAll();
-        net.exylia.lib.command.ServerCommands.releaseAll();
-        net.exylia.lib.log.Logs.releaseAll();
-        net.exylia.lib.settings.internal.SettingsRuntime.releaseAll();
-        net.exylia.lib.modes.Modes.releaseAll();
-        net.exylia.lib.player.Accounts.releaseAll();
+        down.step("Snapshots", () -> Snapshots.releaseAll());
+        down.step("NetworkCooldowns", () -> net.exylia.lib.util.NetworkCooldowns.releaseAll());
+        down.step("Kits", () -> net.exylia.lib.kits.Kits.releaseAll());
+        down.step("Notices", () -> net.exylia.lib.notice.Notices.releaseAll());
+        down.step("Escrow", () -> net.exylia.lib.escrow.Escrow.releaseAll());
+        down.step("ServerCommands", () -> net.exylia.lib.command.ServerCommands.releaseAll());
+        down.step("Logs", () -> net.exylia.lib.log.Logs.releaseAll());
+        down.step("SettingsRuntime", () -> net.exylia.lib.settings.internal.SettingsRuntime.releaseAll());
+        down.step("Modes", () -> net.exylia.lib.modes.Modes.releaseAll());
+        down.step("Accounts", () -> net.exylia.lib.player.Accounts.releaseAll());
         // Writes everybody's time while the database is still open: on a full
         // stop the players are still online when plugins are disabled.
-        net.exylia.lib.playtime.Playtime.releaseAll();
+        down.step("Playtime", () -> net.exylia.lib.playtime.Playtime.releaseAll());
         // Writes what was sampled while the database is still open.
-        net.exylia.lib.leaderboard.Leaderboards.releaseAll();
+        down.step("Leaderboards", () -> net.exylia.lib.leaderboard.Leaderboards.releaseAll());
         // Writes the counted money while the database is still open.
-        net.exylia.lib.ledger.Ledger.releaseAll();
+        down.step("Ledger", () -> net.exylia.lib.ledger.Ledger.releaseAll());
         // Before the datasources and the Redis client it shares: a subscriber
         // thread must stop before the pool that feeds it is closed.
-        Channels.releaseAll();
-        net.exylia.lib.proxy.internal.ProxyRuntime.shutdown();
+        down.step("Channels", () -> Channels.releaseAll());
+        down.step("ProxyRuntime", () -> net.exylia.lib.proxy.internal.ProxyRuntime.shutdown());
         // After every plugin has had its own onDisable — they run before this
         // one — so a last write queued there has already been handed to the
         // pool. Before the task module, because the pool's own close is
         // synchronous and cancelling the tasks first would leave it open.
-        Databases.releaseAll();
+        down.step("Databases", () -> {
+            Databases.releaseAll();
+        });
         // Nothing to close: a transfer in flight owns its own streams and shuts
         // them in a finally. This drops the library reference so a transfer
         // asked for after this point is refused rather than scheduled onto a
         // plugin that is gone.
-        Transfers.releaseAll();
+        down.step("Transfers", () -> Transfers.releaseAll());
         // After the datasources, because a repository closing may still write,
         // and a write still caches. Closing the cache first would leave the
         // last writes of a shutdown invisible to the rest of the network.
-        RedisRuntime.shutdown();
-        Tasks.releaseAll();
-        Configs.releaseAll();
-        net.exylia.lib.config.internal.DefaultUpdates.releaseAll();
-        Placeholders.releaseAll();
-        Actions.releaseAll();
-        Commands.releaseAll();
-        net.exylia.lib.command.RuntimeCommands.releaseAll();
-        net.exylia.lib.interaction.Interactions.releaseAll();
-        net.exylia.lib.screen.ExpressionFunctions.releaseAll();
-        Prefixes.releaseAll();
-        Reloads.releaseAll();
-        Sessions.releaseAll();
-        net.exylia.lib.party.Parties.shutdown();
-        net.exylia.lib.player.internal.PlayerRuntime.shutdown();
-        Debug.releaseAll();
+        down.step("RedisRuntime", () -> {
+            RedisRuntime.shutdown();
+        });
+        down.step("Tasks", () -> Tasks.releaseAll());
+        down.step("Configs", () -> Configs.releaseAll());
+        down.step("DefaultUpdates", () -> net.exylia.lib.config.internal.DefaultUpdates.releaseAll());
+        down.step("Placeholders", () -> Placeholders.releaseAll());
+        down.step("Actions", () -> Actions.releaseAll());
+        down.step("Commands", () -> Commands.releaseAll());
+        down.step("RuntimeCommands", () -> net.exylia.lib.command.RuntimeCommands.releaseAll());
+        down.step("Interactions", () -> net.exylia.lib.interaction.Interactions.releaseAll());
+        down.step("ExpressionFunctions", () -> net.exylia.lib.screen.ExpressionFunctions.releaseAll());
+        down.step("Prefixes", () -> Prefixes.releaseAll());
+        down.step("Reloads", () -> Reloads.releaseAll());
+        down.step("Sessions", () -> Sessions.releaseAll());
+        down.step("Parties", () -> net.exylia.lib.party.Parties.shutdown());
+        down.step("PlayerRuntime", () -> net.exylia.lib.player.internal.PlayerRuntime.shutdown());
+        down.step("Debug", () -> Debug.releaseAll());
         // Last of all: the release staged above (or by a plugin's loader) goes over this jar now,
         // rather than trusting the server's update folder, which some servers never apply.
-        net.exylia.lib.internal.LibrarySelfInstall.run(this);
+        down.step("LibrarySelfInstall", () -> net.exylia.lib.internal.LibrarySelfInstall.run(this));
     }
 
     /**
@@ -967,41 +977,43 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        Effects.stopFor(event.getPlayer());
-        BoardManager.stopFor(event.getPlayer());
-        HologramRuntime.forget(event.getPlayer());
-        net.exylia.lib.node.internal.NodeRuntime.forget(event.getPlayer());
-        net.exylia.lib.clientmob.internal.MobRuntime.forget(event.getPlayer());
-        net.exylia.lib.npc.internal.PlacedRuntime.forget(event.getPlayer());
-        ClientRuntime.forget(event.getPlayer());
-        NametagRuntime.forget(event.getPlayer());
-        net.exylia.lib.tablist.internal.TabRuntime.forget(event.getPlayer());
-        ClanRuntime.forget(event.getPlayer().getUniqueId());
-        CombatRuntime.forget(event.getPlayer().getUniqueId());
-        net.exylia.lib.hook.skill.internal.SkillHookRuntime.forget(event.getPlayer().getUniqueId());
-        net.exylia.lib.hook.pet.internal.PetHookRuntime.forget(event.getPlayer().getUniqueId());
-        net.exylia.lib.actionbar.internal.ActionBarRuntime.forget(event.getPlayer().getUniqueId());
-        Cooldowns.forget(event.getPlayer().getUniqueId());
-        net.exylia.lib.npc.PreviewSkins.forget(event.getPlayer().getUniqueId());
-        net.exylia.lib.util.NetworkCooldowns.left(event.getPlayer().getUniqueId());
+        Teardown down = new Teardown(getLogger(), event.getPlayer().getName());
+        down.step("Effects", () -> Effects.stopFor(event.getPlayer()));
+        down.step("BoardManager", () -> BoardManager.stopFor(event.getPlayer()));
+        down.step("HologramRuntime", () -> HologramRuntime.forget(event.getPlayer()));
+        down.step("NodeRuntime", () -> net.exylia.lib.node.internal.NodeRuntime.forget(event.getPlayer()));
+        down.step("MobRuntime", () -> net.exylia.lib.clientmob.internal.MobRuntime.forget(event.getPlayer()));
+        down.step("PlacedRuntime", () -> net.exylia.lib.npc.internal.PlacedRuntime.forget(event.getPlayer()));
+        down.step("ClientRuntime", () -> ClientRuntime.forget(event.getPlayer()));
+        down.step("NametagRuntime", () -> NametagRuntime.forget(event.getPlayer()));
+        down.step("TabRuntime", () -> net.exylia.lib.tablist.internal.TabRuntime.forget(event.getPlayer()));
+        down.step("ClanRuntime", () -> ClanRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("CombatRuntime", () -> CombatRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("SkillHookRuntime", () -> net.exylia.lib.hook.skill.internal.SkillHookRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("PetHookRuntime", () -> net.exylia.lib.hook.pet.internal.PetHookRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("ActionBarRuntime", () -> net.exylia.lib.actionbar.internal.ActionBarRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("Cooldowns", () -> Cooldowns.forget(event.getPlayer().getUniqueId()));
+        down.step("PreviewSkins", () -> net.exylia.lib.npc.PreviewSkins.forget(event.getPlayer().getUniqueId()));
+        down.step("NetworkCooldowns", () -> net.exylia.lib.util.NetworkCooldowns.left(event.getPlayer().getUniqueId()));
         // Before Playtime: a playtime board's last sample reads the session Playtime drops.
-        net.exylia.lib.leaderboard.Leaderboards.left(event.getPlayer());
-        net.exylia.lib.playtime.Playtime.left(event.getPlayer());
-        net.exylia.lib.settings.internal.SettingsRuntime.left(event.getPlayer().getUniqueId());
-        net.exylia.lib.modifier.internal.ModifierRuntime.forget(event.getPlayer().getUniqueId());
+        down.step("Leaderboards", () -> net.exylia.lib.leaderboard.Leaderboards.left(event.getPlayer()));
+        down.step("Playtime", () -> net.exylia.lib.playtime.Playtime.left(event.getPlayer()));
+        down.step("SettingsRuntime", () -> net.exylia.lib.settings.internal.SettingsRuntime.left(event.getPlayer().getUniqueId()));
+        down.step("ModifierRuntime", () -> net.exylia.lib.modifier.internal.ModifierRuntime.forget(event.getPlayer().getUniqueId()));
         // Before the menu module: an editor is a window, and a player who left
         // is not coming back to a working copy nobody can see. Their clipboard
         // goes with them.
-        EditorRuntime.forget(event.getPlayer().getUniqueId());
-        MenuRuntime.forgetEverywhere(event.getPlayer().getUniqueId());
+        down.step("EditorRuntime", () -> EditorRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("MenuRuntime", () -> MenuRuntime.forgetEverywhere(event.getPlayer().getUniqueId()));
+        down.step("ConfigMenu", () -> net.exylia.lib.web.internal.ConfigMenu.forget(event.getPlayer().getUniqueId()));
         // Their half of a trade goes back into the inventory that is about to be saved.
-        net.exylia.lib.trade.Trades.left(event.getPlayer());
-        net.exylia.lib.ui.ClickGuard.forget(event.getPlayer().getUniqueId());
+        down.step("Trades", () -> net.exylia.lib.trade.Trades.left(event.getPlayer()));
+        down.step("ClickGuard", () -> net.exylia.lib.ui.ClickGuard.forget(event.getPlayer().getUniqueId()));
         // Before the input module: ending a run cancels the question it was
         // waiting on, and a question already forgotten cannot be cancelled.
-        WizardRuntime.forget(event.getPlayer().getUniqueId());
-        InputRuntime.forget(event.getPlayer().getUniqueId());
-        net.exylia.lib.spot.internal.SpotsMenu.forget(event.getPlayer().getUniqueId());
+        down.step("WizardRuntime", () -> WizardRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("InputRuntime", () -> InputRuntime.forget(event.getPlayer().getUniqueId()));
+        down.step("SpotsMenu", () -> net.exylia.lib.spot.internal.SpotsMenu.forget(event.getPlayer().getUniqueId()));
         // A tick later, not now: every plugin's own quit handling has to have
         // had its turn first, because a mode that puts a leaving player's
         // things back releases its own claim as part of doing so. What is left
@@ -1157,64 +1169,65 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPluginDisable(PluginDisableEvent event) {
+        Teardown down = new Teardown(getLogger(), event.getPlugin().getName());
         String pluginName = event.getPlugin().getName();
         // Before the tuner, the displays and the NPCs: a spatial menu put the player's hotbar, freeze and
         // hiding on, and takes them off while the modules that did it are still up.
-        net.exylia.lib.spatial.SpatialMenus.release(event.getPlugin());
+        down.step("SpatialMenus", () -> net.exylia.lib.spatial.SpatialMenus.release(event.getPlugin()));
         // A double jump takes the flight it gave back before the player's data is saved.
-        net.exylia.lib.movement.DoubleJump.release(event.getPlugin());
-        net.exylia.lib.movement.JumpPads.release(event.getPlugin());
-        net.exylia.lib.hotbar.Hotbars.release(event.getPlugin());
-        net.exylia.lib.node.ClientNodes.release(event.getPlugin());
-        net.exylia.lib.clientmob.ClientMobs.release(event.getPlugin());
-        net.exylia.lib.kitroom.KitRooms.release(pluginName);
-        net.exylia.lib.setup.SetupChoices.release(pluginName);
-        net.exylia.lib.screen.internal.ScreenRuntime.release(event.getPlugin());
+        down.step("DoubleJump", () -> net.exylia.lib.movement.DoubleJump.release(event.getPlugin()));
+        down.step("JumpPads", () -> net.exylia.lib.movement.JumpPads.release(event.getPlugin()));
+        down.step("Hotbars", () -> net.exylia.lib.hotbar.Hotbars.release(event.getPlugin()));
+        down.step("ClientNodes", () -> net.exylia.lib.node.ClientNodes.release(event.getPlugin()));
+        down.step("ClientMobs", () -> net.exylia.lib.clientmob.ClientMobs.release(event.getPlugin()));
+        down.step("KitRooms", () -> net.exylia.lib.kitroom.KitRooms.release(pluginName));
+        down.step("SetupChoices", () -> net.exylia.lib.setup.SetupChoices.release(pluginName));
+        down.step("ScreenRuntime", () -> net.exylia.lib.screen.internal.ScreenRuntime.release(event.getPlugin()));
         // First: ending a tuning session stops its boss bars and lets the
         // plugin save, which needs the effects and tasks below still up.
-        net.exylia.lib.tuner.Tuner.release(pluginName);
+        down.step("Tuner", () -> net.exylia.lib.tuner.Tuner.release(pluginName));
         // Before the task module: a display cancels its own task when stopped,
         // and doing it the other way round would leave the effect on screen.
-        EffectRuntime.stopAll(pluginName);
-        EffectRuntime.release(pluginName);
+        down.step("EffectRuntime", () -> EffectRuntime.stopAll(pluginName));
+        down.step("EffectRuntime", () -> EffectRuntime.release(pluginName));
         // Before the sequence module: a preview owns a run and must put its
         // player back before that run is cancelled underneath it.
-        Previews.release(pluginName);
+        down.step("Previews", () -> Previews.release(pluginName));
         // Before the sequences and NPCs its turns put on screen.
-        Showcases.release(pluginName);
+        down.step("Showcases", () -> Showcases.release(pluginName));
         // Before the menus, blocks, actions and tasks a crate borrows: reels in
         // the air are cancelled and paid out onto the player's row, which the
         // plugin's database, released a tick later, still writes.
-        Crates.release(pluginName);
+        down.step("Crates", () -> Crates.release(pluginName));
         // Before the task module: passive ability effects are taken off their
         // holders and running area breaks hand over the drops they collected.
-        net.exylia.lib.ability.Abilities.release(pluginName);
+        down.step("Abilities", () -> net.exylia.lib.ability.Abilities.release(pluginName));
         // Before the task module and the sequences an effect skill plays: live
         // mobs are taken out of the world, which a plugin that is going away
         // can no longer run.
-        net.exylia.lib.util.mob.Mobs.release(pluginName);
-        net.exylia.lib.model.Models.release(pluginName);
+        down.step("Mobs", () -> net.exylia.lib.util.mob.Mobs.release(pluginName));
+        down.step("Models", () -> net.exylia.lib.model.Models.release(pluginName));
         // Before the task module, for the same reason: a sequence schedules the
         // frames of its own animation, and a frame belonging to a classloader
         // that is going away must not fire.
-        Sequences.release(pluginName);
+        down.step("Sequences", () -> Sequences.release(pluginName));
         // Before its displays: the stages a plugin left open are found by them.
-        net.exylia.lib.stage.Stage.release(event.getPlugin());
-        net.exylia.lib.stage.Chairs.release(event.getPlugin());
+        down.step("Stage", () -> net.exylia.lib.stage.Stage.release(event.getPlugin()));
+        down.step("Chairs", () -> net.exylia.lib.stage.Chairs.release(event.getPlugin()));
         // After the sequences that drew them, so nothing spawns a display
         // between the two: what is on a client stays on that client until it
         // relogs, and no part of the server will take it off afterwards.
-        Displays.release(pluginName);
-        net.exylia.lib.ragdoll.Ragdolls.release(pluginName);
+        down.step("Displays", () -> Displays.release(pluginName));
+        down.step("Ragdolls", () -> net.exylia.lib.ragdoll.Ragdolls.release(pluginName));
         // Before the NPC module, which a playback borrows its bodies from:
         // stopping one takes its own bodies away, and released the other way
         // round it would be reaching for NPCs that had already gone.
-        Replays.release(pluginName);
+        down.step("Replays", () -> Replays.release(pluginName));
         // Same reason again: a body left standing wears somebody's name until
         // that player relogs, and the server has no record of it to clean up.
-        Npcs.release(pluginName);
-        BoardManager.stopAll(pluginName);
-        HologramRuntime.removeAll(pluginName);
+        down.step("Npcs", () -> Npcs.release(pluginName));
+        down.step("BoardManager", () -> BoardManager.stopAll(pluginName));
+        down.step("HologramRuntime", () -> HologramRuntime.removeAll(pluginName));
         // Deleting a team clears its members' markers, and taking down this
         // plugin's waypoints and cooldowns is a packet too — all of them to
         // players who are still here. It has to happen while the client module
@@ -1222,131 +1235,133 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
         // Before the client, nametag and packet modules: taking a guide down is
         // a packet to a player who is still here, and its waypoints, glows and
         // outlines are put out through those modules.
-        net.exylia.lib.guide.Guides.release(pluginName);
-        ClientRuntime.release(pluginName);
+        down.step("Guides", () -> net.exylia.lib.guide.Guides.release(pluginName));
+        down.step("ClientRuntime", () -> ClientRuntime.release(pluginName));
         // Same reason: putting a nametag back to normal is a packet to a player
         // who is still on the server.
-        NametagRuntime.release(pluginName);
+        down.step("NametagRuntime", () -> NametagRuntime.release(pluginName));
         // Players who are still here get their tab list back.
-        net.exylia.lib.tablist.internal.TabRuntime.release(pluginName);
+        down.step("TabRuntime", () -> net.exylia.lib.tablist.internal.TabRuntime.release(pluginName));
         // Before the packet module, and for its own reason: a player left
         // looking through a camera nobody took away is looking out of an
         // entity that no longer exists, and cannot walk, see their own body
         // or get out of it.
-        Cameras.release(pluginName);
+        down.step("Cameras", () -> Cameras.release(pluginName));
         // Same again: unhiding, unfreezing and restoring blocks are packets.
-        Packets.release(pluginName);
+        down.step("Packets", () -> Packets.release(pluginName));
         // A rule belongs to a classloader that is going away, and chat keeps
         // flowing: drop it before it can be asked again.
-        Chats.release(pluginName);
+        down.step("Chats", () -> Chats.release(pluginName));
         // Same reason: a modifier provider is asked on every payout.
-        net.exylia.lib.modifier.internal.ModifierRuntime.release(pluginName);
+        down.step("ModifierRuntime", () -> net.exylia.lib.modifier.internal.ModifierRuntime.release(pluginName));
         // And a price provider is asked for every block an autosell breaks.
-        net.exylia.lib.price.internal.PriceRuntime.release(pluginName);
+        down.step("PriceRuntime", () -> net.exylia.lib.price.internal.PriceRuntime.release(pluginName));
         // A wand used on a block would otherwise ask a target that is gone.
-        net.exylia.lib.price.internal.SellTargetRuntime.release(pluginName);
+        down.step("SellTargetRuntime", () -> net.exylia.lib.price.internal.SellTargetRuntime.release(pluginName));
         // Same reason: a combat bridge is asked on every damage event, and one
         // from a dying classloader would keep answering for a plugin that is gone.
-        net.exylia.lib.util.combat.internal.CombatRuntime.release(event.getPlugin());
+        down.step("CombatRuntime", () -> net.exylia.lib.util.combat.internal.CombatRuntime.release(event.getPlugin()));
         // Its players would otherwise stay without skills until they log out.
-        net.exylia.lib.hook.skill.internal.SkillHookRuntime.release(pluginName);
-        net.exylia.lib.hook.pet.internal.PetHookRuntime.release(pluginName);
+        down.step("SkillHookRuntime", () -> net.exylia.lib.hook.skill.internal.SkillHookRuntime.release(pluginName));
+        down.step("PetHookRuntime", () -> net.exylia.lib.hook.pet.internal.PetHookRuntime.release(pluginName));
         // An action bar segment is asked every two ticks for every player.
-        net.exylia.lib.actionbar.internal.ActionBarRuntime.release(pluginName);
-        Cosmetics.release(pluginName);
+        down.step("ActionBarRuntime", () -> net.exylia.lib.actionbar.internal.ActionBarRuntime.release(pluginName));
+        down.step("Cosmetics", () -> Cosmetics.release(pluginName));
         // A store or a battle pass would otherwise grant through a classloader that is gone.
-        net.exylia.lib.cosmetic.Unlockables.release(pluginName);
-        Watchers.release(pluginName);
-        net.exylia.lib.util.Effects.release(pluginName);
-        net.exylia.lib.metrics.internal.MetricsRuntime.release(pluginName);
-        net.exylia.lib.web.internal.WebEditorRuntime.release(pluginName);
+        down.step("Unlockables", () -> net.exylia.lib.cosmetic.Unlockables.release(pluginName));
+        down.step("Watchers", () -> Watchers.release(pluginName));
+        down.step("Effects", () -> net.exylia.lib.util.Effects.release(pluginName));
+        down.step("MetricsRuntime", () -> net.exylia.lib.metrics.internal.MetricsRuntime.release(pluginName));
+        down.step("WebEditorRuntime", () -> net.exylia.lib.web.internal.WebEditorRuntime.release(pluginName));
+        down.step("ConfigMenu", () -> net.exylia.lib.web.internal.ConfigMenu.release(pluginName));
         // And so is taking an overlay off: the player is still here, still
         // looking at buttons whose actions come from a classloader that is
         // going away.
-        Overlays.release(pluginName);
+        down.step("Overlays", () -> Overlays.release(pluginName));
         // Before all three of the modules a run borrows from, because ending
         // one hands work back to each of them: it cancels the question it was
         // waiting on, releases the player's block selector, and schedules the
         // menu it promised to reopen. Released after any of them, a run would
         // be reaching into a module that is already gone.
-        Wizards.release(pluginName);
+        down.step("Wizards", () -> Wizards.release(pluginName));
         // Before the menu module, and for the reason its own release runs early:
         // an editor is shown in a window, so closing the menus first would take
         // the screen away and leave the working copy behind.
-        EditorRuntime.release(pluginName);
+        down.step("EditorRuntime", () -> EditorRuntime.release(pluginName));
         // Before the task module: closing a window cancels what its buttons
         // started, and a menu whose actions come from a dying classloader
         // must not answer another click.
         // After the menus, which draw with items but never use one: the guard
         // only answers a player's own click, and by here there is nobody left
         // holding anything of this plugin's to click with.
-        net.exylia.lib.item.Items.release(pluginName);
-        Menus.release(pluginName);
+        down.step("Items", () -> net.exylia.lib.item.Items.release(pluginName));
+        down.step("Menus", () -> Menus.release(pluginName));
         // Before the task module, and while the escrow a return may owe through
         // is still open (it is released a tick later): items in a trade window
         // go back to their owners now.
-        net.exylia.lib.trade.Trades.release(pluginName);
+        down.step("Trades", () -> net.exylia.lib.trade.Trades.release(pluginName));
         // Same reason, and one more: a pending question holds a future the
         // dying plugin is waiting on. Ending it as SHUT_DOWN releases that
         // waiter; leaving it would hand a player a form whose answer has
         // nowhere left to go.
-        InputRuntime.releasePlugin(pluginName);
-        Inputs.release(pluginName);
+        down.step("InputRuntime", () -> InputRuntime.releasePlugin(pluginName));
+        down.step("Inputs", () -> Inputs.release(pluginName));
         // Reconciliation uses ExyliaLib's scheduler, but publication must still happen
         // before the dying plugin's own task scheduler is cancelled.
-        Regions.release(pluginName);
+        down.step("Regions", () -> Regions.release(pluginName));
         // A registration whose handler comes from a dying classloader must not
         // answer another click. The blocks themselves stay standing.
-        Blocks.release(pluginName);
-        net.exylia.lib.block.Walls.release(pluginName);
-        net.exylia.lib.block.PlacedBlocks.release(pluginName);
+        down.step("Blocks", () -> Blocks.release(pluginName));
+        down.step("Walls", () -> net.exylia.lib.block.Walls.release(pluginName));
+        down.step("PlacedBlocks", () -> net.exylia.lib.block.PlacedBlocks.release(pluginName));
         // Before the task module: a pending warmup owns an entity timer
         // belonging to this plugin and must be cancelled before its scheduler
         // goes away.
-        Teleports.release(pluginName);
-        net.exylia.lib.respawn.Respawns.release(pluginName);
-        net.exylia.lib.objectives.Objectives.release(pluginName);
+        down.step("Teleports", () -> Teleports.release(pluginName));
+        down.step("Respawns", () -> net.exylia.lib.respawn.Respawns.release(pluginName));
+        down.step("Objectives", () -> net.exylia.lib.objectives.Objectives.release(pluginName));
         // Same reason, and it is the whole point of this module's cleanup: a
         // paste in flight is a chain of tasks on that plugin's own scheduler,
         // so cancelling the scheduler first would leave the stage that
         // completes the future unable to run — a caller waiting forever, which
         // is exactly the ExyliaCommons bug this module exists to fix.
-        SchematicRuntime.release(pluginName);
+        down.step("SchematicRuntime", () -> SchematicRuntime.release(pluginName));
         // Before the task module too, though for the opposite reason: the
         // timetable's own timer belongs to the library and survives, so what
         // has to stop is the shared tick walking a list whose handler is about
         // to be a dead classloader.
-        Schedules.release(pluginName);
-        Tasks.release(pluginName);
-        Placeholders.unregisterAll(pluginName);
-        Actions.release(pluginName);
-        Commands.release(pluginName);
-        net.exylia.lib.command.RuntimeCommands.release(pluginName);
-        net.exylia.lib.interaction.Interactions.release(pluginName);
-        net.exylia.lib.screen.ExpressionFunctions.release(pluginName);
-        Prefixes.release(pluginName);
-        Reloads.release(pluginName);
+        down.step("Schedules", () -> Schedules.release(pluginName));
+        down.step("Tasks", () -> Tasks.release(pluginName));
+        down.step("Placeholders", () -> Placeholders.unregisterAll(pluginName));
+        down.step("Actions", () -> Actions.release(pluginName));
+        down.step("Commands", () -> Commands.release(pluginName));
+        down.step("RuntimeCommands", () -> net.exylia.lib.command.RuntimeCommands.release(pluginName));
+        down.step("Interactions", () -> net.exylia.lib.interaction.Interactions.release(pluginName));
+        down.step("ExpressionFunctions", () -> net.exylia.lib.screen.ExpressionFunctions.release(pluginName));
+        down.step("Prefixes", () -> Prefixes.release(pluginName));
+        down.step("Reloads", () -> Reloads.release(pluginName));
         // Only the record, never the handlers: undoing a hold means calling
         // into a classloader that is being dismantled. A player left mid
         // activity by a plugin that is going away is free again, which is the
         // one state the rest of the server can still act on.
-        Sessions.forgetPlugin(pluginName);
-        net.exylia.lib.session.internal.Recovering.forgetPlugin(pluginName);
-        net.exylia.lib.session.DeathDrops.forgetPlugin(pluginName);
-        net.exylia.lib.util.combat.Combat.forgetPlugin(pluginName);
-        net.exylia.lib.util.PvpZones.forgetPlugin(pluginName);
+        down.step("Sessions", () -> Sessions.forgetPlugin(pluginName));
+        down.step("Recovering", () -> net.exylia.lib.session.internal.Recovering.forgetPlugin(pluginName));
+        down.step("DeathDrops", () -> net.exylia.lib.session.DeathDrops.forgetPlugin(pluginName));
+        down.step("Combat", () -> net.exylia.lib.util.combat.Combat.forgetPlugin(pluginName));
+        down.step("PvpZones", () -> net.exylia.lib.util.PvpZones.forgetPlugin(pluginName));
 
         // Everything a plugin still uses from its own onDisable, which has not
         // run yet. Scheduled on the library's scheduler, which is still up:
         // the dying plugin's own was just cancelled above.
         //
-        // Unless this library is already down, which on a full stop it can be:
-        // the server disables plugins in load order, so ExyliaLib is often
-        // stopped several plugins before the ones that use it. A stopped
-        // plugin has no next tick, so this would run here and now — before the
-        // dying plugin's onDisable rather than after it, taking its database
-        // away one line ahead of its last save. The whole-server teardown in
-        // onDisable() has already released these modules anyway.
+        // Unless this library is already down. The server disables plugins in
+        // the reverse of the order it loaded them, so one that declares
+        // ExyliaLib stops before it; one that does not, or that was loaded
+        // before a library installed while the server ran, can stop after. A
+        // stopped plugin has no next tick, so this would run here and now —
+        // before the dying plugin's onDisable rather than after it, taking its
+        // database away one line ahead of its last save. The whole-server
+        // teardown in onDisable() has already released these modules anyway.
         if (isEnabled()) {
             Tasks.of(this).run(() -> releaseAfterDisable(event.getPlugin()));
         }
@@ -1382,55 +1397,83 @@ public final class ExyliaLib extends JavaPlugin implements Listener {
      * @param plugin the load that was disabled
      */
     private void releaseAfterDisable(org.bukkit.plugin.Plugin plugin) {
+        Teardown down = new Teardown(getLogger(), plugin.getName());
+        // Whoever still waits for an answer gets it as cancelled. Here rather than at disable, where what the callback
+        // schedules is cancelled with the plugin's tasks: now it runs at once. First, while its database is open.
+        down.step("DialogueRuntime", () -> net.exylia.lib.dialogue.internal.DialogueRuntime.release(plugin));
+        down.step("HudTiming", () -> net.exylia.lib.hud.HudTiming.release(plugin));
         // Before the database module: a claim reads the plugin's pending table,
         // and a reward handed to a player whose plugin is going away must not be
         // marked as claimed by a repository that is about to close.
-        Rewards.release(plugin);
+        down.step("Rewards", () -> Rewards.release(plugin));
         // Here rather than at disable: a message sent from onDisable still goes.
-        net.exylia.lib.discord.Webhooks.release(plugin);
+        down.step("Webhooks", () -> net.exylia.lib.discord.Webhooks.release(plugin));
         // Before the database module for the same reason, and for no other: a
         // snapshot this plugin took is already a row, so nothing has to be
         // written on the way out. Forgetting the repository is the whole job.
-        Snapshots.release(plugin);
+        down.step("Snapshots", () -> Snapshots.release(plugin));
         // Before the database module for the same reason: they hold the
         // plugin's repositories, and a join must not write through a closed one.
-        net.exylia.lib.util.NetworkCooldowns.release(plugin);
-        net.exylia.lib.kits.Kits.release(plugin);
-        net.exylia.lib.notice.Notices.release(plugin);
-        net.exylia.lib.escrow.Escrow.release(plugin);
-        net.exylia.lib.command.ServerCommands.release(plugin);
+        down.step("NetworkCooldowns", () -> net.exylia.lib.util.NetworkCooldowns.release(plugin));
+        down.step("Kits", () -> net.exylia.lib.kits.Kits.release(plugin));
+        down.step("Notices", () -> net.exylia.lib.notice.Notices.release(plugin));
+        down.step("Escrow", () -> net.exylia.lib.escrow.Escrow.release(plugin));
+        down.step("ServerCommands", () -> net.exylia.lib.command.ServerCommands.release(plugin));
         // Writes the plugin's queued log entries while its database is still open.
-        net.exylia.lib.log.Logs.release(plugin);
-        net.exylia.lib.settings.internal.SettingsRuntime.release(plugin);
-        net.exylia.lib.modes.Modes.release(plugin);
-        net.exylia.lib.player.Accounts.release(plugin);
+        down.step("Logs", () -> net.exylia.lib.log.Logs.release(plugin));
+        down.step("SettingsRuntime", () -> net.exylia.lib.settings.internal.SettingsRuntime.release(plugin));
+        down.step("Modes", () -> net.exylia.lib.modes.Modes.release(plugin));
+        down.step("Accounts", () -> net.exylia.lib.player.Accounts.release(plugin));
         // Writes the host's players' time through its database before it closes,
         // then hands hosting to the next plugin that opened it.
-        net.exylia.lib.playtime.Playtime.release(plugin);
+        down.step("Playtime", () -> net.exylia.lib.playtime.Playtime.release(plugin));
         // Writes the host's sampled rows through its database, then hands hosting on.
-        net.exylia.lib.leaderboard.Leaderboards.release(plugin);
+        down.step("Leaderboards", () -> net.exylia.lib.leaderboard.Leaderboards.release(plugin));
         // Writes the host's ledger counts through its database, then hands hosting on.
-        net.exylia.lib.ledger.Ledger.release(plugin);
+        down.step("Ledger", () -> net.exylia.lib.ledger.Ledger.release(plugin));
         // Here rather than in the event, so a plugin can still announce its
         // own shutdown from onDisable; before the datasources it shares a
         // client with.
-        Channels.release(plugin);
-        net.exylia.lib.database.wipe.Wipes.release(plugin);
-        net.exylia.lib.imports.Imports.release(plugin);
+        down.step("Channels", () -> Channels.release(plugin));
+        down.step("Wipes", () -> {
+            net.exylia.lib.database.wipe.Wipes.release(plugin);
+        });
+        down.step("Imports", () -> net.exylia.lib.imports.Imports.release(plugin));
         // Drops the plugin's repositories and datasource lease. A target closes
         // only after its last owning plugin releases it.
-        Databases.release(plugin);
+        down.step("Databases", () -> {
+            Databases.release(plugin);
+        });
         // After the database module: resolving a datasource reads the plugin's
         // database.yml through Configs, so forgetting its files first would
         // strand a repository asked for during the plugin's own teardown.
-        Configs.release(plugin);
-        net.exylia.lib.config.internal.DefaultUpdates.release(plugin.getName());
-        net.exylia.lib.party.Parties.release(plugin.getName());
+        down.step("Configs", () -> Configs.release(plugin));
+        down.step("DefaultUpdates", () -> net.exylia.lib.config.internal.DefaultUpdates.release(plugin.getName()));
+        down.step("Parties", () -> net.exylia.lib.party.Parties.release(plugin.getName()));
+        // Only memory from here on: what is handed out per plugin, kept until now because an
+        // onDisable may still use it.
+        down.step("Queues", () -> net.exylia.lib.queue.Queues.release(plugin));
+        down.step("Loggers", () -> net.exylia.lib.session.Loggers.release(plugin));
+        down.step("Stays", () -> net.exylia.lib.session.Stays.release(plugin));
+        down.step("Spectators", () -> net.exylia.lib.spectate.Spectators.release(plugin));
+        down.step("Trackers", () -> net.exylia.lib.tracker.Trackers.release(plugin));
+        down.step("Eliminations", () -> net.exylia.lib.elimination.Eliminations.release(plugin));
+        down.step("ClickSpots", () -> net.exylia.lib.spot.ClickSpots.release(plugin));
+        down.step("GuidePlaces", () -> net.exylia.lib.guide.GuidePlaces.release(plugin));
+        down.step("BlockFills", () -> net.exylia.lib.block.fill.BlockFills.release(plugin));
+        down.step("Indicators", () -> net.exylia.lib.display.Indicators.release(plugin));
+        down.step("CrateScene", () -> net.exylia.lib.spatial.crate.CrateScene.release(plugin));
+        down.step("MenuStyles", () -> net.exylia.lib.ui.MenuStyles.release(plugin));
+        down.step("ScreenSet", () -> net.exylia.lib.screen.ScreenSet.release(plugin));
+        down.step("Screens", () -> net.exylia.lib.screen.Screens.release(plugin));
+        down.step("Huds", () -> net.exylia.lib.hud.Huds.release(plugin));
+        // Players it kept out of somebody's view, given back on the library's scheduler.
+        down.step("PlayerShade", () -> net.exylia.lib.camera.internal.PlayerShade.release(plugin, Tasks.of(this)));
         // The modules above may have asked for this load's scheduler again
         // after the disable event released it; a dead one must not stay.
-        Tasks.release(plugin);
+        down.step("Tasks", () -> Tasks.release(plugin));
         // Last: everything above reports through it, so a line written while
         // the plugin lets go still names the plugin it belongs to.
-        Debug.release(plugin);
+        down.step("Debug", () -> Debug.release(plugin));
     }
 }

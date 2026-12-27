@@ -71,6 +71,11 @@ public final class TaskExecutor implements Executor {
     private final Queue<Runnable> waiting = new ConcurrentLinkedQueue<>();
     private final AtomicInteger queued = new AtomicInteger();
     private final AtomicInteger running = new AtomicInteger();
+    /** Own threads draining the queue during a stop; the drains in {@link #running} may never start. */
+    private final AtomicInteger stranded = new AtomicInteger();
+
+    /** Commands inside {@link #run}, callbacks of the caller included. */
+    private final AtomicInteger working = new AtomicInteger();
 
     /** Whether the current overflow was already reported, so an outage is one line. */
     private final AtomicBoolean overflowing = new AtomicBoolean();
@@ -87,14 +92,24 @@ public final class TaskExecutor implements Executor {
 
     @Override
     public void execute(@NotNull Runnable command) {
-        if (Bukkit.isStopping()) {
+        if (unscheduled()) {
             // Paper hands an async task to its pool only on a main-thread tick,
             // and a stopping server ticks no more: a write queued from a
             // disable would never start, and a disable waiting for it would
-            // wait out its whole timeout. Run here, on whoever asked, after
-            // what was queued before the stop so a row's writes keep their order.
+            // wait out its whole timeout. Run here, on whoever asked. What was
+            // queued before the stop is other plugins' work, so it goes to
+            // threads of its own: its callbacks may want a lock the caller
+            // holds. A row's writes keep their order in Repository.
             runStranded();
-            command.run();
+            // An interrupted thread cannot wait for a connection, and closes a file it reads.
+            boolean interrupted = Thread.interrupted();
+            try {
+                run(command);
+            } finally {
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
             return;
         }
         if (queued.incrementAndGet() > MAX_WAITING) {
@@ -134,7 +149,7 @@ public final class TaskExecutor implements Executor {
                     // and worth its own line.
                     overflowing.set(false);
                 }
-                next.run();
+                run(next);
             }
         } finally {
             running.decrementAndGet();
@@ -151,28 +166,71 @@ public final class TaskExecutor implements Executor {
         }
     }
 
+    private void run(Runnable command) {
+        working.incrementAndGet();
+        try {
+            command.run();
+        } finally {
+            working.decrementAndGet();
+        }
+    }
+
+    /** Whether nothing is queued or running. A callback still running may be about to ask for more. */
+    boolean idle() {
+        return waiting.isEmpty() && working.get() == 0;
+    }
+
+    /** Whether the scheduler starts nothing any more: the server is stopping, or the library is disabled. */
+    private boolean unscheduled() {
+        return Bukkit.isStopping() || !plugin.isEnabled();
+    }
+
     /**
-     * Runs, on the caller, the work queued before the server began stopping.
+     * Starts, on threads of its own, the work queued before the server began stopping.
      *
      * <p>Its drain was handed to Paper's async scheduler, which starts tasks
      * only on a main-thread tick, and a stopping server ticks no more: the work
      * would wait forever, and with it every later write to the same rows, which
      * is ordered behind it and so never reaches {@link #execute} to be run
-     * inline. Does nothing while the server runs.
+     * inline. Never on the caller, which may hold locks this work's callbacks
+     * want. Returns at once; does nothing while the server runs.
      */
     public void runStranded() {
-        if (!Bukkit.isStopping()) {
+        if (!unscheduled()) {
             return;
         }
-        Runnable next;
-        while ((next = waiting.poll()) != null) {
-            queued.decrementAndGet();
-            try {
-                next.run();
-            } catch (RuntimeException failure) {
-                // Each one completes its own future; one bug must not strand the rest.
-                Debug.of(plugin).warn("Database work queued before the stop failed: " + failure);
+        for (int left = waiting.size(); left > 0; left--) {
+            if (stranded.incrementAndGet() > MAX_RUNNING) {
+                stranded.decrementAndGet();
+                return;
             }
+            Thread thread = new Thread(this::drainStranded, "ExyliaLib database stop");
+            thread.setDaemon(true);
+            try {
+                thread.start();
+            } catch (OutOfMemoryError noThread) {
+                drainStranded();
+            }
+        }
+    }
+
+    private void drainStranded() {
+        try {
+            Runnable next;
+            while ((next = waiting.poll()) != null) {
+                queued.decrementAndGet();
+                try {
+                    run(next);
+                } catch (Throwable failure) {
+                    // Each one completes its own future; one bug must not strand the rest.
+                    Debug.of(plugin).warn("Database work queued before the stop failed: " + failure);
+                }
+            }
+        } finally {
+            stranded.decrementAndGet();
+        }
+        if (!waiting.isEmpty()) {
+            runStranded();
         }
     }
 

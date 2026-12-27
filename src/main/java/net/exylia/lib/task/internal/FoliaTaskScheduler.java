@@ -150,15 +150,7 @@ public final class FoliaTaskScheduler extends AbstractTaskScheduler {
         if (stopped != null) return stopped;
         TrackedHandle handle = newHandle(false);
         Runnable body = once(handle, task);
-        Runnable onRetired = () -> {
-            try {
-                if (retired != null) {
-                    retired.run();
-                }
-            } finally {
-                handle.complete();
-            }
-        };
+        Runnable onRetired = once(handle, retired == null ? () -> { } : retired);
 
         ScheduledTask scheduled = entity.getScheduler().run(plugin, ignored -> body.run(), onRetired);
         if (scheduled == null) {
@@ -188,15 +180,7 @@ public final class FoliaTaskScheduler extends AbstractTaskScheduler {
         if (stopped != null) return stopped;
         TrackedHandle handle = newHandle(false);
         Runnable body = once(handle, task);
-        Runnable onRetired = () -> {
-            try {
-                if (retired != null) {
-                    retired.run();
-                }
-            } finally {
-                handle.complete();
-            }
-        };
+        Runnable onRetired = once(handle, retired == null ? () -> { } : retired);
 
         ScheduledTask scheduled = entity.getScheduler().runDelayed(plugin, ignored -> body.run(),
                 onRetired, normalizeTicks(delayTicks));

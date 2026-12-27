@@ -194,7 +194,7 @@ public final class MenuLoader {
      * chest here; whether it paginates is decided by whether the file has a
      * {@code pagination} section, which it always did anyway.
      */
-    private static UiDefinition.UiKind kindOf(String raw) {
+    static UiDefinition.UiKind kindOf(String raw) {
         String normalised = raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT);
         return switch (normalised) {
             case "", "SIMPLE", "PAGINATION", "MULTI_PAGINATION", "FULL_INVENTORY",
@@ -214,7 +214,7 @@ public final class MenuLoader {
         if (!kind.isSizeConfigurable()) {
             return kind.sizeOf(0);
         }
-        int size = config.getInt("size", rows(config));
+        int size = config.contains("size") ? config.getInt("size", rows(config)) : rows(config);
         if (size % 9 != 0 || size < 9 || size > 54) {
             throw new IllegalArgumentException(
                     "Menu size must be a multiple of 9 between 9 and 54, got " + size);
@@ -438,6 +438,7 @@ public final class MenuLoader {
                 // Present but empty is a silent button, not the menu's click.
                 .sound(section.contains("sound") ? section.getString("sound", "") : null)
                 .rules(rules(section, binder))
+                .back(section.getName().equals("back") || "back".equalsIgnoreCase(section.getString("role")))
                 .build();
     }
 
@@ -641,7 +642,23 @@ public final class MenuLoader {
         return new UiSection(id, slots, templates,
                 arrow(placed(navigation, "previous", binder, "previous_page " + id), id, binder, size),
                 arrow(placed(navigation, "next", binder, "next_page " + id), id, binder, size),
-                filler == null ? null : readItem(filler, binder));
+                filler == null ? null : readItem(filler, binder),
+                either(section, "single-page", "show", "hide", id, binder),
+                Boolean.TRUE.equals(either(section, "align", "center", "left", id, binder)));
+    }
+
+    /** A key of a list that takes one of two words: whether it is the first, or {@code null} when it is neither. */
+    private static Boolean either(ConfigurationSection section, String key, String yes, String no, String id, Binder binder) {
+        String written = section.getString(key);
+        if (written == null) {
+            return null;
+        }
+        String word = written.trim();
+        if (word.equalsIgnoreCase(yes) || word.equalsIgnoreCase(no)) {
+            return word.equalsIgnoreCase(yes);
+        }
+        binder.problems().found("section \"" + id + "\" " + key + " \"" + written + "\"", "not " + yes + " or " + no + "; ignored");
+        return null;
     }
 
     /**

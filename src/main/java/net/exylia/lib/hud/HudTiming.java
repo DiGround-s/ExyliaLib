@@ -1,5 +1,6 @@
 package net.exylia.lib.hud;
 
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.screen.Node;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.Tasks;
@@ -7,6 +8,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -79,7 +81,11 @@ public final class HudTiming {
     /** Longest ping taken off a press: past it the player is judged as if they had this much. */
     public static final long MAX_PING_MS = 300;
     private static final Map<UUID, Run> RUNS = new ConcurrentHashMap<>();
-    private static final Set<String> LISTENING = ConcurrentHashMap.newKeySet();
+    private static final PerPlugin<Clicks> LISTENING = new PerPlugin<>(plugin -> {
+        Clicks clicks = new Clicks();
+        Bukkit.getPluginManager().registerEvents(clicks, plugin);
+        return clicks;
+    }, HandlerList::unregisterAll);
 
     private final String id;
     private final HudAnchor anchor;
@@ -199,9 +205,7 @@ public final class HudTiming {
 
     /** Starts it for the player, cancelling any run they had; on any thread. */
     public @NotNull Run start(@NotNull Plugin plugin, @NotNull Player player) {
-        if (!answers.isEmpty() && LISTENING.add(plugin.getName())) {
-            Bukkit.getPluginManager().registerEvents(new Clicks(), plugin);
-        }
+        if (!answers.isEmpty()) LISTENING.get(plugin);
         Run run = new Run(plugin, player, this);
         Run old = RUNS.put(player.getUniqueId(), run);
         if (old != null) old.finish(new Result(Outcome.CANCELLED, -1, 0));
@@ -214,10 +218,10 @@ public final class HudTiming {
         return RUNS.get(player.getUniqueId());
     }
 
-    /** Cancels every run a plugin started; call on disable. */
+    /** Cancels every run a plugin started. The library does it when the plugin is disabled. */
     public static void release(@NotNull Plugin plugin) {
         for (Run run : RUNS.values()) if (run.plugin == plugin) run.cancel();
-        LISTENING.remove(plugin.getName());
+        LISTENING.release(plugin);
     }
 
     /** One player's run. */
@@ -241,7 +245,7 @@ public final class HudTiming {
         private void begin() {
             started = System.nanoTime();
             handle = Huds.of(plugin).show(player, HudWidget.layout(spec.id, spec.anchor, this::draw).every(2).glide(2));
-            timeout = Tasks.of(plugin).runAtEntityLater(player, spec.limit, () -> finish(new Result(Outcome.TIMEOUT, -1, 0)));
+            timeout = Tasks.of(plugin).runAtEntityLater(player, spec.limit, () -> finish(new Result(Outcome.TIMEOUT, -1, 0)), this::cancel);
         }
 
         /** Ticks since it started, from the wall clock: a slow server does not slow the marker. */

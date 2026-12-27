@@ -13,11 +13,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 /**
  * Reloading, for a plugin and from the library.
@@ -132,6 +134,39 @@ public final class Reloads {
     }
 
     /**
+     * Adds a step that can fail in part, such as one broken menu among fifty.
+     *
+     * <p>Counted as failed when it answers anything, with what it answered beside its name in the report, so
+     * {@code /plugin reload} says which file to fix. The step reports the details itself.
+     *
+     * <pre>{@code
+     * .checkedStep("menus", true, () -> files.load().problems())
+     * // Reloaded 3/4 steps in 40ms — failed: menus (lang/en/menus/user/shop.yml:12)
+     * }</pre>
+     *
+     * @param name                what it is called in the report
+     * @param alsoOnLibraryReload whether it runs too when the library reloads, as {@link #stepAlsoOnLibraryReload}
+     * @param problems            does the work and answers what went wrong, empty when nothing did
+     * @return this, for chaining
+     * @since 1.811.0
+     */
+    public @NotNull Reloads checkedStep(@NotNull String name, boolean alsoOnLibraryReload,
+                                        @NotNull Supplier<? extends Collection<String>> problems) {
+        Runnable action = () -> {
+            Collection<String> found = problems.get();
+            if (!found.isEmpty()) throw new PartlyFailed(name + " (" + String.join(", ", found) + ")");
+        };
+        return alsoOnLibraryReload ? stepAlsoOnLibraryReload(name, action) : step(name, action);
+    }
+
+    /** What a {@link #checkedStep} answered; its message is the step as the report names it. */
+    private static final class PartlyFailed extends RuntimeException {
+        PartlyFailed(String message) {
+            super(message, null, false, false);
+        }
+    }
+
+    /**
      * Runs every step and returns what happened.
      *
      * <p>Nothing is printed. Use {@link #run(CommandSender)} to also tell
@@ -147,6 +182,8 @@ public final class Reloads {
         for (Step step : steps) {
             try {
                 step.action().run();
+            } catch (PartlyFailed partly) {
+                failed.add(partly.getMessage());
             } catch (Throwable failure) {
                 // Reported, not rethrown: the remaining steps still matter.
                 failed.add(step.name());
@@ -325,6 +362,8 @@ public final class Reloads {
         void fire() {
             try {
                 action.run();
+            } catch (PartlyFailed partly) {
+                Debug.of(plugin).warn("Reloaded with problems: " + partly.getMessage());
             } catch (Throwable failure) {
                 Debug.of(plugin).error("Library reload listener failed", failure);
             }
@@ -335,7 +374,7 @@ public final class Reloads {
      * What a reload did.
      *
      * @param steps    how many ran
-     * @param failed   the names of those that threw, in order
+     * @param failed   the names of those that threw, in order; a {@link #checkedStep} with what it answered beside it
      * @param millis   how long it all took
      */
     public record Report(int steps, @NotNull List<String> failed, long millis) {

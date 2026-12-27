@@ -47,6 +47,46 @@ class MenuScreensTest {
     }
 
     @Test
+    void aNeutralBackButtonSaysBackToo() {
+        Component back = Component.text("Back ▸ Job hub", NamedTextColor.WHITE);
+        assertEquals("Back", plain(MenuScreens.label(back, true, true)));
+        assertEquals("Job hub", plain(MenuScreens.label(back, true, false)));
+        assertEquals("Job hub", plain(MenuScreens.label(back, false, true)));
+    }
+
+    @Test
+    void theBackButtonIsToldByWhatItDoes() {
+        net.exylia.lib.FakeServer.install();
+        net.exylia.lib.FakeServer.reset();
+        net.exylia.lib.ui.Menus.of(net.exylia.lib.FakeServer.newPlugin("Jobs", null), "jobs");
+        try {
+            assertEquals(true, leadsBack("back: {slot: 0, material: STONE, commands: ['player: jobs']}"), "by its id");
+            assertEquals(true, leadsBack("up: {slot: 0, material: STONE, role: back}"), "by its role");
+            assertEquals(true, leadsBack("up: {slot: 0, material: STONE, actions: ['back']}"), "by its action");
+            assertEquals(true, leadsBack("up: {slot: 0, material: STONE, actions: ['left: jobs:back']}"));
+            assertEquals(false, leadsBack("save: {slot: 0, material: STONE, actions: ['refresh', 'back']}"));
+            assertEquals(false, leadsBack("save: {slot: 0, material: STONE, commands: ['player: jobs save'], actions: ['back']}"));
+            assertEquals(false, leadsBack("delete: {slot: 0, material: STONE, actions: ['close']}"));
+        } finally {
+            net.exylia.lib.ui.Menus.releaseAll();
+            net.exylia.lib.action.Actions.releaseAll();
+            net.exylia.lib.FakeServer.reset();
+        }
+    }
+
+    private static boolean leadsBack(String item) {
+        org.bukkit.configuration.file.YamlConfiguration config = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            config.loadFromString("items:\n  " + item);
+        } catch (org.bukkit.configuration.InvalidConfigurationException invalid) {
+            throw new IllegalStateException(invalid);
+        }
+        net.exylia.lib.action.PluginActions actions = net.exylia.lib.action.Actions.of(net.exylia.lib.FakeServer.newPlugin("Jobs", null), "jobs");
+        return MenuScreens.leadsBack(Rendered.of(MenuLoader.load("jobs:x", config, actions::template,
+                net.exylia.lib.ui.UiSounds.DEFAULTS).items().get(0)));
+    }
+
+    @Test
     void adminMenusAreToldByTheirPath() {
         org.junit.jupiter.api.Assertions.assertTrue(MenuScreens.admin("exyliamarket:menus/admin/settings"));
         org.junit.jupiter.api.Assertions.assertTrue(MenuScreens.admin("jobs:admin_hub"));

@@ -31,6 +31,8 @@ import java.util.function.Predicate;
  * @param sound        what pressing it sounds like instead of the menu's click,
  *                     empty for silence, or {@code null} for the click
  * @param rules        the file's {@code if}, {@code click}, {@code require} and {@code deny} (1.548.0+)
+ * @param back         whether this is the way back to the parent screen: the item is called {@code back} or its
+ *                     {@code role} is (1.811.0+)
  * @since 1.22.0
  */
 public record UiItem(
@@ -40,11 +42,23 @@ public record UiItem(
         @NotNull List<String> dependencies,
         @NotNull List<UiItem> alternates,
         @Nullable String sound,
-        @NotNull UiRules rules) {
+        @NotNull UiRules rules,
+        boolean back) {
 
     public UiItem {
         dependencies = List.copyOf(dependencies);
         alternates = List.copyOf(alternates);
+    }
+
+    /** A slot nobody marked as the way back, as every slot was before 1.811.0. */
+    public UiItem(@NotNull Item item,
+                  @NotNull ClickBindings bindings,
+                  @Nullable String condition,
+                  @NotNull List<String> dependencies,
+                  @NotNull List<UiItem> alternates,
+                  @Nullable String sound,
+                  @NotNull UiRules rules) {
+        this(item, bindings, condition, dependencies, alternates, sound, rules, false);
     }
 
     /** A slot with no rules of its own, as every slot was before 1.548.0. */
@@ -87,7 +101,7 @@ public record UiItem(
     public @NotNull UiItem withAlternate(@NotNull UiItem alternate) {
         List<UiItem> chain = new ArrayList<>(alternates);
         chain.add(alternate);
-        return new UiItem(item, bindings, condition, dependencies, chain, sound, rules);
+        return new UiItem(item, bindings, condition, dependencies, chain, sound, rules, back);
     }
 
     /**
@@ -136,6 +150,7 @@ public record UiItem(
         private List<String> dependencies = List.of();
         private String sound;
         private UiRules rules = UiRules.NONE;
+        private boolean back;
 
         private Builder(Item item) {
             this.item = item;
@@ -167,8 +182,14 @@ public record UiItem(
             return this;
         }
 
+        /** @since 1.811.0 */
+        public @NotNull Builder back(boolean back) {
+            this.back = back;
+            return this;
+        }
+
         public @NotNull UiItem build() {
-            return new UiItem(item, bindings, condition, dependencies, List.of(), sound, rules);
+            return new UiItem(item, bindings, condition, dependencies, List.of(), sound, rules, back);
         }
     }
 }

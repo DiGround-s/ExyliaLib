@@ -29,6 +29,11 @@ for dir in "$@"; do
   [[ "$api" =~ ^1\.21\.[0-9]+$ ]] && min=$api
   allow=(); [ -f "$dir/compat-allow.txt" ] && allow=(--allow "$dir/compat-allow.txt")
   log="$LOGS/$name.log"
+  # Warnings until the plugin has a lib-lint.baseline; then only findings over it fail.
+  if ! java "$HERE/../lint/LintLib.java" "$dir" >"$LOGS/$name.lint" 2>&1; then
+    echo "FAIL  $name  (lib-lint, $LOGS/$name.lint)"; failed+=("$name"); continue
+  fi
+  grep -q '^warn' "$LOGS/$name.lint" && echo "warn  $name  (lib-lint, $LOGS/$name.lint)"
   if ! "$gradle" -p "$dir" compileJava -q --console=plain "${INIT[@]}" >"$log" 2>&1; then
     echo "FAIL  $name  (compile, $log)"; failed+=("$name"); continue
   fi

@@ -1,0 +1,56 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# The season's top: XP gained this season, best first.
+#
+# Rows: %top_rank% %top_name% %top_xp%. Context: %season_name% %rank% %xp_total% %time_left%
+
+menu-version: 2
+title: "{primary}&lPASE DE BATALLA {letters_black}» {highlight}Top {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No hay más jugadores"
+    lore:
+      - "{letters_black}Gana XP esta temporada para subir."
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: "playerhead-%top_name%"
+    glow: "%top_glow%"
+    name: "{letters}Top {letters_black}▸ <gradient:{highlight}:{warning_light}>%top_name%</gradient> &8[{highlight}#%top_rank%&8]"
+    lore:
+      - "{letters_black}Clasificación · %season_name%"
+      - ""
+      - "{highlight}✦ Estado"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP esta temporada{letters_black}: {info}%top_xp%"
+
+  navigation: { use: pager }
+
+items:
+  you:
+    slot: 45
+    material: "playerhead-%player%"
+    name: "{letters}Top {letters_black}▸ <gradient:{highlight}:{warning_light}>Tu puesto</gradient>"
+    lore:
+      - "{letters_black}Clasificación · %season_name%"
+      - ""
+      - "{highlight}✦ Estado"
+      - "  {letters_black}· {highlight}{icon:star} {letters}Puesto{letters_black}: %rank%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}%xp_total%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Termina en{letters_black}: {info}%time_left%"
+
+  back:
+    use: back
+    slot: 49
+    to: "Pase de batalla"
+    actions:
+      - "exyliarewards:battlepass_open"

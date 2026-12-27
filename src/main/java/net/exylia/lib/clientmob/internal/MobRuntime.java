@@ -8,7 +8,6 @@ import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -38,6 +37,7 @@ public final class MobRuntime {
     static final double MARGIN = 4.0;
     /** How far from the viewer's eyes a click may be, to the mob's middle. */
     static final double REACH = 8.0;
+    private static final double EYES = 1.62;
 
     private static final Object LOCK = new Object();
     private static final Map<String, Owner> OWNERS = new ConcurrentHashMap<>();
@@ -177,6 +177,7 @@ public final class MobRuntime {
         }
         RealMob mob = new RealMob(owner, scheduler, viewer, type, at.clone());
         REAL.add(mob);
+        mob.begin();
         return mob;
     }
 
@@ -296,7 +297,6 @@ public final class MobRuntime {
         for (RealMob mob : List.copyOf(REAL)) {
             if (mob.viewer.getUniqueId().equals(player.getUniqueId())) {
                 mob.retire();
-                unregister(mob);
             }
         }
         Viewer viewer = VIEWERS.get(player.getUniqueId());
@@ -327,7 +327,6 @@ public final class MobRuntime {
         }
         for (RealMob mob : List.copyOf(REAL)) {
             mob.retire();
-            unregister(mob);
         }
         OWNERS.clear();
         synchronized (LOCK) {
@@ -353,67 +352,42 @@ public final class MobRuntime {
         if (mob == null || !mob.viewer.getUniqueId().equals(player.getUniqueId())) {
             return;
         }
-        if (mob.clickThrough) {
-            net.exylia.lib.node.internal.NodeRuntime.clickedInSight(player, click);
-            return;
-        }
-        if (!inReach(player, mob)) {
-            return;
-        }
-        ClientMobs.Handler handler = mob.owner.handler;
-        if (handler == null) {
-            return;
-        }
-        mob.owner.tasks.runAtEntity(player, () -> {
-            if (mob.isRemoved()) {
-                return;
-            }
-            try {
-                handler.clicked(player, mob, click);
-            } catch (Throwable t) {
-                logger.warning(mob.owner.name + " failed on a mob click: " + t);
-            }
-        });
+        press(player, mob, mob.owner, mob.clickThrough, click);
     }
 
     private static void clickedReal(Player player, RealMob mob, Click click) {
         if (!mob.viewer.getUniqueId().equals(player.getUniqueId())) {
             return;
         }
-        if (mob.clickThrough) {
-            net.exylia.lib.node.internal.NodeRuntime.clickedInSight(player, click);
+        press(player, mob, mob.owner, mob.clickThrough, click);
+    }
+
+    /** On a network thread: only where the player stands is read here, their eyes and the plugin wait for their own. */
+    private static void press(Player player, ClientMob mob, Owner owner, boolean through, Click click) {
+        if (through) {
+            owner.tasks.runAtEntity(player,
+                    () -> net.exylia.lib.node.internal.NodeRuntime.clickedInSight(player, click));
             return;
         }
-        Location at = mob.location();
-        Location eye = player.getEyeLocation();
-        if (eye.getWorld() != at.getWorld() || eye.distanceSquared(at.add(0, 1, 0)) > REACH * REACH) {
+        ClientMobs.Handler handler = owner.handler;
+        if (handler == null || !inReach(player, mob.location())) {
             return;
         }
-        ClientMobs.Handler handler = mob.owner.handler;
-        if (handler == null) {
-            return;
-        }
-        mob.owner.tasks.runAtEntity(player, () -> {
+        owner.tasks.runAtEntity(player, () -> {
             if (mob.isRemoved()) {
                 return;
             }
             try {
                 handler.clicked(player, mob, click);
             } catch (Throwable t) {
-                logger.warning(mob.owner.name + " failed on a mob click: " + t);
+                logger.warning(owner.name + " failed on a mob click: " + t);
             }
         });
     }
 
-    static boolean inReach(Player player, MobImpl mob) {
-        Location eye = player.getEyeLocation();
-        if (eye.getWorld() != mob.world()) {
-            return false;
-        }
-        double dx = eye.getX() - mob.x();
-        double dy = eye.getY() - (mob.y() + 1.0);
-        double dz = eye.getZ() - mob.z();
-        return dx * dx + dy * dy + dz * dz <= REACH * REACH;
+    private static boolean inReach(Player player, Location mob) {
+        Location eye = player.getLocation().add(0, EYES, 0);
+        return eye.getWorld() == mob.getWorld() && eye.distanceSquared(mob.add(0, 1, 0)) <= REACH * REACH;
     }
 
     /** The viewer's client dropped every entity (respawn, world change): resend on the next pass. */
@@ -429,6 +403,10 @@ public final class MobRuntime {
             driver.cancel();
             driver = null;
         }
+        if (MOVING.isEmpty() && moveDriver != null) {
+            moveDriver.cancel();
+            moveDriver = null;
+        }
     }
 
     static void pass() {
@@ -438,30 +416,34 @@ public final class MobRuntime {
                 drop(viewer);
                 continue;
             }
-            try {
-                show(viewer);
-            } catch (Throwable t) {
-                logger.warning("Could not update client mobs for " + viewer.player().getName() + ": " + t);
+            Location from = Viewpoints.of(viewer.player());
+            for (MobImpl mob : new ArrayList<>(viewer.mobs())) {
+                try {
+                    show(mob, from);
+                    mob.failing = false;
+                } catch (Throwable t) {
+                    if (!mob.failing) {
+                        mob.failing = true;
+                        logger.warning("Could not update a client mob of " + mob.owner.name + " for "
+                                + viewer.player().getName() + " (said once until it works again): " + t);
+                    }
+                }
             }
         }
     }
 
-    private static void show(Viewer viewer) {
-        Location from = Viewpoints.of(viewer.player());
-        World world = from.getWorld();
-        for (MobImpl mob : new ArrayList<>(viewer.mobs())) {
-            double range = mob.owner.range;
-            boolean shown = mob.shown();
-            double edge = shown ? range + MARGIN : range;
-            double dx = mob.x() - from.getX();
-            double dy = mob.y() - from.getY();
-            double dz = mob.z() - from.getZ();
-            boolean near = mob.world() == world && dx * dx + dy * dy + dz * dz <= edge * edge;
-            if (near != shown) {
-                mob.show(near);
-            }
-            mob.settle();
+    private static void show(MobImpl mob, Location from) {
+        double range = mob.owner.range;
+        boolean shown = mob.shown();
+        double edge = shown ? range + MARGIN : range;
+        double dx = mob.x() - from.getX();
+        double dy = mob.y() - from.getY();
+        double dz = mob.z() - from.getZ();
+        boolean near = mob.world() == from.getWorld() && dx * dx + dy * dy + dz * dz <= edge * edge;
+        if (near != shown) {
+            mob.show(near);
         }
+        mob.settle();
     }
 
     private static final class NoSink implements MobSink {

@@ -1,0 +1,759 @@
+channel decaying:
+channel instances:
+channel net:
+channel notices
+channel server-commands
+channel wipes
+file .animation.json
+file .dat
+file .exyliadump.gz
+file .gz
+file .json
+file .lock
+file .log.gz
+file .mv.db
+file .schem
+file .trace.db
+file .txt
+file .yaml
+file .yml
+file .zip
+file /database.yml
+file /font/ui.json
+file /seeded.yml
+file assets/exylia/items/empty.json
+file components.yml
+file config.yml
+file data/minecraft/world_gen_settings.dat
+file database.yml
+file done.yml
+file editor-id.txt
+file editor-key.txt
+file layer.yml
+file level.dat
+file map-packs.yml
+file menu-components.yml
+file metadata.dat
+file metrics-id.txt
+file model-pack.zip
+file models.yml
+file moves.yml
+file pack.yml
+file pack.zip
+file phrases.yml
+file plugin.yml
+file rigs.yml
+file seeded.yml
+file server.properties
+file session.lock
+file setup.yml
+file skull-cache.txt
+file spatial/centre-stage.yml
+file spatial/spots.yml
+file template.yml
+file uid.dat
+path .complete
+path .defaults
+path DIM-1
+path DIM1
+path ExyliaLib
+path ExyliaLib.jar
+path animations
+path backup
+path cache/sprites-
+path components
+path config.yml
+path configs
+path cooldowns
+path corrupted
+path custom.css
+path data/minecraft/world_gen_settings.dat
+path database.yml
+path dimensions
+path done.yml
+path dumps
+path editor-id.txt
+path editor-key.txt
+path en
+path external_packs
+path images
+path img
+path imports
+path item/
+path lang
+path lang/
+path layer.yml
+path level.dat
+path logs
+path metrics-id.txt
+path model-pack.zip
+path models
+path overlay-stash
+path pack
+path pack.zip
+path repair
+path rigs.yml
+path screens
+path skull-cache.txt
+path spatial/
+path spatial/spots.yml
+path templates
+path theme.css
+path walls
+redis :bridge:
+redis :ch:
+redis :click
+redis :drift
+redis :invalidate
+redis :leave
+redis :net:
+redis :null
+redis :players:
+redis :refund
+redis :row:
+redis :seat:
+redis :setting
+redis :staged:
+redis :status:
+redis :teleport:pending:
+table exylia_account_addresses column address String
+table exylia_account_addresses column id String id
+table exylia_account_addresses column last_seen long
+table exylia_account_addresses column player UUID
+table exylia_account_addresses data ACCOUNT
+table exylia_account_addresses owner player
+table exylia_account_keys column id String id
+table exylia_account_keys column reads long
+table exylia_account_keys column secret String
+table exylia_account_keys data SETUP
+table exylia_accounts column first_seen long
+table exylia_accounts column id UUID id
+table exylia_accounts data ACCOUNT
+table exylia_accounts owner id
+table exylia_crate_operations column day int
+table exylia_crate_operations column entry String
+table exylia_crate_operations column id String id
+table exylia_crate_operations column plugin String
+table exylia_crate_operations column uuid UUID
+table exylia_crate_operations data ACCOUNT
+table exylia_crate_operations owner uuid
+table exylia_crate_players column created_at long
+table exylia_crate_players column id String id
+table exylia_crate_players column keys int
+table exylia_crate_players column plugin String
+table exylia_crate_players column seal Long
+table exylia_crate_players column unlocked String
+table exylia_crate_players column updated_at long
+table exylia_crate_players column uuid UUID
+table exylia_crate_players data ACCOUNT
+table exylia_crate_players owner uuid
+table exylia_eliminations column at long
+table exylia_eliminations column by String
+table exylia_eliminations column id String id
+table exylia_eliminations column name String
+table exylia_eliminations column player UUID
+table exylia_eliminations column reason String
+table exylia_eliminations column scope String
+table exylia_eliminations column until long
+table exylia_eliminations data PROGRESS
+table exylia_eliminations owner player
+table exylia_escrow_items column id String id
+table exylia_escrow_items column items String
+table exylia_escrow_items column match_id String
+table exylia_escrow_items column player UUID
+table exylia_escrow_items column plugin String
+table exylia_escrow_items column server String
+table exylia_escrow_items column state StakeState
+table exylia_escrow_items column updated_at long
+table exylia_escrow_items data PROGRESS
+table exylia_escrow_items owner player
+table exylia_escrow_owed column amount BigDecimal
+table exylia_escrow_owed column created_at long
+table exylia_escrow_owed column currency String
+table exylia_escrow_owed column id String id
+table exylia_escrow_owed column items String
+table exylia_escrow_owed column player UUID
+table exylia_escrow_owed column plugin String
+table exylia_escrow_owed column reason String
+table exylia_escrow_owed data PROGRESS
+table exylia_escrow_owed owner player
+table exylia_escrow_stakes column amount BigDecimal
+table exylia_escrow_stakes column currency String
+table exylia_escrow_stakes column id String id
+table exylia_escrow_stakes column match_id String
+table exylia_escrow_stakes column player UUID
+table exylia_escrow_stakes column plugin String
+table exylia_escrow_stakes column server String
+table exylia_escrow_stakes column state StakeState
+table exylia_escrow_stakes column updated_at long
+table exylia_escrow_stakes data PROGRESS
+table exylia_escrow_stakes owner player
+table exylia_kit_layouts column id String id
+table exylia_kit_layouts column kit String
+table exylia_kit_layouts column layout String
+table exylia_kit_layouts column player String
+table exylia_kit_layouts data ACCOUNT
+table exylia_kit_layouts owner player
+table exylia_kitroom column id String id
+table exylia_kitroom column items ItemStack[]
+table exylia_kitroom column name String
+table exylia_kitroom column priority int
+table exylia_kitroom data SETUP
+table exylia_leaderboard_values column board String
+table exylia_leaderboard_values column day_base double
+table exylia_leaderboard_values column day_key String
+table exylia_leaderboard_values column id String id
+table exylia_leaderboard_values column month_base double
+table exylia_leaderboard_values column month_key String
+table exylia_leaderboard_values column name String
+table exylia_leaderboard_values column player UUID
+table exylia_leaderboard_values column scope String
+table exylia_leaderboard_values column season_base double
+table exylia_leaderboard_values column season_key String
+table exylia_leaderboard_values column season_value double
+table exylia_leaderboard_values column updated long
+table exylia_leaderboard_values column value double
+table exylia_leaderboard_values column week_base double
+table exylia_leaderboard_values column week_key String
+table exylia_leaderboard_values column year_base double
+table exylia_leaderboard_values column year_key String
+table exylia_leaderboard_values data PROGRESS
+table exylia_leaderboard_values owner player
+table exylia_leaderboards column day_resets int
+table exylia_leaderboards column id String id
+table exylia_leaderboards column month_resets int
+table exylia_leaderboards column season_resets int
+table exylia_leaderboards column week_resets int
+table exylia_leaderboards column year_resets int
+table exylia_leaderboards data PROGRESS
+table exylia_ledger column cents long
+table exylia_ledger column currency String
+table exylia_ledger column id String id
+table exylia_ledger column ledger_day long
+table exylia_ledger column ledger_flow String
+table exylia_ledger column ledger_hour long
+table exylia_ledger column plugin String
+table exylia_ledger column server String
+table exylia_ledger column source String
+table exylia_ledger column times long
+table exylia_ledger data HISTORY
+table exylia_ledger_players column cents long
+table exylia_ledger_players column currency String
+table exylia_ledger_players column id String id
+table exylia_ledger_players column ledger_day long
+table exylia_ledger_players column ledger_flow String
+table exylia_ledger_players column ledger_hour long
+table exylia_ledger_players column player String
+table exylia_ledger_players column plugin String
+table exylia_ledger_players data HISTORY
+table exylia_ledger_players owner player
+table exylia_logs column actor String
+table exylia_logs column actorName String
+table exylia_logs column created_at long
+table exylia_logs column created_day long
+table exylia_logs column detail String
+table exylia_logs column id String id
+table exylia_logs column item_groups String
+table exylia_logs column items ItemStack[]
+table exylia_logs column log_action String
+table exylia_logs column plugin String
+table exylia_logs column server String
+table exylia_logs column target String
+table exylia_logs column targetName String
+table exylia_logs column world String
+table exylia_logs column x int
+table exylia_logs column y int
+table exylia_logs column z int
+table exylia_logs data HISTORY
+table exylia_logs owner target
+table exylia_network_cooldowns column expires_at long
+table exylia_network_cooldowns column id String id
+table exylia_network_cooldowns column name String
+table exylia_network_cooldowns column namespace String
+table exylia_network_cooldowns column player UUID
+table exylia_network_cooldowns data CACHE
+table exylia_network_cooldowns owner player
+table exylia_notices column category String
+table exylia_notices column data String
+table exylia_notices column id String id
+table exylia_notices column message String
+table exylia_notices column player UUID
+table exylia_notices column plugin String
+table exylia_notices column sent_at long
+table exylia_notices data CACHE
+table exylia_notices owner player
+table exylia_pending_rewards column id String id
+table exylia_pending_rewards column owedAt long
+table exylia_pending_rewards column owner String
+table exylia_pending_rewards column payload String
+table exylia_pending_rewards column plugin String
+table exylia_pending_rewards data PROGRESS
+table exylia_pending_rewards owner owner
+table exylia_player_settings column id String id
+table exylia_player_settings column name String
+table exylia_player_settings column namespace String
+table exylia_player_settings column player UUID
+table exylia_player_settings column server String
+table exylia_player_settings column updated_at long
+table exylia_player_settings column value String
+table exylia_player_settings data ACCOUNT
+table exylia_player_settings owner player
+table exylia_playtime column id UUID id
+table exylia_playtime column total_ms long
+table exylia_playtime data PROGRESS
+table exylia_playtime owner id
+table exylia_plots column cleared boolean
+table exylia_plots column id String id
+table exylia_plots column last_active long
+table exylia_plots column owner UUID
+table exylia_plots column plot_index int
+table exylia_plots column plots String
+table exylia_plots column state String
+table exylia_plots data WORLD
+table exylia_plots owner owner
+table exylia_ragdoll_skins column fingerprint String id
+table exylia_ragdoll_skins column texture String
+table exylia_ragdoll_skins data CACHE
+table exylia_ranks column id String id
+table exylia_ranks column ladder String
+table exylia_ranks column player String
+table exylia_ranks column state String
+table exylia_ranks data PROGRESS
+table exylia_ranks owner player
+table exylia_restock_takes column id String id
+table exylia_restock_takes column player UUID
+table exylia_restock_takes column state String
+table exylia_restock_takes data PROGRESS
+table exylia_restock_takes owner player
+table exylia_row_locks column expires_at long
+table exylia_row_locks column holder String
+table exylia_row_locks column id String id
+table exylia_row_locks column version long
+table exylia_row_locks data CACHE
+table exylia_seasons column end_ms long
+table exylia_seasons column number int
+table exylia_seasons column season_key String id
+table exylia_seasons column start_ms long
+table exylia_seasons data WORLD
+table exylia_server_commands column data String
+table exylia_server_commands column id String id
+table exylia_server_commands column lines String
+table exylia_server_commands column player UUID
+table exylia_server_commands column plugin String
+table exylia_server_commands column queued_at long
+table exylia_server_commands column server String
+table exylia_server_commands data PROGRESS
+table exylia_server_commands owner player
+table exylia_servers column group String
+table exylia_servers column id String id
+table exylia_servers column instance String
+table exylia_servers column last_seen long
+table exylia_servers data CACHE
+table exylia_snapshots column contextId String
+table exylia_snapshots column key String id
+table exylia_snapshots column lastLocation ExyliaLocation
+table exylia_snapshots column plugin String
+table exylia_snapshots column savedAt long
+table exylia_snapshots column snapshot Snapshot
+table exylia_snapshots column uuid UUID
+table exylia_snapshots data PROGRESS
+table exylia_snapshots owner uuid
+table exylia_stored_balances column currency String
+table exylia_stored_balances column id String id
+table exylia_stored_balances column player UUID
+table exylia_stored_balances column units long
+table exylia_stored_balances data PROGRESS
+table exylia_stored_balances owner player
+table exylia_world_inventories column inv_group String
+table exylia_world_inventories column key String id
+table exylia_world_inventories column player UUID
+table exylia_world_inventories column savedAt long
+table exylia_world_inventories column server String
+table exylia_world_inventories column state String
+table exylia_world_inventories data PROGRESS
+table exylia_world_inventories owner player
+table playtime_data column claimed_rewards String
+table playtime_data column created_at long
+table playtime_data column playerUuid String id
+table playtime_data column total_playtime_ms long
+table playtime_data column updated_at long
+table playtime_data data PROGRESS
+table playtime_data owner playerUuid
+table snapshot_player_states column contextId String
+table snapshot_player_states column created_at long
+table snapshot_player_states column lastLocation Location
+table snapshot_player_states column snapshot Snapshot
+table snapshot_player_states column updated_at long
+table snapshot_player_states column uuid String id
+table snapshot_player_states data PROGRESS
+table snapshot_player_states owner uuid
+yaml cleanup.yml: logs.enabled boolean
+yaml cleanup.yml: logs.keep-days int
+yaml colors.yml: accent String
+yaml colors.yml: error String
+yaml colors.yml: error-light String
+yaml colors.yml: highlight String
+yaml colors.yml: info String
+yaml colors.yml: info-light String
+yaml colors.yml: letters String
+yaml colors.yml: letters-black String
+yaml colors.yml: muted String
+yaml colors.yml: neutral String
+yaml colors.yml: primary String
+yaml colors.yml: secondary String
+yaml colors.yml: secondary-light String
+yaml colors.yml: server-ip String
+yaml colors.yml: success String
+yaml colors.yml: success-light String
+yaml colors.yml: warning String
+yaml colors.yml: warning-light String
+yaml config.yml: auto-update boolean
+yaml config.yml: auto-update-major boolean
+yaml config.yml: debug boolean
+yaml config.yml: fallback-head String
+yaml config.yml: language String
+yaml config.yml: logs.console-rows int
+yaml config.yml: logs.disabled List<String>
+yaml config.yml: logs.flush-seconds int
+yaml config.yml: logs.max-rows int
+yaml config.yml: logs.retention-days int
+yaml config.yml: menu-single-page String
+yaml config.yml: metrics.enabled boolean
+yaml config.yml: network-group String
+yaml config.yml: notices.keep-days int
+yaml config.yml: parties.command.aliases List<String>
+yaml config.yml: parties.command.enabled boolean
+yaml config.yml: parties.command.name String
+yaml config.yml: parties.invite-expiry Duration
+yaml config.yml: parties.max-size int
+yaml config.yml: parties.rejoin-grace Duration
+yaml config.yml: plugin-updates.enabled boolean
+yaml config.yml: plugin-updates.majors boolean
+yaml config.yml: plugin-updates.owners List<String>
+yaml config.yml: plugin-updates.skip List<String>
+yaml config.yml: ragdoll-skin-quality String
+yaml config.yml: settings.command.aliases List<String>
+yaml config.yml: settings.command.enabled boolean
+yaml config.yml: settings.command.name String
+yaml config.yml: share-database boolean
+yaml config.yml: small-text boolean
+yaml config.yml: text-shadow String
+yaml config.yml: timezone String
+yaml config.yml: toasts.fallback String
+yaml config.yml: update-check-minutes int
+yaml config.yml: web-editor.enabled boolean
+yaml config.yml: web-editor.url String
+yaml config.yml: webhook-head String
+yaml database.yml: database.cross-server String
+yaml database.yml: database.h2.auto-server boolean
+yaml database.yml: database.h2.file String
+yaml database.yml: database.mariadb.database String
+yaml database.yml: database.mariadb.host String
+yaml database.yml: database.mariadb.password String
+yaml database.yml: database.mariadb.port int
+yaml database.yml: database.mariadb.username String
+yaml database.yml: database.mongodb.connection-string String
+yaml database.yml: database.mongodb.database String
+yaml database.yml: database.mongodb.host String
+yaml database.yml: database.mongodb.password String
+yaml database.yml: database.mongodb.port int
+yaml database.yml: database.mongodb.username String
+yaml database.yml: database.mysql.database String
+yaml database.yml: database.mysql.host String
+yaml database.yml: database.mysql.password String
+yaml database.yml: database.mysql.port int
+yaml database.yml: database.mysql.username String
+yaml database.yml: database.postgresql.database String
+yaml database.yml: database.postgresql.host String
+yaml database.yml: database.postgresql.password String
+yaml database.yml: database.postgresql.port int
+yaml database.yml: database.postgresql.username String
+yaml database.yml: database.redis.database int
+yaml database.yml: database.redis.enabled boolean
+yaml database.yml: database.redis.host String
+yaml database.yml: database.redis.key-prefix String
+yaml database.yml: database.redis.local-entries int
+yaml database.yml: database.redis.local-seconds int
+yaml database.yml: database.redis.password String
+yaml database.yml: database.redis.pool-size int
+yaml database.yml: database.redis.port int
+yaml database.yml: database.redis.previous-ids List<String>
+yaml database.yml: database.redis.server-id String
+yaml database.yml: database.redis.ssl boolean
+yaml database.yml: database.redis.ttl-seconds int
+yaml database.yml: database.redis.username String
+yaml database.yml: database.settings.pool-size int
+yaml database.yml: database.type String
+yaml displays.yml: max-model-parts int
+yaml displays.yml: max-per-effect int
+yaml displays.yml: max-viewer-displays int
+yaml displays.yml: model-budget-full int
+yaml displays.yml: model-budget-head int
+yaml economy.yml: balance-cache-millis long
+yaml economy.yml: default-currency String
+yaml economy.yml: fallback List<String>
+yaml formats.yml: compact.decimals int
+yaml formats.yml: compact.lowercase-suffixes boolean
+yaml formats.yml: compact.threshold long
+yaml formats.yml: date.style Style
+yaml formats.yml: money.compact boolean
+yaml formats.yml: money.compact-threshold long
+yaml formats.yml: money.decimals int
+yaml formats.yml: money.space-after-symbol boolean
+yaml formats.yml: money.symbol String
+yaml formats.yml: money.symbol-position SymbolPosition
+yaml formats.yml: percent.decimals int
+yaml formats.yml: percent.show-plus boolean
+yaml input.yml: cancel-word String
+yaml input.yml: prefer-dialogs boolean
+yaml input.yml: timeout-seconds int
+yaml messages.yml: arguments.did-you-mean String
+yaml messages.yml: arguments.done-all String
+yaml messages.yml: arguments.done-players String
+yaml messages.yml: arguments.nobody-online String
+yaml messages.yml: arguments.unknown String
+yaml messages.yml: logs.all String
+yaml messages.yml: logs.detail-line String
+yaml messages.yml: logs.empty String
+yaml messages.yml: logs.entry String
+yaml messages.yml: logs.everybody String
+yaml messages.yml: logs.header String
+yaml messages.yml: logs.more String
+yaml messages.yml: logs.none String
+yaml messages.yml: logs.unavailable String
+yaml messages.yml: logs.view-entry String
+yaml messages.yml: logs.view-items String
+yaml messages.yml: parties.accept-button String
+yaml messages.yml: parties.accept-hover String
+yaml messages.yml: parties.already-invited String
+yaml messages.yml: parties.already-member String
+yaml messages.yml: parties.chat String
+yaml messages.yml: parties.chat-off String
+yaml messages.yml: parties.chat-on String
+yaml messages.yml: parties.decline-button String
+yaml messages.yml: parties.decline-hover String
+yaml messages.yml: parties.declined String
+yaml messages.yml: parties.disbanded String
+yaml messages.yml: parties.ended String
+yaml messages.yml: parties.full String
+yaml messages.yml: parties.info-footer List<String>
+yaml messages.yml: parties.info-header List<String>
+yaml messages.yml: parties.info-member String
+yaml messages.yml: parties.invite List<String>
+yaml messages.yml: parties.invite-expired String
+yaml messages.yml: parties.invite-expired-target String
+yaml messages.yml: parties.invite-full String
+yaml messages.yml: parties.invite-sent String
+yaml messages.yml: parties.joined String
+yaml messages.yml: parties.kicked String
+yaml messages.yml: parties.leader String
+yaml messages.yml: parties.leader-tag String
+yaml messages.yml: parties.left String
+yaml messages.yml: parties.no-check String
+yaml messages.yml: parties.no-invite String
+yaml messages.yml: parties.no-party String
+yaml messages.yml: parties.not-leader String
+yaml messages.yml: parties.not-member String
+yaml messages.yml: parties.not-ready-button String
+yaml messages.yml: parties.not-ready-hover String
+yaml messages.yml: parties.offline String
+yaml messages.yml: parties.online String
+yaml messages.yml: parties.prefix String
+yaml messages.yml: parties.quit String
+yaml messages.yml: parties.ready List<String>
+yaml messages.yml: parties.ready-all String
+yaml messages.yml: parties.ready-button String
+yaml messages.yml: parties.ready-declined String
+yaml messages.yml: parties.ready-hover String
+yaml messages.yml: parties.ready-offline String
+yaml messages.yml: parties.ready-timed-out String
+yaml messages.yml: parties.ready-vote String
+yaml messages.yml: parties.rejoined String
+yaml messages.yml: parties.self String
+yaml messages.yml: parties.timed-out String
+yaml messages.yml: parties.you-declined String
+yaml messages.yml: parties.you-left String
+yaml messages.yml: parties.you-were-kicked String
+yaml messages.yml: players.not-found String
+yaml messages.yml: players.not-here String
+yaml messages.yml: purchase.already-owned String
+yaml messages.yml: purchase.busy String
+yaml messages.yml: purchase.choose String
+yaml messages.yml: purchase.confirm String
+yaml messages.yml: purchase.confirm-button String
+yaml messages.yml: purchase.failed String
+yaml messages.yml: purchase.insufficient-funds String
+yaml messages.yml: purchase.option-local String
+yaml messages.yml: purchase.option-shared String
+yaml messages.yml: purchase.refund-failed String
+yaml messages.yml: purchase.success String
+yaml messages.yml: purchase.unavailable String
+yaml messages.yml: selection.area String
+yaml messages.yml: selection.center String
+yaml messages.yml: selection.confirmed String
+yaml messages.yml: selection.first-corner String
+yaml messages.yml: selection.guide-center String
+yaml messages.yml: selection.guide-confirm String
+yaml messages.yml: selection.guide-confirm-area String
+yaml messages.yml: selection.guide-corners String
+yaml messages.yml: selection.guide-drawing String
+yaml messages.yml: selection.guide-first String
+yaml messages.yml: selection.guide-freehand String
+yaml messages.yml: selection.guide-mode String
+yaml messages.yml: selection.guide-points String
+yaml messages.yml: selection.guide-radius String
+yaml messages.yml: selection.guide-second String
+yaml messages.yml: selection.mode String
+yaml messages.yml: selection.mode-circle String
+yaml messages.yml: selection.mode-cuboid String
+yaml messages.yml: selection.mode-freehand String
+yaml messages.yml: selection.mode-polygon String
+yaml messages.yml: selection.mode-sphere String
+yaml messages.yml: selection.point String
+yaml messages.yml: selection.point-removed String
+yaml messages.yml: selection.radius String
+yaml messages.yml: selection.second-corner String
+yaml messages.yml: selection.volume String
+yaml messages.yml: tables.board-marker String
+yaml messages.yml: tables.board-set String
+yaml messages.yml: tables.cancel-tool String
+yaml messages.yml: tables.cancel-tool-lore List<String>
+yaml messages.yml: tables.cancelled String
+yaml messages.yml: tables.done-tool String
+yaml messages.yml: tables.done-tool-lore List<String>
+yaml messages.yml: tables.no-seats String
+yaml messages.yml: tables.seat-added String
+yaml messages.yml: tables.seat-free List<String>
+yaml messages.yml: tables.seat-marker String
+yaml messages.yml: tables.seat-removed String
+yaml messages.yml: tables.seat-taken List<String>
+yaml messages.yml: tables.seat-tool String
+yaml messages.yml: tables.seat-tool-lore List<String>
+yaml messages.yml: tables.started String
+yaml messages.yml: wizard.blocks String
+yaml messages.yml: wizard.cancel String
+yaml messages.yml: wizard.item String
+yaml messages.yml: wizard.point String
+yaml messages.yml: wizard.region String
+yaml messages.yml: wizard.stand String
+yaml models.yml: model-pack String
+yaml models.yml: model-pack-port int
+yaml models.yml: model-pack-url String
+yaml pack.yml: chest-backgrounds boolean
+yaml pack.yml: mode String
+yaml pack.yml: pictures boolean
+yaml pack.yml: port int
+yaml pack.yml: prompt String
+yaml pack.yml: url String
+yaml screens.yml: admin-style String
+yaml screens.yml: board.close-with-sneak boolean
+yaml screens.yml: board.distance double
+yaml screens.yml: board.width double
+yaml screens.yml: chest-skin boolean
+yaml screens.yml: close-with-shift boolean
+yaml screens.yml: cursor-acceleration double
+yaml screens.yml: cursor-assist boolean
+yaml screens.yml: cursor-mode String
+yaml screens.yml: cursor-poll String
+yaml screens.yml: default-style String
+yaml screens.yml: first-screen-setup boolean
+yaml screens.yml: hide-sidebar boolean
+yaml screens.yml: hover-highlight String
+yaml screens.yml: motion String
+yaml screens.yml: motion-ceiling int
+yaml screens.yml: player-choice boolean
+yaml screens.yml: plugins Map<String, String>
+yaml screens.yml: quiet-chat boolean
+yaml screens.yml: screen-size int
+yaml screens.yml: sprite-objects boolean
+yaml spatial/crate.yml: backdrop.alpha int
+yaml spatial/crate.yml: backdrop.at List<Double>
+yaml spatial/crate.yml: backdrop.feather double
+yaml spatial/crate.yml: backdrop.rings int
+yaml spatial/crate.yml: backdrop.size List<Double>
+yaml spatial/crate.yml: backdrop.tint String
+yaml spatial/crate.yml: buttons.again String
+yaml spatial/crate.yml: buttons.done String
+yaml spatial/crate.yml: buttons.spread double
+yaml spatial/crate.yml: buttons.up double
+yaml spatial/crate.yml: buttons.width double
+yaml spatial/crate.yml: clear-view boolean
+yaml spatial/crate.yml: crate.body String
+yaml spatial/crate.yml: crate.height double
+yaml spatial/crate.yml: crate.lid String
+yaml spatial/crate.yml: crate.open-sound String
+yaml spatial/crate.yml: crate.trim String
+yaml spatial/crate.yml: crate.up double
+yaml spatial/crate.yml: crate.width double
+yaml spatial/crate.yml: distance double
+yaml spatial/crate.yml: freeze boolean
+yaml spatial/crate.yml: header.counter String
+yaml spatial/crate.yml: header.hint String
+yaml spatial/crate.yml: header.title String
+yaml spatial/crate.yml: header.up double
+yaml spatial/crate.yml: hide-others boolean
+yaml spatial/crate.yml: preview.effect-scale double
+yaml spatial/crate.yml: preview.scale double
+yaml spatial/crate.yml: preview.turn-speed double
+yaml spatial/crate.yml: reel.faces int
+yaml spatial/crate.yml: reel.icon double
+yaml spatial/crate.yml: reel.marker String
+yaml spatial/crate.yml: reel.near-miss boolean
+yaml spatial/crate.yml: reel.pause-seconds double
+yaml spatial/crate.yml: reel.seconds double
+yaml spatial/crate.yml: reel.slots int
+yaml spatial/crate.yml: reel.spacing double
+yaml spatial/crate.yml: reel.tick-sound String
+yaml spatial/crate.yml: reel.up double
+yaml spatial/crate.yml: reveal.burst boolean
+yaml spatial/crate.yml: reveal.duplicate String
+yaml spatial/crate.yml: reveal.hold-seconds double
+yaml spatial/crate.yml: reveal.name String
+yaml spatial/crate.yml: reveal.rarity String
+yaml spatial/crate.yml: reveal.sounds List<String>
+yaml spatial/crate.yml: reveal.up double
+yaml spatial/crate.yml: reveal.won String
+yaml spatial/crate.yml: skip-item.lore List<String>
+yaml spatial/crate.yml: skip-item.material String
+yaml spatial/crate.yml: skip-item.name String
+yaml spatial/crate.yml: theme.accent String
+yaml spatial/crate.yml: theme.accent-height double
+yaml spatial/crate.yml: theme.backing-alpha int
+yaml spatial/crate.yml: theme.backing-reach double
+yaml spatial/crate.yml: theme.close-sound String
+yaml spatial/crate.yml: theme.edit-outline String
+yaml spatial/crate.yml: theme.empty-line String
+yaml spatial/crate.yml: theme.equipped-line String
+yaml spatial/crate.yml: theme.equipped-marker String
+yaml spatial/crate.yml: theme.error-sound String
+yaml spatial/crate.yml: theme.glass-alpha int
+yaml spatial/crate.yml: theme.glass-tint String
+yaml spatial/crate.yml: theme.glass-tint-strength double
+yaml spatial/crate.yml: theme.hover-glow String
+yaml spatial/crate.yml: theme.hover-grow double
+yaml spatial/crate.yml: theme.hover-sound String
+yaml spatial/crate.yml: theme.intro-line String
+yaml spatial/crate.yml: theme.intro-outline String
+yaml spatial/crate.yml: theme.leave-lore List<String>
+yaml spatial/crate.yml: theme.leave-material String
+yaml spatial/crate.yml: theme.leave-name String
+yaml spatial/crate.yml: theme.locked-line String
+yaml spatial/crate.yml: theme.locked-marker String
+yaml spatial/crate.yml: theme.min-glyph-degrees double
+yaml spatial/crate.yml: theme.next-arrow String
+yaml spatial/crate.yml: theme.open-motion String
+yaml spatial/crate.yml: theme.open-sound String
+yaml spatial/crate.yml: theme.owned-line String
+yaml spatial/crate.yml: theme.page-line String
+yaml spatial/crate.yml: theme.page-sound String
+yaml spatial/crate.yml: theme.pedestal-block String
+yaml spatial/crate.yml: theme.plate-hover String
+yaml spatial/crate.yml: theme.plate-idle String
+yaml spatial/crate.yml: theme.plate-selected String
+yaml spatial/crate.yml: theme.previous-arrow String
+yaml spatial/crate.yml: theme.select-sound String
+yaml spatial/crate.yml: theme.small-caps-body boolean
+yaml spatial/crate.yml: theme.small-scale double
+yaml spatial/crate.yml: theme.spot-lines List<String>
+yaml spatial/crate.yml: theme.text-scale double
+yaml spatial/crate.yml: theme.title-scale double

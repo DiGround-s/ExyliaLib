@@ -16,7 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * every call in order is what lets a test prove that an unchanged line was not
  * re-sent, which is the whole point of the diff.
  */
-final class FakeSidebar implements SidebarHandle {
+class FakeSidebar implements SidebarHandle {
 
     private final List<String> calls = new CopyOnWriteArrayList<>();
     private final List<String> titles = new CopyOnWriteArrayList<>();

@@ -69,6 +69,11 @@ public final class MenuStyles {
         return BY_PLUGIN.compute(plugin.getName(), (name, old) -> old != null && old.plugin == plugin ? old : new MenuStyles(plugin));
     }
 
+    /** Forgets a disabled plugin's style. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.computeIfPresent(plugin.getName(), (name, style) -> style.plugin == plugin ? null : style);
+    }
+
     /**
      * What this plugin's config chose, read on every open so a reload applies at once: a {@link MenuStyle}, or
      * text ({@code CLASSIC}, {@code SCREEN}; {@code DEFAULT} or {@code null} leave it to {@code screens.yml}).

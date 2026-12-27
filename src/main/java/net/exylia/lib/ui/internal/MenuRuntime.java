@@ -71,10 +71,10 @@ public final class MenuRuntime {
     private final PluginItems items;
 
     /** The definitions this plugin registered, by id. */
-    private final Map<String, UiDefinition> definitions = new ConcurrentHashMap<>();
+    private volatile Map<String, UiDefinition> definitions = new ConcurrentHashMap<>();
 
     /** Where a player came from, so back can take them there. */
-    private final Map<UUID, List<History>> history = new ConcurrentHashMap<>();
+    private final Map<UUID, Trail> history = new ConcurrentHashMap<>();
 
     /**
      * Where a player was in each list of a menu they closed, by menu id.
@@ -128,9 +128,21 @@ public final class MenuRuntime {
     private final Map<List<String>, net.exylia.lib.interaction.Interaction> interactions = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile boolean windowsOnly;
 
+    private SlotRenderer renderer;
+
+    /** Whether the top of a view is the player's own grid. Replaced in tests, which have no menu registry. */
+    static java.util.function.Predicate<Inventory> noWindow =
+            top -> top.getType() == org.bukkit.event.inventory.InventoryType.CRAFTING;
+
     private MenuRuntime(Plugin plugin) {
         this.plugin = plugin;
         this.items = Items.of(plugin);
+        this.renderer = items::renderIcon;
+    }
+
+    /** Draws with something else from now on: a test has no server to build an item with. */
+    void renderer(SlotRenderer renderer) {
+        this.renderer = renderer;
     }
 
     /** The runtime belonging to a plugin, created on first ask. */
@@ -192,7 +204,12 @@ public final class MenuRuntime {
 
     /** Forgets a player everywhere, on quit. */
     public static void forgetEverywhere(UUID id) {
-        OPEN.remove(id);
+        Session left = OPEN.remove(id);
+        // A screen tells its menu it closed with a task of the player's, which never runs for one who left.
+        MenuScreens.forget(id);
+        if (left != null) {
+            left.released();
+        }
         for (MenuRuntime runtime : RUNTIMES.values()) {
             runtime.forget(id);
         }
@@ -229,8 +246,16 @@ public final class MenuRuntime {
     }
 
     /** Registers a compiled menu under its id. */
-    public void register(UiDefinition definition) {
+    public synchronized void register(UiDefinition definition) {
         definitions.put(definition.id(), definition);
+    }
+
+    /** Registers and forgets several menus in one write: a region opening one meanwhile sees all of it or none. */
+    public synchronized void publish(Collection<UiDefinition> compiled, Collection<String> gone) {
+        Map<String, UiDefinition> next = new ConcurrentHashMap<>(definitions);
+        gone.forEach(next::remove);
+        compiled.forEach(definition -> next.put(definition.id(), definition));
+        definitions = next;
     }
 
     /** A registered menu, or {@code null}. */
@@ -244,7 +269,7 @@ public final class MenuRuntime {
     }
 
     /** Forgets the menus registered under a namespace, keeping open ones alive until they close. */
-    public void clearDefinitions(String namespace) {
+    public synchronized void clearDefinitions(String namespace) {
         definitions.keySet().removeIf(id -> id.startsWith(namespace + ':'));
     }
 
@@ -280,33 +305,61 @@ public final class MenuRuntime {
      */
     public Session open(Player viewer, UiDefinition definition, Map<String, Object> context,
                         Map<String, ? extends Collection<UiEntry>> sections) {
+        return open(viewer, definition, context, sections, null, true);
+    }
+
+    /**
+     * Opens a menu.
+     *
+     * @param back what the player left there, when they are going back to it
+     * @param step whether the menu they are leaving is somewhere to go back to
+     */
+    private Session open(Player viewer, UiDefinition definition, Map<String, Object> context,
+                         Map<String, ? extends Collection<UiEntry>> sections,
+                         @Nullable Session.Stop back, boolean step) {
         Session previous = sessionOf(viewer);
-        if (previous != null) {
+        Session.Stop left = null;
+        if (previous != null && previous.runtime() == this) {
             // Remember where they were, so back has somewhere to go. Recorded
             // before the new window replaces the old one, because opening one
-            // inventory over another fires a close for the first.
-            remember(viewer, previous);
+            // inventory over another fires a close for the first. Another
+            // plugin's menu is not somewhere this one can go back to.
+            if (step) {
+                left = previous.stop();
+                remember(viewer, left);
+            }
             rememberPages(previous);
+        }
+        Trail trail = history.get(viewer.getUniqueId());
+        if (trail != null) {
+            if (trail.ended && step && (previous == null || previous.runtime() != this)) {
+                history.remove(viewer.getUniqueId());
+            }
+            trail.ended = false;
         }
 
         Remembered where = take(viewer, definition.id());
         if (where != null && !where.about(context)) where = null;
+        Map<String, Integer> pages = back != null ? back.pages() : where == null ? Map.of() : where.pages();
 
         MenuHolder holder = new MenuHolder();
         Inventory inventory = Session.inventoryFor(holder, definition, viewer, context, sections,
-                where == null ? Map.of() : where.pages());
-        Session session = new Session(this, viewer, definition, items, inventory,
+                pages);
+        Session session = new Session(this, viewer, definition, renderer, inventory,
                 generations.incrementAndGet(), context);
         holder.bind(session, inventory);
         // MenuStyle SCREEN: the menu runs as always and a screen draws it; the window never opens.
         boolean onScreen = MenuScreens.wanted(viewer, definition, this);
-        if (onScreen) session.headless(() -> { });
+        if (onScreen) session.headless(() -> { }, MenuScreens.routed(session));
 
         // Before the seed, which clamps these against the rows this menu has.
         if (where != null) {
             session.remember(where.context().keySet().toArray(String[]::new));
-            session.restorePages(where.pages());
         }
+        if (back != null) {
+            session.restore(back);
+        }
+        session.restorePages(pages);
         session.seed(sections);
         session.draw();
         if (previous != null && previous.headless()) {
@@ -316,7 +369,10 @@ public final class MenuRuntime {
             MenuListener.runClose(previous, viewer);
         }
         // Held by a camera, nothing can show it: the session is made and let go, no window opens instead.
-        if (onScreen && net.exylia.lib.screen.internal.ScreenRuntime.refused(viewer)) return session;
+        if (onScreen && net.exylia.lib.screen.internal.ScreenRuntime.refused(viewer)) {
+            forgetStep(viewer, left);
+            return session;
+        }
         if (onScreen && MenuScreens.show(session)) {
             OPEN.put(viewer.getUniqueId(), session);
             if (previous == null) {
@@ -327,7 +383,10 @@ public final class MenuRuntime {
             return session;
         }
         if (onScreen) {
+            boolean undrawn = MenuScreens.routed(session);
             session.headless(null);
+            // A routed screen draws no slot of its own, and the window needs them all.
+            if (undrawn) session.draw();
         }
         if (previous != null && previous.headless()) {
             MenuScreens.drop(viewer);
@@ -342,6 +401,18 @@ public final class MenuRuntime {
             // Its close already fired inside openInventory. Cleared in case the
             // open was cancelled and the old menu is still on screen.
             previous.silenceClose(false);
+        }
+        Inventory top = viewer.getOpenInventory().getTopInventory();
+        if (sessionOf(top) != session) {
+            // Another plugin cancelled the opening. The menu before it is gone
+            // too: the server closes that one before it asks, without telling
+            // the client, which would keep showing a window that is not there.
+            session.released();
+            forgetStep(viewer, left);
+            if (noWindow.test(top)) {
+                viewer.closeInventory();
+            }
+            return session;
         }
         // After the open, not before: opening one window over another closes the
         // first, and that close arrives while this call is still running.
@@ -404,6 +475,15 @@ public final class MenuRuntime {
         session.cancelOnClose(ActionSequence.of(plugin, steps).execute(context));
     }
 
+    /** One compared pass over an open menu; {@code false} for a session this class did not open. */
+    public static boolean update(UiSession session, Map<String, ?> context, @Nullable Collection<UiEntry> rows) {
+        if (!(session instanceof Session live)) {
+            return false;
+        }
+        live.update(context, rows);
+        return true;
+    }
+
     /** The menu a player has open, if it is one of ours. */
     public @Nullable Session sessionOf(Player viewer) {
         return OPEN.get(viewer.getUniqueId());
@@ -414,38 +494,43 @@ public final class MenuRuntime {
         return net.exylia.lib.internal.Holders.of(inventory) instanceof MenuHolder holder ? holder.session() : null;
     }
 
+    /** Whether the player came to their open menu from another one (there is somewhere back to go). */
+    public boolean hasHistory(Player viewer) {
+        Trail trail = history.get(viewer.getUniqueId());
+        return trail != null && !trail.stops.isEmpty();
+    }
+
     /**
-     * Takes a player back to where they were.
+     * Takes a player back to where they were: the same menu, on the same page
+     * and with its rows. A list the menu follows is asked for them again; rows
+     * handed over once are the ones it had, unless the menus behind the last
+     * one hold more than a thousand between them: then theirs are gone.
      *
      * @param viewer who to send back
      * @return whether there was anywhere to go
      */
-    /** Whether the player came to their open menu from another one (there is somewhere back to go). */
-    public boolean hasHistory(Player viewer) {
-        List<History> stack = history.get(viewer.getUniqueId());
-        return stack != null && !stack.isEmpty();
-    }
-
     public boolean back(Player viewer) {
-        List<History> stack = history.get(viewer.getUniqueId());
-        if (stack == null || stack.isEmpty()) {
+        Trail trail = history.get(viewer.getUniqueId());
+        if (trail == null || trail.stops.isEmpty()) {
             // Nowhere they have been, but the file may still say where this
             // menu belongs. A player sent straight to a submenu by a command
             // has no history and still expects back to mean something.
             return toParent(viewer);
         }
-        History where = stack.removeLast();
+        Session.Stop where = trail.stops.removeLast();
         UiDefinition definition = definitions.get(where.menuId());
         if (definition == null) {
             return false;
         }
-        Session session = open(viewer, definition, where.context());
-        // open() pushed the screen they were leaving; going back is not a step
-        // forward, so that push is undone.
-        forgetLast(viewer);
-        for (Map.Entry<String, Integer> page : where.pages().entrySet()) {
-            session.page(page.getKey(), page.getValue());
-        }
+        Map<String, Collection<UiEntry>> rows = new LinkedHashMap<>(where.entries());
+        where.sources().forEach((section, source) -> {
+            Collection<UiEntry> read = source.get();
+            rows.put(section, read == null ? List.of() : read);
+        });
+        // Going back is not a step forward, so the menu being left is not
+        // recorded.
+        Session session = open(viewer, definition, where.context(), rows, where, false);
+        where.sources().forEach(session::follow);
         return true;
     }
 
@@ -471,10 +556,7 @@ public final class MenuRuntime {
         if (definition == null) {
             return false;
         }
-        open(viewer, definition, current.context());
-        // Going up is not a step forward, so the screen open() recorded on the
-        // way past is dropped.
-        forgetLast(viewer);
+        open(viewer, definition, current.context(), Map.of(), null, false);
         return true;
     }
 
@@ -506,6 +588,28 @@ public final class MenuRuntime {
         session.released();
         if (!session.closeSilenced()) {
             play(session.viewer(), session.definition().sounds().close());
+        }
+    }
+
+    /**
+     * The player closed the menu themselves: the visit is over, and the next
+     * menu they open does not lead back into it. What it held is let go now
+     * rather than when they leave the server.
+     *
+     * <p>A plugin closing a window to ask something is not this; the menu it
+     * opens afterwards is still part of the visit.
+     */
+    static void left(Player viewer) {
+        UUID id = viewer.getUniqueId();
+        if (OPEN.containsKey(id)) {
+            return;
+        }
+        for (MenuRuntime runtime : RUNTIMES.values()) {
+            Trail trail = runtime.history.get(id);
+            if (trail != null) {
+                trail.ended = true;
+                trail.stops.replaceAll(Session.Stop::bare);
+            }
         }
     }
 
@@ -614,36 +718,43 @@ public final class MenuRuntime {
         return items;
     }
 
-    private void remember(Player viewer, Session session) {
-        Map<String, Integer> pages = new LinkedHashMap<>();
-        for (String id : session.definition().sections().keySet()) {
-            pages.put(id, session.page(id));
-        }
-        List<History> stack = history.computeIfAbsent(viewer.getUniqueId(),
-                ignored -> new ArrayList<>());
+    private static final int TRAIL_ROWS = 1_000;
+
+    private void remember(Player viewer, Session.Stop stop) {
+        List<Session.Stop> stops = history.computeIfAbsent(viewer.getUniqueId(), ignored -> new Trail()).stops;
         // Bounded: a player clicking between two menus for an hour must not
         // grow a list forever.
-        if (stack.size() >= 16) {
-            stack.removeFirst();
+        if (stops.size() >= 16) {
+            stops.removeFirst();
         }
-        stack.add(new History(session.menuId(), session.context(), pages));
+        stops.add(stop);
+        // The step just left keeps its list whatever its size; the older ones share the limit.
+        int kept = 0;
+        for (int index = stops.size() - 2; index >= 0; index--) {
+            int rows = stops.get(index).rows();
+            if (kept + rows > TRAIL_ROWS) {
+                stops.set(index, stops.get(index).withoutRows());
+            } else {
+                kept += rows;
+            }
+        }
     }
 
-    private void forgetLast(Player viewer) {
-        List<History> stack = history.get(viewer.getUniqueId());
-        if (stack != null && !stack.isEmpty()) {
-            stack.removeLast();
+    /** Takes back a step that led nowhere. */
+    private void forgetStep(Player viewer, @Nullable Session.Stop stop) {
+        Trail trail = stop == null ? null : history.get(viewer.getUniqueId());
+        if (trail != null) {
+            trail.stops.removeIf(kept -> kept == stop);
         }
     }
 
-    /**
-     * A screen somebody was looking at.
-     *
-     * <p>The page is kept because returning to a list at page one is not
-     * returning to it.
-     */
-    private record History(String menuId, Map<String, Object> context,
-                           Map<String, Integer> pages) {
+    /** The menus one player came through, oldest first. */
+    private static final class Trail {
+
+        final List<Session.Stop> stops = new ArrayList<>();
+
+        /** The player closed the last one themselves. */
+        boolean ended;
     }
 
     /** For diagnostics: how many players have somewhere to go back to. */
@@ -655,11 +766,22 @@ public final class MenuRuntime {
     private void closeEverything() {
         definitions.clear();
         history.clear();
-        for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
-            Session session = sessionOf(online);
-            if (session != null && session.runtime() == this) {
-                session.close();
+        try {
+            for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+                Session session = sessionOf(online);
+                if (session != null && session.runtime() == this) {
+                    // A screen says it closed with a task of this plugin's, which is cancelled before it runs.
+                    if (session.headless()) MenuScreens.end(session);
+                    else session.close();
+                }
             }
+        } finally {
+            OPEN.forEach((id, session) -> {
+                if (session.runtime() == this && OPEN.remove(id, session)) {
+                    MenuScreens.forget(id);
+                    session.released();
+                }
+            });
         }
     }
 

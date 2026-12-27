@@ -425,6 +425,40 @@ assertEquals(List.of(), CatalogueCheck.problems(MyPlugin.class, "effects.yml", L
         Pattern.compile("^(categories|effects)\\.[^.]+\\.(name|description)$"), 40));
 ```
 
+### A language file holds only words
+
+Menus follow the same rule as catalogues: `lang/en/menus/hub.yml` is the whole menu and `lang/es/menus/hub.yml` only
+its texts. The server still gets a whole file, because `refresh` and `replace` lay the language over English, so a slot,
+a material, an action or a `menu-version` is changed once and reaches every language.
+
+```yaml
+# lang/es/menus/hub.yml
+title: '{primary}&lCENTRO'
+items:
+  info:
+    name: '{letters}Centro {letters_black}▸ <gradient:{primary}:{secondary_light}>Información</gradient>'
+    lore:
+      - '{letters_black}Tu progreso'
+```
+
+- **Text** is `name`, `title`, `lore`, `description` and `to` (where a back button leads), plus what the plugin declares.
+  A text that reads the same as English stays written, so it is not taken for a forgotten one.
+- **A lore is one value.** A line added to the English lore does not appear in a translation until it is translated.
+- **`menu-version` lives in English only**, and never goes below the highest any language shipped: a server that has
+  version 3 installed ignores a version 2.
+- **Nobody reads `lang/<code>/` from the jar.** Code that opens such a file itself gets half a menu; go through
+  `Languages.refresh` and `Languages.file`. A file the plugin copies as it is (ExyliaJourney's example journeys) stays whole.
+
+`CatalogueCheck.textOnly` (1.811.0) keeps structure from coming back. It names each key that is not text, each file that
+is not valid YAML and each language that is not packaged:
+
+```java
+assertEquals(List.of(), CatalogueCheck.textOnly(MyPlugin.class, "menus", List.of("es", "fr", "pt"), "subtitle"));
+```
+
+A test that looks at a translated menu's slots or actions reads it with `CatalogueCheck.installed(MyPlugin.class,
+"menus/hub.yml", "es")` (1.811.0), which lays the files over one another as a server does.
+
 Words the code writes in English but a server may keep as they ship (a rarity's `Common`, `Rare`) go through
 `Phrases.tr` at the point they are shown: a word the owner changed has no phrase and stays theirs.
 

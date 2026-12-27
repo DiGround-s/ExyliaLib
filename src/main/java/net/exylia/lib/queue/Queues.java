@@ -1,5 +1,6 @@
 package net.exylia.lib.queue;
 
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.party.Parties;
 import net.exylia.lib.party.Party;
 import net.exylia.lib.task.TaskHandle;
@@ -46,7 +47,7 @@ import java.util.function.Supplier;
  */
 public final class Queues {
 
-    private static final Map<String, Registry> REGISTRIES = new ConcurrentHashMap<>();
+    private static final PerPlugin<Registry> REGISTRIES = new PerPlugin<>(Registry::new, Registry::close);
 
     private Queues() {
     }
@@ -109,7 +110,7 @@ public final class Queues {
      */
     public static @NotNull Queue of(@NotNull Plugin plugin, @NotNull String id, @NotNull Supplier<Settings> settings,
                                     @NotNull Consumer<Formed> formed) {
-        Registry registry = REGISTRIES.computeIfAbsent(plugin.getName(), k -> new Registry(plugin));
+        Registry registry = REGISTRIES.get(plugin);
         Queue queue = registry.queues.computeIfAbsent(id, k -> new Queue(registry, k));
         queue.settings = settings;
         queue.formed = formed;
@@ -118,7 +119,7 @@ public final class Queues {
 
     /** The queue of {@code plugin} a player waits in, if any. */
     public static @NotNull Optional<Queue> queued(@NotNull Plugin plugin, @NotNull UUID player) {
-        Registry registry = REGISTRIES.get(plugin.getName());
+        Registry registry = REGISTRIES.peek(plugin);
         if (registry == null) return Optional.empty();
         for (Queue queue : registry.queues.values()) if (queue.contains(player)) return Optional.of(queue);
         return Optional.empty();
@@ -126,14 +127,13 @@ public final class Queues {
 
     /** Every queue of {@code plugin}. */
     public static @NotNull Collection<Queue> all(@NotNull Plugin plugin) {
-        Registry registry = REGISTRIES.get(plugin.getName());
+        Registry registry = REGISTRIES.peek(plugin);
         return registry == null ? List.of() : List.copyOf(registry.queues.values());
     }
 
-    /** On disable: empties and forgets every queue of {@code plugin}. */
+    /** Empties and forgets every queue of {@code plugin}. The library does it when the plugin is disabled. */
     public static void release(@NotNull Plugin plugin) {
-        Registry registry = REGISTRIES.remove(plugin.getName());
-        if (registry != null) registry.close();
+        REGISTRIES.release(plugin);
     }
 
     private static final class Registry implements Listener {

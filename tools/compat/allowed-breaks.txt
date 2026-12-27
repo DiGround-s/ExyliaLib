@@ -1,0 +1,7 @@
+# Breaks released on purpose. One finding per line, exactly as the gate prints it, then # and why
+# no installed plugin needs it:
+#
+#   METHOD_REMOVED net.exylia.lib.foo.Foo#bar()V   # never released; docs/foo.md names the replacement
+#
+# No wildcards and no line without a reason. Once the version is out the line matches nothing and
+# the gate reports it as STALE: delete it.

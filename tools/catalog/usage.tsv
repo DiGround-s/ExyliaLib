@@ -1,0 +1,769 @@
+# type	plugins using it	calls per method. Counts only; refreshed by --consumers
+net.exylia.lib.ability.Abilities	3	of=3
+net.exylia.lib.ability.Ability	3	chance=2,cooldown=3,get=1,id=4,isEmpty=1,source=2,trigger=1
+net.exylia.lib.ability.AbilityArgs	1	duration=10,flag=9,formula=51,has=3,integer=5,number=11,problem=9,raw=3,seconds=9,string=27,strings=10,value=18,written=1
+net.exylia.lib.ability.AbilityCondition	1	
+net.exylia.lib.ability.AbilityContext	2	abilities=27,ability=16,at=7,attacker=3,block=10,damage=6,drops=3,event=39,get=5,holder=78,level=63,location=8,scale=29,slot=2,transformDropsLast=1,trigger=3,victim=24,with=2
+net.exylia.lib.ability.AbilityEffect	1	new=3
+net.exylia.lib.ability.AbilityOutcome	1	ability=3,damage=5,drops=1,healing=3,holder=3,result=3,trigger=1
+net.exylia.lib.ability.AbilityReport	1	damage=10,drops=2,healing=3,target=9
+net.exylia.lib.ability.AreaBreak	1	budget=1,only=1,replace=1,start=1
+net.exylia.lib.ability.AreaBreaks	1	around=1,isBreaking=2,of=3
+net.exylia.lib.ability.AreaShape	1	column=1,cube=3,plane=1,vein=2
+net.exylia.lib.ability.ContextKey	2	of=5
+net.exylia.lib.ability.Held	2	new=2
+net.exylia.lib.ability.PluginAbilities	3	compile=5,condition=30,editor=1,effect=80,effects=1,fire=29,gate=2,holdings=3,onOutcome=2,plugin=1,refresh=5,refreshAll=3,scale=2,sequence=1,sequences=1,tasks=12,trigger=11
+net.exylia.lib.ability.Triggers	1	
+net.exylia.lib.action.ActionArguments	17	decimal=2,integer=23,isEmpty=12,size=4,string=142
+net.exylia.lib.action.ActionCall	1	execute=1
+net.exylia.lib.action.ActionContext	24	forPlayer=10,get=41,player=203,require=28,scope=4
+net.exylia.lib.action.ActionExecution	1	isDone=1,result=2
+net.exylia.lib.action.ActionHandler	7	
+net.exylia.lib.action.ActionKey	2	of=14
+net.exylia.lib.action.ActionResult	65	denied=225,failed=149,status=2,stop=216,success=2625
+net.exylia.lib.action.ActionSequence	1	execute=2
+net.exylia.lib.action.ActionTemplate	1	raw=1,resolveOrNoop=1
+net.exylia.lib.action.Actions	66	of=116
+net.exylia.lib.action.PluginActions	65	compile=2,namespace=1,registerSync=1801,sequence=1,unregister=5,unregisterAll=7
+net.exylia.lib.actionbar.ActionBars	3	refresh=2,register=5,unregister=5
+net.exylia.lib.analytics.Analytics	4	available=1,track=7
+net.exylia.lib.block.BlockClick	2	event=1,player=13,sneaking=1
+net.exylia.lib.block.Blocks	7	at=2,of=11,ownsClick=1
+net.exylia.lib.block.ClickableBlock	1	location=1,plugin=1
+net.exylia.lib.block.CustomBlocks	1	id=1
+net.exylia.lib.block.PlacedBlocks	6	placedByPlayer=7,track=5,trackCustom=1,watchExpiry=1
+net.exylia.lib.block.PluginBlocks	4	at=4,unregister=5,unregisterAll=3
+net.exylia.lib.block.Wall	1	lower=1
+net.exylia.lib.block.Walls	1	of=1,raise=1,recover=1
+net.exylia.lib.block.fill.BlockFills	2	of=5
+net.exylia.lib.block.fill.Composition	2	builder=2,isEmpty=1,roll=1
+net.exylia.lib.block.fill.FillBox	2	contains=1,index=2,maxY=1,minX=1,minY=1,minZ=1,new=1,of=3,volume=3,x=4,y=4,z=4
+net.exylia.lib.camera.CameraHandle	1	caption=2,elapsedMillis=1,isPaused=1,isRevealing=2,isRunning=2,onPress=2,pauseAt=1,resume=1,revealAll=1
+net.exylia.lib.camera.CameraScreen	1	caption=3,fill=5,letterbox=1,line=1,title=2
+net.exylia.lib.camera.CameraShot	2	isEmpty=1,parse=3
+net.exylia.lib.camera.CameraWalls	1	around=1,clear=2,sees=3
+net.exylia.lib.camera.Cameras	5	isSupported=3,of=6
+net.exylia.lib.camera.Hud	1	valueOf=1
+net.exylia.lib.camera.PluginCameras	3	hideHud=1,hidePlayers=1,isFilming=1,isSupported=3,play=3,say=1,showHud=3,showPlayers=4,stop=1
+net.exylia.lib.camera.Viewpoints	1	isElsewhere=1,of=2
+net.exylia.lib.camera.WorldShot	3	builder=3
+net.exylia.lib.chat.ChatIntercept	3	close=2,register=4
+net.exylia.lib.chat.ChatRule	6	new=5
+net.exylia.lib.chat.Chats	10	bypass=3,canHear=2,clear=1,rule=9
+net.exylia.lib.clan.Clan	3	id=7,isLeader=2,leaders=4,name=3
+net.exylia.lib.clan.ClanBridge	1	
+net.exylia.lib.clan.Clans	12	areAllied=8,areInSameClan=10,atWar=1,balance=1,byId=13,byTag=3,clanOf=17,clanTag=18,deposit=3,hasBank=2,invalidate=16,isSupported=36,landRaided=1,onlineMembersOf=2,registerBridge=1,withdraw=2
+net.exylia.lib.client.Beam	1	at=1
+net.exylia.lib.client.ChatChannel	1	new=1
+net.exylia.lib.client.ClientTeam	4	add=1,addAll=1,alive=1,delete=3,describe=1,id=3,nameGroup=1,style=1
+net.exylia.lib.client.Clients	16	cooldowns=6,isBedrock=7,isSupported=1,of=12,teams=2
+net.exylia.lib.client.Cooldown	4	of=14
+net.exylia.lib.client.PluginClients	7	chat=2,waypoints=3
+net.exylia.lib.client.PluginTeams	2	clear=1,create=2,leave=2
+net.exylia.lib.client.ProgressBar	1	new=1
+net.exylia.lib.client.Rally	1	new=1
+net.exylia.lib.client.Timer	1	colour=1,countdown=1,stopwatch=1
+net.exylia.lib.client.Waypoint	5	at=13,name=1
+net.exylia.lib.client.ZoneBorder	1	new=1
+net.exylia.lib.clientmob.ClientMob	3	baby=1,clickThrough=1,glow=1,isRemoved=1,lookAt=1,moveTo=1,swing=2,variant=1
+net.exylia.lib.clientmob.ClientMobs	3	isAvailable=2,of=6,release=2,spawn=3,spawnReal=5
+net.exylia.lib.command.CommandActor	11	
+net.exylia.lib.command.CommandLine	17	actor=2,asArgument=1,compile=17,isBlank=1,raw=1
+net.exylia.lib.command.CommandResult	3	command=2,detail=4,dispatched=2,error=2,failed=1,isDispatched=2,rejected=2,status=2
+net.exylia.lib.command.Commands	17	compileAll=3,of=23
+net.exylia.lib.command.PluginCommands	6	compile=1,compileAll=1,run=3
+net.exylia.lib.command.RuntimeCommand	4	of=4
+net.exylia.lib.command.RuntimeCommands	4	of=6
+net.exylia.lib.command.ServerCommands	2	of=4
+net.exylia.lib.command.lamp.ExyliaLamp	62	of=62,summary=88
+net.exylia.lib.command.lamp.Ids	60	
+net.exylia.lib.command.lamp.KeyArgument	1	
+net.exylia.lib.command.lamp.Suggestions	4	matching=6
+net.exylia.lib.command.lamp.TokenArgument	1	
+net.exylia.lib.config.BundledFiles	28	packaged=3,refresh=21,retire=41
+net.exylia.lib.config.Comment	67	
+net.exylia.lib.config.ConfigEdits	56	card=5,live=5,of=61,placeholders=11
+net.exylia.lib.config.ConfigFile	66	defaults=1,get=1863,issues=1,onReload=10,reload=13,save=1,settingsConfig=1,update=45,updateAsync=3,visualsConfig=1
+net.exylia.lib.config.ConfigIssue	4	
+net.exylia.lib.config.ConfigMenus	1	of=4
+net.exylia.lib.config.Configs	67	define=516,loaded=2,moveTo=39,reloadAll=67
+net.exylia.lib.config.Key	32	value=2
+net.exylia.lib.config.Languages	66	adoptCatalogue=14,code=10,file=144,overlay=1,path=34,refresh=102,replace=57,use=2,yaml=1
+net.exylia.lib.config.Menu	52	
+net.exylia.lib.config.Migration	29	all=55,remove=21,rename=30,retag=4,swapSound=12,transform=55
+net.exylia.lib.config.MutableConfig	9	contains=7,get=24,remove=15,set=22
+net.exylia.lib.config.Sparse	3	isEmpty=1
+net.exylia.lib.config.Time	18	
+net.exylia.lib.config.YamlStore	2	of=12
+net.exylia.lib.cosmetic.CosmeticDefault	6	isNone=18,resolve=7
+net.exylia.lib.cosmetic.CosmeticPurchases	8	confirmAndPurchase=8,purchase=1
+net.exylia.lib.cosmetic.CosmeticScopes	8	grantingShared=1,home=1,set=8
+net.exylia.lib.cosmetic.Cosmetics	6	clear=1,onChange=2,refresh=2,rule=1,shows=5
+net.exylia.lib.cosmetic.Price	9	amount=1,currency=1,format=6,parse=9,parseAll=8,resolve=8
+net.exylia.lib.cosmetic.Unlockable	5	new=4
+net.exylia.lib.cosmetic.Unlockables	5	find=6,grant=1,kind=4,kindOf=3,owns=2,preview=1,revoke=1
+net.exylia.lib.creative.BuildVotes	2	forget=1,hasVoted=4,normalized=1,results=1,upTo=4,vote=2
+net.exylia.lib.creative.CreativeGuard	2	clean=1,watch=1
+net.exylia.lib.creative.EditLimits	1	register=1
+net.exylia.lib.creative.WorldInventories	1	group=1
+net.exylia.lib.database.Atomic	3	commit=4,delete=2,insert=5,save=3,updateIf=4
+net.exylia.lib.database.Beans	1	decode=4,encode=2
+net.exylia.lib.database.Codec	8	of=11
+net.exylia.lib.database.Column	59	
+net.exylia.lib.database.DataKind	58	
+net.exylia.lib.database.Databases	59	codec=11,of=220
+net.exylia.lib.database.ForeignDatabase	12	bytes=2,close=1,decimal=27,h2=2,mysql=18,number=48,rows=47,sqlite=22,table=40,tables=3,text=113
+net.exylia.lib.database.Id	59	
+net.exylia.lib.database.Index	24	
+net.exylia.lib.database.Indexed	42	
+net.exylia.lib.database.Owner	56	
+net.exylia.lib.database.PlayerSessions	4	begin=3,end=6,endAll=2,holds=6,lease=1,of=4,waitAtMost=1
+net.exylia.lib.database.PluginDatabase	38	atomic=8,engine=2,isReady=4,onRemoteChange=66,repository=194,scope=2
+net.exylia.lib.database.Query	5	delete=1,limit=1,orderBy=2,orderByDescending=3,where=1
+net.exylia.lib.database.Repository	59	all=55,count=7,delete=268,exists=27,find=221,findAll=203,findFresh=116,increment=80,insert=21,insertIfAbsent=20,insertReturning=5,save=421,saveAll=73,update=15,updateIf=100,where=258
+net.exylia.lib.database.RowChange	11	id=24,wholeTable=21
+net.exylia.lib.database.RowLocks	11	forget=7,hold=15,holdRenewing=6,of=20,write=6
+net.exylia.lib.database.Rows	2	discard=1,readBack=7
+net.exylia.lib.database.Table	59	
+net.exylia.lib.database.WriteUnknownException	2	
+net.exylia.lib.database.transfer.TransferReport	1	outcome=1,problems=2
+net.exylia.lib.database.transfer.Transfers	4	of=10
+net.exylia.lib.database.wipe.Wipes	36	of=44,openPlayerReset=15
+net.exylia.lib.debug.Debug	66	debug=40,enabled=35,error=230,isDebugEnabled=2,log=39,motd=62,of=145,success=161,warn=243
+net.exylia.lib.dialogue.Dialogue	2	mode=1,of=3
+net.exylia.lib.dialogue.Dialogues	2	close=4,of=3,talking=5
+net.exylia.lib.discord.PluginWebhooks	3	ask=1,onInvalidated=1,send=6
+net.exylia.lib.discord.WebhookCheck	1	name=1,status=2,target=3
+net.exylia.lib.discord.WebhookResult	1	
+net.exylia.lib.discord.WebhookTarget	13	masked=1,parse=14,secret=2
+net.exylia.lib.discord.WebhookTemplate	13	new=30
+net.exylia.lib.discord.Webhooks	13	head=11,of=15,trusted=12
+net.exylia.lib.display.DisplayBursts	2	burst=24,coins=4,kick=1,of=2,ready=2,ring=18,rise=17,spark=1
+net.exylia.lib.display.DisplayHandle	14	glow=30,isShowing=2,model=5,moveTo=16,pose=18,remove=13,restyle=9,settle=1,showing=4,speedUp=1,text=33,then=38
+net.exylia.lib.display.DisplayHazard	1	size=1,stop=1,targets=1
+net.exylia.lib.display.DisplayHazards	1	of=1,show=1
+net.exylia.lib.display.DisplayKeyframe	11	at=4,atMillis=3,new=143,rotation=24,scaleX=12,scaleY=10,scaleZ=10,x=27,y=26,z=27
+net.exylia.lib.display.DisplayModel	18	background=1,billboard=2,block=160,culling=2,glow=19,item=68,kind=2,opacity=5,text=34
+net.exylia.lib.display.DisplayMotion	18	between=40,builder=96,chain=49,conveyor=2,lifeMillis=2,maxPoses=14,of=146,poses=4,spline=9,still=3
+net.exylia.lib.display.Displays	18	isSupported=3,of=27
+net.exylia.lib.display.Indicators	3	of=4,text=2
+net.exylia.lib.display.MovingDisplays	1	along=1,of=1,stride=1
+net.exylia.lib.display.PluginDisplays	14	isSupported=6,rideOn=2,show=80,withoutOutlines=1
+net.exylia.lib.display.Rotation	14	apply=9,around=81,new=5,then=13,w=5,x=5,y=5,z=5
+net.exylia.lib.display.Telegraphs	6	circle=4,cone=1,cross=1,line=3,ring=3
+net.exylia.lib.display.Vfx	11	at=49,beam=4,call=3,display=17,firework=1,lod=1,particle=67,play=20,shake=2,sound=21
+net.exylia.lib.display.VfxRun	3	
+net.exylia.lib.downed.Downed	4	isDowned=12,lift=6,of=4,stop=4
+net.exylia.lib.downed.DownedEnd	3	
+net.exylia.lib.downed.DownedMessages	3	new=3
+net.exylia.lib.dues.Dues	2	affordable=2,cost=6,new=3,settle=3,unpaid=1
+net.exylia.lib.economy.BalanceChangeEvent	1	new=2
+net.exylia.lib.economy.CurrencyInfo	7	compactFormat=3,decimals=16,format=92,formatCompact=1,icon=7,id=2,name=3,namePlural=36,new=2,scale=17,scaleDigits=5,symbol=4
+net.exylia.lib.economy.CurrencyKind	3	
+net.exylia.lib.economy.CurrencyProvider	6	id=1
+net.exylia.lib.economy.Economy	33	balance=36,canUse=17,canonical=32,charge=12,currencies=7,defaultId=37,deposit=4,format=196,formatCompact=22,has=5,info=110,isAvailable=64,kind=8,of=136,ordered=18,overlays=2,parseAmount=12,pay=13,register=10,remember=3,unregister=14,withdraw=5
+net.exylia.lib.economy.EconomyResponse	12	alreadyApplied=3,amount=14,balance=6,failure=29,insufficientFunds=13,invalidAmount=23,isAlreadyApplied=1,isSuccess=25,message=7,notAvailable=6,shortfall=3,success=28,toString=1,type=9
+net.exylia.lib.economy.ExperienceCurrency	1	levels=1,points=1
+net.exylia.lib.economy.ItemCurrency	1	of=1
+net.exylia.lib.economy.MoneySupply	2	latest=2,report=1
+net.exylia.lib.economy.StoredCurrency	3	balance=3,balanceLater=2,deposit=3,of=3,withdraw=1,withdrawLater=1
+net.exylia.lib.economy.Transaction	17	initiator=3,new=1,of=164,reason=5,relayed=1
+net.exylia.lib.economy.TransferResult	1	isSuccess=1,message=2,type=1
+net.exylia.lib.effect.Display	31	addTime=1,isShowing=21,onEnd=5,progress=7,stop=61,text=25
+net.exylia.lib.effect.EffectConfig	25	actionBar=11,bossBar=9,bounds=1,effectiveCopyBounds=1,firework=6,hasCopyBounds=1,id=3,new=86,of=13,particle=6,sound=7,spawnPoints=2,spectatorSpawn=6,title=11
+net.exylia.lib.effect.Effects	47	actionBar=22,bossBar=5,firework=2,of=71,particle=41,particleFrom=10,play=10,sound=3,soundFrom=66,title=13
+net.exylia.lib.effect.PluginEffects	37	actionBar=1,bossBar=10,play=13,title=5
+net.exylia.lib.effect.Ticks	11	fromMillis=3,fromSeconds=12,parse=2,parseSeconds=5,write=1
+net.exylia.lib.effect.Timer	4	extend=1,remaining=1,remainingTicks=1
+net.exylia.lib.elimination.Elimination	1	
+net.exylia.lib.elimination.Eliminations	1	of=1
+net.exylia.lib.elimination.PluginEliminations	1	active=7,eliminate=1,exempt=2,gate=2,lookup=1,onRevive=1,revive=1
+net.exylia.lib.escrow.Escrow	7	giveItems=8,hold=5,holdItems=3,holdPersistent=1,isReady=2,of=7,pay=2,refund=7,refundItems=1,refundRemaining=4,settle=3,settleAmount=2,settleItems=1
+net.exylia.lib.format.Amounts	6	bounded=1,parse=6,parseOr=5,parseSigned=1
+net.exylia.lib.format.Dates	6	format=2,formatMillis=10,ofMillis=1,relativeMillis=17
+net.exylia.lib.format.Formats	22	compact=41,date=16,money=19,percent=100,percentOf=8,progress=9,relative=10,settings=1
+net.exylia.lib.format.Numbers	26	compact=67,decimals=138,endless=71,grouped=20,percent=1,percentOfFraction=1,roman=15,scientific=1,trimmed=78
+net.exylia.lib.guide.BeaconStyle	3	of=3
+net.exylia.lib.guide.GuideBeacon	3	remove=1,retarget=1
+net.exylia.lib.guide.GuideHandle	1	
+net.exylia.lib.guide.GuidePath	1	reached=2,route=2,unreachable=1
+net.exylia.lib.guide.GuidePlaces	6	locate=1,register=5
+net.exylia.lib.guide.GuideText	1	remove=2
+net.exylia.lib.guide.GuideTextStyle	1	anchored=1,background=1
+net.exylia.lib.guide.GuideTrail	1	
+net.exylia.lib.guide.GuideWaypoint	1	
+net.exylia.lib.guide.Guides	4	isBedrock=5,isSupported=2,of=5
+net.exylia.lib.guide.PluginGuides	2	anchored=1,beacon=2,clear=5,glow=2,path=1,trail=3,view=2,waypoint=2
+net.exylia.lib.guide.Route	1	of=2,point=2,simplified=1,size=1
+net.exylia.lib.guide.TrailStyle	1	of=1
+net.exylia.lib.guide.ViewTextStyle	1	subtitle=1
+net.exylia.lib.hologram.Hologram	18	id=2,lines=14,moveTo=5,onClick=10,remove=3,removed=12,updateData=2
+net.exylia.lib.hologram.HologramConfig	28	block=6,click=7,config=11,enabled=4,item=6,lines=2,new=56,offsetX=5,offsetY=5,offsetZ=5,pageInterval=3,pages=3,perPlayer=2,properties=12,type=4,viewDistance=3
+net.exylia.lib.hologram.HologramLine	1	align=2,blink=1,block=3,bob=1,builder=7,condition=5,fade=1,flow=1,frames=1,head=3,image=1,isModel=3,item=4,marquee=1,parse=19,permission=1,pulse=1,rainbow=1,range=1,raw=1,scramble=1,shine=1,size=3,spin=1,sway=1,text=9,toBuilder=1,typewriter=1,width=1
+net.exylia.lib.hologram.Holograms	26	all=1,get=33,isSupported=15,remove=38,removeAll=1,show=54
+net.exylia.lib.hook.group.PermissionGroups	1	all=2,canList=1,isInAny=1
+net.exylia.lib.hook.pet.PetHooks	1	hide=1,show=1
+net.exylia.lib.hook.skill.SkillHooks	1	resume=1,suspend=1
+net.exylia.lib.hotbar.HotbarItem	9	of=18,withPermission=1
+net.exylia.lib.hotbar.HotbarSet	9	lock=1,of=14,pickup=1,withInventory=2
+net.exylia.lib.hotbar.Hotbars	9	hide=17,isAvailable=2,of=12,refresh=1,register=10,show=13,showing=5
+net.exylia.lib.hud.HudAnchor	11	parse=5
+net.exylia.lib.hud.HudHandle	1	remove=1
+net.exylia.lib.hud.HudNotice	1	anchor=1,moment=1,of=1
+net.exylia.lib.hud.HudTiming	1	answers=1,of=2,release=1,running=3,start=1
+net.exylia.lib.hud.HudWidget	11	layout=3,markup=1,of=14,when=1
+net.exylia.lib.hud.Huds	11	notify=2,of=14,remove=13,show=17,visible=1
+net.exylia.lib.imports.ImportContext	18	folder=8,plugin=2,plugins=5,require=20,requireFolder=21
+net.exylia.lib.imports.ImportPlan	18	builder=28
+net.exylia.lib.imports.ImportRun	6	backup=1,global=4,note=8,progress=9,sender=1,wrote=17
+net.exylia.lib.imports.ImportSource	18	of=33
+net.exylia.lib.imports.ImportWriter	1	
+net.exylia.lib.imports.Imports	18	ids=1,of=55,source=3
+net.exylia.lib.input.ChoiceInput	1	
+net.exylia.lib.input.FormField	11	amount=3,choice=3,decimal=15,duration=3,flag=2,integer=5,parse=1,text=19
+net.exylia.lib.input.FormInput	1	field=1,open=1
+net.exylia.lib.input.FormKey	13	decimal=86,duration=3,flag=17,integer=18,text=110
+net.exylia.lib.input.FormValues	4	getDecimal=2,getDuration=1,getLong=1,getOr=5
+net.exylia.lib.input.IconInput	3	open=1,ways=1
+net.exylia.lib.input.InputOutcome	1	
+net.exylia.lib.input.InputParser	13	duration=16
+net.exylia.lib.input.InputRequest	4	defaultValue=2,open=4
+net.exylia.lib.input.InputResult	12	completed=2,ifCompleted=1,outcome=1,value=1
+net.exylia.lib.input.Inputs	58	cancel=2,hasActive=2,of=131
+net.exylia.lib.input.PluginInputs	57	amount=6,answered=191,choice=26,confirm=85,decimal=18,duration=6,form=4,icon=9,id=2,integer=33,item=2,search=3,text=63
+net.exylia.lib.input.TextInput	1	defaultValue=4,hint=1,open=3
+net.exylia.lib.input.Validation	2	error=5,ok=3
+net.exylia.lib.interaction.Click	6	isLeft=1,isRight=1,name=2,of=4
+net.exylia.lib.interaction.Interaction	4	empty=6,handles=1,isEmpty=1,run=7
+net.exylia.lib.interaction.Interactions	5	compile=13,starters=3,token=6
+net.exylia.lib.item.Appearance	6	builder=6
+net.exylia.lib.item.Banner	1	new=1
+net.exylia.lib.item.Containers	3	child=3,contentsOf=13,count=9,depth=3,isBlocked=2,isContainer=11,isFilled=8,nameOf=7,parentOf=3,resolve=3
+net.exylia.lib.item.Item	27	hashCode=1,label=2,of=35,source=1
+net.exylia.lib.item.ItemGroup	1	byId=2,of=1
+net.exylia.lib.item.ItemTexts	2	describe=5,enchantmentName=1,enchantments=1
+net.exylia.lib.item.ItemValues	12	clear=9,decimal=2,flag=1,has=8,number=8,set=49,text=28
+net.exylia.lib.item.Items	31	encode=3,icon=28,of=33,parse=1
+net.exylia.lib.item.PluginItems	20	inert=5,parse=12,render=22,values=14
+net.exylia.lib.item.Source	12	of=17,whole=20
+net.exylia.lib.kitroom.KitRoom	1	category=1,open=1
+net.exylia.lib.kitroom.KitRoomCategory	2	id=3,name=1,new=2
+net.exylia.lib.kitroom.KitRooms	2	of=13
+net.exylia.lib.kits.Kit	2	icon=2,items=1,name=2,of=1
+net.exylia.lib.kits.KitStatus	1	
+net.exylia.lib.kits.Kits	2	claim=1,editLayout=1,give=1,of=3,preview=1,read=1,remaining=3,status=2
+net.exylia.lib.leaderboard.LeaderboardSource	15	balance=2,perServer=1,placeholder=35,playtime=1,statistic=3
+net.exylia.lib.leaderboard.LeaderboardView	15	at=3,entryOf=1,format=6,rankOf=6,ready=2,remaining=1,size=2,top=10,valueOf=4
+net.exylia.lib.leaderboard.Leaderboards	15	clock=2,of=26,sampleEvery=1,season=3,sortEvery=1,track=20,tracked=3,untrack=5,view=24
+net.exylia.lib.leaderboard.Span	15	
+net.exylia.lib.ledger.Ledger	5	created=22,currentDay=3,currentHour=4,day=3,of=4,player=2,release=1,sunk=45
+net.exylia.lib.log.Logs	15	action=1,changed=3,item=11,items=4,money=24,of=26,record=23,snapshot=2,text=3
+net.exylia.lib.map.MapArea	2	equals=1,new=2
+net.exylia.lib.map.MapLayer	2	put=1,retain=1
+net.exylia.lib.map.MapLayers	2	of=2
+net.exylia.lib.mappack.MapPack	1	descriptor=2
+net.exylia.lib.mappack.MapPacks	5	anyInstalled=1,ids=2,install=5,installed=3,of=4,packs=2,pending=1,quietRules=1,world=4
+net.exylia.lib.mappack.PackedMap	4	bounds=4,box=2,id=10,json=5,location=1,origin=2,point=3,schematic=2,spawns=3,world=7
+net.exylia.lib.metrics.Metrics	2	describe=2
+net.exylia.lib.model.Model	4	animationFor=1,animations=3,hasAnimation=1,height=1,name=2,parts=3,problems=3
+net.exylia.lib.model.ModelBody	1	face=1,fallback=1,flying=1,follow=5,lookAt=2,moveTo=1,name=1,onClick=1,station=1
+net.exylia.lib.model.ModelInstance	3	body=5,equip=1,play=4,remove=1
+net.exylia.lib.model.ModelOptions	4	
+net.exylia.lib.model.ModelReactions	1	new=1
+net.exylia.lib.model.ModelState	2	cast=1,isCast=2
+net.exylia.lib.model.Models	5	of=8
+net.exylia.lib.model.PlacedModel	1	
+net.exylia.lib.model.PluginModels	5	allPlaced=1,attach=5,isSupported=5,model=11,models=1,names=2,place=1,placed=3,reload=1,spawn=3,unplace=2
+net.exylia.lib.model.ShapeCheck	2	meet=1,overlaps=1,stretched=1
+net.exylia.lib.modes.Mode	10	id=6,of=9
+net.exylia.lib.modes.Modes	11	category=9,current=1,modes=6,open=13,register=9,unregister=7
+net.exylia.lib.modifier.ModifierProvider	6	
+net.exylia.lib.modifier.ModifierSource	1	
+net.exylia.lib.modifier.Modifiers	27	apply=8,drops=4,factor=16,invalidate=1,money=1,moneyFactor=6,pay=14,register=15,rewards=30,source=32,sources=1,unregister=4,xp=5
+net.exylia.lib.module.ModuleToggle	1	missing=1,status=1,succeeded=1
+net.exylia.lib.module.PluginModule	5	
+net.exylia.lib.module.PluginModules	5	all=3,allCommandHandlers=1,commandHandlers=4,disableAll=5,getModule=52,isEnabled=9,loadOnlinePlayers=4,menuIds=2,of=5,offModuleOf=1,pendingRestart=1,register=40,registerActions=4,reload=2,reloadConfigs=3,startTimers=5
+net.exylia.lib.movement.DoubleJump	1	of=1,stop=2
+net.exylia.lib.movement.JumpPad	1	of=1,towards=1
+net.exylia.lib.movement.JumpPads	1	of=1,padAt=1,remove=1,set=1,stop=2
+net.exylia.lib.movement.PadTrigger	1	
+net.exylia.lib.nametag.NametagStyle	12	glowOnly=4,glowing=1,needsTeam=1,new=1,of=14,withGlow=3,withPrefix=3,withSuffix=3
+net.exylia.lib.nametag.Nametags	12	isSupported=3,of=19
+net.exylia.lib.nametag.PluginNametags	9	clear=2,paint=19,reset=7,resetAll=3,resetEverywhere=8,styleOf=1
+net.exylia.lib.network.Arrival	1	arrived=2,complete=1
+net.exylia.lib.network.Delivery	3	
+net.exylia.lib.network.Instance	8	server=1
+net.exylia.lib.network.Instances	8	of=8,pick=1,status=8
+net.exylia.lib.network.Network	9	of=17
+net.exylia.lib.network.NetworkGroups	30	current=10,group=1,hasGroup=4,layer=2,matches=2,scope=55,setLayer=2
+net.exylia.lib.network.NetworkStatus	1	publish=1,read=1
+net.exylia.lib.network.PluginInstances	8	expected=2,handover=5,instances=5,isThisServer=3,pick=3,players=7,publish=1,stop=8
+net.exylia.lib.network.PluginNetwork	5	awaitArrival=1,isThisServer=1,on=10,send=5,serverId=3
+net.exylia.lib.network.Reservation	3	mode=4,note=2,players=5
+net.exylia.lib.network.SeatMessages	4	new=4
+net.exylia.lib.network.SeatSettings	4	new=4
+net.exylia.lib.network.Seats	4	expecting=4,of=4,queue=4,route=4,sendHome=4
+net.exylia.lib.node.ClientNode	2	glow=4,isRemoved=1,look=3,pop=1,scale=5
+net.exylia.lib.node.ClientNodes	2	block=3,isAvailable=2,item=1,of=4,pressedWithin=1,release=2
+net.exylia.lib.notice.Notice	1	values=8
+net.exylia.lib.notice.Notices	8	of=9,send=9
+net.exylia.lib.npc.DefaultSkin	1	
+net.exylia.lib.npc.NpcAnimation	1	isEmpty=1,none=1,parse=5,presets=5
+net.exylia.lib.npc.NpcAnimations	1	equals=1,greet=10,greetCooldown=10,greetRange=10,idle=10,idleContinuous=11,idleEvery=9,idleGroup=11,isEmpty=1,leftClick=11,new=20,performRange=9,rightClick=11,withIdleGroup=1
+net.exylia.lib.npc.NpcHandle	10	equip=2,getClass=1,hurt=3,isShowing=2,look=2,lookAt=1,moveTo=5,pose=1,remove=7,swing=3,teleportTo=1,using=5
+net.exylia.lib.npc.NpcLook	9	name=1,valueOf=2,values=1
+net.exylia.lib.npc.NpcModel	10	holding=1,id=1,nameless=1,of=16,wearing=1
+net.exylia.lib.npc.NpcMotion	2	still=3
+net.exylia.lib.npc.NpcPerformance	1	isEmpty=1,isPerformance=5,lines=1,parse=3
+net.exylia.lib.npc.NpcPose	3	name=1,of=1,valueOf=1,values=1
+net.exylia.lib.npc.NpcSkin	9	mirror=4,none=7,player=10,texture=9
+net.exylia.lib.npc.NpcSpec	9	builder=14
+net.exylia.lib.npc.Npcs	18	isSupported=8,of=33
+net.exylia.lib.npc.PlacedNpc	5	location=1,moveTo=1,onClick=1,remove=1,removed=1,visibleIf=2
+net.exylia.lib.npc.PlacedNpcClickEvent	1	
+net.exylia.lib.npc.PluginNpcs	16	allPlaced=4,isSupported=3,place=10,placed=4,removeAll=1,show=11,unplace=11
+net.exylia.lib.objectives.ObjectiveIndex	1	any=1,has=1,new=1
+net.exylia.lib.objectives.ObjectiveProgress	6	amount=10,at=1,customType=7,farmed=2,fromSpawner=1,origin=2,placedByPlayer=3,player=12,thing=10,type=1,victim=1
+net.exylia.lib.objectives.ObjectiveType	8	name=1,valueOf=1,values=4
+net.exylia.lib.objectives.Objectives	32	bridgesExyliaEvents=1,chat=2,command=2,fire=130,key=5,matches=3,npc=5,of=12
+net.exylia.lib.objectives.PluginObjectives	2	listen=4
+net.exylia.lib.objectives.Subscription	2	cancel=4
+net.exylia.lib.overlay.OverlayDefinition	7	of=3
+net.exylia.lib.overlay.OverlayKeys	1	
+net.exylia.lib.overlay.OverlayLock	4	
+net.exylia.lib.overlay.OverlaySlots	1	
+net.exylia.lib.overlay.Overlays	11	isAvailable=7,of=13,usesPackets=2
+net.exylia.lib.overlay.PluginOverlays	9	definition=1,hide=13,isShowing=8,load=8,refresh=2,register=2,show=13,showing=1,unload=4
+net.exylia.lib.packet.BlockMasks	1	mask=5,unmask=4,unmaskAll=1
+net.exylia.lib.packet.ChestLids	1	close=1
+net.exylia.lib.packet.ClientVersions	2	atLeast=1,known=2,reaches=1
+net.exylia.lib.packet.FakeBlocks	4	clear=5,keep=1,show=2
+net.exylia.lib.packet.HeldMaps	4	hide=8,show=6
+net.exylia.lib.packet.ItemLines	1	clearProvider=1,provider=1,refreshAll=1
+net.exylia.lib.packet.ItemPlace	2	holder=1,isMenu=2
+net.exylia.lib.packet.Packets	28	isAvailable=32,of=52
+net.exylia.lib.packet.PluginPackets	10	fakeBlocks=10,glowingBlocks=4,itemLines=1,messages=1,movement=11,reveal=3,visibility=11,worldBorders=1
+net.exylia.lib.packet.RevealStyle	1	
+net.exylia.lib.packet.SilentBroadcast	1	send=1
+net.exylia.lib.packet.VirtualBorder	7	center=9,contains=2,damage=8,hide=9,remove=8,show=14,size=19,warning=8,world=2
+net.exylia.lib.packet.Visibility	5	canSee=2,refresh=9,rule=5
+net.exylia.lib.packet.VisibilityRule	1	canSee=1
+net.exylia.lib.packet.area.AreaLooks	2	areas=2,clear=3,of=2,reveal=2,show=4
+net.exylia.lib.packet.area.AreaWalls	2	alongRoad=1,border=1,facing=1,fence=2
+net.exylia.lib.packet.area.PrivateAreas	3	area=1,of=4,place=3,refresh=2,together=3
+net.exylia.lib.packet.palette.BlockPalettes	1	clear=1,get=1,of=1,refresh=2,set=1
+net.exylia.lib.packet.palette.Palette	2	builder=3,rejected=1,swappedStates=1
+net.exylia.lib.pads.StepPads	2	new=2
+net.exylia.lib.party.Parties	12	invite=1,kick=1,leave=1,of=22,promote=1,readyCheck=2,together=4,use=9,watch=1
+net.exylia.lib.party.Party	8	id=1,isLeader=4,isOnline=1,leader=2,maxSize=1,members=2,size=1
+net.exylia.lib.party.PartyLeave	1	
+net.exylia.lib.party.PartyWatcher	1	new=1
+net.exylia.lib.party.ReadyResult	1	
+net.exylia.lib.placeholder.Placeholders	53	apply=31,applySafe=17,compile=4,group=132,identifier=2,names=2,prefetch=1,register=1
+net.exylia.lib.placeholder.Request	28	arg=47,argCount=17,args=10,hasViewer=17,requireViewer=113,target=2,viewer=11
+net.exylia.lib.placeholder.Resolver	6	resolve=1
+net.exylia.lib.placeholder.Template	1	renderSafe=3
+net.exylia.lib.platform.ArmorChanges	3	slot=3
+net.exylia.lib.platform.AttributeLines	2	hide=9
+net.exylia.lib.platform.Attributes	26	byKey=1,key=1,of=17
+net.exylia.lib.platform.Constants	3	named=6
+net.exylia.lib.platform.Features	3	dataComponents=1,itemModel=1,playerInput=1
+net.exylia.lib.platform.ItemData	3	edit=5
+net.exylia.lib.platform.ItemForms	1	of=1
+net.exylia.lib.platform.ItemNames	2	of=2
+net.exylia.lib.platform.Platform	9	isFolia=14
+net.exylia.lib.platform.RequiresServer	1	
+net.exylia.lib.player.Accounts	8	firstSeen=2,of=12,sameAddress=6,sharingAddress=1
+net.exylia.lib.player.ExyliaPlayer	29	filter=2,here=8,id=102,isConnected=2,name=98,new=1,of=6,offline=8,server=4,serverName=1
+net.exylia.lib.player.ExyliaPlayers	21	cached=13,nameOf=1,nameOr=28,names=3,notFound=5,of=10,remember=8,resolve=13,then=26
+net.exylia.lib.player.PlayerTarget	21	name=18,new=2,then=14,typed=4
+net.exylia.lib.playtime.Playtime	6	active=5,idleAfter=2,of=5,onActiveAgain=1,playing=5
+net.exylia.lib.plot.Plot	2	cellX=2,cellZ=2,center=1,centerX=8,centerZ=8,index=7,world=4
+net.exylia.lib.plot.PlotWorld	2	byIndex=1,claim=1,markBuilt=1,needsRebuild=2,plot=1,plotAt=1,world=6
+net.exylia.lib.plot.Plots	2	define=2
+net.exylia.lib.price.PriceProvider	2	
+net.exylia.lib.price.PriceQuote	5	currency=4,each=5,format=6,new=4,price=1,provider=1,total=5,unit=2
+net.exylia.lib.price.Prices	8	register=5,sell=10,sellable=2,unregister=2
+net.exylia.lib.price.SellTarget	2	new=2
+net.exylia.lib.price.SellTargets	3	claims=1,register=2,sell=1
+net.exylia.lib.progression.Funnel	2	builder=2,percent=2,players=1,returned=4,step=2
+net.exylia.lib.progression.Offline	4	awayMillis=1,minutes=2,of=4
+net.exylia.lib.progression.Pacing	3	median=1,outside=3,pick=3
+net.exylia.lib.progression.Prestige	5	affordable=1,below=5,price=4,reached=3,resets=3,reward=3
+net.exylia.lib.progression.Waits	3	minutes=1,progress=3,seconds=11,secondsPerMinute=1,text=12
+net.exylia.lib.proxy.NetworkServer	1	
+net.exylia.lib.proxy.Proxy	7	find=4,isAvailable=2,players=2,request=6,server=6
+net.exylia.lib.proxy.ProxyReply	1	isOk=1,status=1
+net.exylia.lib.queue.Queues	3	of=3,queued=6,release=3
+net.exylia.lib.ragdoll.RagdollAnimation	2	parse=2
+net.exylia.lib.ragdoll.RagdollAnimations	1	files=1,writeTemplates=1
+net.exylia.lib.ragdoll.RagdollFinish	1	
+net.exylia.lib.ragdoll.RagdollHandle	1	
+net.exylia.lib.ragdoll.RagdollModel	1	of=1
+net.exylia.lib.ragdoll.RagdollMotion	1	builder=1
+net.exylia.lib.ragdoll.RagdollPose	1	
+net.exylia.lib.ragdoll.Ragdolls	1	of=1
+net.exylia.lib.ranks.Ladder	1	boosts=1,canRankUp=2,checkAuto=1,climb=2,climbBlock=1,close=1,create=1,current=1,edit=2,layer=1,layers=3,load=1,multiplier=1,next=3,placeholders=1,rankUp=1,rankUpMax=1,ranks=1,scale=1,state=5
+net.exylia.lib.ranks.Rank	1	id=3,of=1
+net.exylia.lib.ranks.RankLayer	1	climb=1,cost=3,costCurrency=1,displayName=3,id=2,maxLevel=1,multiplier=1,name=3,needs=1,needsGrowth=1,of=2
+net.exylia.lib.ranks.RankResult	1	layer=1,level=2,reached=3,status=3
+net.exylia.lib.ranks.RankState	1	hasRank=1,layers=1,level=3,new=2,parseLayers=1,rank=3,withLevel=1,withRank=1
+net.exylia.lib.ranks.RankStorage	1	
+net.exylia.lib.redis.Channel	15	isNetworked=10,publish=55,subscribe=36
+net.exylia.lib.redis.Channels	14	of=22,release=1
+net.exylia.lib.redis.Message	7	local=6,payload=16,sender=7
+net.exylia.lib.redis.PluginChannels	2	channel=2
+net.exylia.lib.redis.Redis	9	isActive=3,serverId=42,stats=1
+net.exylia.lib.redis.RedisKeys	3	available=11,delete=8,get=4,of=4,prefix=9,set=2,setIfAbsent=4,streamAck=3,streamAdd=2,streamClaim=1,streamGroup=2,streamPending=1,streamRead=2
+net.exylia.lib.region.BlockPosition	5	enabled=1,id=1,name=1,new=2,size=3,spawns=1,x=16,y=12,z=16
+net.exylia.lib.region.Boxes	2	contains=1,max=4,min=3,playersInside=7,world=2
+net.exylia.lib.region.CommonRegionPolicies	13	byCommonsName=2
+net.exylia.lib.region.Cuboid	24	blocks=28,contains=13,cuboid=4,maxX=34,maxY=25,maxZ=34,minX=35,minY=28,minZ=35,new=11
+net.exylia.lib.region.Cylinder	1	new=1
+net.exylia.lib.region.HorizontalBounds	2	minX=2,minZ=2
+net.exylia.lib.region.MaterialSet	4	of=5
+net.exylia.lib.region.PlayerRegionChangeEvent	12	entered=4,exited=1,getPlayer=2,involves=1,player=2
+net.exylia.lib.region.PluginRegions	19	at=5,beginSelection=1,clearEntities=1,enforce=11,get=6,id=1,owner=1,placedByPlayer=4,policyEditor=2,region=14,register=7,replace=5,replaceAll=11,resolve=2,stopEnforcing=1,unregister=8,visualize=2
+net.exylia.lib.region.PolicyEditor	1	defaults=1,locked=2,open=1
+net.exylia.lib.region.PolicyKey	8	id=7,of=7,type=4
+net.exylia.lib.region.PolicyResolution	1	source=2,value=2
+net.exylia.lib.region.PolicySet	19	declares=1,empty=22,explicit=22,keys=1,of=17,with=12
+net.exylia.lib.region.RegionChangeCause	1	
+net.exylia.lib.region.RegionId	9	new=2,parse=5,sanitize=4,toString=2
+net.exylia.lib.region.RegionShape	1	contains=2
+net.exylia.lib.region.RegionSnapshot	17	id=42,new=4,owner=1,shape=7,worldId=4
+net.exylia.lib.region.RegionVisualization	2	
+net.exylia.lib.region.Regions	22	all=1,at=7,of=22,registered=1,resolve=3
+net.exylia.lib.region.SelectionHeight	1	
+net.exylia.lib.region.SelectionOptions	1	builder=1
+net.exylia.lib.region.SelectionResult	17	cuboid=3,first=55,ifPresentOrElse=1,isPresent=1,second=55,world=20
+net.exylia.lib.region.Sphere	2	new=2
+net.exylia.lib.region.StoredRegion	2	allowedBlocks=1,contains=1,editable=2,flags=1,from=5,isLoaded=5,maxX=1,maxY=1,maxZ=1,maximum=2,minX=1,minY=1,minZ=1,minimum=2,policies=2,shape=2,temporaryBlocksSeconds=1,withEdited=1,withFlags=1,withRulesOf=1,world=2
+net.exylia.lib.region.UnboundedYRectangle	1	new=1
+net.exylia.lib.region.VerticalBounds	2	
+net.exylia.lib.region.VisualizationOptions	2	builder=2
+net.exylia.lib.region.WorldIdentity	25	from=40,id=2,new=3
+net.exylia.lib.reload.Reloads	62	of=63,onLibraryReload=3,run=25,step=1
+net.exylia.lib.replay.BlackBoxSettings	5	defaults=4,new=1
+net.exylia.lib.replay.PluginReplays	3	play=1,record=2,stage=1
+net.exylia.lib.replay.Replay	8	actor=9,actors=7,at=2,createdAt=2,durationMillis=1,flags=1,frames=7,from=7,hit=3,hits=1,marks=5,scenes=1,tally=2,toBytes=4
+net.exylia.lib.replay.ReplayActor	3	entityType=1,id=3,name=4
+net.exylia.lib.replay.ReplayBlackBox	5	capture=5,close=4
+net.exylia.lib.replay.ReplayChunks	1	new=2
+net.exylia.lib.replay.ReplayFlag	1	check=3,count=4,detail=6,of=1,player=1,tick=2
+net.exylia.lib.replay.ReplayFlagEvent	1	
+net.exylia.lib.replay.ReplayFrame	1	
+net.exylia.lib.replay.ReplayHit	3	angleOff=7,attacker=3,confirmed=6,damage=3,estimated=1,flick=4,reachSeen=4,reachServer=4,seenLag=2,target=4
+net.exylia.lib.replay.ReplayMark	5	actor=17,kind=9,other=1,text=8,tick=13
+net.exylia.lib.replay.ReplayPlayback	3	direct=1,drawnAt=5,frames=2,hide=2,highlight=2,isPaused=2,isPlaying=2,locationOf=6,onEnd=1,onMark=1,pause=1,placeOf=1,replay=1,resume=1,screen=1,seek=1,speed=5,textOf=1,tick=4
+net.exylia.lib.replay.ReplayRecorder	4	block=4,cancel=4,explosion=1,follow=7,forget=1,isRecording=1,mark=5,markAt=1,reset=1,stop=3,tick=2,watch=1
+net.exylia.lib.replay.ReplayViewer	7	cycleFollow=1,faster=1,follow=2,frame=2,hud=4,join=1,leave=8,of=6,onLeave=4,onMark=2,open=4,openLive=3,playback=9,release=3,restart=1,room=1,skip=2,slower=1,toggle=1,unfollow=1,viewer=2
+net.exylia.lib.replay.ReplayWorld	1	
+net.exylia.lib.replay.Replays	9	flag=1,isSupported=5,of=13
+net.exylia.lib.request.Request	2	from=3,payload=4
+net.exylia.lib.request.RequestMessages	2	new=2
+net.exylia.lib.request.Requests	2	accept=2,clear=2,decline=2,from=2,of=2,pendingFor=2,send=3
+net.exylia.lib.respawn.PluginRespawns	2	after=2,location=2
+net.exylia.lib.respawn.RespawnHook	6	cancel=8
+net.exylia.lib.respawn.Respawns	24	of=41
+net.exylia.lib.schedule.PluginSchedules	10	all=2,clear=9,condition=3,millisUntilNext=5,nextFire=1,nextFireOf=1,onFire=4,set=9,warn=1,zone=3
+net.exylia.lib.schedule.Schedule	13	at=4,displayName=10,every=2,id=4,minPlayers=1,new=3,parseDays=4,parseTimes=6,target=12,withMinPlayers=1,withRequires=1,withTarget=4
+net.exylia.lib.schedule.ScheduleCodec	5	decode=4,encode=4,fromMapList=3
+net.exylia.lib.schedule.Schedules	15	defaultZone=6,of=26
+net.exylia.lib.schematic.BlockSource	2	
+net.exylia.lib.schematic.PasteOptions	3	block=3,none=7,point=1,yaw=1
+net.exylia.lib.schematic.PluginSchematics	20	delete=7,exists=20,fill=5,folder=3,install=8,isIndexed=1,names=1,paste=12,refresh=1,regenerate=5,save=11
+net.exylia.lib.schematic.RegenerateOptions	10	defaults=15
+net.exylia.lib.schematic.SchematicBlocks	5	height=11,length=10,palette=10,read=7,state=4,width=10
+net.exylia.lib.schematic.SchematicResult	11	failed=3,ifCompleted=1,isSuccess=7,name=1,notFound=1,outcome=3,reason=5,success=1
+net.exylia.lib.schematic.Schematics	22	isSupported=5,of=39,unsupportedReason=4
+net.exylia.lib.schematic.Shells	2	fingerprint=5,protect=2
+net.exylia.lib.scoreboard.Board	25	config=1,stop=24,stopped=3,updateData=6
+net.exylia.lib.scoreboard.Scoreboards	27	get=10,has=4,hide=4,isSupported=5,show=29
+net.exylia.lib.scoreboard.SidebarConfig	27	enabled=9,lines=1,new=124,title=1,update=1
+net.exylia.lib.screen.ExpressionFunctions	1	register=1
+net.exylia.lib.screen.GameFrame	2	clear=1,install=1,notice=1,of=2,offer=1,state=1,withdraw=1
+net.exylia.lib.screen.Motion	7	
+net.exylia.lib.screen.Node	7	add=19,background=5,box=127,column=95,enter=1,grow=2,hover=7,hoverOutline=1,item=27,onClick=6,onShiftClick=3,outline=16,row=104,text=272,width=1
+net.exylia.lib.screen.Screen	6	of=16
+net.exylia.lib.screen.ScreenBindings	3	value=3
+net.exylia.lib.screen.ScreenCost	1	displays=1,heavy=1,lightened=2,pictureGlyphs=1
+net.exylia.lib.screen.ScreenEvent	2	kind=4,session=166,shift=3,steps=1,viewer=65
+net.exylia.lib.screen.ScreenMarkup	20	action=112,attribute=1,load=2,parse=1,problem=4,problems=24,rows=49,screen=22,source=9,test=4,text=15,value=230,word=90
+net.exylia.lib.screen.ScreenOpenEvent	1	
+net.exylia.lib.screen.ScreenScene	8	burst=34,clear=54,countUp=6,has=4,node=2,reducedMotion=1,remove=28,shake=7,sprite=289,timeline=68
+net.exylia.lib.screen.ScreenSession	18	aside=3,burst=4,close=11,coach=1,coaching=1,context=1,open=28,phrase=1,pointer=1,redraw=21,scene=35,screen=1,set=67,state=100,toast=4,viewer=213
+net.exylia.lib.screen.ScreenSet	51	bindings=6,filter=1,ids=7,markup=54,markups=34,reload=49
+net.exylia.lib.screen.Screens	54	cursorPolled=1,hides=2,of=127,open=15,outfit=6,reducedMotion=3,sensitivity=4,session=2,viewing=4
+net.exylia.lib.screen.SharedMatch	1	of=1,seat=1
+net.exylia.lib.screen.TopDownMap	1	area=1
+net.exylia.lib.screen.WorldScreen	2	place=2,remove=2
+net.exylia.lib.screen.kit.ScreenCards	2	back=5,dealt=4,down=8,face=11,new=9,turn=5,up=6
+net.exylia.lib.screen.kit.ScreenDice	2	face=5,new=7,roll=4,show=1
+net.exylia.lib.screen.kit.ScreenDiscs	2	wheel=3
+net.exylia.lib.screen.kit.ScreenHand	1	backs=1,indexed=1,lifting=2,new=8,overlaps=1,x=11
+net.exylia.lib.screen.kit.ScreenOrbit	2	add=4,angle=5,landing=5,new=4,set=6,spin=4
+net.exylia.lib.screen.kit.ScreenReel	2	across=1,new=2,rest=3,spin=3
+net.exylia.lib.screen.kit.ScreenTrail	1	draw=3,new=1
+net.exylia.lib.season.PluginSeason	1	current=2,stop=1
+net.exylia.lib.season.Season	1	
+net.exylia.lib.season.Seasons	1	of=1
+net.exylia.lib.session.Claim	16	ifCurrent=7,kind=2,plugin=2,release=8,token=1
+net.exylia.lib.session.DeathDrops	6	claim=4,claimedBy=2,release=1
+net.exylia.lib.session.Loggers	1	discard=1,leave=1,of=2,release=1
+net.exylia.lib.session.PluginSessions	12	claim=10,holds=7,mine=6,release=14
+net.exylia.lib.session.PluginStays	14	dress=8,enter=8,isHeld=2,leave=7,leaveHere=4,recover=2,recoverLocal=4
+net.exylia.lib.session.Sessions	16	blocker=7,holder=25,isFree=21,isHeldBy=1,of=16,release=2,rule=3,watch=2
+net.exylia.lib.session.Stays	20	isRecovering=1,keeper=6,of=14
+net.exylia.lib.session.Transits	3	begin=3,clearLoose=3
+net.exylia.lib.session.Watchers	4	clear=1,hide=26,onChange=1,refresh=2,rule=1
+net.exylia.lib.settings.Broadcasts	12	channel=18,enabled=3,send=27
+net.exylia.lib.settings.Setting	11	choice=4,toggle=14
+net.exylia.lib.settings.Settings	11	category=8,commandEnabled=1,enabled=22,open=3,register=18,set=3,step=1,toggle=7,unregister=4,value=6
+net.exylia.lib.setup.SetupChoices	4	choice=2,of=4
+net.exylia.lib.shop.restock.Offer	2	announce=1,id=8,new=2
+net.exylia.lib.shop.restock.Restock	2	current=3,nextRestock=1,onRestock=1,release=1,remaining=2,take=1,untilRestock=3
+net.exylia.lib.shop.restock.Restocks	2	of=2
+net.exylia.lib.skull.SkullBuilder	1	name=1
+net.exylia.lib.skull.SkullSource	1	
+net.exylia.lib.skull.Skulls	3	player=3,warm=1
+net.exylia.lib.spatial.Hotspot	1	custom=1,of=2,plane=1,rect=1
+net.exylia.lib.spatial.SpatialClick	1	
+net.exylia.lib.spatial.SpatialInput	2	attach=1,of=7,pointer=1
+net.exylia.lib.spatial.SpatialLayout	1	carousel=2,menu=2,panels=1
+net.exylia.lib.spatial.SpatialMenus	1	close=3,layout=1,of=1,open=1,registerFile=1,supports=1
+net.exylia.lib.spatial.SpatialPointer	2	add=4,clear=2,deliverOn=1,detach=2,enabled=4,isAttached=1,onEnd=1,remove=3,sounds=1
+net.exylia.lib.spatial.SpatialPreview	12	duet=1,flight=1,item=1,model=4,none=13,npc=3,performance=2,sequence=6
+net.exylia.lib.spatial.crate.CrateFace	2	new=5
+net.exylia.lib.spatial.crate.CrateReveal	2	new=1
+net.exylia.lib.spatial.crate.CrateScene	1	available=1,of=2,play=1
+net.exylia.lib.spatial.crate.CrateScreen	1	of=1
+net.exylia.lib.spatial.crate.CrateShow	2	new=1
+net.exylia.lib.spectate.Spectators	1	of=1,release=1
+net.exylia.lib.spot.ClickSpots	3	all=17,close=2,create=2,get=1,hologram=1,kind=1,move=4,new=3,openAdmin=2,remove=2
+net.exylia.lib.stage.Chairs	1	of=1
+net.exylia.lib.stage.Enclosure	2	closeAll=2,new=2,overlay=2
+net.exylia.lib.stage.EnclosureTheme	2	new=2
+net.exylia.lib.stage.PlacedTables	3	all=3,close=1,get=2,icon=1,look=5,nearest=2,new=1,nextId=1,place=1,refresh=1,remove=1
+net.exylia.lib.stage.PlaySpot	2	close=2,new=2
+net.exylia.lib.stage.Stage	2	button=2,close=2,draw=4,facing=2,feet=2,life=3,new=2,pulse=1,retire=1,show=1,textModel=2
+net.exylia.lib.stage.StageButton	1	label=1
+net.exylia.lib.stage.StageGuide	2	ahead=1,close=2,new=1,rows=4
+net.exylia.lib.stage.StageHud	2	bar=26,clock=22,expired=20,line=201,lines=8,new=1,row=8,secondsLeft=6,stop=9,stopAll=58,ticked=2
+net.exylia.lib.stage.StageLook	4	block=17,fit=10,item=13,play=211,pop=26,pulse=3,rgb=34,still=6,width=1
+net.exylia.lib.stage.StagePlane	1	inFrontOf=4,new=1,point=27
+net.exylia.lib.stage.StageTheme	2	buttonBlock=1,buttonGlow=1,frameGlow=1,new=2,tableBlock=1
+net.exylia.lib.stage.kit.CardSprite	2	
+net.exylia.lib.stage.kit.DieSprite	2	glow=2,new=1
+net.exylia.lib.stage.kit.PlayingCard	2	decks=5,new=2,rank=20,shuffledDeck=1,spanishDeck=1,suit=6
+net.exylia.lib.stage.kit.StageFx	2	burst=5,play=9,stamp=1
+net.exylia.lib.stockpile.RepositoryStockpileStore	2	new=2
+net.exylia.lib.stockpile.StockpileRow	2	new=2
+net.exylia.lib.stockpile.StockpileView	1	extra=1,items=1
+net.exylia.lib.stockpile.Stockpiles	2	add=3,claimExtra=1,delete=2,deposit=1,dirty=1,drain=1,flush=4,flushAll=3,load=2,new=2,refresh=1,sell=1,track=1,view=3,withdraw=1
+net.exylia.lib.tablist.TabLists	5	of=5,release=6
+net.exylia.lib.task.TaskHandle	56	cancel=321,isCancelled=5
+net.exylia.lib.task.TaskScheduler	66	execute=13,isGlobalThread=1,isOwnedBy=39,run=119,runAsync=28,runAsyncLater=7,runAsyncTimer=59,runAtEntity=369,runAtEntityLater=78,runAtEntityTimer=20,runAtLocation=38,runAtLocationLater=11,runAtLocationTimer=10,runLater=23,runTimer=44
+net.exylia.lib.task.Tasks	68	of=232
+net.exylia.lib.terrain.BiomeSurvey	2	any=2,biomes=1,key=1,of=3,share=2
+net.exylia.lib.terrain.HeightGrid	2	block=3,colour=1,flat=1,groundAt=4,isGround=1,isSample=1,kindAt=6,kindOf=1,median=3,new=3,read=2,record=1,set=1,spots=2,write=2,writePreview=2
+net.exylia.lib.terrain.Pad	1	square=2
+net.exylia.lib.text.Centering	2	pixelWidth=2
+net.exylia.lib.text.CharMaps	1	transform=1
+net.exylia.lib.text.Colors	9	get=21,names=1
+net.exylia.lib.text.Gradients	1	apply=2,at=1,length=3,wrap=2
+net.exylia.lib.text.LibraryMessages	3	get=4
+net.exylia.lib.text.Lines	29	join=28,read=5,split=9,value=5,wrap=12
+net.exylia.lib.text.Lore	14	action=9,click=2,line=24,lines=46,name=44,of=81,section=37,stat=23,text=9
+net.exylia.lib.text.Phrases	10	seeded=4,tr=20
+net.exylia.lib.text.PluginMessages	42	item=55,of=70,plain=1,plugin=3,send=779,text=10
+net.exylia.lib.text.Prefixes	66	fill=1,set=93
+net.exylia.lib.text.Text	50	click=2,clickValue=1,colored=117,component=54,escape=9,forPlayer=10,from=990,fromWire=3,legacyRgb=1,of=91,safe=1,send=14,shadowed=1,strip=9,tag=1,verbatim=6,wire=1,with=11,withFormatted=8,withVerbatim=1
+net.exylia.lib.text.TimeTokens	1	countdown=1
+net.exylia.lib.text.Values	46	apply=177,applyTo=2,get=3,getBoolean=3,getDecimal=21,getDuration=3,getLocation=7,getLong=3,getOr=3,getRegion=5,getText=34,has=1,inert=59,map=146,of=4521,put=177,putText=26
+net.exylia.lib.toast.Toasts	6	send=8
+net.exylia.lib.tracker.Trackers	1	of=1,release=1
+net.exylia.lib.trade.TradeOptions	2	defaults=2
+net.exylia.lib.trade.TradeOutcome	1	
+net.exylia.lib.trade.TradeResult	1	confirmed=1,first=7,firstItems=3,second=7,secondItems=3
+net.exylia.lib.trade.Trades	2	of=2,open=2
+net.exylia.lib.tuner.Tuner	2	axis=1,byKey=3,of=3,start=3
+net.exylia.lib.tuner.TunerAxis	2	blocks=6,degrees=4,of=6,relative=2
+net.exylia.lib.tuner.TunerEnd	1	kept=4
+net.exylia.lib.tuner.TunerSession	1	
+net.exylia.lib.ui.ClickBindings	6	
+net.exylia.lib.ui.ClickGuard	2	tryClick=3
+net.exylia.lib.ui.ClickKind	10	byName=2,of=2,values=1
+net.exylia.lib.ui.ClickPolicy	1	decide=1,moveIntoInputs=1,refuseDrag=1
+net.exylia.lib.ui.GameForm	4	
+net.exylia.lib.ui.MenuStyle	2	parse=1
+net.exylia.lib.ui.MenuStyles	25	canShowScreens=3,choosable=1,choose=1,of=41
+net.exylia.lib.ui.Menus	65	isMenu=2,of=107,session=2
+net.exylia.lib.ui.PluginMenus	65	check=2,close=17,definition=59,load=90,namespace=4,open=193,openNow=72,refreshVersionedDirectory=1,register=3,session=46,unload=60,update=37
+net.exylia.lib.ui.UiDefinition	28	new=3
+net.exylia.lib.ui.UiEntry	60	cosmeticId=1,of=621,row=38,type=1
+net.exylia.lib.ui.UiItem	5	new=3,of=3
+net.exylia.lib.ui.UiKeys	62	
+net.exylia.lib.ui.UiSection	21	filler=2,id=2,new=3,next=2,perPage=1,previous=2,slots=2,templates=2
+net.exylia.lib.ui.UiSession	34	close=4,context=89,definition=1,entries=41,generation=10,input=5,inputs=5,invalidate=1,inventory=1,isOpen=12,menuId=15,page=2,refresh=17,refreshFixed=2,remember=8,verbatim=1,viewer=40
+net.exylia.lib.ui.UiSounds	1	
+net.exylia.lib.util.BuildZones	5	canBreak=1,canBuild=5,deniedBy=2
+net.exylia.lib.util.CarriedItems	1	amount=1,count=1,matching=2,take=1
+net.exylia.lib.util.CommandLabels	2	listed=5
+net.exylia.lib.util.Condition	1	parse=7
+net.exylia.lib.util.CooldownScope	5	group=6,of=2,player=6
+net.exylia.lib.util.Cooldowns	45	clear=5,forPlugin=67,isActive=16,namespaced=5,remaining=5,remainingFormatted=4,remainingWholeSeconds=2,start=17,tryStart=25
+net.exylia.lib.util.DecayingCounter	1	add=8,close=3,halfLife=4,local=2,shared=3,value=7,values=3
+net.exylia.lib.util.EffectSnapshot	1	of=1,restoreTo=1
+net.exylia.lib.util.Effects	9	apply=17,applyInfinite=6,describe=4,edit=1,editor=5,ensureInfinite=1,keepThroughTotem=3,parse=8,remove=7,removeInfinite=4
+net.exylia.lib.util.Elo	4	apply=3,delta=3,deltas=1,k=1,softReset=2,tier=1
+net.exylia.lib.util.EnderPearls	4	inFlight=4
+net.exylia.lib.util.Expressions	7	compile=5,evaluate=4,tryEvaluate=2
+net.exylia.lib.util.FairRoll	4	of=6,roll=2
+net.exylia.lib.util.Formula	2	applyOr=64
+net.exylia.lib.util.Fortune	1	apply=1,chance=1,factor=2,level=1,limit=2
+net.exylia.lib.util.ItemCooldowns	7	anyActive=2,clear=8,isActive=4,redraw=1,remaining=7,remainingFormatted=4,remainingSeconds=1,restore=1,separate=3,start=4,tryStart=8
+net.exylia.lib.util.Multipliers	5	format=33,scale=8,split=1
+net.exylia.lib.util.NetworkCooldowns	6	isActive=3,isLoaded=6,of=10,remaining=5,start=5,tryStart=3
+net.exylia.lib.util.PeriodClock	7	endsAt=2,firstDay=1,key=8,now=6,of=7,previousKey=1,startsAt=10,zone=4
+net.exylia.lib.util.PermissionNumbers	27	highest=36,limit=2,lowest=31
+net.exylia.lib.util.PlayerStates	6	disableGod=1,disableVanish=1,isVanished=6
+net.exylia.lib.util.PluginCooldowns	35	clear=6,isActive=46,remaining=7,remainingFormatted=29,start=44,startSeconds=2,tryStart=49
+net.exylia.lib.util.PvpZones	2	allow=1,denies=1,isDenied=1
+net.exylia.lib.util.QrCodes	2	mapPixels=2,matrix=1
+net.exylia.lib.util.SpawnOrigin	2	of=2
+net.exylia.lib.util.TimeFormats	54	render=383
+net.exylia.lib.util.Totp	1	newSecret=2,uri=1,verify=3
+net.exylia.lib.util.Weighted	4	pick=6
+net.exylia.lib.util.arena.ArenaLease	8	bounds=19,box=1,copy=2,get=6,ifPresent=4,isEmpty=3,map=3,orElse=1,point=17,regenerate=1,region=3,release=13,template=5,world=18
+net.exylia.lib.util.arena.ArenaPool	8	acquire=1,acquireAny=3,acquireCopy=2,of=8,regenerateIdle=7,register=9,template=1,unregister=8,usage=2
+net.exylia.lib.util.arena.ArenaTemplate	8	id=1,new=4,of=6
+net.exylia.lib.util.combat.Combat	31	forgetFlight=1,isManaged=10,isSupported=5,isTagged=38,judgesKills=2,manage=12,managedBy=2,opponentOf=2,paysKills=1,protect=1,protectionRemaining=4,registerBridge=1,remaining=12,tag=4,unprotect=1,untag=5
+net.exylia.lib.util.combat.CombatBridge	1	
+net.exylia.lib.util.combat.CombatLogEvent	9	getPlayer=1,isCancelled=1,new=1
+net.exylia.lib.util.combat.CombatLoggerKilledEvent	2	new=1
+net.exylia.lib.util.combat.CombatStats	1	new=1
+net.exylia.lib.util.combat.CombatTagEvent	5	getDuration=1,isCancelled=1,new=1
+net.exylia.lib.util.combat.CombatUntagEvent	1	new=2
+net.exylia.lib.util.combat.Culprits	15	playerBehind=40
+net.exylia.lib.util.combat.KillJudgedEvent	3	new=1
+net.exylia.lib.util.command.NamedCommand	4	bodies=2,new=1,of=9
+net.exylia.lib.util.command.NamedCommands	4	decode=5,editor=6,encode=7,fromBodies=1,lines=1,run=3
+net.exylia.lib.util.crate.CrateCatalogue	7	new=6
+net.exylia.lib.util.crate.CrateImport	4	new=4
+net.exylia.lib.util.crate.CrateMessages	7	new=7
+net.exylia.lib.util.crate.CrateOpening	7	
+net.exylia.lib.util.crate.CrateReward	7	
+net.exylia.lib.util.crate.CrateSettings	7	blocks=3,duplicateRefund=3,enabled=3,keyItem=6,maxAtOnce=3,new=10,onDuplicate=3,onSpin=3,onWin=3,opening=3,reward=3,spinFrames=3,staggerSeconds=3,startKeys=3,tiers=3
+net.exylia.lib.util.crate.CrateTier	7	new=4
+net.exylia.lib.util.crate.Crates	7	of=8
+net.exylia.lib.util.crate.PluginCrates	7	access=2,addKeys=3,admin=8,count=3,isLoaded=7,keys=7,load=2,lock=4,onChange=7,open=1,ownedCount=1,owns=15,rebuild=12,stop=1,unlock=6,unlocked=6
+net.exylia.lib.util.editor.EditorButton	3	of=7
+net.exylia.lib.util.editor.EditorDescriptor	4	
+net.exylia.lib.util.editor.EditorForm	8	ask=32,choice=7,decimal=2,field=9,flag=2,hint=5,integer=1,of=25,text=1
+net.exylia.lib.util.editor.EditorView	1	ask=2,entries=6,replaceAll=3,viewer=5
+net.exylia.lib.util.editor.Editors	11	of=22
+net.exylia.lib.util.editor.ListEditor	1	button=1,open=1
+net.exylia.lib.util.editor.Loadout	5	apply=2,at=10,capture=1,differences=2,hotbar=3,isRearrangement=3,partOf=1,storage=3,trim=3
+net.exylia.lib.util.editor.Pickers	1	rgb=1
+net.exylia.lib.util.editor.PluginEditors	3	
+net.exylia.lib.util.loot.Loot	9	amountOf=1,editor=10,entryOf=2,itemOf=8,line=4,parse=6,parseAll=13,pick=2,roll=7,rollEntries=2,snapshotOf=1
+net.exylia.lib.util.loot.LootCodec	4	decode=5,encode=6
+net.exylia.lib.util.loot.LootEntry	8	command=4,copy=1,currency=2,displayName=3,getKey=2,getValue=2,id=4,isCommand=2,isEconomy=2,isItem=4,item=1,itemSnapshot=6,maxAmount=3,minAmount=2,of=2,tier=1,toBuilder=2,type=2,weight=3
+net.exylia.lib.util.loot.LootType	5	
+net.exylia.lib.util.mob.MobAttack	1	melee=2,ranged=1
+net.exylia.lib.util.mob.MobBehaviour	4	hitCooldown=3,hits=3,lifetime=4,new=5,roam=4,usesHits=1
+net.exylia.lib.util.mob.MobBody	1	of=4
+net.exylia.lib.util.mob.MobCodec	2	decodeAttributes=2,decodeBehaviour=3,decodeEffects=1,decodeFight=1,decodeFlags=1,decodeLook=2,decodeModel=2,decodeSkills=2,encodeAttributes=1,encodeBehaviour=3,encodeEffects=1,encodeFight=1,encodeFlags=1,encodeLook=3,encodeModel=1,encodeSkills=3
+net.exylia.lib.util.mob.MobDeath	7	cause=6,damage=12,entity=8,killer=5,location=2,playerShare=2,template=5,topDamager=4
+net.exylia.lib.util.mob.MobEnrage	1	new=1
+net.exylia.lib.util.mob.MobFight	2	globalCooldown=2,groups=2,new=1,phases=2,withArena=1,withEnrage=1
+net.exylia.lib.util.mob.MobFlag	7	
+net.exylia.lib.util.mob.MobHit	3	damage=1,entity=3,hitsLeft=2,player=4,template=1
+net.exylia.lib.util.mob.MobLook	3	aura=1,body=1,death=1,glow=1,hurt=1,low=1,new=2,numbers=1,spawn=1,vanillaAppearance=1,variant=1
+net.exylia.lib.util.mob.MobModel	4	attacks=2,body=3,custom=1,death=2,has=6,lookAt=1,model=5,of=6,options=2,scale=2,sounds=1,states=1,tweaks=1,withBody=1,withScale=1
+net.exylia.lib.util.mob.MobPhase	1	new=1
+net.exylia.lib.util.mob.MobRoutes	1	guard=1
+net.exylia.lib.util.mob.MobSkill	2	cast=2,of=2,type=1
+net.exylia.lib.util.mob.MobSounds	1	
+net.exylia.lib.util.mob.MobStore	5	stored=1
+net.exylia.lib.util.mob.MobTemplate	10	attributes=2,behaviour=7,effects=2,equipment=3,exp=1,fight=4,flags=2,get=7,id=11,isPresent=7,look=6,model=23,money=1,name=2,new=1,of=10,random=1,rewards=5,skills=5,type=11,withAttributes=1,withBehaviour=2,withEffects=1,withEquipment=1,withFight=2,withFlags=1,withLook=1,withModel=5,withName=1,withRewards=1,withSkills=1
+net.exylia.lib.util.mob.MobTheme	1	new=1
+net.exylia.lib.util.mob.MobVisuals	1	new=1
+net.exylia.lib.util.mob.Mobs	12	of=8,provide=1,store=11,typeOf=2
+net.exylia.lib.util.mob.PluginMobs	9	auras=1,count=5,effectRadius=1,isMob=1,live=3,offDeath=8,offEnrage=1,offHit=3,onDeath=8,onEnrage=1,onHit=3,register=7,spawn=11,template=10,templateOf=4,theme=1,unregister=8,visuals=1
+net.exylia.lib.util.preview.PluginPreviews	5	available=1,endAll=4,show=5,using=4
+net.exylia.lib.util.preview.PreviewMode	3	name=2
+net.exylia.lib.util.preview.PreviewSettings	5	mannequin=2,mode=2,new=5
+net.exylia.lib.util.preview.Previews	5	of=5
+net.exylia.lib.util.reward.OverflowPolicy	31	
+net.exylia.lib.util.reward.PendingBatch	3	id=1,new=2,rewards=1
+net.exylia.lib.util.reward.PendingRewardRow	1	id=3,new=1,opened=1,withSincePity=1
+net.exylia.lib.util.reward.PendingRewards	32	browsable=4,count=2,database=34,peek=3,take=3
+net.exylia.lib.util.reward.PluginRewards	35	claim=1,deliver=25,editor=2,eligible=2,give=4,giveItem=8,giveLater=4,overflow=1,pending=4,pick=1,settle=1
+net.exylia.lib.util.reward.RewardCodec	7	decode=31,decodeLegacyCommands=2,encode=29
+net.exylia.lib.util.reward.RewardDelivery	1	results=1
+net.exylia.lib.util.reward.RewardEntry	24	chance=3,command=17,condition=1,currency=5,displayName=7,economy=11,experience=2,id=8,isLimited=3,isRanged=4,item=14,itemAmount=4,itemSnapshot=12,limit=3,maxAmount=3,message=7,minAmount=4,name=13,of=1,preview=3,resolvedIcon=5,toBuilder=10,type=22,value=9,weight=4
+net.exylia.lib.util.reward.RewardOutcome	2	
+net.exylia.lib.util.reward.RewardResult	1	isGiven=1,reward=1
+net.exylia.lib.util.reward.RewardType	9	parse=1
+net.exylia.lib.util.reward.Rewards	37	item=7,of=62,read=15,scaled=2,snapshot=11,write=3
+net.exylia.lib.util.sequence.EffectCodec	1	decode=2,encode=1
+net.exylia.lib.util.sequence.EffectEntry	3	of=3
+net.exylia.lib.util.sequence.PluginSequences	12	compile=21,play=31
+net.exylia.lib.util.sequence.Sequence	10	durationMillis=6,empty=9,isEmpty=5,isEndless=2
+net.exylia.lib.util.sequence.SequenceRun	7	cancel=4,isFinished=1,settle=1
+net.exylia.lib.util.sequence.SequenceTarget	12	at=32,by=3,movedTo=3,observers=2,of=6
+net.exylia.lib.util.sequence.Sequences	13	of=25
+net.exylia.lib.util.showcase.PluginShowcases	5	rebuild=8
+net.exylia.lib.util.showcase.ShowcaseAct	5	
+net.exylia.lib.util.showcase.ShowcaseSettings	5	new=5
+net.exylia.lib.util.showcase.ShowcaseStage	5	audience=2,pick=5,settings=8,someone=5,someoneBut=3,watching=8,where=5
+net.exylia.lib.util.showcase.ShowcaseTurn	5	of=5
+net.exylia.lib.util.showcase.Showcases	5	of=5
+net.exylia.lib.util.snapshot.PluginSnapshots	6	returnAndRestoreAll=1
+net.exylia.lib.util.snapshot.Snapshot	4	absorption=4,allowFlight=4,armor=5,attributes=4,cursor=2,enderChest=4,exhaustion=4,exp=4,flySpeed=4,flying=4,foodLevel=6,gameMode=6,health=5,heldSlot=4,inventory=5,level=5,maxHealth=4,new=5,of=3,offHand=6,physical=4,potionEffects=6,restoreTo=5,saturation=4
+net.exylia.lib.util.snapshot.SnapshotCodec	3	decode=2,encode=2
+net.exylia.lib.util.snapshot.SnapshotPart	5	allExcept=2,set=3
+net.exylia.lib.util.snapshot.Snapshots	6	of=6
+net.exylia.lib.util.teleport.ExyliaLocation	17	fromString=20,isLocal=3,isSameServer=1,new=14,of=26,pitch=3,server=6,toBukkitLocation=11,toString=3,world=19,x=16,y=14,yaw=3,z=16
+net.exylia.lib.util.teleport.ExyliaTeleportEvent	1	from=1,player=1,setCancelled=1,to=2
+net.exylia.lib.util.teleport.PluginTeleports	33	isHere=2,isThisServer=4,serverId=1,to=7,using=2
+net.exylia.lib.util.teleport.TeleportCause	2	
+net.exylia.lib.util.teleport.TeleportHandle	3	cancel=2,cause=1,future=1,isDone=2,remainingWarmupSeconds=1
+net.exylia.lib.util.teleport.TeleportRequest	2	start=4,then=1,warmup=5
+net.exylia.lib.util.teleport.TeleportResult	10	isCancelled=1,isSuccess=7,name=1
+net.exylia.lib.util.teleport.TeleportSettings	1	new=1
+net.exylia.lib.util.teleport.Teleports	48	isWarmingUp=2,of=132
+net.exylia.lib.util.upgrade.Curve	4	affordable=1,new=15,price=6
+net.exylia.lib.util.upgrade.Purchase	3	level=4,needed=2,outcome=3,price=3,requirement=3,shortfall=2
+net.exylia.lib.util.upgrade.Upgrade	3	check=4,cost=1,currency=4,effect=4,id=14,levels=1,maxLevel=8,maxed=4,new=6,permission=1,price=8,problems=1,requirements=1
+net.exylia.lib.util.upgrade.Upgrades	3	buy=3,price=3
+net.exylia.lib.util.wizard.PluginWizards	26	define=3,setup=5,start=3
+net.exylia.lib.util.wizard.Setup	2	
+net.exylia.lib.util.wizard.Wizard	10	
+net.exylia.lib.util.wizard.WizardBuilder	2	ask=2,build=3,stand=2,summary=2,when=1
+net.exylia.lib.util.wizard.WizardKey	14	decimal=2,duration=6,flag=1,integer=9,location=25,of=4,region=15,text=28
+net.exylia.lib.util.wizard.WizardOutcome	1	
+net.exylia.lib.util.wizard.WizardStep	1	
+net.exylia.lib.util.wizard.WizardTarget	1	new=6
+net.exylia.lib.util.wizard.WizardValues	6	get=10,getLocation=3,getLong=1,getRegion=2
+net.exylia.lib.util.wizard.Wizards	48	isRunning=2,of=98
+net.exylia.lib.util.world.Chunks	6	at=8,snapshot=4
+net.exylia.lib.util.world.Ground	2	below=15,find=3
+net.exylia.lib.util.world.Portals	2	link=2,linkEnd=1
+net.exylia.lib.util.world.TemporaryWorld	5	reserve=4,world=3
+net.exylia.lib.util.world.Worlds	13	backendName=1,copy=2,create=5,discard=9,folder=3,folders=1,isAvailable=3,load=4,noSpawnChunks=3,persistent=1,persistentVoid=8,unload=1
+net.exylia.lib.util.world.match.MatchWorlds	3	acquire=2,available=1,close=1,createSeeded=3,of=1,release=1,status=1,stop=1,templates=1
+net.exylia.lib.util.world.match.Pregeneration	3	done=3,future=5,msptAverage=1,msptMax=1,start=3,total=6
+net.exylia.lib.util.world.match.WorldTemplate	2	created=1,data=4,folder=1,id=1,kind=1,load=1,retired=1,seed=2,uses=1
+net.exylia.lib.util.world.match.WorldTemplates	1	all=1,cleanStaging=1,deleteRetired=1,deleteTree=3,local=1,lock=1,moveTree=2,new=1,publish=1,refresh=1,reserveUse=1,retire=2,shared=1,staging=1
+net.exylia.lib.util.worldguard.WorldGuardFlags	3	allows=5
+net.exylia.lib.util.worldguard.WorldGuardRegion	3	id=3,qualified=2
+net.exylia.lib.util.worldguard.WorldGuardRegions	7	at=4,available=5,idsAt=4,installed=1,isIn=1
+net.exylia.lib.web.EntryStore	16	
+net.exylia.lib.web.PluginWebEditor	17	entries=6,folder=2,remove=10,subject=57,yaml=16
+net.exylia.lib.web.Problem	25	at=231,describe=1,of=25
+net.exylia.lib.web.Subject	2	permission=1
+net.exylia.lib.web.WebEditor	57	available=3,of=120,open=18
+net.exylia.lib.web.WebReward	5	chance=1,command=1,currency=1,fromEntries=6,id=1,message=1,name=1,new=1,of=1,permission=1,problems=9,toEntries=11,type=1,value=1

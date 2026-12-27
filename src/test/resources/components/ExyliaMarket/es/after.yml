@@ -1,0 +1,69 @@
+# A player's latest purchases and sales on the auction house.
+#
+# Yours to restyle: an update only adds what is missing, and a changed
+# default waits in /exylialib updates instead of overwriting your edit.
+# Reload the plugin to apply an edit.
+#
+# Values: %player_name% %history_count%
+# Per row: %history_icon% %history_item% %history_title% %history_kind% %history_amount%
+#          %history_price% %history_counterparty% %history_when%
+
+menu-version: 3
+
+title: "{primary}&lHISTORIAL {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No hay más historial"
+    lore:
+      - "{letters_black}Lo que compras y vendes en la"
+      - "{letters_black}casa de subastas aparece aquí."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Primera página"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Última página →"
+
+pagination:
+  slots: '10-16,19-25,28-34,37-43'
+
+  item_template:
+    material: "%history_icon%"
+    amount: "%history_amount%"
+    # Drawn as the real item: its own name, enchantments and lore, these lines beneath.
+    keep_own_text: true
+    hide_attributes: false
+    lore:
+      - ""
+      - "{info}✎ Información"
+      - "  {letters_black}· {highlight}{icon:iron} %history_kind%{letters_black}: {highlight}%history_amount%x"
+      - "  {letters_black}· {success}{icon:gold} {letters}Precio{letters_black}: {success}%history_price%"
+      - "  {letters_black}· {highlight}{icon:tag} {letters}Con{letters_black}: {highlight}%history_counterparty%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Cuándo{letters_black}: {info}hace %history_when%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Tus publicaciones"
+    lore:
+      - "{error}{icon:click} Haz clic para volver"
+    actions:
+      - "exyliamarket:auctionhouse_mine"

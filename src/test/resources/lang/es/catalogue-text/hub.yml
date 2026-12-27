@@ -1,0 +1,10 @@
+title: 'Centro'
+items:
+  back:
+    to: Minas
+  info:
+    name: 'Información'
+    lore:
+      - 'Primera'
+    labels:
+      shown: 'Visible'

@@ -1,5 +1,6 @@
 package net.exylia.lib.tracker;
 
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
@@ -67,7 +68,7 @@ import java.util.function.Supplier;
  */
 public final class Trackers {
 
-    private static final Map<String, Tracker> TRACKERS = new ConcurrentHashMap<>();
+    private static final PerPlugin<Tracker> TRACKERS = new PerPlugin<>(Tracker::new, Tracker::close);
 
     private Trackers() {
     }
@@ -108,13 +109,12 @@ public final class Trackers {
 
     /** The tracker of {@code plugin}, made on first call. */
     public static @NotNull Tracker of(@NotNull Plugin plugin) {
-        return TRACKERS.computeIfAbsent(plugin.getName(), k -> new Tracker(plugin));
+        return TRACKERS.get(plugin);
     }
 
-    /** On disable. */
+    /** Lets go of the plugin's tracker. The library does it when the plugin is disabled. */
     public static void release(@NotNull Plugin plugin) {
-        Tracker tracker = TRACKERS.remove(plugin.getName());
-        if (tracker != null) tracker.close();
+        TRACKERS.release(plugin);
     }
 
     /** A plugin's trackers. */
@@ -429,6 +429,7 @@ public final class Trackers {
             HandlerList.unregisterAll(this);
             holders.clear();
             seen.clear();
+            current.clear();
         }
     }
 }

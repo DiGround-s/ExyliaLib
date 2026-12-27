@@ -73,6 +73,29 @@ final class FontWidths {
         ASCII[' '] = SPACE;
     }
 
+    /** The first letter past ASCII with a width of its own here, and how many follow: Latin-1 to Latin Extended-B. */
+    private static final char LATIN_FROM = 0xC0;
+    private static final int[] LATIN = new int[0x250 - LATIN_FROM];
+
+    static {
+        // Measured on the vanilla font's bitmaps (accented.png, nonlatin_european.png).
+        java.util.Arrays.fill(LATIN, 5);
+        widths(1, "ıǀǃ");
+        widths(2, "ìíįĺļ");
+        widths(3, "ÌÍÎÏîïĪīĮİľŀţŧſƖƗƚƫƭǁǏǐțȴ");
+        widths(4, "ĨĩĬĭĳķĸłťƙǩȊȋȶ");
+        widths(6, "ÐĐđħŁƀƄƅƇƈƉƑƓƝƬƳǤǥȽɃɇɈɉɊɋɌɍ");
+        widths(7, "ďĦŉƁƊƠơƢƣƤƯưƴǉȡȵɄɎɏ");
+        widths(8, "ƕǶ");
+        widths(9, "ÆæŒœǄǅǆǇǈǊǋǌǢǣǱǲǳǼǽȸȹ");
+    }
+
+    private static void widths(int width, String characters) {
+        for (int i = 0; i < characters.length(); i++) {
+            LATIN[characters.charAt(i) - LATIN_FROM] = width;
+        }
+    }
+
     private FontWidths() {
         throw new AssertionError("No instances.");
     }
@@ -80,6 +103,7 @@ final class FontWidths {
     /** Returns how many pixels wide a character is. */
     static int widthOf(char character) {
         if (character < ASCII.length) return ASCII[character];
+        if (character >= LATIN_FROM && character < LATIN_FROM + LATIN.length) return LATIN[character - LATIN_FROM];
         // The small capitals the small-text style draws, measured in the vanilla font: five pixels, but ɪ.
         if (character == 'ɪ') return 3;
         if (SMALL_CAPS.indexOf(character) >= 0) return 5;

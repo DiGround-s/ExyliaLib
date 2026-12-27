@@ -94,6 +94,12 @@ final class DialogPackets {
     private static final String NAMESPACE = "exylialib";
     /** Action id prefix carrying which option was pressed, by position. */
     private static final String CHOOSE = "choose";
+    /**
+     * Action id prefixes of a confirmation's two buttons. The client runs the second one on Escape too, so
+     * leaving the dialog answers no, never yes.
+     */
+    private static final String YES = "yes/";
+    private static final String NO = "no/";
     private static final int CONTROL_WIDTH = 260;
     /** A footer button: vanilla's own width, so two sit side by side on a small screen. */
     private static final int FOOTER_WIDTH = 150;
@@ -151,6 +157,10 @@ final class DialogPackets {
                 return false;
             }
             if (!supports(session.request())) {
+                return false;
+            }
+            if (session.request() instanceof ConfirmInput && Bedrocks.isBedrock(session.playerId())) {
+                // Geyser reports a Java version that takes dialogs; its own form keeps a close apart from a no.
                 return false;
             }
             ensureListener(plugin);
@@ -285,6 +295,13 @@ final class DialogPackets {
                     null, true, false, DialogAction.CLOSE, body, List.of()),
                     slotButtons(grid, state.key()), cancel, grid.columns());
         }
+        if (request instanceof ConfirmInput confirm) {
+            return new ConfirmationDialog(new CommonDialogData(Text.component(prompt(request)),
+                    null, true, false, DialogAction.CLOSE, body, List.of()),
+                    button((confirm.isDangerous() ? "{error}" : "") + confirm.confirmLabel(), null,
+                            YES + state.key(), FOOTER_WIDTH),
+                    button(confirm.denyLabel(), null, NO + state.key(), FOOTER_WIDTH));
+        }
         List<Input> inputs = request instanceof FormInput form
                 ? formInputs(form, state.values(), state.validation())
                 : List.of(singleInput((InputRequest<?, ?>) request, state.values().get("value"), state.validation()));
@@ -357,7 +374,7 @@ final class DialogPackets {
         String initial = value != null ? value : stringify(request.defaultValue());
         Component label = Text.component("");
         InputControl control;
-        if (request instanceof FlagInput || request instanceof ConfirmInput) {
+        if (request instanceof FlagInput) {
             control = new BooleanInputControl(label, Boolean.parseBoolean(initial), "true", "false");
         } else {
             control = new TextInputControl(CONTROL_WIDTH, label, validation != null,
@@ -478,6 +495,12 @@ final class DialogPackets {
         if (action.startsWith("cancel/")) {
             STATES.remove(state.key(), state);
             state.session().end(InputOutcome.CANCELLED);
+            return;
+        }
+        if (action.startsWith(YES) || action.startsWith(NO)) {
+            if (state.session().request() instanceof ConfirmInput confirm) {
+                answer(state, confirm, Boolean.toString(action.startsWith(YES)));
+            }
             return;
         }
         if (action.startsWith(CHOOSE)) {

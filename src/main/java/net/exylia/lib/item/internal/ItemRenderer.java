@@ -27,6 +27,7 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -178,9 +179,10 @@ public final class ItemRenderer {
         // definition alone, and a disguise stored under it would be handed to
         // whoever renders the same definition to give it away.
         boolean cacheable = values.isEmpty() && ItemCache.isCacheable(definition)
-                && !(icon && disguises(definition));
+                && !(icon && (disguises(definition) || hidesMoreAsIcon(definition)));
+        var cache = ItemCache.current();
         if (cacheable) {
-            ItemStack held = ItemCache.get(definition);
+            ItemStack held = ItemCache.get(cache, definition);
             if (held != null) {
                 return held;
             }
@@ -191,7 +193,7 @@ public final class ItemRenderer {
                 fetching);
         // A head still on its way would be remembered as the fallback head.
         if (cacheable && fetching.isEmpty()) {
-            ItemCache.put(definition, item);
+            ItemCache.put(cache, definition, item);
         }
         return item;
     }
@@ -207,7 +209,8 @@ public final class ItemRenderer {
             item = undescribed(item, definition.appearance());
         }
         write(item, definition, viewer, values, formatted, verbatim, resolve, problems);
-        TraitApplier.apply(item, definition.traits(), owner, resolve, problems);
+        TraitApplier.apply(item, definition.traits(), owner, resolve,
+                hiddenTraitLines(definition.appearance(), icon), problems);
         hideAttributeLines(item, definition.appearance());
         // Last of all, and that is the whole point: every setItemMeta replaces
         // the item's component map, and TraitApplier calls it six times. Writing
@@ -528,6 +531,36 @@ public final class ItemRenderer {
         if (meta != null && AttributeLines.hide(meta, item.getType())) {
             item.setItemMeta(meta);
         }
+    }
+
+    /**
+     * The trim and dye lines to hide ("Upgrade: ...", "Dyed").
+     *
+     * <p>An icon hides them whenever it hides what vanilla writes. An item a
+     * player keeps hides only what its file names: {@code hide-attributes} is
+     * on by default, and those items have always shown their trim up to 1.21.4.
+     * {@link ItemReader} names both for a file that writes the key itself.
+     */
+    static Set<ItemFlag> hiddenTraitLines(Appearance appearance, boolean icon) {
+        Set<ItemFlag> hidden = EnumSet.noneOf(ItemFlag.class);
+        if (icon && appearance.hideAttributes()) {
+            hidden.add(ItemFlag.HIDE_ARMOR_TRIM);
+            hidden.add(ItemFlag.HIDE_DYE);
+        }
+        for (String written : appearance.flags()) {
+            ItemFlag flag = Registries.flag(written);
+            if (flag == ItemFlag.HIDE_ARMOR_TRIM || flag == ItemFlag.HIDE_DYE) {
+                hidden.add(flag);
+            }
+        }
+        return hidden;
+    }
+
+    /** Whether the icon hides a trim or dye line the same item shows when given: the cache cannot serve both. */
+    static boolean hidesMoreAsIcon(Item definition) {
+        return (definition.traits().trim() != null || definition.traits().dye() != null)
+                && !hiddenTraitLines(definition.appearance(), true)
+                .equals(hiddenTraitLines(definition.appearance(), false));
     }
 
     /** Whether an appearance hides the attribute lines, by the key or by naming the flag. */

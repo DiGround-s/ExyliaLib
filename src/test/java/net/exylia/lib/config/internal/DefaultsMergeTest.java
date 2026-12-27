@@ -188,4 +188,121 @@ class DefaultsMergeTest {
         assertTrue(written.contains("⏱️"), written);
         assertFalse(written.contains("\\u"), written);
     }
+
+    private static final String WRITTEN = """
+            title: Mines
+            items:
+              back:
+                slot: 49
+                material: ARROW
+                lore: [Click to go back]
+                actions: [back]
+              info:
+                slot: 4
+            """;
+    private static final String TAKEN = """
+            title: Mines
+            items:
+              back:
+                use: back
+                slot: 49
+              info:
+                slot: 4
+            """;
+
+    /** The component would fill in the lore and the action the owner deleted. */
+    @Test
+    void aBlockTheOwnerEditedIsNotTurnedIntoAComponentHalfway() throws Exception {
+        for (String deleted : List.of("    lore: [Click to go back]\n", "    actions: [back]\n")) {
+            YamlConfiguration disk = yaml(WRITTEN.replace(deleted, ""));
+            String before = disk.saveToString();
+
+            Result result = DefaultsMerge.merge(disk, yaml(WRITTEN), yaml(TAKEN));
+
+            assertEquals(before, disk.saveToString());
+            assertEquals(List.of(), result.added());
+            assertEquals(List.of(), result.pending());
+            assertEquals(List.of(), DefaultsMerge.merge(disk, result.reviewed(), yaml(TAKEN)).added(), "nor on the next start");
+        }
+    }
+
+    @Test
+    void anUntouchedBlockWaitsAsOneChangeAndCanBeKeptOrApplied() throws Exception {
+        YamlConfiguration disk = yaml(WRITTEN);
+        Result result = DefaultsMerge.merge(disk, yaml(WRITTEN), yaml(TAKEN));
+
+        assertEquals(List.of("items.back"), result.pending().stream().map(Change::dotted).toList());
+        assertEquals(yaml(WRITTEN).saveToString(), disk.saveToString());
+
+        YamlConfiguration reviewed = result.reviewed();
+        DefaultsMerge.keep(reviewed, result.pending().getFirst());
+        Result kept = DefaultsMerge.merge(disk, reviewed, yaml(TAKEN));
+        assertEquals(List.of(), kept.pending());
+        assertEquals(yaml(WRITTEN).saveToString(), disk.saveToString());
+
+        DefaultsMerge.apply(disk, result.reviewed(), result.pending().getFirst());
+        assertTrue(DefaultsMerge.same(disk, yaml(TAKEN)));
+    }
+
+    @Test
+    void aBlockTheOwnerDeletedDoesNotComeBackAsAComponent() throws Exception {
+        YamlConfiguration disk = yaml("title: Mines\nitems:\n  info:\n    slot: 4\n");
+        DefaultsMerge.merge(disk, yaml(WRITTEN), yaml(TAKEN));
+        assertNull(at(disk, "items", "back"));
+    }
+
+    private static void untouchedThrough(YamlConfiguration disk, String... versions) throws Exception {
+        String before = disk.saveToString();
+        YamlConfiguration reviewed = yaml(versions[0]);
+        for (int i = 1; i < versions.length; i++) {
+            Result result = DefaultsMerge.merge(disk, reviewed, yaml(versions[i]), true);
+            assertEquals(before, disk.saveToString(), "version " + (i + 1));
+            assertEquals(List.of(), result.pending());
+            reviewed = yaml(result.reviewed().saveToString());
+        }
+    }
+
+    private static final String TAKEN_WITH_MORE = TAKEN.replace("    use: back\n", "    use: back\n    lore: [other]\n    slots: 48-49\n");
+
+    /** The lore they deleted came back, and {@code slot} beside {@code slots} is a menu that does not open. */
+    @Test
+    void anEditedBlockIsLeftAloneOnEveryUpdateAfterTheFirst() throws Exception {
+        untouchedThrough(yaml(WRITTEN.replace("    lore: [Click to go back]\n", "")), WRITTEN, TAKEN, TAKEN_WITH_MORE);
+    }
+
+    @Test
+    void aBlockTheOwnerWroteOutByHandIsLeftAlone() throws Exception {
+        untouchedThrough(yaml(WRITTEN.replace("    lore: [Click to go back]\n", "")), TAKEN, TAKEN_WITH_MORE);
+    }
+
+    @Test
+    void aBlockWrittenOutAgainDoesNotBringBackWhatWasDeleted() throws Exception {
+        untouchedThrough(yaml(WRITTEN.replace("    lore: [Click to go back]\n", "")), WRITTEN, TAKEN, WRITTEN, WRITTEN);
+    }
+
+    /** The gap that stays, for any key of any file: nothing remembers a default from two versions ago. */
+    @Test
+    void aDefaultRemovedAndShippedAgainLaterIsANewKey() throws Exception {
+        String without = WRITTEN.replace("    lore: [Click to go back]\n", "");
+        YamlConfiguration disk = yaml(without);
+        Result gone = DefaultsMerge.merge(disk, yaml(WRITTEN), yaml(without));
+        assertEquals(List.of("items.back.lore"), DefaultsMerge.merge(disk, gone.reviewed(), yaml(WRITTEN)).added().stream()
+                .map(Change::dotted).toList());
+    }
+
+    @Test
+    void useIsAnOrdinaryKeyWhereAMenuTakesNoComponent() throws Exception {
+        String menu = "title: Hub\nitems:\n  axe:\n    slot: 1\ntexts:\n  buy: Buy\n";
+        YamlConfiguration disk = yaml(menu.replace("Buy", "Mine"));
+        Result result = DefaultsMerge.merge(disk, yaml(menu), yaml(menu + "  use: Use\n  sell: Sell\n"));
+        assertEquals(List.of("texts.use", "texts.sell"), result.added().stream().map(Change::dotted).toList());
+        assertEquals(List.of(), result.pending());
+    }
+
+    @Test
+    void useIsAnOrdinaryKeyInAFileThatIsNotAMenu() throws Exception {
+        YamlConfiguration disk = yaml("lines:\n  ban:\n    text: mine\n");
+        Result result = DefaultsMerge.merge(disk, yaml("lines:\n  ban:\n    text: no\n"), yaml("lines:\n  ban:\n    text: no\n    use: stop\n"));
+        assertEquals(List.of("lines.ban.use"), result.added().stream().map(Change::dotted).toList());
+    }
 }

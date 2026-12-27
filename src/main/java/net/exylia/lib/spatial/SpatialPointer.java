@@ -104,6 +104,11 @@ public final class SpatialPointer {
 
     /** Starts polling where it lives. */
     void start() {
+        if (!viewer.isOnline()) {
+            // Made from a late callback after they left: no timer runs and no quit comes to end it.
+            input.tasks.runLater(1L, () -> end(End.QUIT));
+            return;
+        }
         Location at = region;
         timer = at == null ? input.tasks.runAtEntityTimer(viewer, 1L, 2L, this::poll)
                 : input.tasks.runAtLocationTimer(at, 1L, 2L, this::poll);
@@ -269,11 +274,21 @@ public final class SpatialPointer {
         ended = true;
         TaskHandle running = timer;
         if (running != null) running.cancel();
-        unhover();
-        hotspots.clear();
-        if (slotMoved && viewer.isOnline()) restoreSlot();
         input.forget(this);
-        if (onEnd != null && reason != End.DETACHED) onEnd.accept(reason);
+        // One plugin's callback failing must not keep the player's other pointers, or the rest of a disable, waiting.
+        guarded(this::unhover);
+        hotspots.clear();
+        if (slotMoved && viewer.isOnline()) guarded(this::restoreSlot);
+        if (onEnd != null && reason != End.DETACHED) guarded(() -> onEnd.accept(reason));
+    }
+
+    private void guarded(Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException | LinkageError failure) {
+            input.plugin().getLogger().log(java.util.logging.Level.WARNING, "A pointer of "
+                    + viewer.getName() + " did not end cleanly", failure);
+        }
     }
 
     /** One poll: what is under the crosshair now. */

@@ -1,0 +1,81 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# Every key on the server, and the button that creates a new one.
+#
+# Values: %keys_total%
+# Per row: the key values of key_setup.yml
+
+title: "{primary}&lLLAVES {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No hay más llaves"
+    lore:
+      - "{letters_black}Crea una llave para verla aquí."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Primera página"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Última página →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: "%key_icon%"
+    name: "{letters}Llave {letters_black}▸ %key_name%"
+    lore:
+      - "{letters_black}Llave de caja"
+      - ""
+      - "{primary}✎ Información"
+      - "  {letters_black}· {info}{icon:tag} {letters}ID{letters_black}: {info}%key_id%"
+      - ""
+      - "{primary}✦ Estado"
+      - "  {letters_black}· {info}{icon:iron} {letters}Cajas{letters_black}: {info}%key_crates%"
+      - ""
+      - "{primary}{icon:click} Clic izquierdo para editar"
+      - "{error}{icon:right_click} Clic derecho para eliminar"
+    actions:
+      - "left: exyliacrates:crate_key_edit %key_id%"
+      - "right: exyliacrates:crate_key_delete %key_id%"
+
+  navigation: { use: pager }
+
+items:
+  create:
+    slot: 45
+    material: "NETHER_STAR"
+    name: "{letters}Llaves {letters_black}▸ <gradient:{success}:{success_light}>Crear llave</gradient>"
+    lore:
+      - "{letters_black}Nueva llave"
+      - ""
+      - "{success}✎ Información"
+      - " {letters}Una llave nueva con su propio"
+      - " {letters}ID. Las cajas la piden desde"
+      - " {letters}su coste de apertura."
+      - ""
+      - "{success}{icon:click} Clic para crear"
+    actions:
+      - "exyliacrates:crate_key_create"
+
+  back:
+    use: back
+    slot: 49
+    to: "Cajas"
+    actions:
+      - "exyliacrates:crate_open_list"

@@ -141,6 +141,23 @@ class LoreToolkitTest {
     }
 
     @Test
+    void aCompactCardHasNoHeadings() {
+        assertEquals(List.of(
+                "{letters_black}Kit",
+                "",
+                " {letters}<normal>Ready in every arena.</normal>",
+                "  {letters_black}· {info}{icon:clock} {letters}Wait{letters_black}: {info}5s",
+                "",
+                "{info}{icon:click} Left-click {letters_black}· {letters}equip"),
+                Lore.compact(Lore.Tone.INFO).subtitle("Kit")
+                        .section("Information").section("✦", "Status").sentence("Ready in every arena.")
+                        .stat("clock", "info", "Wait", "5s")
+                        .click("Left-click", "equip").lines());
+        TextEngine.smallText(true);
+        assertEquals(" Ready in every arena.", plain(Text.of(" {letters}<normal>Ready in every arena.</normal>").build()));
+    }
+
+    @Test
     void aLoreCardParses() {
         Component name = Text.of(Lore.name(Lore.Tone.HIGHLIGHT, "#3", "%player%")).with("%player%", "Steve").build();
         assertEquals("#3 ▸ Steve", plain(name));

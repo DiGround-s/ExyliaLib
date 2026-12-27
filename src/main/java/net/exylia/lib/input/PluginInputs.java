@@ -73,6 +73,38 @@ public final class PluginInputs {
                 }));
     }
 
+    /**
+     * Closes the window, asks for a confirmation and runs one of two things: {@code yes} only on a yes,
+     * {@code back} on a no or when the player left the question.
+     *
+     * <p>{@link #answered} hands a no over as the answer it is, so every caller has to remember to check it;
+     * this is that check, written once. A timeout, a disconnect, a newer request or a shutdown runs neither.
+     *
+     * <pre>{@code
+     * inputs.confirmed(player, inputs.confirm(player, "Delete the kit?").dangerous(),
+     *         () -> { kits.delete(id); openList(player); },
+     *         () -> openKit(player, id));
+     * }</pre>
+     *
+     * @param player who is asked, called from their own thread
+     * @param ask    the confirmation, not opened yet
+     * @param yes    runs when they accepted, on the player's thread
+     * @param back   runs when they said no or left, on the player's thread; may be {@code null}
+     * @since 1.811.0
+     */
+    public void confirmed(@NotNull Player player, @NotNull ConfirmInput ask,
+                          @NotNull Runnable yes, @Nullable Runnable back) {
+        Inputs.require(yes, "yes");
+        player.closeInventory();
+        answered(player, ask.open(), accepted -> {
+            if (accepted) {
+                yes.run();
+            } else if (back != null) {
+                back.run();
+            }
+        }, back);
+    }
+
     /** Starts a free-form text request. */
     public @NotNull TextInput text(@NotNull Player player, @NotNull String prompt) {
         return new TextInput(pluginName, player, prompt, InputParser.text());

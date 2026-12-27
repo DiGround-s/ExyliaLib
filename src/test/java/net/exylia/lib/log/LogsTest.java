@@ -70,6 +70,18 @@ class LogsTest {
     }
 
     @Test
+    @DisplayName("what is still queued when the server stops is written")
+    void aStopWritesWhatIsQueued() {
+        marketLogs.record("trade", steve, "Steve", null, null, "last one", null, null);
+        FakeServer.setStopping(true);
+        Logs.releaseAll();
+        Databases.releaseAll();
+        FakeServer.setStopping(false);
+        TestDatabases.memory(market, "logs" + DATABASE.get());
+        assertEquals(1, Databases.of(market).repository(LogRow.class).count().join());
+    }
+
+    @Test
     @DisplayName("an entry is written in a batch and read back with its groups")
     void roundTrip() {
         marketLogs.record("Trade", steve, "Steve", alex, "Alex", "16x Diamond for 1x Dirt", null,

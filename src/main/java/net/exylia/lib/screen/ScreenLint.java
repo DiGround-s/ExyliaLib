@@ -1,5 +1,6 @@
 package net.exylia.lib.screen;
 
+import net.exylia.lib.screen.internal.Compile;
 import net.exylia.lib.screen.internal.Layout;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -26,6 +27,7 @@ import java.util.stream.Stream;
  *   <li>a text cut vertically, or collapsed;</li>
  *   <li>a text running past the right edge;</li>
  *   <li>two texts on top of each other;</li>
+ *   <li>a clickable bound to a key that never arrives (only w, a, s, d and space do; since 1.811.0);</li>
  *   <li>more drawn boxes than the budget.</li>
  * </ul>
  *
@@ -140,6 +142,8 @@ public final class ScreenLint {
                 if (!modal && box.w() < 470 && outside(box, o, inRail(box, placed))) bad.add(name + " text outside the stage " + at);
                 texts.add(box);
             }
+            if (node.onClick() != null && node.key() != null && !node.key().isBlank() && !Compile.KEYS.contains(node.key()))
+                bad.add(name + " unknown key '" + node.key() + "' on " + at + ": only " + String.join(", ", Compile.KEYS));
             if (node.pointable()) {
                 if (box.w() < 4 || box.h() < 4) {
                     bad.add(name + " collapsed clickable " + at);

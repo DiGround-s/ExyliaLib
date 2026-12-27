@@ -84,6 +84,28 @@ class ReloadsTest {
     }
 
     @Test
+    @DisplayName("a checked step fails with what it answered and does not stop the rest")
+    void aCheckedStepNamesWhatWentWrong() {
+        AtomicInteger after = new AtomicInteger();
+        List<String> problems = new ArrayList<>(List.of("shop.yml:12", "kit.yml"));
+        Reloads reloads = Reloads.of(plugin).checkedStep("menus", true, () -> problems).step("after", after::incrementAndGet);
+
+        Reloads.Report report = reloads.run(sender);
+
+        assertEquals(List.of("menus (shop.yml:12, kit.yml)"), report.failed());
+        assertEquals(1, after.get());
+        assertTrue(toSender.getFirst().contains("shop.yml:12"), toSender::toString);
+
+        console.clear();
+        Reloads.fireLibraryReload();
+        assertEquals(1, console.size(), console::toString);
+        assertTrue(console.getFirst().contains("shop.yml:12"), console::toString);
+
+        problems.clear();
+        assertTrue(reloads.run().ok());
+    }
+
+    @Test
     @DisplayName("steps run in the order they were declared")
     void stepsKeepOrder() {
         List<String> order = new ArrayList<>();

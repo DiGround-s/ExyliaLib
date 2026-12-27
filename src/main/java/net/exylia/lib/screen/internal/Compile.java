@@ -34,6 +34,9 @@ public final class Compile {
             // Structure (1.494.0): drawn as their children, never as a box of their own.
             "fragment", "for", "switch", "case", "default", "else");
 
+    /** The keys {@code key="..."} can bind a box to, in the order of the movement bits. */
+    public static final List<String> KEYS = List.of("w", "a", "s", "d", "space");
+
     /** Attributes any tag may carry; a template's props are allowed on its uses too. */
     public static final Set<String> ATTRIBUTES = Set.of("preview", "id", "class", "if", "else", "track", "t", "key", "keybind",
             "action", "action-right", "selected", "disabled", "checked", "state", "default", "value", "source",
@@ -68,7 +71,9 @@ public final class Compile {
             // 1.672.0: hold to confirm, small tooltips
             "action-hold", "hold-label", "tooltip-style", "tooltips",
             // 1.677.0: free cells, a mob in a window, tinted sprites
-            "layout", "mob", "tint", "count", "model", "plugin", "animation");
+            "layout", "mob", "tint", "count", "model", "plugin", "animation",
+            // 1.811.0: on <pager>
+            "single-page");
 
     private static final Pattern PROP = Pattern.compile("\\$\\{\\s*([A-Za-z_][\\w-]*)\\s*}");
     private static final Pattern EACH = Pattern.compile("\\s*([A-Za-z_]\\w*)\\s+in\\s+(.+?)\\s*");
@@ -358,6 +363,12 @@ public final class Compile {
             }
         }
         if (tag.equals("pager") && el.attr("for") == null) problem(el.pos(), "<pager> needs for=\"<source>\"");
+        String single = el.attr("single-page");
+        if (single != null) {
+            if (!tag.equals("pager")) problem(el.pos(), "single-page=\"...\" belongs on a <pager>");
+            else if (!single.equalsIgnoreCase("show") && !single.equalsIgnoreCase("hide"))
+                problem(el.pos(), "single-page is show or hide, not " + single);
+        }
         if (tag.equals("for")) {
             String each = el.attr("each");
             Matcher m = each == null ? null : EACH.matcher(each);

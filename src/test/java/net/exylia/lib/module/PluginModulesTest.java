@@ -153,6 +153,19 @@ class PluginModulesTest {
         }
     }
 
+    @Test
+    void theMenusOfWhatIsNotRunningAreListedApart() {
+        PluginModules modules = registry(Map.of("on", true, "off", false));
+        modules.register(new Probe("on"));
+        modules.register(new Probe("off"));
+        modules.register(new Probe("unlisted"));
+
+        assertEquals(List.of("modules/on/menus/main"), modules.menuIds());
+        assertEquals(List.of("modules/off/menus/main", "modules/unlisted/menus/main"), modules.idleMenuIds());
+        modules.setEnabled("off", true);
+        assertEquals(List.of("modules/unlisted/menus/main"), modules.idleMenuIds());
+    }
+
     private class Probe extends PluginModule implements org.bukkit.event.Listener {
         private final List<String> requires;
 
@@ -182,6 +195,11 @@ class PluginModulesTest {
         @Override
         protected void onDisable() {
             events.add("disable " + getId());
+        }
+
+        @Override
+        protected List<String> menus() {
+            return List.of("modules/" + getId() + "/menus/main");
         }
 
         @Override

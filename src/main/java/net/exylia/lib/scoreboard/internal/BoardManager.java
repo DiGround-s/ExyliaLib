@@ -186,6 +186,31 @@ public final class BoardManager {
     }
 
     /**
+     * Takes down one plugin's boards on one player, wherever each sits in the stack.
+     *
+     * @param plugin the plugin whose boards go
+     * @param player the viewer
+     * @return {@code true} when there was one to take down
+     */
+    public static boolean hide(Plugin plugin, Player player) {
+        if (plugin == null || player == null) {
+            return false;
+        }
+        synchronized (LOCK) {
+            Deque<BoardImpl> stack = STACKS.get(player.getUniqueId());
+            if (stack == null) {
+                return false;
+            }
+            List<BoardImpl> own = stack.stream().filter(board -> board.ownedBy(plugin.getName())).toList();
+            // The one on screen last, so a board that is about to go is never brought back for a moment.
+            for (int i = own.size() - 1; i >= 0; i--) {
+                stopLocked(own.get(i));
+            }
+            return !own.isEmpty();
+        }
+    }
+
+    /**
      * Returns the board currently visible to a player.
      *
      * @param player the viewer
@@ -366,7 +391,7 @@ public final class BoardManager {
                 return;
             }
         }
-        top.sidebar().reclaim();
+        top.reclaim();
     }
 
     /** Returns how many boards exist, visible and paused. */
@@ -508,7 +533,7 @@ public final class BoardManager {
             board.render();
         }
         for (BoardImpl board : visible) {
-            board.sidebar().reclaim();
+            board.reclaim();
         }
     }
 }

@@ -6,7 +6,9 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * H2 2.2.224, embedded.
@@ -24,19 +26,20 @@ import java.util.Map;
  * placeholder per column, which is what makes it a drop-in for the same bound
  * values every other dialect gets.
  *
- * <h2>The two URL flags that cannot both be set</h2>
- * {@code AUTO_SERVER=TRUE} and {@code DB_CLOSE_ON_EXIT=FALSE} are mutually
- * exclusive: H2 throws at connect time, before a single statement runs, so a
- * server configured that way does not start. Neither is used here.
- * {@code DB_CLOSE_DELAY=-1} does what was wanted from the second one — the
- * database survives the last connection closing rather than being torn down and
- * rebuilt between pool cycles — with none of that conflict.
+ * <h2>The close flags</h2>
+ * {@code DB_CLOSE_DELAY=-1} keeps the database open when the last connection
+ * closes. {@code DB_CLOSE_ON_EXIT=FALSE} makes H2's exit hook only save the
+ * file: its full close can bring back an old state on the next start (see
+ * {@link H2Files}). H2 refuses that flag together with {@code AUTO_SERVER=TRUE}
+ * at connect time, so it is left out when an operator turned that on, and an
+ * operator's own value for either always wins.
  *
  * @see Dialect
  */
 final class H2Dialect extends AnsiDialect {
 
     static final H2Dialect INSTANCE = new H2Dialect();
+    private static final Set<String> OFF = Set.of("false", "f", "no", "n", "0");
 
     private H2Dialect() {
     }
@@ -56,9 +59,11 @@ final class H2Dialect extends AnsiDialect {
         Map<String, String> parameters = new LinkedHashMap<>();
         // Without it, H2 drops the whole database the moment the pool closes its
         // last connection — which a pool does routinely when idle — and the next
-        // connection gets an empty one. The alternative flag for this,
-        // DB_CLOSE_ON_EXIT=FALSE, cannot be combined with AUTO_SERVER.
+        // connection gets an empty one.
         parameters.put("DB_CLOSE_DELAY", "-1");
+        if (settings.file() != null && !sharedBetweenProcesses(settings)) {
+            parameters.put("DB_CLOSE_ON_EXIT", "FALSE");
+        }
         // H2's default (90) rewrites live pages whenever chunks are less than 90 %
         // full, and a table that is updated all the time never gets there: the
         // background writer keeps copying the same pages into new chunks. On
@@ -68,6 +73,11 @@ final class H2Dialect extends AnsiDialect {
         // when idle. A file that falls below half live data is still compacted,
         // and free space inside the file is reused by new chunks either way.
         parameters.put("AUTO_COMPACT_FILL_RATE", "50");
+        // H2 keeps each query's last result until the table changes, but marks the
+        // table changed before the commit, not after (SessionLocal.commit, fixed
+        // in 2.4.240). A read on another connection in that instant stores the old
+        // row as current, and that connection returns it until the next write.
+        parameters.put("OPTIMIZE_REUSE_RESULTS", "FALSE");
         // Nothing about identifier folding is set here — not DATABASE_TO_LOWER,
         // not DATABASE_TO_UPPER. H2 only accepts those on the connection that
         // creates the database and rejects them when an existing file is
@@ -82,6 +92,13 @@ final class H2Dialect extends AnsiDialect {
         return "jdbc:h2:" + target + separated(parameters, settings);
     }
 
+    /** AUTO_SERVER in any case, and in any value H2 does not read as off. */
+    static boolean sharedBetweenProcesses(@NotNull SqlSettings settings) {
+        return settings.properties().entrySet().stream()
+                .anyMatch(property -> property.getKey().equalsIgnoreCase("AUTO_SERVER")
+                        && !OFF.contains(property.getValue().trim().toLowerCase(Locale.ROOT)));
+    }
+
     /**
      * H2 separates URL parameters with {@code ;}, not {@code &}, and does not
      * introduce them with {@code ?}. A URL built the other way connects to a
@@ -90,7 +107,11 @@ final class H2Dialect extends AnsiDialect {
     private static @NotNull String separated(@NotNull Map<String, String> defaults,
                                              @NotNull SqlSettings settings) {
         Map<String, String> merged = new LinkedHashMap<>(defaults);
-        merged.putAll(settings.properties());
+        // H2 reads names in any case and refuses one given twice with two values.
+        settings.properties().forEach((key, value) -> {
+            merged.keySet().removeIf(key::equalsIgnoreCase);
+            merged.put(key, value);
+        });
         StringBuilder url = new StringBuilder(48);
         for (Map.Entry<String, String> parameter : merged.entrySet()) {
             url.append(';').append(parameter.getKey()).append('=').append(parameter.getValue());

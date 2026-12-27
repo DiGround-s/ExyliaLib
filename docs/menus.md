@@ -5,12 +5,12 @@ Menus written in configuration, compiled once and opened cheaply.
 ```java
 PluginMenus menus = Menus.of(this);
 
-// when configs load, once
-File file = new File(getDataFolder(), "menus/kits.yml");
-menus.load("kits", YamlConfiguration.loadConfiguration(file));
+// on enable, and again on reload
+MenuSet files = menus.files(MyPlugin.class).root("menus").owned("menus/admin").editable("menus/user");
+files.load();
 
 // when a player asks
-menus.open(player, "kits");
+menus.open(player, "user/kits");
 ```
 
 ## Three things kept apart
@@ -31,6 +31,79 @@ what clicking it does.
 
 ## Loading
 
+### The files a plugin ships (`MenuSet`, 1.811.0)
+
+One call installs, reads and registers every menu, the same on enable and on
+reload:
+
+```java
+MenuSet files = menus.files(MyPlugin.class)   // a class packaged with the files
+        .root("menus")                        // ids are written from here: user/shop
+        .owned("menus/admin")                 // rewritten from the jar on every load
+        .editable("menus/user");              // the owner's: Languages.refresh rules
+files.load();
+
+Reloads.of(this)
+        .step("configs", () -> Configs.reloadAll(this))
+        .checkedStep("menus", true, () -> files.load().problems());
+```
+
+Every `.yml` the jar ships under those folders is a menu, so there is no list of
+ids to keep. The jar is what is listed, not the disk: a copy an owner leaves in
+the folder is not a menu. Actions are registered first, and the set is kept in a
+field: a new one on each reload does not know what was read before.
+
+**A broken file costs only its own menu.** A syntax error, an empty or missing
+file, a `size` that is not a row count, an item with no slot:
+
+| When | What opens | State |
+| --- | --- | --- |
+| on a reload | the version in use, the last that could be read | `KEPT` |
+| on a start, or in a language just changed to | the version in the jar | `BUNDLED` |
+| the jar's does not compile either | nothing; every other menu does | `MISSING` |
+
+The file is never changed, and the console says what to fix:
+
+```
+Menu "user/shop" of ExyliaX (en), lang/en/menus/user/shop.yml, line 12, items.back: Item "back" has no slot. The version in use stays until the file is fixed and reloaded.
+```
+
+While the jar's version stands in, a button the owner had removed is back. What a
+button may do is decided by its action's permission, never by its absence.
+
+**When the jar cannot be listed**, as after replacing it on a running server, or
+a path given to `editable` is not in it, the menus already on disk are read all
+the same. The report is not `ok()`: it has one more entry, with the folder as its
+id and the reason, so a `checkedStep` tells whoever reloaded.
+
+**A file that opens is told its mistakes too**, as warnings, when the owner
+edited it: a key nothing reads and the one it was probably meant to be, a key
+written twice, a value of the wrong kind, a material that does not exist, a block
+left out for want of a slot. A key at the top of the file that resembles none is
+not mentioned: a plugin may keep its own there.
+
+| Also | |
+| --- | --- |
+| `editable(() -> paths)` | asked again on every load: the menus of the modules running now. One no longer listed is forgotten |
+| `except(ids)`, `except(() -> ids)` | files under those folders that are not menus, or whose actions nobody registered: `except(modules::idleMenuIds)` |
+| `prepare(id, section -> ...)` | changes a menu in memory before it compiles |
+| `report()`, `LoadReport` | each menu's state, error and warnings, with line and key |
+
+An id has one owner. Two files of one set with the same id are a warning, and the
+last one is used. Two sets are not compared: the last to load is opened, and when
+either stops listing the id the menu is gone for both. Give each set folders of
+its own.
+
+The new versions replace the old ones in one write, so on Folia a region opening
+a menu during a reload always finds it. Menus on screen keep the version they
+opened with. Menus registered in any other way are not touched; never call
+`unload()` before `load()`, which throws away what a broken file falls back to.
+
+Not for menus the owner writes (they are not in the jar) nor for menus built in
+code: those go through `load(id, section)` and `register`.
+
+### By hand
+
 ```java
 menus.load(id, section);                 // reports bad parts to the console
 menus.load(id, section, problems);       // reports them where you want
@@ -39,7 +112,14 @@ menus.definition(id);                    // one back
 menus.unload();                          // forget them all, for a reload
 menus.sounds(UiSounds.DEFAULTS);         // what this plugin's menus sound like
 menus.check(section);                    // the problems load would report, registering nothing (1.307.0+)
+menus.check(text);                       // the same and more, from the file's text, with line numbers (1.811.0+)
 ```
+
+Read the file with `new YamlConfiguration().load(file)` and catch what it throws.
+`YamlConfiguration.loadConfiguration` turns a file with a typo into an empty one,
+which `load` registers as a blank 54-slot chest over the good version. Give each
+id its own `try`, `IllegalArgumentException` included, and do not call `unload()`
+first: `load` replaces an id only once the new file compiled.
 
 ### Checking a file before it is written
 
@@ -109,6 +189,11 @@ menus.close(player);
 menus.session(player);                                         // the open one, if ours
 ```
 
+`back` opens the menu they came from as they left it: its context, its rows and
+its page. Rows handed over as a list are the ones they saw; rows from a lambda
+are asked again. The player closing the menu themselves ends that trail: the
+next menu opened starts a new one.
+
 `open` moves itself onto the thread that owns the player, so a caller coming
 back from a database query does not have to. `openNow` cannot, because it
 returns the session it opened — call it on the player's thread.
@@ -146,6 +231,10 @@ It is sent only when the title names a page *and* the text actually changed:
 retitling makes the client re-request the window's contents, which is far too
 much for a title that reads the same. A menu filled after it opened is retitled
 too, since that is when the total stops being one.
+
+A count that ends the title is left out while the list has one page, unless the
+list shows it (see [one page](#a-list-with-one-page-18110)). A title that says nothing but the
+page, or names it in the middle, is left as written.
 
 This needs **PacketEvents**. Without it the title stays on the page it opened
 at — what every menu did before — and paging, drawing and clicking are
@@ -238,6 +327,47 @@ A `pagination` block becomes one section named `main`, so a menu with one list
 never has to know section names exist.
 A menu that adds `sections:` beside it (a one-slot back button) still pages and
 titles `main`: bare `previous_page`/`next_page` and `%current_page%` follow it.
+
+### A list with one page (1.811.0)
+
+While everything fits on one page, neither arrow is drawn, muted ones included,
+and the title has no page count: each slot shows what lies beneath it (a button of
+the file, a panel, the background; `page_first`/`page_last` panels go with the
+arrows). They come and go as the list crosses a page, without reopening.
+
+```yaml
+pagination:            # or any list under sections:
+  slots: '10-16,19-25'
+  single-page: show    # hide or show; without it, menu-single-page decides
+  navigation: { ... }
+```
+
+`menu-single-page: show` in `plugins/ExyliaLib/config.yml` keeps the arrows and the
+`1/1` in every menu whose file does not say. The default is `hide`.
+
+### Centring an incomplete line (1.811.0)
+
+```yaml
+pagination:
+  slots: '10-16,19-25'
+  align: center        # center or left; left without it
+```
+
+Only the last line of a page moves, and only when its rows do not fill it, by the
+rule of `spacing: split`: one row → 13, two → 12 and 14, three → 12-14. A line is the
+list's slots on one line of the window. Clicks and fillers follow, on every page.
+
+### Shelves (1.811.0)
+
+`Shelves.of(section, rows, names, shelfOf)` lays rows out by state: each line opens
+with a `shelf_<name>_template` card (`%shelf_count%`) and ends in `shelf_gap_template`.
+`Shelves.goods(rows)` gives the rows back alone, for a 2D screen.
+
+```java
+UiSection shelves = definition.section(Shelves.SECTION);   // sections.shelves
+session.entries(Shelves.SECTION, Shelves.of(shelves, rows, List.of("owned", "sale", "locked"),
+        row -> row.template() == null ? "owned" : row.template()));
+```
 
 ### Filling one
 
@@ -381,6 +511,8 @@ are read by shape rather than from a list, and a plugin is free to invent
 another. A name the file does not declare draws the ordinary row rather than
 leaving an empty slot.
 
+For a row that is only selected, equipped or enabled, `glow: "%worn%"` is enough: it shimmers while the value is `true`.
+
 ## Fillers
 
 Three different jobs, not one list:
@@ -407,11 +539,11 @@ nothing at all.
 Panels are drawn before the background, in file order, so the first one to claim
 a slot keeps it where two overlap.
 
-A page button that has nowhere to go turns muted (1.505.0+): a grey arrow head
+With several pages, a page button that has nowhere to go turns muted (1.505.0+): a grey arrow head
 named "No previous page" or "No more pages", in the server's language. It does
-nothing when clicked, and the bottom bar keeps its shape on every page, so a
-list with one page still reads as a list that ends there. A `muted` block under
-the arrow restyles it:
+nothing when clicked, and the bottom bar keeps its shape on every page. A list with
+one page has [no arrows](#a-list-with-one-page-18110). A `muted` block under the
+arrow restyles it:
 
 ```yaml
 navigation:
@@ -458,7 +590,14 @@ what still exists, and writes only the context keys it is given; the rest stay.
 It answers `false` and touches nothing when the player's open menu is not that
 one — after a prompt closed it, for instance — which is the cue to open it. The
 id is matched exactly, as it was loaded, never by suffix. Call it on the
-player's thread. Since 1.253.0.
+player's thread; from any other the redraw moves onto it by itself. Since
+1.253.0.
+
+Only the slots that read something that changed are rendered, so a countdown on
+one card costs that card. A slot that looks different for a reason no value
+names (an item of your own you mutated, a service it asked while rendering) is
+not looked at again: ask for it with `session.invalidateSlot(slot)` or
+`session.refresh()`.
 
 A slot declares what it is derived from:
 
@@ -684,7 +823,7 @@ nobody's feature:
 | Action | What it does |
 | --- | --- |
 | `next_page`, `previous_page` | move the only list, or the one named: `next_page players` |
-| `back` | the menu they came from, at the page they left it |
+| `back` | the menu they came from, with its rows, at the page they left it |
 | `close` | shut the window |
 | `refresh` | redraw everything |
 

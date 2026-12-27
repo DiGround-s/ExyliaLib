@@ -1,5 +1,6 @@
 package net.exylia.lib.screen;
 
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.screen.internal.ScreenPreferences;
 import net.exylia.lib.screen.internal.ScreenRuntime;
 import net.exylia.lib.screen.internal.WorldBoard;
@@ -8,8 +9,6 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Opens {@link Screen}s for one plugin.
@@ -31,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Screens {
 
-    private static final Map<String, Screens> BY_PLUGIN = new ConcurrentHashMap<>();
+    private static final PerPlugin<Screens> BY_PLUGIN = new PerPlugin<>(Screens::new);
 
     private final Plugin plugin;
 
@@ -54,7 +53,12 @@ public final class Screens {
 
     /** The screens of {@code plugin}. */
     public static @NotNull Screens of(@NotNull Plugin plugin) {
-        return BY_PLUGIN.computeIfAbsent(plugin.getName(), name -> new Screens(plugin));
+        return BY_PLUGIN.get(plugin);
+    }
+
+    /** Forgets a disabled plugin's instance. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.release(plugin);
     }
 
     /**
@@ -64,7 +68,9 @@ public final class Screens {
      * another entity) refuses the open, and a player gets a line saying why, since 1.518.4: a screen stands at their
      * eyes and could be neither seen nor clicked from there. A camera that starts closes an open screen.
      *
-     * @return the open session, or {@code null} when PacketEvents is missing or a camera holds the player
+     * @return the open session, or {@code null} when nothing could be shown: the player left, their client cannot
+     *         draw one ({@link net.exylia.lib.ui.MenuStyles#canShowScreens}: Bedrock, Java before 1.20.2, no
+     *         PacketEvents), or a camera holds them. Say why or play it another way, and never charge first
      */
     public @Nullable ScreenSession open(@NotNull Player player, @NotNull Screen screen) {
         WorldBoard.close(player.getUniqueId());
@@ -83,7 +89,9 @@ public final class Screens {
      * says so with {@link net.exylia.lib.ui.MenuStyles#boards(boolean)} and opens one when the style is
      * {@link net.exylia.lib.ui.MenuStyle#BOARD}.
      *
-     * @return the open session, or {@code null} when PacketEvents is missing or a camera holds the player
+     * @return the open session, or {@code null} when nothing could be shown: the player left, their client cannot
+     *         draw one ({@link net.exylia.lib.ui.MenuStyles#canShowScreens}: Bedrock, Java before 1.20.2, no
+     *         PacketEvents), or a camera holds them. Say why or play it another way, and never charge first
      * @since 1.617.0
      */
     public @Nullable ScreenSession openBoard(@NotNull Player player, @NotNull Screen screen) {

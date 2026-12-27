@@ -234,7 +234,8 @@ it to `true`, or delete the line, to pick up the new look.
 | Written | Drawn |
 | --- | --- |
 | letters, either case | the small capital (`a` and `A` both give `ᴀ`) |
-| `s` and `x` | unchanged; Unicode has no small capital for them |
+| `s` and `x` | lowercase; Unicode has no small capital for them |
+| `á`, `Ñ`, `ü`, `Ł`… | the lowercase letter, accent kept: `ESPAÑA` is `ᴇsᴘᴀñᴀ` (since 1.811.0; it was drawn `ᴇsᴘᴀɴᴀ`) |
 | digits, punctuation, symbols | unchanged |
 | tags, tokens, legacy codes | unchanged, and still work |
 | emoji shortcodes, `:smile:` | unchanged, so ItemsAdder, Nexo and Oraxen still swap them for their glyph (1.328.0) |
@@ -245,13 +246,42 @@ balance stays `1500`: the template is parsed once and shared, and values are
 inserted into the parsed component afterwards. That is the same design that
 makes the parse cache work, and it is why the switch costs nothing per player.
 
+Accented letters are not composed (a small capital plus a combining accent):
+the vanilla font has no combining accents and the client never stacks two
+glyphs. The lowercase letter is in the vanilla font, with a body as tall as a
+small capital.
+
+### Normal letters in one part: `<normal>` and `<small>` (since 1.811.0)
+
+Two tags decide the letters of the part they wrap, whatever `small-text` says,
+in any text the library parses (names, lore, messages, scoreboards):
+
+```yaml
+lore:
+  - '{letters_black}Kit'
+  - ' {letters}<normal>Heals you for 4 hearts and leaves you slow.</normal>'
+  - '{primary}<small>always small capitals</small>'
+```
+
+- They open and close like every MiniMessage tag: the inner one wins, an
+  unclosed one runs to the end of the line, `<reset>`, `&r` or the closing tag of
+  what is around them ends them, and a colour opened inside ends with them.
+- They hold inside a gradient, a hover or a click, and carry no width.
+- A formatted value (`withFormatted`, `withColored`, a placeholder's answer)
+  takes the letters of the part it stands in. A literal value (`with`) and
+  `withVerbatim` stay as written.
+- Each lore line is parsed on its own: for a description wrapped over several
+  lines, write the tag around the placeholder in the template.
+- Player text cannot open them: `with`, `withColored`, `Text.colored`,
+  `Text.escape` and `Text.safe` leave them as text and `Text.strip` removes them.
+- In the HTML of a screen `<small>` is already the kit's own element, not this tag.
+
 There is no separate "force uppercase" option. ExyliaCommons shipped one for
 years and it could not change a single character, because both cases already
 map to the same glyph.
 
-Centring accounts for it: a capital is five pixels and the small capital that
-replaces it is four, so `pixelWidth` measures the glyph that will be drawn
-rather than the letter that was written.
+Centring accounts for it: `pixelWidth` measures the glyph that will be drawn
+rather than the letter that was written, accented letters included.
 
 Flipping the switch and running `/exylialib reload` restyles the server live —
 the parse cache is dropped, and boards, holograms, effects and items re-send
@@ -579,9 +609,20 @@ List<String> lore = Lore.of(Lore.Tone.PRIMARY)
 | `subtitle(text)` | `{letters_black}Mine setting`, the first lore line |
 | `section(label)` / `section(glyph, label)` | a blank line, then `{primary}✎ Information` |
 | `text(line)` | ` {letters}…` |
+| `sentence(line)` | ` {letters}<normal>…</normal>`: `text` in normal letters (since 1.811.0) |
 | `stat(icon, colour, label, value)` | `  {letters_black}· {info}{icon:clock} {letters}Interval{letters_black}: {info}15m` |
 | `action(text)` / `click(click, effect)` | `{primary}{icon:click} Left-click to edit` / `{primary}{icon:click} Left-click {letters_black}· {letters}+1` (`{icon:right_click}` for a right-click) |
 | `note(text)` | `{letters_black}You will be asked to confirm.` |
+
+`Lore.compact(tone)` (since 1.811.0) is the same builder without section
+headings, for a card with little to say: `section(...)` leaves only its blank
+line, everything else is written the same. `Lore.of` stays the default.
+
+```java
+Lore.compact(Lore.Tone.SUCCESS).subtitle("Kit")
+        .section("Information").sentence("Ready in every arena.")
+        .action("Click to equip").lines();
+```
 
 `Tone` picks the colour pair: `PRIMARY` (a subject's own card, settings),
 `INFO` (browsing, choosing, read-only), `SUCCESS` (create, claim, join, buy),

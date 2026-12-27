@@ -1,0 +1,23 @@
+# problems that predate the catalogue. This list only goes down.
+doc-calls-missing-method map-packs.md Key.key
+doc-calls-missing-method world.md Key.key
+no-doc net.exylia.lib.command.lamp.Suggestions
+no-doc net.exylia.lib.cosmetic.CosmeticScopes
+no-doc net.exylia.lib.platform.ItemForms
+no-doc net.exylia.lib.ragdoll.RagdollAnimation
+no-doc net.exylia.lib.ragdoll.Rigs
+no-doc net.exylia.lib.util.sequence.SequenceFactory
+no-since net.exylia.lib.analytics.Analytics
+no-since net.exylia.lib.clientmob.ClientMobs
+no-since net.exylia.lib.config.YamlStore
+no-since net.exylia.lib.database.Rows
+no-since net.exylia.lib.elimination.Eliminations
+no-since net.exylia.lib.node.ClientNodes
+no-since net.exylia.lib.progression.Pacing
+no-since net.exylia.lib.progression.Prestige
+no-since net.exylia.lib.progression.Waits
+no-since net.exylia.lib.region.Regions
+no-since net.exylia.lib.session.Transits
+no-since net.exylia.lib.util.QrCodes
+no-since net.exylia.lib.util.Totp
+no-since net.exylia.lib.util.sequence.SequenceFactory

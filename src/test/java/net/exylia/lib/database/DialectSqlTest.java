@@ -721,7 +721,7 @@ class DialectSqlTest {
     }
 
     @Test
-    @DisplayName("H2's URL uses DB_CLOSE_DELAY and never the flag that conflicts with AUTO_SERVER")
+    @DisplayName("H2's URL keeps the database open and never asks for AUTO_SERVER by itself")
     void h2Url() {
         String url = H2.jdbcUrl(SqlSettings.file("h2", Path.of("/srv/plugins/Practice/data")));
         assertTrue(url.startsWith("jdbc:h2:file:/srv/plugins/Practice/data;"), url);
@@ -729,7 +729,19 @@ class DialectSqlTest {
         // AUTO_SERVER=TRUE and DB_CLOSE_ON_EXIT=FALSE are mutually exclusive:
         // H2 throws at connect, so a server configured with both never starts.
         assertFalse(url.contains("AUTO_SERVER"), url);
-        assertFalse(url.contains("DB_CLOSE_ON_EXIT"), url);
+        assertTrue(url.contains(";DB_CLOSE_ON_EXIT=FALSE"), url);
+    }
+
+    @Test
+    @DisplayName("H2 only saves at exit, except where the operator decided otherwise")
+    void h2CloseOnExit() {
+        SqlSettings file = SqlSettings.file("h2", Path.of("/srv/data"));
+        assertFalse(H2.jdbcUrl(SqlSettings.memory("h2", "x")).contains("DB_CLOSE_ON_EXIT"), "mem: is unchanged");
+        assertFalse(H2.jdbcUrl(file.property("auto_server", "true")).contains("DB_CLOSE_ON_EXIT"));
+        assertTrue(H2.jdbcUrl(file.property("AUTO_SERVER", "FALSE")).contains("DB_CLOSE_ON_EXIT=FALSE"));
+        String own = H2.jdbcUrl(file.property("db_close_on_exit", "TRUE"));
+        assertTrue(own.contains(";db_close_on_exit=TRUE"), own);
+        assertFalse(own.contains("DB_CLOSE_ON_EXIT"), own);
     }
 
     @Test
@@ -743,6 +755,23 @@ class DialectSqlTest {
         // file proves the name is one it knows.
         try (java.sql.Connection connection = java.sql.DriverManager.getConnection(url, "sa", "")) {
             assertTrue(connection.isValid(1));
+        }
+    }
+
+    @Test
+    @DisplayName("H2 does not reuse old results, on a file made without that setting too")
+    void h2ReusesNoResults(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        SqlSettings settings = SqlSettings.file("h2", dir.resolve("data"));
+        String url = H2.jdbcUrl(settings);
+        assertTrue(url.contains(";OPTIMIZE_REUSE_RESULTS=FALSE"), url);
+        assertTrue(H2.jdbcUrl(settings.property("optimize_reuse_results", "TRUE"))
+                .endsWith(";optimize_reuse_results=TRUE"));
+        try (java.sql.Connection old = java.sql.DriverManager.getConnection(
+                "jdbc:h2:file:" + dir.resolve("data"), "sa", "")) {
+            old.createStatement().execute("CREATE TABLE t (id INT)");
+        }
+        try (java.sql.Connection connection = java.sql.DriverManager.getConnection(url, "sa", "")) {
+            connection.createStatement().execute("INSERT INTO t VALUES (1)");
         }
     }
 

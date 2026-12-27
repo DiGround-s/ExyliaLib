@@ -10,11 +10,12 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
-import java.util.Random;
 import java.util.logging.Level;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -39,12 +40,13 @@ class H2GuardTest {
             }
         }
 
-        // Garbage over the body of the newest chunk, header and footer left intact: what a crash mid-flush leaves.
+        // The body of the newest chunk lost, header and footer left intact: what a crash mid-flush leaves.
+        // Not random bytes: some read as a text of gigabytes, and out of memory is not damage (next test).
         Path file = dir.resolve("h2.mv.db");
         long[] newest = H2Guard.chunks(file).get(0);
         try (RandomAccessFile raw = new RandomAccessFile(file.toFile(), "rw")) {
             byte[] garbage = new byte[(int) (newest[2] * 4096 - 512 - 256)];
-            new Random(7).nextBytes(garbage);
+            Arrays.fill(garbage, (byte) 0xFF);
             raw.seek(newest[1] * 4096 + 512);
             raw.write(garbage);
         }
@@ -62,6 +64,37 @@ class H2GuardTest {
         assertTrue(log.get(log.size() - 1).contains("rolling back"), String.join("\n", log));
         try (var kept = Files.list(dir.resolve("corrupted"))) {
             assertNotNull(kept.findFirst().orElse(null), "the damaged file is kept");
+        }
+    }
+
+    /** H2 runs out of memory on this file: a full heap does the same to a healthy one, so it must stay as it is. */
+    @Test
+    void runningOutOfMemoryIsNotDamage(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("h2.mv.db");
+        try (var packed = getClass().getResourceAsStream("/h2/torn-chunk-out-of-memory.mv.db.gz");
+             var bytes = new java.util.zip.GZIPInputStream(packed)) {
+            Files.copy(bytes, file);
+        }
+        byte[] before = Files.readAllBytes(file);
+        // A heap of 256 MB for certain, whatever this JVM has.
+        Process check = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xmx256m", "-cp", System.getProperty("java.class.path"), Check.class.getName(),
+                dir.resolve("h2").toString()).redirectErrorStream(true).start();
+        String said = new String(check.getInputStream().readAllBytes());
+        assertEquals(0, check.waitFor(), said);
+
+        assertTrue(said.contains("could not be checked: the server ran out of memory"), said);
+        byte[] after = Files.readAllBytes(file);
+        // The first two blocks are the header, whose clean mark goes either way.
+        assertArrayEquals(Arrays.copyOfRange(before, 8192, before.length),
+                Arrays.copyOfRange(after, 8192, after.length), "no data was touched");
+    }
+
+    /** Runs the start-up check the way a server does, and prints what it logs. */
+    public static final class Check {
+        public static void main(String[] args) {
+            H2Guard.prepare(SqlSettings.file("h2", Path.of(args[0])),
+                    (Level level, String message) -> System.out.println(level + " " + message));
         }
     }
 

@@ -1,5 +1,6 @@
 package net.exylia.lib.internal;
 
+import com.google.gson.JsonParser;
 import net.exylia.lib.ExyliaLib;
 import org.bukkit.Bukkit;
 
@@ -16,6 +17,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.function.Predicate;
 import java.util.jar.JarFile;
 import java.util.logging.Level;
 import java.util.regex.Matcher;
@@ -36,7 +38,10 @@ import java.util.zip.ZipEntry;
  *
  * <p>The update is gated by {@code auto-update: true} in
  * {@code plugins/ExyliaLib/config.yml}. If that file is absent, the
- * default is {@code true} and the file is generated on first run.
+ * default is {@code true} and the file is generated on first run. A new major
+ * also needs {@code auto-update-major: true}, off by default; until then the
+ * server keeps getting the fixes of the major it runs, which the release's
+ * {@code lib-manifest.json} names.
  *
  * @since 1.6.0
  */
@@ -51,6 +56,18 @@ public final class ExyliaLibUpdater {
      */
     private static final String LATEST_JAR_URL =
         "https://github.com/DiGround-s/ExyliaLib/releases/latest/download/ExyliaLib.jar";
+
+    /** The asset a withdrawn release carries. */
+    private static final String WITHDRAWN_URL =
+        "https://github.com/DiGround-s/ExyliaLib/releases/download/v%s/withdrawn";
+
+    /** One release's jar, under the same fixed name {@code latest} publishes. */
+    private static final String RELEASE_JAR_URL =
+        "https://github.com/DiGround-s/ExyliaLib/releases/download/v%s/ExyliaLib.jar";
+
+    /** The newest release of every major, as of the newest release. */
+    private static final String MANIFEST_URL =
+        "https://github.com/DiGround-s/ExyliaLib/releases/latest/download/lib-manifest.json";
 
     /**
      * How many redirects to follow looking for the versioned download.
@@ -96,13 +113,18 @@ public final class ExyliaLibUpdater {
         return stageNow(plugin);
     }
 
+    /** The notice of a new major already given on this run, so a poll does not repeat it. */
+    private static volatile String announcedMajor;
+
     /**
      * Checks and stages regardless of {@code auto-update}.
      *
      * <p>What {@code /exylialib update} runs. The setting governs the passes
      * nobody asked for — startup, shutdown, the poll — and an admin typing the
      * command has asked. Nothing else differs: the same release, the same
-     * checks, the same staged jar applied on the next restart.
+     * checks, the same staged jar applied on the next restart. That includes a
+     * new major, which needs {@code auto-update-major: true} here too: it is
+     * the only number allowed to break the plugins this server runs.
      *
      * @param plugin the ExyliaLib plugin instance
      * @return what happened, for a caller that has somebody to tell
@@ -120,7 +142,24 @@ public final class ExyliaLibUpdater {
             return new UpdateOutcome(UpdateStatus.FAILED, currentVersion, e.getMessage());
         }
 
+        String notice = null;
+        if (isNewMajor(latest.version, currentVersion) && !LibrarySettings.load(plugin).autoUpdateMajor()) {
+            notice = majorNotice(latest.version, currentVersion);
+            String own = newestOfOwnMajor(plugin, currentVersion);
+            latest = new Release(own, RELEASE_JAR_URL.formatted(own));
+            notice += waitingNotice(jarVersion(updateDir().resolve("ExyliaLib.jar")), own, currentVersion);
+            if (!notice.equals(announcedMajor)) {
+                announcedMajor = notice;
+                plugin.getLogger().warning(notice);
+            }
+        }
+
         if (!isNewer(latest.version, currentVersion)) {
+            if (dropWithdrawn(updateDir().resolve("ExyliaLib.jar"), latest.version, ExyliaLibUpdater::isWithdrawn)) {
+                plugin.getLogger().warning("The ExyliaLib release waiting in the update folder was withdrawn"
+                    + " after this server downloaded it: it was removed and will not be installed.");
+            }
+            if (notice != null) return new UpdateOutcome(UpdateStatus.FAILED, currentVersion, notice);
             plugin.getLogger().fine("ExyliaLib " + currentVersion + " is up to date.");
             return new UpdateOutcome(UpdateStatus.UP_TO_DATE, currentVersion, null);
         }
@@ -153,9 +192,10 @@ public final class ExyliaLibUpdater {
                 "ExyliaLib %s ready — will be applied on next restart.", latest.version));
             return new UpdateOutcome(UpdateStatus.STAGED, latest.version, null);
         } catch (Exception e) {
-            plugin.getLogger().log(Level.WARNING,
-                "Failed to download ExyliaLib " + latest.version + ": " + e.getMessage(), e);
-            return new UpdateOutcome(UpdateStatus.FAILED, currentVersion, e.getMessage());
+            String why = e.getMessage() + (LibrarySettings.load(plugin).autoUpdateMajor() ? ""
+                : waitingNotice(jarVersion(updateDir().resolve("ExyliaLib.jar")), currentVersion, currentVersion));
+            plugin.getLogger().log(Level.WARNING, "Failed to download ExyliaLib " + latest.version + ": " + why, e);
+            return new UpdateOutcome(UpdateStatus.FAILED, currentVersion, why);
         }
     }
 
@@ -180,7 +220,7 @@ public final class ExyliaLibUpdater {
         ALREADY_STAGED,
         /** The newer jar was downloaded, verified and staged. */
         STAGED,
-        /** The release or the download could not be read. */
+        /** The release or the download could not be read, or it is a new major nobody accepted. */
         FAILED
     }
 
@@ -197,6 +237,98 @@ public final class ExyliaLibUpdater {
     }
 
     // ---- internal ----
+
+    /**
+     * Removes a staged jar whose release was withdrawn after this server
+     * downloaded it.
+     *
+     * <p>The running version is the latest one again, so nothing else looks at
+     * the update folder and the next restart would install the bad release.
+     * Only a jar newer than the latest release is asked about, and only one
+     * whose release says it was withdrawn is removed: a build an admin put
+     * there by hand stays.
+     *
+     * @return whether the jar was removed
+     */
+    private static boolean dropWithdrawn(Path staged, String latestVersion, Predicate<String> withdrawn) {
+        String version = jarVersion(staged);
+        if (version == null || !isNewer(version, latestVersion) || !withdrawn.test(version)) return false;
+        try {
+            return Files.deleteIfExists(staged);
+        } catch (IOException locked) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether a release carries the {@code withdrawn} asset, which is how
+     * {@code tools/release/channel.sh} marks one. No answer is a no: the jar
+     * waiting was a release when it was downloaded.
+     */
+    private static boolean isWithdrawn(String version) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) URI.create(WITHDRAWN_URL.formatted(version)).toURL().openConnection();
+            conn.setRequestMethod("HEAD");
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(TIMEOUT_MS);
+            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setRequestProperty("User-Agent", "ExyliaLib-Updater/1.0");
+            // An asset that exists redirects to where it is stored; a missing one is a 404.
+            return conn.getResponseCode() == HttpURLConnection.HTTP_MOVED_TEMP;
+        } catch (IOException | RuntimeException unreachable) {
+            return false;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    /** The newest release of the major this server runs, or the running version when nobody says. */
+    private static String newestOfOwnMajor(ExyliaLib plugin, String current) {
+        Path manifest = null;
+        try {
+            manifest = Files.createTempFile("ExyliaLib", ".json");
+            downloadFile(MANIFEST_URL, manifest);
+            String newest = newestOfMajor(Files.readString(manifest), current);
+            return newest == null ? current : newest;
+        } catch (IOException unreachable) {
+            plugin.getLogger().warning("Could not check for fixes to ExyliaLib " + current + ": " + unreachable.getMessage());
+            return current;
+        } finally {
+            if (manifest != null) manifest.toFile().delete();
+        }
+    }
+
+    /**
+     * Reads {@code latest.major<N>} for the major of {@code current}, or
+     * {@code null} when the manifest does not name a release of that major.
+     * Only the number is taken from it: where the jar comes from and its
+     * checksum are the release's own, as for any other update.
+     */
+    private static String newestOfMajor(String manifest, String current) {
+        int[] running = parseTriple(current);
+        if (running == null) return null;
+        try {
+            String newest = JsonParser.parseString(manifest).getAsJsonObject()
+                .getAsJsonObject("latest").get("major" + running[0]).getAsString();
+            return newest.matches(running[0] + "\\.\\d+\\.\\d+") ? newest : null;
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+    }
+
+    /** What to add when a new major waits in the update folder, whichever it is; a fix of this major replaces it. */
+    private static String waitingNotice(String waiting, String own, String current) {
+        if (waiting == null || !isNewMajor(waiting, current) || isNewer(own, current)) return "";
+        return " ExyliaLib " + waiting + " is already waiting in the update folder and the next restart installs it:"
+            + " delete it to stay.";
+    }
+
+    private static String majorNotice(String latest, String current) {
+        return "ExyliaLib " + latest + " is a new major version and is not installed by itself (current: " + current
+            + "). It may need newer versions of your plugins: update them first, then set auto-update-major: true"
+            + " in plugins/ExyliaLib/config.yml and restart.";
+    }
 
     @SuppressWarnings("deprecation")
     private static String version(ExyliaLib plugin) {
@@ -349,8 +481,8 @@ public final class ExyliaLibUpdater {
      * Returns whether {@code candidate} is a release worth installing over
      * {@code current}.
      *
-     * <p>Only the direction is checked, not the major: a server runs whatever
-     * is newest. What it does refuse is going backwards — a build ahead of the
+     * <p>Only the direction is checked here; {@link #isNewMajor} is asked
+     * separately. What this refuses is going backwards — a build ahead of the
      * newest release, which is what a developer running a local jar has, is
      * left alone rather than pulled back to it.
      */
@@ -360,6 +492,13 @@ public final class ExyliaLibUpdater {
         if (a == null) return false;
         if (b == null) return true;
         return compareSemver(a, b) > 0;
+    }
+
+    /** Whether {@code candidate} is of a higher major than {@code current}, the only step that may break plugins. */
+    private static boolean isNewMajor(String candidate, String current) {
+        int[] a = parseTriple(candidate);
+        int[] b = parseTriple(current);
+        return a != null && b != null && a[0] > b[0];
     }
 
     private static int[] parseTriple(String v) {

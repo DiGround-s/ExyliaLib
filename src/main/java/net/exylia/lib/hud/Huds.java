@@ -1,13 +1,12 @@
 package net.exylia.lib.hud;
 
 import net.exylia.lib.guide.internal.GuideRuntime;
+import net.exylia.lib.internal.PerPlugin;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Text on a player's screen that never takes their controls: widgets that stay (money, health, a quest tracker),
@@ -33,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Huds {
 
-    private static final Map<String, Huds> BY_PLUGIN = new ConcurrentHashMap<>();
+    private static final PerPlugin<Huds> BY_PLUGIN = new PerPlugin<>(Huds::new);
 
     private final Plugin plugin;
 
@@ -42,7 +41,12 @@ public final class Huds {
     }
 
     public static @NotNull Huds of(@NotNull Plugin plugin) {
-        return BY_PLUGIN.computeIfAbsent(plugin.getName(), name -> new Huds(plugin));
+        return BY_PLUGIN.get(plugin);
+    }
+
+    /** Forgets a disabled plugin's instance. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.release(plugin);
     }
 
     /**
@@ -107,5 +111,20 @@ public final class Huds {
      */
     public static boolean visible(@NotNull Player player) {
         return supports(player) && !hidden(player);
+    }
+
+    /**
+     * Whether what this plugin shows on the player's HUD is drawn right now: {@link #visible(Player)}, and nothing makes
+     * the HUD step aside (they are dead, spectating, filmed, behind an open screen, or kept by another plugin's
+     * {@link net.exylia.lib.session.Stays stay}). A notice sent while this is {@code false} is lost: say it in chat.
+     * On the player's thread; from any other on Folia it answers {@link #visible(Player)} alone.
+     *
+     * @since 1.811.0
+     */
+    public boolean drawable(@NotNull Player player) {
+        if (!visible(player)) return false;
+        // Another thread's player on Folia cannot be asked: as before, only whether they can see a HUD at all.
+        if (net.exylia.lib.platform.Platform.isFolia() && !org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) return true;
+        return !net.exylia.lib.guide.internal.LiveHud.stepsAside(player, plugin.getName());
     }
 }

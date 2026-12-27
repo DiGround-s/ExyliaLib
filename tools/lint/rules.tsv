@@ -1,0 +1,14 @@
+# rule <TAB> what is wrong <TAB> what to use <TAB> doc. Checked against the library by Catalog.java --verify.
+cooldown-map	a cooldown kept in a map of the plugin	`Cooldowns.forPlugin(plugin)`, or `NetworkCooldowns` when leaving the server must not reset it	docs/cooldowns.md
+seconds-by-hand	time a player may read, rounded by hand	`Cooldowns.remainingFormatted(player, key, style)` or `TimeFormats.render(duration, TimeFormats.Style.PRECISE)`	docs/util.md
+time-suffix	AUTO already prints a clock past a minute: "1:35" + "s"	`Cooldowns.remainingFormatted(player, key, TimeFormats.Style.PRECISE)`, which writes its own unit	docs/util.md
+player-teleport	a player moved without the library (Folia: two moves at once kill the region)	`Teleports.of(plugin).to(player, location).warmup(0).start()`	docs/teleport.md
+respawn-event	Folia does not fire this event on a death respawn	`Respawns.of(plugin).location(priority, ctx -> loc)` / `.after(player -> ...)`	docs/respawns.md
+raw-scheduler	Bukkit scheduler, or a region scheduler by hand	`Tasks.of(plugin)`	docs/task.md
+lamp-builder	Lamp built without the suite's parameter types and refusals	`ExyliaLamp.of(plugin)`	docs/commands.md
+lib-internal	import of a library internal: it can change without notice	the public type of the same module; ask for it in the library if it is missing	docs/README.md
+offline-by-name	blocks on Mojang and misreads Bedrock names	`ExyliaPlayers.resolve(name)`, `PlayerTarget` in a command	docs/players.md
+raw-jdbc	a connection of the plugin's own	`Databases.of(plugin)`; `ForeignDatabase` to read another plugin's	docs/database.md
+webhook-http	a Discord webhook sent by hand	`Webhooks.of(plugin)`	docs/discord.md
+hex-palette	a palette colour written as hex: the server's palette cannot change it	the token shown	docs/text.md
+offline-name-by-id	a name that may be read from the player file on this thread, null for whoever never joined here	`ExyliaPlayers.nameOf(id)` or `ExyliaPlayers.nameOr(id, fallback)`	docs/players.md

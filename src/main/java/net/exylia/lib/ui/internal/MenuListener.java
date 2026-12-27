@@ -153,6 +153,9 @@ public final class MenuListener implements Listener {
         session.runtime().closed(session);
         if (who instanceof Player viewer) {
             runClose(session, viewer);
+            if (event.getReason() == InventoryCloseEvent.Reason.PLAYER) {
+                MenuRuntime.left(viewer);
+            }
         }
     }
 
@@ -196,7 +199,9 @@ public final class MenuListener implements Listener {
         }
         if (runsLines) {
             lines.run(viewer, click, data).thenRun(() -> {
-                if (session.isOpen()) session.runtime().atPlayer(viewer, session::refresh);
+                if (session.isOpen()) session.runtime().atPlayer(viewer, () -> {
+                    if (session.isOpen()) session.update(Map.of(), null);
+                });
             });
         }
 

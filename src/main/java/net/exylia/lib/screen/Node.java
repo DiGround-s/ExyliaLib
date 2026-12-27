@@ -117,6 +117,7 @@ public final class Node {
     private TooltipStyle tooltipStyle = TooltipStyle.PANEL;
     private Node holdLabel;
     private String holdColour;
+    private Object holdAction;
     private Consumer<ScreenEvent> onShiftClick;
 
     private Node(Kind kind, Component text) {
@@ -893,7 +894,7 @@ public final class Node {
 
     /**
      * Makes the click a hold: the box's {@link #key(String) key} (or Space while the cursor is on it) must be held
-     * for {@code ticks} before {@link #onClick} runs. While held a bar grows along its bottom edge in {@code colour}
+     * for {@code ticks} before {@link #onClick} runs. Under the cursor it takes Space before a box bound to it. While held a bar grows along its bottom edge in {@code colour}
      * and {@code label} stands in for its first text; letting go early does nothing. A mouse click only says to hold
      * the key, since a held mouse button never reaches the server. Markup: {@code action-hold="24t"},
      * {@code hold-label="Keep holding…"}. {@code ticks <= 0} turns it off.
@@ -905,6 +906,22 @@ public final class Node {
         this.holdLabel = label;
         this.holdColour = colour;
         return this;
+    }
+
+    /**
+     * What a full hold would run, compared between renders: a hold ends when its box comes to mean something else.
+     * Set on a box whose hold is off ({@link #holdTicks()} 0), it is a disabled hold box, which takes Space and refuses.
+     * Not for plugins.
+     */
+    @org.jetbrains.annotations.ApiStatus.Internal
+    public @NotNull Node holdAction(@Nullable Object action) {
+        this.holdAction = action;
+        return this;
+    }
+
+    @org.jetbrains.annotations.ApiStatus.Internal
+    public @Nullable Object holdAction() {
+        return holdAction;
     }
 
     /**

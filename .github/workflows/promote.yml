@@ -1,0 +1,76 @@
+# DISABLED. Nothing triggers this by itself, and by hand it stops at the first step while
+# tools/release/channel.state says off. release.yml publishes every version as stable.
+# How to turn the candidate channel on, and what has to be true first: tools/release/README.md.
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Candidate to promote now, without the wait
+        required: false
+      reject:
+        description: Candidate known to be bad, never to be promoted
+        required: false
+  # With the channel on, add:
+  # schedule:
+  #   - cron: '17 */3 * * *'
+
+concurrency:
+  group: channel
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  SOAK_HOURS: '4'
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Refuse while the channel is off
+        run: |
+          set -euo pipefail
+          state="$(tools/release/channel.sh status)"
+          if [[ "$state" != on ]]; then
+            echo "::error::The candidate channel is off: see tools/release/README.md"
+            exit 1
+          fi
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+
+      - name: Reject
+        if: inputs.reject != ''
+        env:
+          BAD: ${{ inputs.reject }}
+        run: tools/release/channel.sh reject "$BAD"
+
+      - name: Choose and promote
+        if: inputs.reject == ''
+        env:
+          ASKED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="$ASKED"
+          if [[ -z "$version" ]]; then
+            releases="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+            version="$(tools/release/channel.sh pick "$SOAK_HOURS" <<< "$releases")"
+          fi
+          if [[ -z "$version" ]]; then
+            echo "No candidate has waited ${SOAK_HOURS} h."
+            exit 0
+          fi
+          tools/release/channel.sh promote "$version"
+
+      # The Modrinth and BuiltByBit steps of release.yml move here when the channel is turned on,
+      # with the jar `gh release download` gives instead of build/libs.

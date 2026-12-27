@@ -1,5 +1,6 @@
 package net.exylia.lib.ui.internal;
 
+import net.exylia.lib.action.ActionTemplate;
 import net.exylia.lib.screen.Node;
 import net.exylia.lib.screen.Screen;
 import net.exylia.lib.screen.ScreenEvent;
@@ -63,6 +64,14 @@ final class MenuScreens {
     private static final String CARD = "#201a2b";
     private static final String CARD_HOVER = "#2e2541";
 
+    /** Puts a screen up; a test has no client to show one to. */
+    interface Opener {
+        @Nullable ScreenSession open(Plugin plugin, Player viewer, Screen screen, boolean board);
+    }
+
+    static Opener opener = (plugin, viewer, screen, board) -> board
+            ? Screens.of(plugin).openBoard(viewer, screen) : Screens.of(plugin).open(viewer, screen);
+
     private MenuScreens() {
     }
 
@@ -109,11 +118,21 @@ final class MenuScreens {
         Shown now = SHOWN.get(viewer.getUniqueId());
         if (now != null && now.screen != null && now.screen.open() && now.plugin == plugin
                 && (now.route == null ? route == null : route != null && now.route.markup() == route.markup())) {
+            Session before = now.menu;
             now.menu = menu;
             ScreenSession screen = now.screen;
             menu.headless(screen::redraw, route != null);
             if (route != null) {
+                if (!sameList(before, menu)) {
+                    // Where the last menu's lists stood says nothing about this one's.
+                    for (Session of : List.of(before, menu)) {
+                        for (String list : of.definition().sections().keySet()) {
+                            for (String key : LIST_STATE) screen.set(key + list, null);
+                        }
+                    }
+                }
                 route.state(menu.contextValues()).forEach(screen::set);
+                menu.scroll().forEach(screen::set);
                 screen.set(ScreenRoutes.MENU, menu);
             }
             screen.redraw();
@@ -125,6 +144,7 @@ final class MenuScreens {
             screen = Screen.of(session -> skin(shown.menu));
         } else {
             Map<String, Object> state = new LinkedHashMap<>(route.state(menu.contextValues()));
+            state.putAll(menu.scroll());
             state.put(ScreenRoutes.MENU, menu);
             screen = route.markup().screen(state);
         }
@@ -133,8 +153,8 @@ final class MenuScreens {
         screen.onBack(session -> back(shown));
         SHOWN.put(viewer.getUniqueId(), shown);
         // A plugin that handles boards shows them floating in front of a player who chose them.
-        ScreenSession opened = MenuStyles.of(plugin).resolve(viewer) == net.exylia.lib.ui.MenuStyle.BOARD
-                ? Screens.of(plugin).openBoard(viewer, screen) : Screens.of(plugin).open(viewer, screen);
+        ScreenSession opened = opener.open(plugin, viewer, screen,
+                MenuStyles.of(plugin).resolve(viewer) == net.exylia.lib.ui.MenuStyle.BOARD);
         if (opened == null) {
             SHOWN.remove(viewer.getUniqueId(), shown);
             return false;
@@ -142,6 +162,37 @@ final class MenuScreens {
         shown.screen = opened;
         menu.headless(opened::redraw, route != null);
         return true;
+    }
+
+    /** What a screen keeps about where a list stands: its first row, its page, and the page that offset stood for. */
+    private static final List<String> LIST_STATE = List.of("scroll.", "page.", "pagesync.");
+
+    /** Whether one menu opened over another is the same list again, by what the menu asked to be remembered. */
+    private static boolean sameList(Session before, Session now) {
+        if (!before.menuId().equals(now.menuId())) return false;
+        Map<String, Object> about = now.context();
+        for (Map.Entry<String, Object> kept : before.contextSnapshot().entrySet()) {
+            Object value = about.get(kept.getKey());
+            if (value != null && !value.equals(kept.getValue())) return false;
+        }
+        return true;
+    }
+
+    /** Where the lists of the menu a screen shows stand now; empty for one no screen shows. */
+    static Map<String, Object> scrollOf(Session menu) {
+        Shown shown = SHOWN.get(menu.viewer().getUniqueId());
+        if (shown == null || shown.menu != menu || shown.route == null || shown.screen == null) return Map.of();
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (String list : menu.definition().sections().keySet()) {
+            Object at = shown.screen.<Object>state("scroll." + list, "");
+            if (!"".equals(at)) out.put("scroll." + list, at);
+        }
+        return out;
+    }
+
+    /** Whether a screen of its own draws this menu, from its rows and context, rather than the chest skin. */
+    static boolean routed(Session menu) {
+        return ScreenRoutes.find(menu.runtime().plugin(), menu.menuId()) != null;
     }
 
     /**
@@ -158,12 +209,35 @@ final class MenuScreens {
     /** Closes the screen showing {@code menu}; its close closes the menu. */
     static void close(Session menu) {
         Shown shown = SHOWN.get(menu.viewer().getUniqueId());
-        if (shown != null && shown.menu == menu && shown.screen != null) {
+        boolean mine = shown != null && shown.menu == menu;
+        if (mine && shown.screen != null && shown.screen.open()) {
             shown.screen.close();
-        } else if (menu.runtime().sessionOf(menu.viewer()) == menu) {
+            return;
+        }
+        // Already closed, a screen has nothing left to say it with.
+        if (mine) SHOWN.remove(menu.viewer().getUniqueId(), shown);
+        if (menu.runtime().sessionOf(menu.viewer()) == menu) {
             menu.runtime().closed(menu);
             MenuListener.runClose(menu, menu.viewer());
         }
+    }
+
+    /** Ends a menu and its screen in this call, for a plugin whose tasks are about to be cancelled. */
+    static void end(Session menu) {
+        Shown shown = SHOWN.get(menu.viewer().getUniqueId());
+        if (shown != null && shown.menu == menu) {
+            SHOWN.remove(menu.viewer().getUniqueId(), shown);
+            if (shown.screen != null && shown.screen.open()) shown.screen.close();
+        }
+        if (menu.runtime().sessionOf(menu.viewer()) == menu) {
+            menu.runtime().closed(menu);
+            if (menu.viewer().isOnline()) MenuListener.runClose(menu, menu.viewer());
+        }
+    }
+
+    /** Lets go of a player who left. */
+    static void forget(UUID id) {
+        SHOWN.remove(id);
     }
 
     /** Takes the screen away without closing a menu: one opening in a window replaces it. */
@@ -308,7 +382,7 @@ final class MenuScreens {
         double needed = -GAP;
         for (int slot : slots) needed += buttonWidth(inventory.getItem(slot)) + GAP;
         boolean labels = needed <= width;
-        for (int slot : slots) side.add(button(menu, slot, inventory.getItem(slot), labels ? label(inventory.getItem(slot), false) : null));
+        for (int slot : slots) side.add(button(menu, slot, inventory.getItem(slot), labels ? label(inventory.getItem(slot), false, false) : null));
     }
 
     /** A fixed cell of the bar's centre: an arrow (icon alone) or the back button (its "Back" word), or nothing. */
@@ -316,24 +390,41 @@ final class MenuScreens {
         ItemStack item = inventory.getItem(slot);
         Node box = Node.row().width(width).justify(Node.Justify.CENTER);
         if (!shown(item)) return box;
-        Component label = centre ? fit(label(item, true), width - 23) : null;
+        Component label = centre ? fit(label(item, true, leadsBack(menu.renderedAt(slot))), width - 23) : null;
         return box.add(button(menu, slot, item, label));
     }
 
     /**
      * What a bar button says: its subject ({@code Back ▸ Job hub} reads {@code Job hub}); on the centre cell, a back
-     * button (its subject in the error tone, as every back button is) says its context instead ({@code Back}), so it
-     * never reads as a way to another screen.
+     * button says its context instead ({@code Back}), so it never reads as a way to another screen. One is told by
+     * {@link #leadsBack}, or by its subject in the error tone, as every back button was written before 1.811.0.
      */
-    static @Nullable Component label(@Nullable ItemStack item, boolean centre) {
+    static @Nullable Component label(@Nullable ItemStack item, boolean centre, boolean back) {
         List<Component> lines = item == null ? null : lines(item);
-        if (lines == null) return null;
-        Component name = lines.get(0);
-        if (centre && errorToned(subject(name))) {
+        return lines == null ? null : label(lines.get(0), centre, back);
+    }
+
+    static Component label(Component name, boolean centre, boolean back) {
+        if (centre && (back || errorToned(subject(name)))) {
             Component context = context(name);
             if (context != null) return context;
         }
         return subject(name);
+    }
+
+    /**
+     * Whether what a slot shows is the way back: the item is called {@code back} (or a list of one slot is), its
+     * {@code role} is, or all a click does is the {@code back} action. One that does something else first, a
+     * "save" that then goes back, is not.
+     */
+    static boolean leadsBack(@Nullable Rendered rendered) {
+        if (rendered == null || rendered.item() == null) return false;
+        if (rendered.item().back() || "back".equals(rendered.section())) return true;
+        ClickBindings bindings = rendered.item().bindings();
+        List<ActionTemplate> actions = bindings.forClick(ClickKind.LEFT);
+        if (actions.size() != 1 || !bindings.commandsForClick(ClickKind.LEFT).isEmpty()) return false;
+        String action = actions.get(0).raw().trim();
+        return action.equals("back") || action.matches("[\\w-]+:back");
     }
 
     /** A name's part before {@code ▸}, trimmed; {@code null} when it has none. */

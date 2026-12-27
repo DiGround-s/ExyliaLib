@@ -59,14 +59,15 @@ public final class ItemReader {
      * @return the definition
      */
     public static Item read(ConfigurationSection section, Problems problems) {
+        Traits traits = traits(section, problems);
         return Item.of(section.getString("material", "STONE"))
                 .name(section.getString("name"))
                 .displayName(section.getString("display-name", section.getString("display_name")))
                 .lore(lore(section))
                 .amount(amount(section))
-                .appearance(appearance(section))
+                .appearance(appearance(section, traits))
                 .enchantments(enchantments(section, problems))
-                .traits(traits(section, problems))
+                .traits(traits)
                 .build();
     }
 
@@ -90,7 +91,7 @@ public final class ItemReader {
                 : section.getString("amount", "1");
     }
 
-    private static Appearance appearance(ConfigurationSection section) {
+    private static Appearance appearance(ConfigurationSection section, Traits traits) {
         Appearance built = Appearance.builder()
                 .glow(text(section, "glow", "glowing"))
                 .hideTooltip(flag(section, "hide-tooltip", "hide_tooltip"))
@@ -106,12 +107,29 @@ public final class ItemReader {
                         "maxStackSize"))
                 // Never parsed by commons, so fifteen files asking to hide
                 // enchantment lines have been showing them for years.
-                .flags(lines(section, "flags", "item-flags", "item_flags"))
+                .flags(flags(section, traits))
                 .model(first(section, "item_model", "item-model"))
                 .tooltipStyle(first(section, "tooltip_style", "tooltip-style"))
                 .keepOwnText(flag(section, "keep_own_text", "keep-own-text"))
                 .build();
         return built.equals(DEFAULT) ? DEFAULT : built;
+    }
+
+    /**
+     * The flags a file names, plus the trim and dye ones when it writes
+     * {@code hide-attributes: true} itself on an item that has either: the
+     * default alone does not say that about an item a player is given.
+     */
+    private static List<String> flags(ConfigurationSection section, Traits traits) {
+        List<String> written = lines(section, "flags", "item-flags", "item_flags");
+        if (traits.trim() == null && traits.dye() == null
+                || !flag(section, "hide-attributes", "hide_attributes")) {
+            return written;
+        }
+        List<String> all = new ArrayList<>(written);
+        all.add("HIDE_ARMOR_TRIM");
+        all.add("HIDE_DYE");
+        return all;
     }
 
     /**

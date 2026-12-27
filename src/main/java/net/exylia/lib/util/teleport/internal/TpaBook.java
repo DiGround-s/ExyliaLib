@@ -212,6 +212,14 @@ public final class TpaBook {
         return dropped;
     }
 
+    /** Drops the requests a disabled plugin holds, which nobody can answer any more. */
+    public static void release(String pluginName) {
+        for (Map.Entry<UUID, Map<UUID, TeleportRequestTicket>> entry : BY_TARGET.entrySet()) {
+            entry.getValue().values().removeIf(ticket -> ticket.requester().getName().equals(pluginName));
+            if (entry.getValue().isEmpty()) BY_TARGET.remove(entry.getKey(), entry.getValue());
+        }
+    }
+
     /** Forgets everything, on shutdown and between tests. */
     public static void forgetEverything() {
         BY_TARGET.clear();

@@ -126,6 +126,21 @@ jobs:
         # The released jar and the tests; the javadoc and sources jars are not part of a release.
         run: ./gradlew shadowJar test
 
+      # Installed plugins are not recompiled when the library updates itself under them. This
+      # refuses a release that would break them; any doubt (no baseline, no answer) refuses too.
+      # It also refuses code the oldest supported server cannot run, against its API from PaperMC.
+      # A deliberate break goes in tools/compat/allowed-breaks.txt: see tools/compat/README.md.
+      - name: Compatibility with installed plugins
+        if: steps.release_guard.outputs.release_needed == 'true'
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release_guard.outputs.version }}
+        run: |
+          set -euo pipefail
+          stable="$(tools/compat/fetch-stable.sh build/stable)"
+          tools/compat/gate.sh "build/libs/ExyliaLib-${VERSION}.jar" "$stable"
+
       - name: Create GitHub release
         if: steps.release_guard.outputs.release_needed == 'true'
         env:

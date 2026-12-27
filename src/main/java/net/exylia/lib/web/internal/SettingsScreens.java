@@ -46,8 +46,11 @@ final class SettingsScreens {
     private static final Pattern STAT = Pattern.compile("\\{icon:([a-z0-9_:/.-]+)(?:\\|[^}]*)?}\\s*\\{letters}(.*?)\\{letters_black}:\\s*%([^%\\s]+)%");
     private static final Pattern TAGS = Pattern.compile("\\{[a-z_]+}|<[^>]*>|&[0-9a-fk-or]");
 
-    /** What was read from each plugin's jar, kept for as long as that plugin instance lives. */
-    private static final Map<Plugin, Screens> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * What was read from each plugin's jar, by its main class: two loads of a plugin are equal by
+     * name, and only their classes tell the new jar from the old one.
+     */
+    private static final Map<Class<?>, Screens> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private SettingsScreens() {
     }
@@ -94,9 +97,9 @@ final class SettingsScreens {
 
     // ------------------------------------------------------------------ reading the jar
 
-    /** The plugin's screens, read once per plugin instance; none when it ships no settings hub. */
+    /** The plugin's screens, read once per load of the plugin; none when it ships no settings hub. */
     static Screens of(Plugin plugin) {
-        Screens known = CACHE.get(plugin);
+        Screens known = CACHE.get(plugin.getClass());
         if (known != null) return known;
         Screens read = Screens.NONE;
         Path staging = null;
@@ -109,7 +112,7 @@ final class SettingsScreens {
         } finally {
             BundledResources.deleteTree(staging);
         }
-        CACHE.put(plugin, read);
+        CACHE.put(plugin.getClass(), read);
         return read;
     }
 
@@ -124,7 +127,8 @@ final class SettingsScreens {
                 try (Stream<Path> walk = Files.walk(dir)) {
                     for (Path file : walk.filter(path -> path.toString().endsWith(".yml")).sorted().toList()) {
                         String text = Files.readString(file);
-                        if (!text.contains(":setting")) continue;
+                        // A language file may hold words only: the actions that make it a settings screen are English's.
+                        if (!text.contains(":setting") && !settings(lang.resolve("en").resolve(dir.relativize(file)))) continue;
                         YamlConfiguration yaml = new YamlConfiguration();
                         try {
                             yaml.loadFromString(text);
@@ -197,6 +201,10 @@ final class SettingsScreens {
                     lines(locales, at[0], at[1]), lines(locales, pageFile.get(id), "header"), stats, parsed));
         }
         return new Screens(lines(locales, hubFile, "header"), pages);
+    }
+
+    private static boolean settings(Path file) throws IOException {
+        return Files.isRegularFile(file) && Files.readString(file).contains(":setting");
     }
 
     private static List<String> items(YamlConfiguration yaml) {

@@ -1,5 +1,6 @@
 package net.exylia.lib.block.fill;
 
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.schematic.BlockSource;
 import net.exylia.lib.schematic.internal.TickBudget;
 import net.exylia.lib.task.TaskScheduler;
@@ -46,7 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class BlockFills {
 
-    private static final Map<Plugin, BlockFills> BY_PLUGIN = new ConcurrentHashMap<>();
+    private static final PerPlugin<BlockFills> BY_PLUGIN = new PerPlugin<>(BlockFills::new);
     private static final Map<Thread, TickBudget> BUDGETS = new ConcurrentHashMap<>();
     private static final int BATCH = 64;
 
@@ -60,7 +61,12 @@ public final class BlockFills {
 
     /** The fills of one plugin: its scheduler runs them and its chunk tickets hold their chunks. */
     public static @NotNull BlockFills of(@NotNull Plugin plugin) {
-        return BY_PLUGIN.computeIfAbsent(plugin, BlockFills::new);
+        return BY_PLUGIN.get(plugin);
+    }
+
+    /** Forgets a disabled plugin's instance. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.release(plugin);
     }
 
     /** A fill of a box of a world; nothing is written until {@link FillJob#start()}. */

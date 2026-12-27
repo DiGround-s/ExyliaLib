@@ -59,7 +59,7 @@ class H2AutoServerTest {
                 .property("AUTO_SERVER", "TRUE"));
 
         assertTrue(url.contains("AUTO_SERVER=TRUE"), url);
-        // The flag it cannot be combined with is never emitted, at any setting:
+        // The flag it cannot be combined with is left out then:
         // H2 throws at connect if it meets AUTO_SERVER, so a server configured
         // with both would simply not start.
         assertFalse(url.contains("DB_CLOSE_ON_EXIT"), url);

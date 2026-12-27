@@ -1,0 +1,104 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# Every key on the server, and the button that creates a new one.
+#
+# Values: %keys_total%
+# Per row: the key values of key_setup.yml
+
+title: "{primary}&lKEYS {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    name: "{muted}No more keys"
+    lore:
+      - "{letters_black}Create one to see it here."
+    hide_tooltip: false
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← First page"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Last page →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: "%key_icon%"
+    name: "{letters}Key {letters_black}▸ %key_name%"
+    lore:
+      - "{letters_black}Crate key"
+      - ""
+      - "{primary}✎ Information"
+      - "  {letters_black}· {info}{icon:tag} {letters}ID{letters_black}: {info}%key_id%"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Crates{letters_black}: {info}%key_crates%"
+      - ""
+      - "{primary}{icon:click} Left-click to edit"
+      - "{error}{icon:right_click} Right-click to delete"
+    actions:
+      - "left: exyliacrates:crate_key_edit %key_id%"
+      - "right: exyliacrates:crate_key_delete %key_id%"
+
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Page {letters_black}▸ <gradient:{error}:{error_light}>← Previous</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Page{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+      actions:
+        - 'previous_page'
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Page {letters_black}▸ <gradient:{success}:{success_light}>Next →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Page{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+      actions:
+        - 'next_page'
+
+items:
+  create:
+    slot: 45
+    material: "NETHER_STAR"
+    name: "{letters}Keys {letters_black}▸ <gradient:{success}:{success_light}>Create key</gradient>"
+    lore:
+      - "{letters_black}New key"
+      - ""
+      - "{success}✎ Information"
+      - " {letters}A new key with its own ID. Crates"
+      - " {letters}take it from their opening cost."
+      - ""
+      - "{success}{icon:click} Click to create"
+    actions:
+      - "exyliacrates:crate_key_create"
+
+  back:
+    slot: 49
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Back {letters_black}▸ <gradient:{error}:{error_light}>Crates</gradient>"
+    lore:
+      - "{error}{icon:click} Click to go back"
+    actions:
+      - "exyliacrates:crate_open_list"

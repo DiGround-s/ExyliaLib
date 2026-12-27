@@ -21,6 +21,8 @@ import java.util.Locale;
  */
 public final class SoundBuilder {
 
+    private static volatile java.util.function.Consumer<Player> played = viewer -> { };
+
     private final String name;
     private Location location;
     private String category = "MASTER";
@@ -29,6 +31,11 @@ public final class SoundBuilder {
 
     public SoundBuilder(String name) {
         this.name = name;
+    }
+
+    /** Told about every viewer the library plays a sound for. */
+    public static void onPlayed(@NotNull java.util.function.Consumer<Player> listener) {
+        played = listener;
     }
 
     /**
@@ -102,10 +109,11 @@ public final class SoundBuilder {
         // constants move between versions.
         try {
             viewer.playSound(where, resolvedKey(), category(), volume, pitch);
-            return true;
         } catch (Throwable ignored) {
             return false;
         }
+        played.accept(viewer);
+        return true;
     }
 
     private org.bukkit.SoundCategory category() {

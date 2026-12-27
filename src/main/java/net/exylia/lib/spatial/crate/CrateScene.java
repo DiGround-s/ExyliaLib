@@ -3,6 +3,7 @@ package net.exylia.lib.spatial.crate;
 import net.exylia.lib.config.ConfigFile;
 import net.exylia.lib.config.Configs;
 import net.exylia.lib.display.Displays;
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.spatial.SpatialMenus;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
@@ -43,10 +44,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class CrateScene {
 
-    private static final Map<String, CrateScene> BY_PLUGIN = new ConcurrentHashMap<>();
+    private static final PerPlugin<CrateScene> BY_PLUGIN = new PerPlugin<>(CrateScene::new);
     static final Map<UUID, SceneSession> PLAYING = new ConcurrentHashMap<>();
     /** Players whose scene waits for them to land. */
-    private static final java.util.Set<UUID> WAITING = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, CrateScene> WAITING = new ConcurrentHashMap<>();
 
     final Plugin plugin;
     final TaskScheduler tasks;
@@ -60,7 +61,14 @@ public final class CrateScene {
     /** The plugin's crate scene, made on first use. */
     public static @NotNull CrateScene of(@NotNull Plugin plugin) {
         Objects.requireNonNull(plugin, "plugin");
-        return BY_PLUGIN.computeIfAbsent(plugin.getName(), name -> new CrateScene(plugin));
+        return BY_PLUGIN.get(plugin);
+    }
+
+    /** Forgets a disabled plugin's instance. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.release(plugin);
+        // The wait was a task of the plugin, cancelled with the rest: nothing else would take these out.
+        WAITING.values().removeIf(scene -> scene.plugin == plugin);
     }
 
     /** {@code plugins/<Plugin>/spatial/crate.yml}, written with the defaults the first time it is asked for. */
@@ -106,7 +114,7 @@ public final class CrateScene {
         if (!net.exylia.lib.stage.Footing.settled(player)) {
             // In mid-air the scene would hang where they happen to be: it plays where they land. Given up
             // (the void, an elytra), every prize is handed over as a skipped scene hands it.
-            WAITING.add(player.getUniqueId());
+            WAITING.put(player.getUniqueId(), this);
             net.exylia.lib.stage.Footing.landed(plugin, player).thenAccept(landed -> {
                 WAITING.remove(player.getUniqueId());
                 if (!player.isOnline()) {
@@ -147,7 +155,7 @@ public final class CrateScene {
 
     /** Whether the player is watching a crate opening of any plugin's. */
     public static boolean isPlaying(@NotNull Player player) {
-        return PLAYING.containsKey(player.getUniqueId()) || WAITING.contains(player.getUniqueId());
+        return PLAYING.containsKey(player.getUniqueId()) || WAITING.containsKey(player.getUniqueId());
     }
 
     /** How far ahead the board may stand: nearer than {@code wanted} when a block is in the way, never under 2. */

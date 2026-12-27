@@ -1,5 +1,6 @@
 package net.exylia.lib.session;
 
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.platform.Attributes;
 import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
@@ -14,6 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -59,7 +61,7 @@ import java.util.function.Predicate;
  */
 public final class Loggers implements Listener {
 
-    private static final Map<String, Loggers> BY_PLUGIN = new ConcurrentHashMap<>();
+    private static final PerPlugin<Loggers> BY_PLUGIN = new PerPlugin<>(Loggers::new, Loggers::close);
 
     /** What a game decides about one body. Every method runs on the body's thread. */
     public interface Owner {
@@ -177,7 +179,7 @@ public final class Loggers implements Listener {
 
     /** This plugin's bodies; one per plugin. */
     public static @NotNull Loggers of(@NotNull Plugin plugin) {
-        return BY_PLUGIN.computeIfAbsent(plugin.getName(), name -> new Loggers(plugin));
+        return BY_PLUGIN.get(plugin);
     }
 
     /** Whether a player is away with a body standing in for them. */
@@ -368,11 +370,14 @@ public final class Loggers implements Listener {
         }
     }
 
-    /** The plugin stops: bodies go now. Call it from {@code onDisable}. */
+    /** Bodies go now. The library does it after the plugin's {@code onDisable}; calling it from there still works. */
     public static void release(@NotNull Plugin plugin) {
-        Loggers loggers = BY_PLUGIN.remove(plugin.getName());
-        if (loggers == null) return;
-        for (Body body : loggers.byPlayer.values()) {
+        BY_PLUGIN.release(plugin);
+    }
+
+    private void close() {
+        HandlerList.unregisterAll(this);
+        for (Body body : byPlayer.values()) {
             try {
                 Entity entity = body.entity;
                 if (entity != null && entity.isValid()) entity.remove();
@@ -380,7 +385,7 @@ public final class Loggers implements Listener {
                 // Folia: not saved with the world either way.
             }
         }
-        loggers.byPlayer.clear();
-        loggers.byEntity.clear();
+        byPlayer.clear();
+        byEntity.clear();
     }
 }

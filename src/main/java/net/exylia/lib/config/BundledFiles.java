@@ -4,6 +4,7 @@ import net.exylia.lib.config.internal.BundledResources;
 import net.exylia.lib.config.internal.DefaultUpdates;
 import net.exylia.lib.config.internal.DefaultsMerge;
 import net.exylia.lib.config.internal.InstalledFiles;
+import net.exylia.lib.config.internal.YamlLines;
 import net.exylia.lib.debug.Debug;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -113,6 +114,7 @@ public final class BundledFiles {
             YamlConfiguration shipped = DefaultsMerge.yaml();
             shipped.loadFromString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
             YamlConfiguration disk = DefaultsMerge.yaml();
+            YamlLines.refuseLoops(onDisk);
             disk.load(onDisk.toFile());
             YamlConfiguration reviewed = DefaultsMerge.yaml();
             reviewed.load(reviewedPath.toFile());
@@ -159,6 +161,7 @@ public final class BundledFiles {
             String versionKey = versionKey(shipped);
             if (versionKey == null) return;
             YamlConfiguration disk = DefaultsMerge.yaml();
+            YamlLines.refuseLoops(onDisk);
             disk.load(onDisk.toFile());
             int diskVersion = disk.isInt(versionKey) ? disk.getInt(versionKey) : 0;
             if (diskVersion >= shipped.getInt(versionKey)) return;
@@ -304,9 +307,11 @@ public final class BundledFiles {
             shipped.loadFromString(shippedText);
             YamlConfiguration disk = DefaultsMerge.yaml();
             try {
+                YamlLines.refuseLoops(onDisk);
                 disk.load(onDisk.toFile());
             } catch (InvalidConfigurationException broken) {
-                debug.warn(name + " could not be read (" + broken.getMessage()
+                YamlLines.Fault fault = YamlLines.fault(broken);
+                debug.warn(name + " could not be read (" + (fault.line() > 0 ? "line " + fault.line() + ": " : "") + fault.message()
                         + "), so its new defaults were not added. The file was left untouched.");
                 return false;
             }
@@ -354,6 +359,10 @@ public final class BundledFiles {
             return true;
         } catch (IOException | InvalidConfigurationException | SecurityException failure) {
             debug.warn("Could not update " + name + ": " + failure.getMessage());
+            return false;
+        } catch (StackOverflowError | LinkageError failure) {
+            // Bukkit never ends reading a block that holds itself through an anchor. The other files still go on.
+            debug.warn("Could not update " + name + ": " + failure);
             return false;
         }
     }

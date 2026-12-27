@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.UnaryOperator;
 
 /**
  * Turns text into components, as cheaply as the text allows.
@@ -42,34 +43,58 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class TextEngine {
 
     /**
-     * Cached parses, keyed by the raw text.
-     *
-     * <p>Sized for the working set of a busy server: scoreboard lines, menu
-     * titles, repeated messages. Entries expire so that text from a since
-     * unloaded menu does not sit there forever, and the bound caps the worst
-     * case regardless.
+     * Everything parsed with one look. A change of look replaces it whole: a parse that began under the
+     * old one finishes into the set nobody reads any more, instead of handing its colours to the new one.
      */
-    private static final Cache<String, Component> CACHE = Caffeine.newBuilder()
-            .maximumSize(4096)
-            .expireAfterAccess(Duration.ofMinutes(10))
-            // Upkeep on the reading thread. The default hands it to the common
-            // pool, and waking a pool thread showed up under every redraw of a
-            // live bar: a futex call on the server thread for a cache hit.
-            .executor(Runnable::run)
-            .build();
+    private static final class Parsed {
 
-    /**
-     * Cached parses of text that must reach the screen exactly as written.
-     *
-     * <p>Its own cache rather than a shared one: the same string parses into
-     * two different components depending on whether small capitals were
-     * applied, and one key cannot hold both.
-     */
-    private static final Cache<String, Component> EXACT = Caffeine.newBuilder()
-            .maximumSize(1024)
-            .expireAfterAccess(Duration.ofMinutes(10))
-            .executor(Runnable::run)
-            .build();
+        /**
+         * Cached parses, keyed by the raw text.
+         *
+         * <p>Sized for the working set of a busy server: scoreboard lines, menu
+         * titles, repeated messages. Entries expire so that text from a since
+         * unloaded menu does not sit there forever, and the bound caps the worst
+         * case regardless.
+         */
+        private final Cache<String, Component> templates = Caffeine.newBuilder()
+                .maximumSize(4096)
+                .expireAfterAccess(Duration.ofMinutes(10))
+                // Upkeep on the reading thread. The default hands it to the common
+                // pool, and waking a pool thread showed up under every redraw of a
+                // live bar: a futex call on the server thread for a cache hit.
+                .executor(Runnable::run)
+                .build();
+
+        /**
+         * Cached parses of text that must reach the screen exactly as written.
+         *
+         * <p>Its own cache rather than a shared one: the same string parses into
+         * two different components depending on whether small capitals were
+         * applied, and one key cannot hold both.
+         */
+        private final Cache<String, Component> exact = Caffeine.newBuilder()
+                .maximumSize(1024)
+                .expireAfterAccess(Duration.ofMinutes(10))
+                .executor(Runnable::run)
+                .build();
+
+        /**
+         * Formatted values, cached apart from the templates.
+         *
+         * <p>A value substituted with formatting — {@code <#FF4444>14.3❤} — is
+         * short and recurs: a health reading has a few hundred spellings and a
+         * bar redraws it every tick for every player. They get a cache of their
+         * own so they neither pay a MiniMessage parse each redraw nor evict the
+         * templates from {@link #templates}.
+         */
+        private final Cache<String, Component> values = Caffeine.newBuilder()
+                .maximumSize(1024)
+                .expireAfterAccess(Duration.ofMinutes(10))
+                .executor(Runnable::run)
+                .build();
+    }
+
+    private static volatile Parsed parsed = new Parsed();
 
     /**
      * Tags a plugin added, tried before a tag is reported unknown.
@@ -84,7 +109,10 @@ public final class TextEngine {
     private static final List<TagResolver> EXTRA = new CopyOnWriteArrayList<>();
 
     private static final MiniMessage MINI_MESSAGE = MiniMessage.builder()
-            .editTags(builder -> builder.resolver(new ExtraTags()).resolver(Paint.RESOLVER))
+            .editTags(builder -> builder.resolver(new ExtraTags()).resolver(Paint.RESOLVER)
+                    // Read by SmallText before the parse; here they only have to be tags.
+                    .resolver(TagResolver.resolver(SmallText.NORMAL_TAG, Tag.styling()))
+                    .resolver(TagResolver.resolver(SmallText.SMALL_TAG, Tag.styling())))
             .build();
 
     /**
@@ -152,10 +180,7 @@ public final class TextEngine {
             return;
         }
         smallText = enabled;
-        generation++;
-        CACHE.invalidateAll();
-        VALUES.invalidateAll();
-        EXACT.invalidateAll();
+        invalidate();
     }
 
     /**
@@ -177,10 +202,7 @@ public final class TextEngine {
             return;
         }
         EXTRA.add(resolver);
-        generation++;
-        CACHE.invalidateAll();
-        VALUES.invalidateAll();
-        EXACT.invalidateAll();
+        invalidate();
     }
 
     /** Returns whether small capitals are on. */
@@ -205,10 +227,7 @@ public final class TextEngine {
             return;
         }
         shadow = wanted;
-        generation++;
-        CACHE.invalidateAll();
-        VALUES.invalidateAll();
-        EXACT.invalidateAll();
+        invalidate();
     }
 
     /** What is drawn under every line, or {@code null} when the client decides. */
@@ -246,12 +265,9 @@ public final class TextEngine {
     public static void palette(Palette palette) {
         tokens = tokensOf(palette);
         words = wordsOf(palette);
-        generation++;
         // Chest backgrounds in the resource pack are drawn in the palette (1.764.0).
         net.exylia.lib.pack.ResourcePacks.rebuildSoon();
-        CACHE.invalidateAll();
-        VALUES.invalidateAll();
-        EXACT.invalidateAll();
+        invalidate();
     }
 
     /** Returns the current token table, for diagnostics and tests. */
@@ -275,6 +291,7 @@ public final class TextEngine {
             return effects.dress(parse(effects.body()));
         }
 
+        Cache<String, Component> cache = parsed.templates;
         int flags = FormatScanner.scan(text);
         if (FormatScanner.isPlain(flags)) {
             // The common case: no formatting at all. Not worth a cache entry,
@@ -282,14 +299,14 @@ public final class TextEngine {
             return shadowed(Component.text(smallText ? SmallText.apply(text) : text));
         }
 
-        Component cached = CACHE.getIfPresent(text);
+        Component cached = cache.getIfPresent(text);
         if (cached != null) {
             return cached;
         }
 
-        Component parsed = parseUncached(text, flags);
-        CACHE.put(text, parsed);
-        return parsed;
+        Component fresh = parseUncached(text, flags);
+        cache.put(text, fresh);
+        return fresh;
     }
 
     /**
@@ -318,21 +335,6 @@ public final class TextEngine {
     }
 
     /**
-     * Formatted values, cached apart from the templates.
-     *
-     * <p>A value substituted with formatting — {@code <#FF4444>14.3❤} — is
-     * short and recurs: a health reading has a few hundred spellings and a
-     * bar redraws it every tick for every player. They get a cache of their
-     * own so they neither pay a MiniMessage parse each redraw nor evict the
-     * templates from {@link #CACHE}.
-     */
-    private static final Cache<String, Component> VALUES = Caffeine.newBuilder()
-            .maximumSize(1024)
-            .expireAfterAccess(Duration.ofMinutes(10))
-            .executor(Runnable::run)
-            .build();
-
-    /**
      * Parses a substituted value, using the values cache.
      *
      * @param text the value as written
@@ -342,17 +344,18 @@ public final class TextEngine {
         if (text.isEmpty()) {
             return Component.empty();
         }
+        Cache<String, Component> cache = parsed.values;
         int flags = FormatScanner.scan(text);
         if (FormatScanner.isPlain(flags)) {
             return shadowed(Component.text(smallText ? SmallText.apply(text) : text));
         }
-        Component cached = VALUES.getIfPresent(text);
+        Component cached = cache.getIfPresent(text);
         if (cached != null) {
             return cached;
         }
-        Component parsed = parseUncached(text, flags);
-        VALUES.put(text, parsed);
-        return parsed;
+        Component fresh = parseUncached(text, flags);
+        cache.put(text, fresh);
+        return fresh;
     }
 
     /**
@@ -369,23 +372,33 @@ public final class TextEngine {
      * @return the parsed component
      */
     public static Component parseRestricted(String text, boolean exact) {
+        return restricted(text, smallText && !exact);
+    }
+
+    /** The same, in small capitals whatever {@code small-text} says: a value inside {@code <small>}. */
+    public static Component parseRestrictedSmall(String text) {
+        return restricted(text, true);
+    }
+
+    private static Component restricted(String text, boolean small) {
         if (text.isEmpty()) {
             return Component.empty();
         }
-        boolean small = smallText && !exact;
+        Cache<String, Component> cache = parsed.values;
         int flags = FormatScanner.scan(text);
         if (FormatScanner.isPlain(flags)) {
             return shadowed(Component.text(small ? SmallText.apply(text) : text));
         }
         // Shares the values cache under a prefix no real value starts with.
         String key = (small ? '\u0001' : '\u0002') + text;
-        Component cached = VALUES.getIfPresent(key);
+        Component cached = cache.getIfPresent(key);
         if (cached != null) {
             return cached;
         }
-        Component parsed = parseUncached(text, flags, small, RESTRICTED);
-        VALUES.put(key, parsed);
-        return parsed;
+        // <normal> and <small> are text here, like every tag but the colours.
+        Component fresh = parseUncached(text, flags, RESTRICTED, small ? SmallText::apply : prepared -> prepared);
+        cache.put(key, fresh);
+        return fresh;
     }
 
     /**
@@ -413,17 +426,32 @@ public final class TextEngine {
         if (effects != null) {
             return effects.dress(parseExact(effects.body()));
         }
+        Cache<String, Component> cache = parsed.exact;
         int flags = FormatScanner.scan(text);
         if (FormatScanner.isPlain(flags)) {
             return shadowed(Component.text(text));
         }
-        Component cached = EXACT.getIfPresent(text);
+        Component cached = cache.getIfPresent(text);
         if (cached != null) {
             return cached;
         }
-        Component parsed = parseUncached(text, flags, false);
-        EXACT.put(text, parsed);
-        return parsed;
+        Component fresh = parseUncached(text, flags, false);
+        cache.put(text, fresh);
+        return fresh;
+    }
+
+    /**
+     * {@link #parseExact} for reading the words rather than drawing them: a
+     * {@code <small>} in the text is dropped with the other tags instead of
+     * redrawing its letters.
+     */
+    public static Component parseWords(String text) {
+        if (!SmallText.tagged(text)) {
+            return parseExact(text);
+        }
+        TextEffects.Split effects = TextEffects.split(text);
+        String body = effects == null ? text : effects.body();
+        return parseUncached(body, FormatScanner.scan(body), MINI_MESSAGE, prepared -> prepared);
     }
 
     private static Component parseUncached(String text, int flags) {
@@ -431,10 +459,10 @@ public final class TextEngine {
     }
 
     private static Component parseUncached(String text, int flags, boolean small) {
-        return parseUncached(text, flags, small, MINI_MESSAGE);
+        return parseUncached(text, flags, MINI_MESSAGE, prepared -> SmallText.apply(prepared, small));
     }
 
-    private static Component parseUncached(String text, int flags, boolean small, MiniMessage parser) {
+    private static Component parseUncached(String text, int flags, MiniMessage parser, UnaryOperator<String> letters) {
         // Before anything expands: a palette token is left alone here, but
         // once it becomes "<#8a51c4>" it is indistinguishable from a tag the
         // author wrote, and the hex digits inside it are letters.
@@ -442,7 +470,7 @@ public final class TextEngine {
         // is drawn in small capitals like the rest of the line.
         boolean braces = FormatScanner.has(flags, FormatScanner.BRACE);
         String prepared = braces ? TokenResolver.resolve(text, words) : text;
-        prepared = small ? SmallText.apply(prepared) : prepared;
+        prepared = letters.apply(prepared);
 
         if (braces) {
             // After small capitals, which leave a token alone, so a glyph
@@ -592,10 +620,9 @@ public final class TextEngine {
 
     /** Empties the cache. Used when the palette changes and by tests. */
     public static void invalidate() {
+        parsed = new Parsed();
+        // Last: whoever reads the new number has to find the caches empty.
         generation++;
-        CACHE.invalidateAll();
-        VALUES.invalidateAll();
-        EXACT.invalidateAll();
     }
 
     /**
@@ -616,8 +643,9 @@ public final class TextEngine {
 
     /** Returns how many parses are currently cached, for diagnostics. */
     public static long cacheSize() {
-        CACHE.cleanUp();
-        return CACHE.estimatedSize();
+        Cache<String, Component> cache = parsed.templates;
+        cache.cleanUp();
+        return cache.estimatedSize();
     }
 
     /**

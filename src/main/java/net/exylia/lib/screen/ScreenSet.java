@@ -99,6 +99,11 @@ public final class ScreenSet {
         return set;
     }
 
+    /** Forgets a disabled plugin's sets. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        ALL.values().removeIf(set -> set.plugin == plugin);
+    }
+
     /** Every set of every plugin, for {@code /exylialib screens}. */
     public static @NotNull List<ScreenSet> all() {
         return List.copyOf(ALL.values());

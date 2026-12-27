@@ -646,8 +646,12 @@ public final class Logs {
         }
     }
 
-    /** Forgets every plugin, on shutdown. Called by the library. */
+    /**
+     * Writes what every plugin still had queued and forgets them, on shutdown.
+     * Called by the library before the databases close, which waits for these writes.
+     */
     public static void releaseAll() {
+        OPEN.values().forEach(Logs::flush);
         OPEN.clear();
     }
 }

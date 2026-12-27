@@ -568,13 +568,26 @@ public final class PluginDatabase {
             private long attempted;
 
             @Override
-            public synchronized CompletableFuture<Storage> get() {
-                if (current == null || (current.isCompletedExceptionally()
-                        && System.currentTimeMillis() - attempted >= RETRY_AFTER_MILLIS)) {
+            public CompletableFuture<Storage> get() {
+                CompletableFuture<Storage> preparing;
+                synchronized (this) {
+                    if (current != null && !(current.isCompletedExceptionally()
+                            && System.currentTimeMillis() - attempted >= RETRY_AFTER_MILLIS)) {
+                        return current;
+                    }
                     attempted = System.currentTimeMillis();
-                    current = prepare.get();
+                    preparing = new CompletableFuture<>();
+                    current = preparing;
                 }
-                return current;
+                // Outside the monitor: during a stop the preparation runs here, callbacks included.
+                prepare.get().whenComplete((storage, failure) -> {
+                    if (failure == null) {
+                        preparing.complete(storage);
+                    } else {
+                        preparing.completeExceptionally(failure);
+                    }
+                });
+                return preparing;
             }
         };
     }

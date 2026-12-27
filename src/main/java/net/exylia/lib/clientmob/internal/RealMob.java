@@ -1,12 +1,12 @@
 package net.exylia.lib.clientmob.internal;
 
 import net.exylia.lib.clientmob.ClientMob;
+import net.exylia.lib.platform.Attributes;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.Ageable;
@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
@@ -73,6 +74,8 @@ final class RealMob implements ClientMob {
     private final boolean navigates;
     private final TaskScheduler tasks;
     private final Queue<Consumer<Mob>> pending = new ConcurrentLinkedQueue<>();
+    /** Walks asked for and not over yet, queued ones included: they complete with the mob. */
+    private final Set<CompletableFuture<Void>> walks = ConcurrentHashMap.newKeySet();
 
     private volatile Mob entity;
     private volatile Location location;
@@ -111,15 +114,30 @@ final class RealMob implements ClientMob {
         this.flies = FLYERS.contains(type) || Flying.class.isAssignableFrom(type.getEntityClass());
         this.navigates = !STEERED.contains(type) && !Flying.class.isAssignableFrom(type.getEntityClass());
         this.location = at.clone();
-        tasks.runAtLocation(at, () -> spawn(at));
+    }
+
+    /** Spawns it, once the runtime knows it: a stopped scheduler runs this at once. */
+    void begin() {
+        Location at = location.clone();
+        tasks.runAtLocation(at, () -> {
+            try {
+                spawn(at);
+            } finally {
+                if (entity == null) end();
+            }
+        });
+    }
+
+    /** Nothing keeps this mob any more, and whoever waits for a walk of its is told. */
+    private void end() {
+        removed = true;
+        MobRuntime.unregister(this);
+        walks.forEach(walk -> walk.complete(null));
     }
 
     @SuppressWarnings("unchecked")
     private void spawn(Location at) {
-        if (removed || !viewer.isOnline()) {
-            MobRuntime.unregister(this);
-            return;
-        }
+        if (removed || !viewer.isOnline()) return;
         Mob mob = at.getWorld().spawn(at, (Class<? extends Mob>) type.getEntityClass(),
                 CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
                     spawned.setVisibleByDefault(false);
@@ -132,7 +150,7 @@ final class RealMob implements ClientMob {
                     // No vanilla goals; the AI (and a brain type's brain) sleeps unless a walk wakes it.
                     Bukkit.getMobGoals().removeAllGoals(spawned);
                     spawned.setAware(false);
-                    AttributeInstance range = spawned.getAttribute(Attribute.FOLLOW_RANGE);
+                    AttributeInstance range = Attributes.of(spawned, Attributes.FOLLOW_RANGE);
                     if (range != null) range.setBaseValue(Math.max(range.getBaseValue(), 48));
                     if (flies) spawned.setGravity(false);
                     if (spawned instanceof Breedable breedable) breedable.setAgeLock(true);
@@ -142,21 +160,25 @@ final class RealMob implements ClientMob {
                 });
         entity = mob;
         MobRuntime.registerReal(this, mob.getEntityId(), mob.getUniqueId());
+        if (removed || !mob.isValid()) {
+            // Taken down while it spawned, or another plugin cancelled the spawn.
+            mob.remove();
+            end();
+            return;
+        }
         tasks.runAtEntity(viewer, () -> {
             if (!removed && mob.isValid()) viewer.showEntity(owner.plugin, mob);
         });
         ticker = tasks.runAtEntityTimer(mob, 1, 1, this::tick);
-        if (removed) mob.remove();
     }
 
     private void tick() {
         Mob mob = entity;
         if (mob == null) return;
         if (removed || !mob.isValid()) {
-            stopWalk();
             if (ticker != null) ticker.cancel();
             if (mob.isValid()) mob.remove();
-            MobRuntime.unregister(this);
+            end();
             return;
         }
         Consumer<Mob> op;
@@ -324,7 +346,7 @@ final class RealMob implements ClientMob {
      * hoppers land near it, not on it; per-type tuning if one looks off.
      */
     private static double modifier(Mob mob, double blocksPerSecond) {
-        AttributeInstance attribute = mob.getAttribute(Attribute.MOVEMENT_SPEED);
+        AttributeInstance attribute = Attributes.of(mob, Attributes.MOVEMENT_SPEED);
         double base = attribute == null || attribute.getValue() <= 0 ? 0.25 : attribute.getValue();
         double speed = Math.min(0.5, Math.max(0.2, Math.sqrt(blocksPerSecond / SETTLED)));
         return speed / base;
@@ -348,6 +370,8 @@ final class RealMob implements ClientMob {
     public @NotNull CompletableFuture<Void> moveTo(@NotNull Location to, double blocksPerSecond) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         Location goal = to.clone();
+        walks.add(future);
+        future.whenComplete((done, failed) -> walks.remove(future));
         if (removed) {
             future.complete(null);
             return future;
@@ -469,7 +493,7 @@ final class RealMob implements ClientMob {
         double next = Math.max(0.0625, Math.min(16, scale));
         queue(mob -> {
             if (!(mob instanceof org.bukkit.entity.LivingEntity living)) return;
-            AttributeInstance size = living.getAttribute(Attribute.SCALE);
+            AttributeInstance size = Attributes.of(living, Attributes.SCALE);
             if (size != null) size.setBaseValue(next);
         });
     }
@@ -492,26 +516,32 @@ final class RealMob implements ClientMob {
         if (removed) return;
         removed = true;
         Mob mob = entity;
-        if (mob == null) return; // spawn sees the flag
+        if (mob == null) {
+            end(); // spawn sees the flag
+            return;
+        }
         if (glow != null) MobRuntime.sendTeam(viewer, mob.getUniqueId(), null);
-        tasks.runAtEntity(mob, () -> {
-            stopWalk();
-            if (ticker != null) ticker.cancel();
-            mob.remove();
-        });
-        MobRuntime.unregister(this);
+        despawn(mob);
+        end();
+    }
+
+    private void despawn(Mob mob) {
+        try {
+            tasks.runAtEntity(mob, () -> {
+                if (ticker != null) ticker.cancel();
+                mob.remove();
+            });
+        } catch (RuntimeException shuttingDown) {
+            // Not persistent: a server going down does not save it either.
+        }
     }
 
     /** The viewer left: the entity goes, no packets. */
     void retire() {
         removed = true;
         Mob mob = entity;
-        if (mob == null) return;
-        try {
-            tasks.runAtEntity(mob, mob::remove);
-        } catch (RuntimeException shuttingDown) {
-            // Not persistent: a server going down does not save it either.
-        }
+        if (mob != null) despawn(mob);
+        end();
     }
 
     @Override

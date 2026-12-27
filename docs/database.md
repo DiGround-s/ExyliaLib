@@ -139,7 +139,9 @@ you do not care; wait for it before telling a player their purchase worked.
 Writes to the same row land in the order they were made (since 1.311.4):
 `save`, `saveAll`, `update`, `updateIf` and `delete` on one key wait for the
 previous write to that key, so a later save is never overtaken by an earlier
-one. Writes to different rows still run in parallel.
+one. Writes to different rows still run in parallel. A filtered delete
+(`where(...).delete()`) is not ordered with them; chain what must come after it:
+`rows.where(...).delete().thenCompose(gone -> rows.save(row))`.
 
 ### Counters and claims several servers write (since 1.163.0)
 
@@ -436,12 +438,19 @@ test:
 - H2 uppercases unquoted identifiers, Postgres lowercases them. Everything is
   quoted lowercase, so one name works on all five.
 - H2 throws at connect if `AUTO_SERVER=TRUE` meets `DB_CLOSE_ON_EXIT=FALSE`.
+  The library sets the second one, and leaves it out when the first is on. A URL
+  parameter an operator sets always wins, in any case.
 - H2's background compaction is lowered from 90 % to 50 %
   (`AUTO_COMPACT_FILL_RATE=50`, since 1.696.0). At 90, a table that is
   updated all the time never reaches the target, and the writer keeps copying
   live pages into new chunks. ExyliaMarket on a busy survival server wrote
   about 5 MB/s that way with nobody trading; at 50 it writes nothing while
   idle. A file with less than half live data is still compacted.
+
+- H2 2.2.224 can keep returning an old row on one connection after another one
+  committed a newer value, until that table is written again. The library turns
+  the cache behind it off (`OPTIMIZE_REUSE_RESULTS=FALSE`), so `find` and
+  `findFresh` read what is stored.
 
 ### What Mongo does differently
 
@@ -637,6 +646,40 @@ or delete it.
 Nothing opens that file, so it is harmless until somebody wonders where the
 missing history went — or moves the server and copies the file along with it.
 
+### An embedded file is never closed by H2 itself
+
+H2 2.2.224's own close (its exit hook, `SHUTDOWN`, the last connection closing)
+can bring back an old state on the next start, with no error. It may cut unused
+chunks off the end of the file, mark the file `clean:1`, and leave its list of
+chunks still naming the ones it cut. The next open trusts the mark, misses a
+chunk and falls back to an old version; the first write then destroys the new
+one. Without the mark H2 looks for the newest complete version, which is right.
+So for an H2 **file** (never `mem:`, never another engine) the library, in
+`H2Files` (internal):
+
+- **Closes it itself.** When the last pool of this JVM on that file closes, it
+  runs `CHECKPOINT SYNC` and then `SHUTDOWN IMMEDIATELY`, which writes no mark.
+  Pools that differ only in size or URL properties count as users of one file.
+  Under `AUTO_SERVER` only the process that holds the file does this.
+- **Sets `DB_CLOSE_ON_EXIT=FALSE`**, so H2's exit hook only saves.
+- **Removes a mark left by an older version** before the first open, so data an
+  old close hid comes back on the start after the update. Only the 8 KB header
+  changes, one copy at a time, and only when it is exactly what 2.2.224 writes
+  and nobody else has the file locked. No copy of the file is made. While another
+  process still holds the file (the old server, after a restart) the open waits
+  up to 3 seconds, then fails and is tried again; it never opens unchecked.
+
+The close waits up to 5 seconds for running statements and 20 seconds in all;
+after that it logs a warning and the server goes on stopping. A process that ends
+without disabling its plugins (`System.exit` from a plugin) keeps what H2's exit
+hook saves; a write answered after that, in the last instants, is lost. When the save
+fails (disk full) the library warns and leaves the database open rather than
+dropping what is only in memory, but do not count on it: with a full disk those
+last changes were still missing on the next start, even when space came back.
+
+Never run `SHUTDOWN` on a plugin's file: it is the faulty close. `SHUTDOWN
+COMPACT` is not affected.
+
 ### A damaged embedded file repairs itself (since 1.286.0)
 
 A crash in the middle of a write (out of memory, a killed process) can leave the
@@ -645,7 +688,8 @@ newest chunk of an `h2.mv.db` torn. H2 opens such a file and even answers
 for the rest of the run. So before an embedded file is handed out, ExyliaLib
 reads every row of every table on a read-only connection. When that read finds
 corruption (H2 `90030`, or an `MVStoreException` "File corrupted" / missing
-chunk; never an ordinary SQL error, a lock or a newer format):
+chunk; never an ordinary SQL error, a lock, a newer format or a server that ran
+out of memory while reading, which is only logged):
 
 1. A copy of the damaged file goes to `database/corrupted/<UTC time>/`. It is
    never deleted.
@@ -845,7 +889,9 @@ released one tick later instead.
 
 The same holds for a full server stop, by a different route: there the deferred
 task never runs, and the shutdown path releases everything after every plugin's
-`onDisable` has finished.
+`onDisable` has finished. It first waits for the operations already handed over,
+10 seconds at most; what did not finish by then is logged as an error, and the
+connections close.
 
 ## What a table holds: `DataKind` and `@Owner` (since 1.439.0)
 
@@ -993,6 +1039,6 @@ opens one connection, reads and closes it.
 | | |
 | --- | --- |
 | Public API | `database/Databases`, `PluginDatabase`, `ForeignDatabase`, `Repository`, `RowLocks`, `PlayerSessions`, `Rows`, `Query`, `Table`, `Column`, `Id`, `Indexed`, `Index`, `Codec`, `DatabaseException`, `DatabaseSettings` |
-| Internal | `database/internal/EntityModel`, `LockRow`, `ColumnModel`, `IndexModel`, `IndexCoverage`, `CodecRegistry`, `Codecs`, `Coercions`, `Storage`, `SqlStorage`, `MongoStorage`, `GatedStorage`, `SqlBackend`, `SqlSchema`, `SqlSettings`, `SchemaReport`, `Dialect`, `AnsiDialect`, `H2Dialect`, `MySQLDialect`, `MariaDBDialect`, `PostgresDialect`, `MongoBackend`, `MongoDocuments`, `DatabaseRuntime`, `TaskExecutor`, `H2Guard` |
+| Internal | `database/internal/EntityModel`, `LockRow`, `ColumnModel`, `IndexModel`, `IndexCoverage`, `CodecRegistry`, `Codecs`, `Coercions`, `Storage`, `SqlStorage`, `MongoStorage`, `GatedStorage`, `SqlBackend`, `SqlSchema`, `SqlSettings`, `SchemaReport`, `Dialect`, `AnsiDialect`, `H2Dialect`, `MySQLDialect`, `MariaDBDialect`, `PostgresDialect`, `MongoBackend`, `MongoDocuments`, `DatabaseRuntime`, `TaskExecutor`, `H2Guard`, `H2Files` |
 | Moving a database | `database/transfer/` — see [transfer.md](transfer.md) |
 | Lifecycle | `ExyliaLib` starts target management; each consumer loads `database.yml` on view creation and leases a target lazily |

@@ -216,7 +216,10 @@ frame, so walking, jumping and turning cost no packet and nothing trails.
   `Huds.visible(player)` adds "and did not turn it off in /settings". A widget shown
   to a player who is not `visible` is simply not drawn, so a plugin never branches to
   avoid showing it; it branches only to show something else instead (a sidebar, a
-  boss bar, chat). `%player_hud%` is the same answer for other plugins' files.
+  boss bar, chat). `Huds.of(plugin).drawable(player)` (*since 1.811.0*) also counts what
+  makes the HUD step aside right now (dead, spectating, filmed, behind a screen, kept by
+  another plugin's stay): a notice sent then is lost. A `[hud]` message asks it and goes
+  to chat instead. `%player_hud%` is the same answer for other plugins' files.
   ExyliaScreens' `scoreboards.yml` and `bossbars.yml` are that pattern: a HUD design,
   and the vanilla sidebar or boss bar for everyone else.
 

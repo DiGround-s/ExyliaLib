@@ -1,0 +1,55 @@
+menu-version: 3
+title: "{primary}&lELEGIR KIT {muted}%current_page%/%total_pages%"
+size: 36
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No hay más kits"
+    lore:
+      - "{letters_black}Este evento no tiene más kits."
+  custom:
+    page_first:
+      slots: '30'
+      material: GRAY_DYE
+      name: "{muted}← Primera página"
+    page_last:
+      slots: '32'
+      material: GRAY_DYE
+      name: "{muted}Última página →"
+
+pagination:
+  slots: '10-16,19-25'
+
+  item_template:
+    material: "%kit_icon%"
+    name: "{letters}Kit {letters_black}▸ <gradient:{success}:{success_light}>%kit_name%</gradient>"
+    lore:
+      - "{letters_black}Kit del evento"
+      - ""
+      - "{success}✎ Información"
+      - " {letters}Elige este kit para empezar el"
+      - " {letters}evento con su {highlight}equipamiento{letters}."
+      - ""
+      - "{success}{icon:click} Clic para seleccionar"
+    actions:
+      - "events:select_kit_and_start %config_id% %kit_id%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 31
+    to: "Iniciar evento"
+    actions:
+      - "events:open_start_event"

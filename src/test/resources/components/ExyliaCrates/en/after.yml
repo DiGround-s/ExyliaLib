@@ -1,0 +1,80 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# Every key on the server, and the button that creates a new one.
+#
+# Values: %keys_total%
+# Per row: the key values of key_setup.yml
+
+title: "{primary}&lKEYS {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No more keys"
+    lore:
+      - "{letters_black}Create one to see it here."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← First page"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Last page →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: "%key_icon%"
+    name: "{letters}Key {letters_black}▸ %key_name%"
+    lore:
+      - "{letters_black}Crate key"
+      - ""
+      - "{primary}✎ Information"
+      - "  {letters_black}· {info}{icon:tag} {letters}ID{letters_black}: {info}%key_id%"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Crates{letters_black}: {info}%key_crates%"
+      - ""
+      - "{primary}{icon:click} Left-click to edit"
+      - "{error}{icon:right_click} Right-click to delete"
+    actions:
+      - "left: exyliacrates:crate_key_edit %key_id%"
+      - "right: exyliacrates:crate_key_delete %key_id%"
+
+  navigation: { use: pager }
+
+items:
+  create:
+    slot: 45
+    material: "NETHER_STAR"
+    name: "{letters}Keys {letters_black}▸ <gradient:{success}:{success_light}>Create key</gradient>"
+    lore:
+      - "{letters_black}New key"
+      - ""
+      - "{success}✎ Information"
+      - " {letters}A new key with its own ID. Crates"
+      - " {letters}take it from their opening cost."
+      - ""
+      - "{success}{icon:click} Click to create"
+    actions:
+      - "exyliacrates:crate_key_create"
+
+  back:
+    use: back
+    slot: 49
+    to: "Crates"
+    actions:
+      - "exyliacrates:crate_open_list"

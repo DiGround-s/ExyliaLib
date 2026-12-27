@@ -101,7 +101,7 @@ public final class H2Guard {
      *
      * @param settings the database
      * @param log      where to report, by level
-     * @throws DatabaseException when the file is damaged and could not be repaired
+     * @throws DatabaseException when the file is damaged and could not be repaired, or is in use elsewhere
      */
     public static void prepare(@NotNull SqlSettings settings, @NotNull BiConsumer<Level, String> log) {
         Path base = settings.file().toAbsolutePath().normalize();
@@ -110,14 +110,22 @@ public final class H2Guard {
             return;
         }
         warnIfNotWritable(base, db, log);
+        // Before the check, which must judge the version the pool will get.
+        boolean unmarked = H2Files.prepare(settings);
         Long failedSize = GIVEN_UP.get(db);
         if (failedSize != null && failedSize == size(db)) {
             DatabaseException again = unavailable(db, base);
             again.initCause(ALREADY_REPORTED);
             throw again;
         }
-        Throwable failure = checkCopy(base, db, settings);
+        Throwable failure = checkCopy(base, db, settings, unmarked);
         if (failure == null) {
+            return;
+        }
+        if (outOfMemory(failure)) {
+            log.accept(Level.WARNING, "The database file " + db + " could not be checked: the server ran out"
+                    + " of memory while reading it. No data was touched. If this repeats on every start with"
+                    + " memory to spare, the file is damaged: restore a backup of it.");
             return;
         }
         if (!isCorruption(failure)) {
@@ -173,7 +181,12 @@ public final class H2Guard {
             for (int zeroed = 1; zeroed <= Math.min(CHUNKS_TO_TRY, chunks.size() - 1); zeroed++) {
                 Files.copy(kept, mvFile(workBase), StandardCopyOption.REPLACE_EXISTING);
                 zero(mvFile(workBase), chunks.subList(0, zeroed));
-                if (check(workBase, settings) != null) {
+                Throwable still = check(workBase, settings);
+                if (outOfMemory(still)) {
+                    // Not proof that this version is bad too: going further back would throw good data away.
+                    throw new IOException("the server ran out of memory while checking the repaired copy", still);
+                }
+                if (still != null) {
                     continue;
                 }
                 Path rebuiltBase = work.resolve(name + "-rebuilt");
@@ -257,7 +270,7 @@ public final class H2Guard {
      * "The database is read only". On a copy the recovery runs, as it will for
      * the pool, and only real damage is left to report.
      */
-    private static @Nullable Throwable checkCopy(Path base, Path db, SqlSettings settings) {
+    private static @Nullable Throwable checkCopy(Path base, Path db, SqlSettings settings, boolean unmarked) {
         Path work;
         Path copy;
         try {
@@ -269,7 +282,8 @@ public final class H2Guard {
             return null;
         }
         try {
-            return check(copy, settings, false);
+            Throwable fallenBack = unmarked ? H2Files.fallenBack(mvFile(copy)) : null;
+            return fallenBack != null ? fallenBack : check(copy, settings, false);
         } finally {
             deleteTree(work);
         }
@@ -368,6 +382,20 @@ public final class H2Guard {
             }
             if (cause.getCause() == cause) {
                 break;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a check ended because memory, or threads, ran out. That says
+     * nothing about the file: damaged bytes read as a length can cause it, and
+     * so can a full heap over a healthy one, so nothing is repaired on it.
+     */
+    private static boolean outOfMemory(@Nullable Throwable failure) {
+        for (Throwable cause = failure; cause != null && cause.getCause() != cause; cause = cause.getCause()) {
+            if (cause instanceof OutOfMemoryError) {
+                return true;
             }
         }
         return false;

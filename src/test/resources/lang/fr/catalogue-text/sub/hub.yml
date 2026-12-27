@@ -1,0 +1,8 @@
+menu-version: 2
+title: 'Centre'
+items:
+  info:
+    slot: 13
+    name: 'Info'
+    actions:
+      - 'x:open'

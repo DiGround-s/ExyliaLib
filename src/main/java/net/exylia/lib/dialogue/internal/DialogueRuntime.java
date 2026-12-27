@@ -121,6 +121,11 @@ public final class DialogueRuntime implements Listener {
         if (talk != null) end(talk, Dialogue.Result.CANCELLED);
     }
 
+    /** Cancels the conversations a disabled plugin opened. Called by the library. */
+    public static void release(Plugin plugin) {
+        for (Talk talk : TALKS.values()) if (talk.plugin == plugin) end(talk, Dialogue.Result.CANCELLED);
+    }
+
     public static boolean talking(Player player) {
         return TALKS.containsKey(player.getUniqueId());
     }

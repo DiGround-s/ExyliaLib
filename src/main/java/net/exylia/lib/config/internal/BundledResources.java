@@ -13,6 +13,7 @@ import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -264,7 +265,7 @@ public final class BundledResources {
         try {
             top.loadFromString(Files.readString(upper, StandardCharsets.UTF_8));
             base.loadFromString(Files.readString(lower, StandardCharsets.UTF_8));
-        } catch (InvalidConfigurationException broken) {
+        } catch (InvalidConfigurationException | CharacterCodingException | StackOverflowError broken) {
             Files.copy(upper, lower, StandardCopyOption.REPLACE_EXISTING);
             return;
         }

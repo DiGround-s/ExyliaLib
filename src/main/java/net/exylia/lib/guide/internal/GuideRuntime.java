@@ -116,7 +116,12 @@ public final class GuideRuntime {
             return null;
         }
         return SESSIONS.computeIfAbsent(key, name -> new ConcurrentHashMap<>())
-                .computeIfAbsent(player.getUniqueId(), id -> new ViewerSession(plugin, player));
+                .compute(player.getUniqueId(), (id, known) -> {
+                    if (known != null && known.player() == player) return known;
+                    // Left by a piece shown while they were quitting: it draws to a connection that is gone.
+                    if (known != null) known.close(false);
+                    return new ViewerSession(plugin, player);
+                });
     }
 
     // ------------------------------------------------------------- pieces

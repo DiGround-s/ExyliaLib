@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** A plugin's settings screens are read from its shipped menus and pointed at the one file that holds their keys. */
@@ -125,6 +126,21 @@ class SettingsScreensTest {
                 card.getAsJsonObject("lines").get("en"));
         assertEquals("Fee", card.getAsJsonObject("label").get("en").getAsString());
     }
+
+    @Test
+    void aLanguageThatHoldsOnlyWordsIsStillShown(@TempDir Path root) throws IOException {
+        lang(root);
+        String full = SettingsScreens.json(SettingsScreens.read(root), AH, "Market").toString();
+        for (String page : List.of("settings.yml", "settings_ah.yml")) {
+            Path file = root.resolve("es/menus/admin").resolve(page);
+            write(file, Files.readString(file).replaceAll("(?m)^ +(slot|material): .*\\R|^ +actions:\\R +- .*\\R", ""));
+            assertFalse(Files.readString(file).contains("slot:") || Files.readString(file).contains(":setting"), page);
+        }
+        assertEquals(full, SettingsScreens.json(SettingsScreens.read(root), AH, "Market").toString());
+    }
+
+    private static final List<SettingsScreens.Candidate> AH = List.of(
+            file("Market/ah", "auction-house.yml", "{\"settings\": {\"listing-fee-percent\": 5}}"));
 
     @Test
     void aPageTwoFilesCouldEditIsLeftOutUnlessItsNameSettlesIt(@TempDir Path root) throws IOException {

@@ -294,6 +294,11 @@ public final class ClickSpots {
         load();
     }
 
+    /** Forgets a disabled plugin's spots, whether or not it closed them. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_OWNER.computeIfPresent(plugin.getName(), (name, spots) -> spots.plugin == plugin ? null : spots);
+    }
+
     /** Takes every spot down and stops listening; the file stays. */
     public synchronized void close() {
         TaskHandle running = refresh;

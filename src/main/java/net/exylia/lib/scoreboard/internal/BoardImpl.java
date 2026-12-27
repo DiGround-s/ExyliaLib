@@ -214,11 +214,7 @@ final class BoardImpl implements Board {
             // for as long as its player is online, so a message per tick per
             // player buries the one line that says where the failure came
             // from — and getMessage() alone never said.
-            if (!reportedFailure) {
-                reportedFailure = true;
-                BoardManager.logger().log(Level.WARNING, "Could not render the scoreboard of "
-                        + player.getName() + ". Reported once per board.", t);
-            }
+            report(t);
         } finally {
             rendering.set(false);
         }
@@ -480,10 +476,34 @@ final class BoardImpl implements Board {
      */
     void stopInternal() {
         stopped = true;
-        if (!sidebar.closed()) {
-            sidebar.hide();
+        try {
+            if (!sidebar.closed()) {
+                sidebar.hide();
+            }
+            sidebar.close();
+        } catch (RuntimeException | LinkageError failure) {
+            // The board is off the stack either way: the ones beside it still have to stop or come back.
+            report(failure);
         }
-        sidebar.close();
+    }
+
+    /** Takes the sidebar slot back; a sidebar that cannot must not cost the boards of others theirs. */
+    void reclaim() {
+        try {
+            sidebar.reclaim();
+        } catch (RuntimeException | LinkageError failure) {
+            if (!stopped && !sidebar.closed()) {
+                report(failure);
+            }
+        }
+    }
+
+    private void report(Throwable failure) {
+        if (!reportedFailure) {
+            reportedFailure = true;
+            BoardManager.logger().log(Level.WARNING, "Could not render the scoreboard of "
+                    + player.getName() + ". Reported once per board.", failure);
+        }
     }
 
     boolean paused() {

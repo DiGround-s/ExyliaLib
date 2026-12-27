@@ -1,0 +1,13 @@
+colors net.exylia.lib.text.Palette
+formats net.exylia.lib.format.FormatSettings
+economy net.exylia.lib.economy.EconomySettings
+displays net.exylia.lib.display.DisplaySettings
+models net.exylia.lib.model.ModelPackSettings
+pack net.exylia.lib.pack.PackSettings
+screens net.exylia.lib.screen.ScreenSettings
+input net.exylia.lib.input.InputSettings
+cleanup net.exylia.lib.internal.cleanup.CleanupSettings
+config net.exylia.lib.internal.LibrarySettings
+messages net.exylia.lib.text.LibraryMessages
+database net.exylia.lib.database.DatabaseSettings
+spatial/crate net.exylia.lib.spatial.crate.CrateSceneLayout

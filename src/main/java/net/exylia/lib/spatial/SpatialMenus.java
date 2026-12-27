@@ -653,7 +653,10 @@ public final class SpatialMenus {
             if (!session.skipTour()) close(session, true);
         })
                 .onLeave(() -> close(session, true))
-                .onTick(session::tick)
+                .onTick(() -> {
+                    if (session.leftBehind()) close(session, false);
+                    else session.tick();
+                })
                 .onEnd(end -> close(session, false));
         if (layout.freeze()) Packets.of(plugin).movement().freeze(player);
         // Nothing in the hotbar: the menu owns the wheel and the number keys, so a leave item there could
@@ -669,7 +672,13 @@ public final class SpatialMenus {
         if (session.isClosed()) return;
         Player player = session.viewer;
         OPEN.remove(player.getUniqueId(), session);
-        session.end();
+        try {
+            session.end();
+        } catch (RuntimeException | LinkageError failure) {
+            // The plugin's own onClose: whatever it does, the viewer gets their view, their hotbar and their feet back.
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "The spatial menu '" + session.definition.id()
+                    + "' failed to close cleanly for " + player.getName(), failure);
+        }
         if (session.edit != null) session.edit.close();
         session.pointer.detach();
         boolean online = player.isOnline();
@@ -767,6 +776,12 @@ public final class SpatialMenus {
         library = plugin;
         plugin.getServer().getPluginManager().registerEvents(new SpatialInput.Listen(), plugin);
         Packets.of(plugin).visibility().rule(SpatialMenus::allows);
+    }
+
+    /** Runs something a tick from now under the library's name; nothing while it is stopped. */
+    static void later(Runnable task) {
+        Plugin owner = library;
+        if (owner != null && owner.isEnabled()) Tasks.of(owner).runLater(1L, task);
     }
 
     /** Closes a disabled plugin's menus and ends its pointers. Called by the library. */

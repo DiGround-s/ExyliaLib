@@ -104,6 +104,8 @@ final class MenuSession implements SpatialContext {
     /** The space it stands in, kept empty for the viewer; lowered when it closes. */
     @Nullable net.exylia.lib.spatial.internal.SceneShield shield;
     private boolean closed;
+    /** Where the viewer's feet were at the last look. */
+    private @Nullable Location feet;
 
     MenuSession(SpatialMenus menus, SpatialMenu definition, SpatialLayout layout, Player viewer, Location anchor,
                 double distance, SpatialPointer pointer) {
@@ -460,6 +462,22 @@ final class MenuSession implements SpatialContext {
         if (unsaved) definition.discard.accept(this);
         drafts.clear();
         if (definition.onClose != null) definition.onClose.accept(this);
+    }
+
+    /**
+     * Whether the viewer was moved away since the last look, two ticks ago: the board stands where they were. Looked at
+     * rather than listened for: Folia does not report every teleport.
+     */
+    boolean leftBehind() {
+        Location before = feet;
+        feet = viewer.getLocation();
+        return before != null && leftBehind(before, feet, layout.freeze() && !viewer.isInsideVehicle());
+    }
+
+    /** Held still, any step away is a teleport; otherwise one further than anybody moves in two ticks. */
+    static boolean leftBehind(Location before, Location now, boolean held) {
+        double far = held ? 1 : 8;
+        return before.getWorld() != now.getWorld() || before.distanceSquared(now) > far * far;
     }
 
     void tick() {

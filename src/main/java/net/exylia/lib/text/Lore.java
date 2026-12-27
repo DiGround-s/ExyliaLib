@@ -83,10 +83,12 @@ public final class Lore {
 
     private final Tone tone;
     private final List<String> lines = new ArrayList<>();
+    private final boolean compact;
     private boolean actions;
 
-    private Lore(Tone tone) {
+    private Lore(Tone tone, boolean compact) {
         this.tone = tone;
+        this.compact = compact;
     }
 
     /**
@@ -114,7 +116,18 @@ public final class Lore {
 
     /** Starts a card's lore in a tone. */
     public static @NotNull Lore of(@NotNull Tone tone) {
-        return new Lore(tone);
+        return new Lore(tone, false);
+    }
+
+    /**
+     * Starts a card's lore without section headings, for simple content: a
+     * line of text, two values and a click. {@link #section} leaves only its
+     * blank line; colours, stats and click lines are the same.
+     *
+     * @since 1.811.0
+     */
+    public static @NotNull Lore compact(@NotNull Tone tone) {
+        return new Lore(tone, true);
     }
 
     /** The line under the name saying what kind of thing this is: {@code Mine setting}, {@code Danger zone}. */
@@ -130,6 +143,12 @@ public final class Lore {
 
     /** A section with a glyph of its own: {@code ✦} for data, {@code ⚔} for combat, {@code ♦} for rewards. */
     public @NotNull Lore section(@NotNull String glyph, @NotNull String label) {
+        if (compact) {
+            if (!lines.isEmpty() && !lines.get(lines.size() - 1).isEmpty()) {
+                gap();
+            }
+            return this;
+        }
         gap();
         lines.add(tone.colour() + glyph + " " + label);
         return this;
@@ -139,6 +158,16 @@ public final class Lore {
     public @NotNull Lore text(@NotNull String text) {
         lines.add(" {letters}" + text);
         return this;
+    }
+
+    /**
+     * {@link #text} in normal letters whatever {@code small-text} says, for a
+     * sentence somebody has to read rather than recognise.
+     *
+     * @since 1.811.0
+     */
+    public @NotNull Lore sentence(@NotNull String sentence) {
+        return text("<normal>" + sentence + "</normal>");
     }
 
     /**

@@ -1,5 +1,6 @@
 package net.exylia.lib.text;
 
+import net.exylia.lib.text.internal.SmallText;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -133,7 +134,7 @@ public final class Centering {
      * @return its width in pixels
      */
     public static int pixelWidth(@NotNull String message) {
-        return pixelWidth(message, net.exylia.lib.text.internal.SmallText.enabled());
+        return pixelWidth(message, SmallText.enabled());
     }
 
     /**
@@ -172,6 +173,8 @@ public final class Centering {
     private static int scan(String message, boolean smallCaps, boolean[] state) {
         int width = 0;
         boolean bold = state[0];
+        // <normal> and <small> answer for the letters inside them.
+        boolean[] letters = SmallText.letters(message, smallCaps);
 
         for (int i = 0; i < message.length(); i++) {
             char current = message.charAt(i);
@@ -224,8 +227,8 @@ public final class Centering {
             // "ᴡᴇʟᴄᴏᴍᴇ", and a capital is five pixels where a small capital is
             // not. Measuring the source would push every centred line right.
             char drawn = current;
-            if (smallCaps) {
-                char small = net.exylia.lib.text.internal.SmallText.glyphFor(current);
+            if (letters == null ? smallCaps : letters[i]) {
+                char small = SmallText.glyphFor(current);
                 if (small != 0) {
                     drawn = small;
                 }

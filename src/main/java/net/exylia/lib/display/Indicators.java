@@ -3,6 +3,7 @@ package net.exylia.lib.display;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import net.exylia.lib.display.internal.DisplayRuntime;
+import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.text.Text;
 import net.exylia.lib.util.sequence.SequenceTarget;
 import net.kyori.adventure.text.Component;
@@ -18,9 +19,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
 
@@ -75,7 +74,11 @@ public final class Indicators {
             DisplayMotion.builder().life(620).from(0, 0.12, 0).to(0, 0.8, 0)
                     .scale(1.0, 0.3).ease(DisplayMotion.Easing.OUT).build());
 
-    private static final Map<String, Indicators> BY_PLUGIN = new ConcurrentHashMap<>();
+    private static final PerPlugin<Indicators> BY_PLUGIN = new PerPlugin<>(plugin -> {
+        String owner = plugin.getName();
+        return new Indicators((text, at, viewers) -> DisplayRuntime.show(owner,
+                DisplayModel.text(text).light(15), FLOAT, at, viewers), System::currentTimeMillis);
+    });
 
     /** Draws one number. A seam, so the merging can be tested without packets. */
     @FunctionalInterface
@@ -109,10 +112,12 @@ public final class Indicators {
      * @return its indicators, the same instance every time
      */
     public static @NotNull Indicators of(@NotNull Plugin plugin) {
-        return BY_PLUGIN.computeIfAbsent(plugin.getName(), owner -> new Indicators(
-                (text, at, viewers) -> DisplayRuntime.show(owner,
-                        DisplayModel.text(text).light(15), FLOAT, at, viewers),
-                System::currentTimeMillis));
+        return BY_PLUGIN.get(plugin);
+    }
+
+    /** Forgets a disabled plugin's instance. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.release(plugin);
     }
 
     /**

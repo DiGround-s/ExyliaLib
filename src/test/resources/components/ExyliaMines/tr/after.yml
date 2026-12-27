@@ -1,0 +1,65 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# The boosts running on this server; a click stops one.
+
+title: "{primary}&lGÜÇLENDİRMELER {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}Başka güçlendirme yok"
+    lore:
+      - "{letters_black}Başlat: /minesadmin boost start"
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← İlk sayfa"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Son sayfa →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: EXPERIENCE_BOTTLE
+    name: "{letters}Boost {letters_black}▸ %boost_name%"
+    lore:
+      - "{letters_black}Aktif güçlendirme · %boost_id%"
+      - ""
+      - "{highlight}✦ Durum"
+      - "  {letters_black}· {info}{icon:pickaxe} {letters}Madenler{letters_black}: {info}%boost_mines%"
+      - "  {letters_black}· {info}{icon:tag} {letters}Oyuncu{letters_black}: {info}%boost_player%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Kalan süre{letters_black}: {info}%boost_time%"
+      - ""
+      - "{highlight}♦ Çarpanlar"
+      - "  {letters_black}· {info}{icon:diamond} {letters}Düşenler{letters_black}: {info}x%boost_drops%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}x%boost_experience%"
+      - "  {letters_black}· {info}{icon:gold} {letters}Para{letters_black}: {info}x%boost_money%"
+      - ""
+      - "{error}{icon:click} Durdurmak için tıkla"
+      - "{letters_black}Onaylaman istenecek."
+    actions:
+      - "exyliamines:boost_stop %boost_key%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Madenler"
+    actions:
+      - "exyliamines:open_list"

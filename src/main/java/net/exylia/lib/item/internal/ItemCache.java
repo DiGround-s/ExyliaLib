@@ -6,6 +6,7 @@ import net.exylia.lib.item.Item;
 import org.bukkit.inventory.ItemStack;
 
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Finished items whose appearance cannot change.
@@ -36,12 +37,25 @@ public final class ItemCache {
      * definitions from different files share one entry. Bounded and expiring:
      * a plugin generating definitions in a loop cannot turn this into a leak.
      */
-    private static final Cache<Item, ItemStack> CACHE = Caffeine.newBuilder()
-            .maximumSize(2048)
-            .expireAfterAccess(Duration.ofMinutes(10))
-            .build();
+    private static volatile Cache<Item, ItemStack> held = empty();
+    private static final AtomicInteger GENERATION = new AtomicInteger();
 
     private ItemCache() {
+    }
+
+    private static Cache<Item, ItemStack> empty() {
+        return Caffeine.newBuilder()
+                .maximumSize(2048)
+                .expireAfterAccess(Duration.ofMinutes(10))
+                .build();
+    }
+
+    /**
+     * The items in force now. Taken before an item is rendered and handed back to {@link #put}: one finished
+     * after {@link #invalidateAll} goes to the set nobody reads any more.
+     */
+    static Cache<Item, ItemStack> current() {
+        return held;
     }
 
     /**
@@ -66,12 +80,13 @@ public final class ItemCache {
     /**
      * Returns a copy of a cached item, or {@code null} when there is none.
      *
+     * @param from       the items in force when the render began
      * @param definition what was asked for
      * @return a fresh copy, or {@code null}
      */
-    public static ItemStack get(Item definition) {
-        ItemStack held = CACHE.getIfPresent(definition);
-        return held == null ? null : held.clone();
+    static ItemStack get(Cache<Item, ItemStack> from, Item definition) {
+        ItemStack found = from.getIfPresent(definition);
+        return found == null ? null : found.clone();
     }
 
     /**
@@ -80,11 +95,12 @@ public final class ItemCache {
      * <p>The stack is copied on the way in for the same reason it is copied on
      * the way out: the caller still holds theirs and may write on it.
      *
+     * @param into       the items in force when the render began
      * @param definition what produced it
      * @param item       the finished item
      */
-    public static void put(Item definition, ItemStack item) {
-        CACHE.put(definition, item.clone());
+    static void put(Cache<Item, ItemStack> into, Item definition, ItemStack item) {
+        into.put(definition, item.clone());
     }
 
     /**
@@ -94,12 +110,19 @@ public final class ItemCache {
      * parsed, so what they say is right and what colour they say it in is not.
      */
     public static void invalidateAll() {
-        CACHE.invalidateAll();
+        held = empty();
+        GENERATION.incrementAndGet();
+    }
+
+    /** Counts the times everything was forgotten, so what was drawn from an older item can tell. */
+    public static int generation() {
+        return GENERATION.get();
     }
 
     /** How many items are held, for diagnostics and tests. */
     public static long size() {
-        CACHE.cleanUp();
-        return CACHE.estimatedSize();
+        Cache<Item, ItemStack> now = held;
+        now.cleanUp();
+        return now.estimatedSize();
     }
 }

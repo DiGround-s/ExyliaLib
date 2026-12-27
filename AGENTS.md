@@ -1687,6 +1687,12 @@ owner is in Spanish.
    grepping blindly; they exist so that documenting or changing a module doesn't
    require re-exploring the repo.
 
+### Generated discovery
+
+`docs/index.md` and `docs/tasks.md` are generated: never edit them; run `java tools/catalog/Catalog.java --lib .`
+(`./gradlew test` fails while they are stale). A new public entry point needs a doc under `docs/` and an `@since`.
+See [docs/agents.md](docs/agents.md).
+
 ### Module map
 
 Code root: `src/main/java/net/exylia/lib/`. Test root:
@@ -1818,7 +1824,7 @@ Code root: `src/main/java/net/exylia/lib/`. Test root:
 | cleanup | — | `internal/cleanup/` (`CleanupRuntime`, `LogCleaner`, `CleanupSettings`); `init` in `ExyliaLib.onEnable`, `reload` in `reloadPalette` | [docs/cleanup.md](docs/cleanup.md) | 1.90.0 |
 | normalized time: `FULL` rolls up to days, and the parser reads back everything that is written (`ms w mo y` and decimals) | `util/TimeFormats.Style.FULL`; `input/InputParser.duration()` | — | [docs/util.md](docs/util.md), [docs/input.md](docs/input.md) | 1.87.0 |
 | editable bundled files: installed, new keys added, changed defaults reviewed (`.defaults/files/`) | `config/BundledFiles.refresh`, `ui/PluginMenus.refreshVersionedDirectory` | `config/internal/` (`BundledResources`, `DefaultsMerge`) | [docs/config.md](docs/config.md), [docs/menus.md](docs/menus.md) | 1.158.0 |
-| catalogues per language (`items/<id>.yml` plus text-only `lang/<code>/items/<id>.yml`, installed laid together) | `config/Languages.refresh`, `file`, `adoptCatalogue` | `config/internal/BundledResources.extractLayers` | [docs/config.md](docs/config.md) | 1.530.0 |
+| catalogues per language (`items/<id>.yml` plus text-only `lang/<code>/items/<id>.yml`, installed laid together) | `config/Languages.refresh`, `file`, `adoptCatalogue`; `config/CatalogueCheck` (`problems`, `againstEnglish`, `textOnly`, `installed`) for the plugin's tests | `config/internal/BundledResources.extractLayers` | [docs/config.md](docs/config.md) | 1.530.0 |
 | default changes: configs add new keys, changed defaults wait for `/exylialib updates` (apply/keep, join notice for `exylialib.updates`) | `internal/ReloadCommand.updates`, `reload/Reloads.declared` | `config/internal/DefaultUpdates`, `ConfigFileImpl.followDefaults` (`.defaults/configs/`) | [docs/config.md](docs/config.md) | 1.158.0 |
 | atomic writes: counter increment and compare-and-set | `database/Repository.increment`, `updateIf` | `Storage.increment`/`updateIf` (`SqlBackend`: UPDATE then INSERT, SQLSTATE 23 adds to the winner; `MongoBackend`: `$inc` + `$setOnInsert`), `GatedStorage`, `redis/internal/CachedStorage` | [docs/database.md](docs/database.md) | 1.163.0 |
 | foreign databases (another plugin's SQLite or MySQL, read-only, for importers) | `database/ForeignDatabase` | — | [docs/database.md](docs/database.md) | 1.480.0 |
@@ -1923,6 +1929,12 @@ that" instead of blaming the lib.
    GitHub release with the JAR, update `lib-manifest.json`, and push the manifest
    with the bot account. The workflow rejects duplicate, downgrade, and existing
    tag versions.
+   It also refuses a jar that would break plugins already installed:
+   `tools/compat/gate.sh` compares it with the last stable release. Keep the old
+   signature; a deliberate break needs its exact line and a reason in
+   `tools/compat/allowed-breaks.txt`. A method added to an interface under
+   `net.exylia.lib.api` is always `default`. See `tools/compat/README.md`. The
+   candidate channel in `tools/release` is written but off.
 7. Keep local release-readiness checks separate from GitHub publication. Verify
    the generated JAR and, when relevant, its POM and downloaded release checksum
    only after the workflow has completed.

@@ -40,8 +40,27 @@ public final class DatabaseRuntime {
     private static volatile Executor executor;
     /** Whether the module ran and was shut down, so a late call is told apart from an early one. */
     private static volatile boolean stopped;
-    private static Map<TargetKey, Target> targets = new LinkedHashMap<>();
+    private static final Map<TargetKey, Target> targets = new LinkedHashMap<>();
     private static volatile Map<String, SqlSettings> overrides = Map.of();
+
+    /** How long a stop waits for database work already handed over. */
+    private static final long SHUTDOWN_WAIT_MILLIS = 10_000L;
+
+    /** How long a stop waits for one database server's connections to close. */
+    private static final long CLOSE_WAIT_MILLIS = 10_000L;
+
+    /** How long nothing may be in flight before a stop closes: a chain may be between two of its steps. */
+    private static final long QUIET_MILLIS = 50L;
+
+    /**
+     * How long a target nobody owns stays idle before it closes, while the server runs. A disabled
+     * plugin's last work can be a chain with a hop between two operations, and a reload tool asks
+     * for the same database again within the tick.
+     */
+    private static final long SETTLE_TICKS = 20L;
+
+    /** How long a target nobody owns waits for work that does not end. */
+    private static final long SETTLE_LIMIT_MILLIS = 30_000L;
 
     /** Test seam: the Redis block a forced datasource pretends to have read. */
     private static volatile RedisSettings redisOverride;
@@ -68,6 +87,8 @@ public final class DatabaseRuntime {
             executor = new TaskExecutor(plugin);
             stopped = false;
         }
+        // Fired before each plugin's onDisable, which may wait for a write queued on the last tick.
+        org.bukkit.Bukkit.getPluginManager().registerEvents(new StopWatch(), plugin);
     }
 
     /** Test seam: supplies one datasource to every plugin. */
@@ -77,8 +98,8 @@ public final class DatabaseRuntime {
 
     /** Test seam: supplies datasources by plugin name. */
     public static void installForTests(@NotNull Plugin plugin, @NotNull Map<String, SqlSettings> settings) {
+        closeAll();
         synchronized (LOCK) {
-            shutdownLocked();
             library = plugin;
             executor = new TaskExecutor(plugin);
             overrides = Map.copyOf(settings);
@@ -336,10 +357,13 @@ public final class DatabaseRuntime {
         synchronized (LOCK) {
             requireStarted();
             Target target = targets.get(key);
-            if (target == null) {
-                target = new Target(key, settings, plugin);
+            if (target == null || target.isClosed()) {
+                target = new Target(key, settings, plugin,
+                        target == null ? CompletableFuture.completedFuture(null) : target.finished);
                 targets.put(key, target);
             }
+            // One that is only waiting to close is taken over: a second pool on it would read past
+            // what the first one is still writing.
             target.owners++;
             return new Lease(target);
         }
@@ -348,14 +372,15 @@ public final class DatabaseRuntime {
     /** Whether any active target is open and usable. */
     public static boolean isReady() {
         synchronized (LOCK) {
-            return targets.values().stream().anyMatch(Target::isReady);
+            return owned().stream().anyMatch(Target::isReady);
         }
     }
 
     /** One engine only when exactly one target is active; otherwise an honest aggregate. */
     public static @NotNull String engine() {
         synchronized (LOCK) {
-            if (targets.isEmpty()) {
+            java.util.List<Target> owned = owned();
+            if (owned.isEmpty()) {
                 return overrides.values().stream()
                         .map(SqlSettings::engine)
                         .map(DatabaseRuntime::canonicalEngine)
@@ -363,19 +388,25 @@ public final class DatabaseRuntime {
                         .reduce((first, second) -> "multiple")
                         .orElse("unconfigured");
             }
-            if (targets.size() > 1) {
+            if (owned.size() > 1) {
                 return "multiple";
             }
-            return targets.values().iterator().next().settings.engine();
+            return owned.get(0).settings.engine();
         }
     }
 
-    /** Closes every active target and forgets lifecycle state. */
+    /**
+     * Closes every target and forgets lifecycle state.
+     *
+     * <p>Work already handed over is waited for first, {@value #SHUTDOWN_WAIT_MILLIS} ms at most, and
+     * every connection is closed when this returns: nothing of it can run once the library is gone.
+     */
     public static void shutdown() {
+        closeAll();
         synchronized (LOCK) {
+            // After the wait: a copy still running reads the old file and writes down what it finished.
             Carry.shutdown();
             Moves.reset();
-            shutdownLocked();
             library = null;
             executor = null;
             overrides = Map.of();
@@ -386,8 +417,82 @@ public final class DatabaseRuntime {
     /** The number of active targets, for tests and internal diagnostics. */
     public static int targetCount() {
         synchronized (LOCK) {
-            return targets.size();
+            return owned().size();
         }
+    }
+
+    private static java.util.List<Target> all() {
+        synchronized (LOCK) {
+            return java.util.List.copyOf(targets.values());
+        }
+    }
+
+    /** The targets some plugin still holds. Under {@link #LOCK}. */
+    private static java.util.List<Target> owned() {
+        return targets.values().stream().filter(target -> target.owners > 0).toList();
+    }
+
+    /**
+     * Waits for the work in flight on every target, then closes them all on the calling thread.
+     * No lock is held while waiting or closing.
+     */
+    private static void closeAll() {
+        // An interrupt left on the stopping thread would cut the wait and the close short.
+        boolean interrupted = Thread.interrupted();
+        try {
+            interrupted |= awaitIdle();
+            for (Target target : all()) {
+                int left = target.operations();
+                if (left > 0) {
+                    Debug.of(target.owner).error("Stopping with " + left + " operations of " + target.key
+                            + " still unfinished after " + SHUTDOWN_WAIT_MILLIS / 1000
+                            + " seconds. Closing it now; what they were writing may be lost.");
+                }
+                target.close();
+                synchronized (LOCK) {
+                    targets.remove(target.key, target);
+                }
+            }
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    /**
+     * Returns once nothing has been in flight on any target for {@link #QUIET_MILLIS}, or after
+     * {@link #SHUTDOWN_WAIT_MILLIS}.
+     *
+     * @return whether the thread was interrupted meanwhile, which does not cut the wait
+     */
+    private static boolean awaitIdle() {
+        boolean interrupted = false;
+        long quietSince = System.nanoTime();
+        long deadline = quietSince + SHUTDOWN_WAIT_MILLIS * 1_000_000L;
+        for (java.util.List<Target> closing = all(); !closing.isEmpty(); closing = all()) {
+            // Every turn: a write may have been queued just as the stop began.
+            runStranded();
+            long now = System.nanoTime();
+            boolean callbacks = executor instanceof TaskExecutor tasks && !tasks.idle();
+            if (callbacks | closing.stream().filter(Target::busyLately).count() > 0) {
+                quietSince = now;
+            }
+            if (now - quietSince >= QUIET_MILLIS * 1_000_000L) {
+                break;
+            }
+            if (now - deadline >= 0) {
+                Debug.of(library).warn("Database work, or what a plugin does when it ends, did not finish within "
+                        + SHUTDOWN_WAIT_MILLIS / 1000 + " seconds of the stop. The databases close now.");
+                break;
+            }
+            try {
+                Thread.sleep(5L);
+            } catch (InterruptedException stop) {
+                interrupted = true;
+            }
+        }
+        return interrupted;
     }
 
     /**
@@ -395,12 +500,14 @@ public final class DatabaseRuntime {
      * repository facade cannot close its shared storage.
      */
     public static @NotNull CompletableFuture<Storage> storage() {
+        Target target;
         synchronized (LOCK) {
-            if (targets.size() != 1) {
+            if (owned().size() != 1) {
                 throw new IllegalStateException("No single database target is active.");
             }
-            return targets.values().iterator().next().storage();
+            target = owned().get(0);
         }
+        return target.storage();
     }
 
     /** The only handle a plugin view holds for a shared target. */
@@ -451,13 +558,22 @@ public final class DatabaseRuntime {
                     return;
                 }
                 released = true;
-                if (--target.owners == 0 && targets.remove(target.key, target)) {
-                    target.closeWhenFinished();
+                if (--target.owners > 0) {
+                    return;
                 }
+                target.releasedAt = System.nanoTime();
             }
+            closeOnceSettled(target);
         }
     }
 
+    /**
+     * One shared connection and the work in flight on it.
+     *
+     * <p>The monitor guards the fields only. An operation, a callback, an open or a close never runs
+     * under it: while the server stops they run on whichever thread asked, and two threads each
+     * inside one target and finishing work of the other's would wait for each other for good.
+     */
     private static final class Target {
         /** Which plugin keeps each table on this target, by lower-cased name. */
         final Map<String, String> tables = new java.util.concurrent.ConcurrentHashMap<>();
@@ -465,17 +581,25 @@ public final class DatabaseRuntime {
         private final TargetKey key;
         private final SqlSettings settings;
         private final Plugin owner;
+        /** The one before it on the same database, closed before this one opens. */
+        private final CompletableFuture<Void> previous;
+        /** Completes once the connection is closed, or there was none. */
+        private final CompletableFuture<Void> finished = new CompletableFuture<>();
+        /** Both under {@link #LOCK}. */
+        private int owners;
+        private long releasedAt;
         private CompletableFuture<Storage> storage;
         private long attempted;
-        private int owners;
         private int operations;
-        private boolean closing;
+        private boolean busy;
         private boolean closed;
+        private boolean closeStarted;
 
-        private Target(TargetKey key, SqlSettings settings, Plugin owner) {
+        private Target(TargetKey key, SqlSettings settings, Plugin owner, CompletableFuture<Void> previous) {
             this.key = key;
             this.settings = settings;
             this.owner = owner;
+            this.previous = previous;
         }
 
         /**
@@ -490,16 +614,26 @@ public final class DatabaseRuntime {
          * the last failure, and still say so — and a server that starts before
          * its MariaDB does heals itself.
          */
-        private synchronized @NotNull CompletableFuture<Storage> storage() {
-            if (storage == null || retryDue()) {
+        private @NotNull CompletableFuture<Storage> storage() {
+            CompletableFuture<Storage> opening;
+            synchronized (this) {
+                if (storage != null && !retryDue()) {
+                    return storage;
+                }
+                if (closed) {
+                    return CompletableFuture.failedFuture(new DatabaseException(
+                            "The database target is closed because its last plugin was disabled."));
+                }
                 attempted = System.currentTimeMillis();
-                storage = openAsync(owner, settings, key.poolName());
+                opening = new CompletableFuture<>();
+                storage = opening;
             }
-            return storage;
+            previous.whenComplete((ignored, failure) -> open(opening, owner, settings, key.poolName()));
+            return opening;
         }
 
         private boolean retryDue() {
-            return !closing && !closed
+            return !closed
                     && storage.isCompletedExceptionally()
                     && System.currentTimeMillis() - attempted >= RETRY_AFTER_MILLIS;
         }
@@ -512,13 +646,15 @@ public final class DatabaseRuntime {
             return storage != null && storage.isCompletedExceptionally();
         }
 
-        private synchronized <T> @NotNull CompletableFuture<T> submit(
-                @NotNull Supplier<CompletableFuture<T>> operation) {
-            if (closing) {
-                return CompletableFuture.failedFuture(new DatabaseException(
-                        "The database target is closing because its last plugin was disabled."));
+        private <T> @NotNull CompletableFuture<T> submit(@NotNull Supplier<CompletableFuture<T>> operation) {
+            synchronized (this) {
+                if (closed) {
+                    return CompletableFuture.failedFuture(new DatabaseException(
+                            "The database target is closed because its last plugin was disabled."));
+                }
+                operations++;
+                busy = true;
             }
-            operations++;
             CompletableFuture<T> future;
             try {
                 future = operation.get();
@@ -529,26 +665,90 @@ public final class DatabaseRuntime {
             return future;
         }
 
-        private synchronized void closeWhenFinished() {
-            closing = true;
-            closeIfIdle();
-        }
-
         private synchronized void completeOperation() {
             operations--;
-            closeIfIdle();
         }
 
-        private void closeIfIdle() {
-            if (!closing || operations != 0 || closed || storage == null) {
+        private synchronized int operations() {
+            return operations;
+        }
+
+        /** Whether anything was in flight since this was last asked with nothing in flight. */
+        private synchronized boolean busyLately() {
+            boolean was = busy;
+            busy = operations > 0;
+            return was;
+        }
+
+        private synchronized boolean isClosed() {
+            return closed;
+        }
+
+        /** Takes no more work; {@link #close} follows. */
+        private synchronized void refuse() {
+            closed = true;
+        }
+
+        /** Closes the connection on the calling thread, or waits for the thread already closing it. */
+        private void close() {
+            CompletableFuture<Storage> opened;
+            boolean mine;
+            synchronized (this) {
+                closed = true;
+                mine = !closeStarted;
+                closeStarted = true;
+                opened = storage;
+            }
+            if (!mine) {
+                awaitClosed(finished);
                 return;
             }
-            closed = true;
-            storage.whenComplete((opened, failure) -> {
-                if (opened != null) {
-                    opened.close();
+            try {
+                awaitClosed(previous);
+                if (opened == null) {
+                    return;
                 }
-            });
+                if (!opened.isDone()) {
+                    // Still connecting after the whole wait: closed by the thread that opens it, if it ever does.
+                    opened.thenAccept(Storage::close);
+                    return;
+                }
+                if (!opened.isCompletedExceptionally()) {
+                    close(opened.join());
+                }
+            } catch (Throwable broken) {
+                Debug.of(owner).error("The database " + key + " did not close cleanly: " + broken, broken);
+            } finally {
+                finished.complete(null);
+            }
+        }
+
+        private void close(Storage storage) throws Exception {
+            if (settings.file() != null) {
+                storage.close();
+                return;
+            }
+            // MariaDB's driver blocks for good closing a busy connection over a dead network.
+            java.util.concurrent.FutureTask<Void> closing = new java.util.concurrent.FutureTask<>(storage::close, null);
+            Thread closer = new Thread(closing, "ExyliaLib database close");
+            closer.setDaemon(true);
+            closer.start();
+            if (H2Files.join(closer, CLOSE_WAIT_MILLIS)) {
+                closing.get();
+            } else {
+                Debug.of(owner).error("The database " + key + " did not close within " + CLOSE_WAIT_MILLIS / 1000
+                        + " seconds; the server goes on stopping.");
+            }
+        }
+
+        private void awaitClosed(CompletableFuture<Void> closing) {
+            try {
+                closing.get(SETTLE_LIMIT_MILLIS, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException late) {
+                Debug.of(owner).error("The database " + key + " is still closing; the server goes on stopping.");
+            }
         }
     }
 
@@ -610,16 +810,15 @@ public final class DatabaseRuntime {
         }
     }
 
-    private static @NotNull CompletableFuture<Storage> openAsync(@NotNull Plugin plugin,
-                                                                    @NotNull SqlSettings settings,
-                                                                    @NotNull String name) {
+    private static void open(@NotNull CompletableFuture<Storage> future, @NotNull Plugin plugin,
+                             @NotNull SqlSettings settings, @NotNull String name) {
         Executor where = executor;
         if (where == null) {
-            return CompletableFuture.failedFuture(new DatabaseException(
+            future.completeExceptionally(new DatabaseException(
                     "The database module was used before ExyliaLib enabled."
                             + " Ask for repositories from onEnable."));
+            return;
         }
-        CompletableFuture<Storage> future = new CompletableFuture<>();
         try {
             where.execute(() -> {
                 try {
@@ -659,7 +858,6 @@ public final class DatabaseRuntime {
                     "The database could not be opened: the work could not be scheduled,"
                             + " which normally means ExyliaLib is being disabled.", rejected));
         }
-        return future;
     }
 
     /**
@@ -674,8 +872,8 @@ public final class DatabaseRuntime {
     }
 
     /**
-     * Runs the database work queued before the server began stopping, on the
-     * caller; nothing while the server runs. See {@link TaskExecutor#runStranded}.
+     * Starts the database work queued before the server began stopping; nothing
+     * while the server runs. See {@link TaskExecutor#runStranded}.
      */
     public static void runStranded() {
         if (executor instanceof TaskExecutor tasks) {
@@ -740,20 +938,62 @@ public final class DatabaseRuntime {
         return folder.toPath();
     }
 
-    private static void shutdownLocked() {
-        for (Target target : targets.values()) {
-            target.closeWhenFinished();
+    /** Starts what the last tick left queued as soon as the first plugin is disabled by a stop. */
+    private static final class StopWatch implements org.bukkit.event.Listener {
+
+        @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+        public void onDisable(org.bukkit.event.server.PluginDisableEvent event) {
+            runStranded();
         }
-        targets = new LinkedHashMap<>();
+    }
+
+    /**
+     * Closes a target its last plugin let go of, off the main thread, once it has been idle for
+     * {@link #SETTLE_TICKS}. While the server stops nothing is scheduled: {@link #shutdown} closes it.
+     */
+    private static void closeOnceSettled(Target target) {
+        Plugin plugin = library;
+        if (plugin == null || !plugin.isEnabled() || org.bukkit.Bukkit.isStopping()) {
+            return;
+        }
+        target.busyLately();
+        Tasks.of(plugin).runAsyncLater(SETTLE_TICKS, () -> {
+            int left;
+            synchronized (LOCK) {
+                if (target.owners > 0 || targets.get(target.key) != target) {
+                    return;
+                }
+                left = target.operations();
+                boolean late = System.nanoTime() - target.releasedAt > SETTLE_LIMIT_MILLIS * 1_000_000L;
+                if (!late && (left > 0 || target.busyLately())) {
+                    left = -1;
+                } else {
+                    target.refuse();
+                }
+            }
+            if (left < 0) {
+                closeOnceSettled(target);
+                return;
+            }
+            if (left > 0) {
+                Debug.of(target.owner).error("Closing " + target.key + " with " + left + " operations unfinished "
+                        + SETTLE_LIMIT_MILLIS / 1000 + " seconds after its plugin was disabled.");
+            }
+            // Out of the map only once closed, so a stop in the meantime waits for it.
+            target.close();
+            synchronized (LOCK) {
+                targets.remove(target.key, target);
+            }
+        });
     }
 
     /** The one ready storage, when exactly one target exists, for internal diagnostics. */
     public static @Nullable Storage current() {
         synchronized (LOCK) {
-            if (targets.size() != 1) {
+            if (owned().size() != 1) {
                 return null;
             }
-            Target target = targets.values().iterator().next();
+            Target target = owned().get(0);
             return target.isReady() ? target.storage.getNow(null) : null;
         }
     }

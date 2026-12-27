@@ -281,6 +281,7 @@ class BundledFilesTest {
 
         assertEquals("title: [unclosed", read("bundled-broken/main.yml"));
         assertTrue(messages.stream().anyMatch(line -> line.contains("could not be read")), messages::toString);
+        assertTrue(messages.stream().noneMatch(line -> line.contains("\n")), "in one line, without the parser's drawing");
     }
 
     @Test
@@ -319,4 +320,18 @@ class BundledFilesTest {
         assertEquals("<screen>mine</screen>", read("bundled-retire/b.html"));
         assertTrue(BundledFiles.retire(plugin, "bundled-retire/never.html"));
     }
+
+    @Test
+    void aFileThatHoldsItselfIsLeftAsItIs() throws Exception {
+        pack("bundled-loop/a.yml", "size: 9\n");
+        assertTrue(refresh("bundled-loop/a.yml"));
+        String looped = "size: 9\nitems: &a\n  - *a\n";
+        onDisk("bundled-loop/a.yml", looped);
+        pack("bundled-loop/a.yml", "size: 9\ntitle: Shop\n");
+
+        BundledFiles.libraryWrote(plugin, BundledFilesTest.class, "bundled-loop/a.yml", java.util.Map.of("size", 9));
+        assertFalse(refresh("bundled-loop/a.yml"));
+        assertEquals(looped, read("bundled-loop/a.yml"));
+    }
+
 }

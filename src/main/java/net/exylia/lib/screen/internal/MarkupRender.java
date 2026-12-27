@@ -98,8 +98,18 @@ public final class MarkupRender {
     /** What {@code <item row/>} draws for a row of a {@link UiEntry} source, by that row's own value map. */
     private final Map<Map<String, ?>, java.util.function.Supplier<org.bukkit.inventory.ItemStack>> rowItems =
             new java.util.IdentityHashMap<>();
-    /** Grids by id or source, for pagers: the one drawn last in this render, else the last in the markup. */
+    /** Grids by id or source, the last in the markup: for a pager whose grid is not drawn in this render. */
     private final Map<String, El> grids = new HashMap<>();
+    /** The grids drawn in this render, in order, and the pagers waiting for all of them to be known. */
+    private final List<DrawnGrid> drawnGrids = new ArrayList<>();
+    private final List<Pager> pagers = new ArrayList<>();
+    private record DrawnGrid(El el, List<Css.Target> path, Scope scope) {
+    }
+    /** @param before how many grids were drawn before it */
+    private record Pager(El el, List<Css.Target> path, Scope scope, Map<String, String> text, Node node, int before) {
+    }
+    /** What tells a repeated or picked row apart (its track, its detail key), by the row's own value map. */
+    private final Map<Map<String, ?>, Object> rowKeys = new java.util.IdentityHashMap<>();
     /** Every grid node, so two grids of one source (in different branches) each keep their own window. */
     private final Set<El> gridNodes = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     /** A {@code state} key's {@code default}, read before the player has picked anything. */
@@ -122,6 +132,7 @@ public final class MarkupRender {
         MarkupRender render = new MarkupRender(parts, session);
         Scope top = new Scope(null, null, null, null, null, null, null);
         List<Node> nodes = render.build(new Inst(parts.root(), top, null), new ArrayList<>(), Map.of(), 1, 1);
+        for (Pager pager : render.pagers) render.fill(pager);
         return nodes.isEmpty() ? Node.box() : nodes.get(0);
     }
 
@@ -319,6 +330,10 @@ public final class MarkupRender {
         }
     }
 
+    /**
+     * The row with {@code row_template}: which template a chest would draw it with ({@code ""} for the default), so a
+     * screen can tell a locked row apart. A row with a value of that name keeps its own.
+     */
     private static UiEntry withTemplate(UiEntry entry) {
         if (entry.values().containsKey("row_template")) return entry;
         Map<String, String> values = new java.util.LinkedHashMap<>(entry.values());
@@ -338,13 +353,12 @@ public final class MarkupRender {
             net.exylia.lib.ui.UiSession menu = entries == null && !parts.bindings().sources().containsKey(name) ? menu() : null;
             boolean chest = menu != null && menu.definition().section(name) != null;
             if (chest) {
-                // The chest menu's own list, as the plugin filled it; row_template says which template the chest
-                // would draw it with ("" for the default), so a screen can tell a locked row apart. A row that
-                // carries nothing at all only holds a chest slot empty, so it is left out.
+                // The chest menu's own list, as the plugin filled it. A row that carries nothing at all only holds a
+                // chest slot empty, so it is left out.
                 entries = ignored -> menu.entries(name).stream()
                         .filter(entry -> entry.value() != null || !entry.values().isEmpty() || entry.item() != null
                                 || !entry.live().isEmpty())
-                        .map(MarkupRender::withTemplate).toList();
+                        .toList();
             }
             if (entries != null) {
                 List<UiEntry> list = entries.apply(session);
@@ -353,13 +367,14 @@ public final class MarkupRender {
                 List<Set<String>> formatted = new ArrayList<>(list.size());
                 List<Object> objects = new ArrayList<>(list.size());
                 for (UiEntry entry : list) {
-                    UiEntry now = entry.isLive() ? entry.refreshed() : entry;
+                    UiEntry own = entry.isLive() ? entry.refreshed() : entry;
+                    UiEntry now = withTemplate(own);
                     maps.add(now.values());
                     // The chest's own drawing of the row, or the item a binding's row brought: <item row/>.
                     if (chest) rowItems.put(now.values(), () -> menu.render(name, now));
                     else if (now.item() != null) rowItems.put(now.values(), now::item);
                     formatted.add(now.formatted());
-                    objects.add(now.value() != null ? now.value() : now);
+                    objects.add(own.value() != null ? own.value() : own);
                 }
                 return new Rows(maps, formatted, objects);
             }
@@ -529,8 +544,10 @@ public final class MarkupRender {
         }
         if (i < 0) return expand(empties, scope);
         Scope row = all.scope(i, null, null, scope);
+        String key = Expr.text(Expr.plain(all.maps().get(i).get(el.attr("key"))));
+        rowKeys.put(all.maps().get(i), key);
         String prefix = (el.attr("id") != null ? el.attr("id") : "detail" + el.pos().line() + "_" + el.pos().col())
-                + "@" + Expr.text(Expr.plain(all.maps().get(i).get(el.attr("key"))));
+                + "@" + key;
         List<Object> out = new ArrayList<>();
         int n = 0;
         for (Object one : expand(body, row)) {
@@ -585,6 +602,7 @@ public final class MarkupRender {
         String track = el.attr("track");
         if (track == null) return null;
         String key = fill(track, row, false);
+        if (row.row() != null) rowKeys.put(row.row(), key);
         String id = prefix + "@" + key;
         for (int n = 2; !seen.add(id); n++) id = prefix + "@" + key + "~" + n;
         return id;
@@ -638,7 +656,9 @@ public final class MarkupRender {
         if (source != null) {
             node = repeat(el, source, scope, here, text, style);
         } else if (el.tag().equals("pager")) {
-            node = pager(el, scope, text);
+            // Filled once every grid is drawn, so one drawn before its grid finds it.
+            node = Node.row().align(Node.Align.CENTER);
+            pagers.add(new Pager(el, here, scope, text, node, drawnGrids.size()));
         } else if (el.tag().equals("toggle") || el.tag().equals("checkbox")) {
             boolean on = flags.contains("checked");
             String label = el.tag().equals("checkbox") ? (on ? "✔" : " ")
@@ -898,16 +918,13 @@ public final class MarkupRender {
         }
         Node node = container(style);
         node.id(el.attr("id") != null ? el.attr("id") : source);
+        boolean windowed = gridNodes.contains(el);
+        if (windowed) drawnGrids.add(new DrawnGrid(el, here, scope));
         if (all.size() == 0) {
             for (Object one : expand(empties, scope)) {
                 if (one instanceof Inst empty) for (Node built : build(empty, here, text, 1, 1)) node.add(built.id(source + ".empty"));
             }
             return node;
-        }
-        boolean windowed = gridNodes.contains(el);
-        if (windowed) {
-            grids.put(source, el);
-            if (el.attr("id") != null) grids.put(el.attr("id"), el);
         }
         int columns = windowed ? Math.max(1, intAttr(el, "columns", 1)) : 1;
         int window = windowed && el.attr("rows") != null ? columns * Math.max(1, intAttr(el, "rows", 1)) : all.size();
@@ -1023,40 +1040,96 @@ public final class MarkupRender {
         return Math.max(0, Math.min(last, raw / columns * columns));
     }
 
-    private Node pager(El el, Scope scope, Map<String, String> text) {
-        El grid = grids.get(el.attr("for"));
+    /**
+     * The drawn grid a pager turns: among those its {@code for} names (by id or source), the ones sharing its nearest
+     * box, and of these the last before it, else the first after it. {@code null} when none is drawn.
+     */
+    private DrawnGrid gridOf(Pager pager) {
+        String name = pager.el().attr("for");
+        DrawnGrid best = null;
+        int near = -1;
+        for (int i = 0; i < drawnGrids.size(); i++) {
+            DrawnGrid grid = drawnGrids.get(i);
+            if (!grid.el().attr("source").equals(name) && !Objects.equals(grid.el().attr("id"), name)) continue;
+            int shared = 0;
+            while (shared < pager.path().size() && shared < grid.path().size()
+                    && pager.path().get(shared) == grid.path().get(shared)) shared++;
+            if (shared > near || shared == near && i < pager.before()) {
+                best = grid;
+                near = shared;
+            }
+        }
+        return best;
+    }
+
+    private void fill(Pager pager) {
+        El el = pager.el();
+        Map<String, String> text = pager.text();
+        DrawnGrid drawn = gridOf(pager);
+        Scope scope = pager.scope();
+        El grid = drawn != null ? drawn.el() : grids.get(el.attr("for"));
         if (grid == null) {
             parts.problems().accept(el.pos() + ": pager for \"" + el.attr("for") + "\" finds no grid");
-            return Node.row();
+            return;
         }
         String source = grid.attr("source");
-        int size = rows(source).skip(skip(grid, scope)).size();
+        int size = rows(source).skip(skip(grid, drawn != null ? drawn.scope() : scope)).size();
         int columns = Math.max(1, intAttr(grid, "columns", 1));
         int window = columns * Math.max(1, intAttr(grid, "rows", 1));
         String key = "scroll." + source;
         int offset = pagedOffset(source, size, window, columns);
         int pages = Math.max(1, (size + window - 1) / window);
-        // One page needs no pager.
-        if (pages == 1) return Node.row();
+        // One page needs no pager: its box stays, empty, so what is around it does not move.
+        boolean single = pages == 1;
+        if (single && !"show".equalsIgnoreCase(el.attr("single-page"))) return;
         int page = Math.min(pages, (offset + window - 1) / window + 1);
-        Node previous = words(fill(attrOr(el, "previous", "‹"), scope, true), text).id(source + ".previous")
-                .onClick(event -> event.session().set(key, Math.max(0, offset - window)));
-        Node next = words(fill(attrOr(el, "next", "›"), scope, true), text).id(source + ".next")
-                .onClick(event -> event.session().set(key, offset + window < size ? offset + window : offset));
+        Node previous = words(fill(attrOr(el, "previous", "‹"), scope, true), text).id(source + ".previous");
+        Node next = words(fill(attrOr(el, "next", "›"), scope, true), text).id(source + ".next");
         Node label = words(page + " / " + pages, text).id(source + ".page");
         // keys="a d": the movement keys that turn the page back and on.
         String[] keys = attrOr(el, "keys", "").trim().split("\\s+");
-        if (keys.length == 2) {
-            previous.key(keys[0]);
-            next.key(keys[1]);
+        // The arrows of a single page turn nothing, and leave their keys to another pager.
+        if (!single) {
+            previous.onClick(event -> event.session().set(key, Math.max(0, offset - window)));
+            next.onClick(event -> event.session().set(key, offset + window < size ? offset + window : offset));
+            if (keys.length == 2) {
+                previous.key(keys[0]);
+                next.key(keys[1]);
+            }
         }
-        return Node.row(previous, label, next).align(Node.Align.CENTER);
+        Node node = pager.node().add(previous).add(label).add(next);
+        // on-change read the words of a pager that had none yet.
+        if (node.changeKeyframes() != null && el.attr("value") == null) {
+            node.playOnChange(node.changeKeyframes(), texts(node, new ArrayList<>()));
+        }
     }
 
     /** What the innermost row is about, for {@link ScreenEvent#row()}. */
     private static Object rowOf(Scope scope) {
         for (Scope s = scope; s != null; s = s.parent()) if (s.object() != null) return s.object();
         return null;
+    }
+
+    private static final java.util.regex.Pattern AMOUNT = java.util.regex.Pattern.compile("(?<![\\w-])\\d[\\d.,]*[kKmMbBtT]?(?![\\w-])");
+
+    /**
+     * What a hold runs and on which rows, to compare between renders. A row is told by its track, its detail key or an
+     * id for a value; never by its other values, which may count down while the button is held. Outside rows a number
+     * the action names is an amount that may move with them ({@code rebirth %max%}), not another thing to run.
+     */
+    private Object held(List<List<String>> action, Scope scope) {
+        boolean row = false;
+        for (Scope s = scope; s != null; s = s.parent()) row |= s.row() != null || s.object() != null || s.alias() != null;
+        List<Object> out = new ArrayList<>();
+        for (List<String> words : action) {
+            out.add(row ? words : words.stream().map(word -> AMOUNT.matcher(word).replaceAll("#")).toList());
+        }
+        for (Scope s = scope; s != null; s = s.parent()) {
+            if (s.row() != null && rowKeys.containsKey(s.row())) out.add(rowKeys.get(s.row()));
+            Object about = s.object();
+            if (about instanceof String || about instanceof Number || about instanceof java.util.UUID || about instanceof Enum<?>) out.add(about);
+        }
+        return out;
     }
 
     private void click(El el, Node node, Scope scope, Set<String> flags, String option, List<Css.Target> path,
@@ -1095,6 +1168,9 @@ public final class MarkupRender {
         }
         if (action == null && right == null && owner == null && toggleKey == null) return;
         boolean disabled = flags.contains("disabled");
+        if (action != null && el.attr("action-hold") != null && (disabled || node.holdTicks() > 0)) {
+            node.holdAction(held(action, scope));
+        }
         Cooldown wait = cooldown(el, scope);
         String stateKey = owner == null ? null : owner.attr("state");
         Object row = rowOf(scope);
@@ -1422,8 +1498,8 @@ public final class MarkupRender {
                         context.put(net.exylia.lib.ui.UiKeys.SESSION, menu).put(net.exylia.lib.ui.UiKeys.MENU, menu.menuId());
                     }
                     // Written for a chest: a closeInventory() it makes closes this screen as it would the chest.
-                    ScreenRuntime.asChest(event.viewer().getUniqueId(),
-                            () -> Actions.compile(call.toString()).execute(context.build()));
+                    ScreenRuntime.asChest(event.viewer().getUniqueId(), () -> ScreenRuntime.answer(event.viewer(),
+                            () -> Actions.compile(call.toString()).execute(context.build())));
                 } else {
                     parts.problems().accept(el.pos() + ": no action \"" + name + "\" is registered");
                 }

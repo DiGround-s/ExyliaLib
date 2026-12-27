@@ -503,4 +503,28 @@ class LanguagesTest {
         assertEquals("Hide players", hotbar.get().buttons().get("hider").name());
         assertEquals("My bar", hotbar.get().title());
     }
+
+    @Test
+    void aBaseThatHoldsItselfIsReadAsEmptyAndSaid() throws Exception {
+        onDisk("config.yml", "language: en\n");
+        onDisk("lang/en/menus/own-loop.yml", "title: Shop\nitems: &a\n  back: *a\n");
+        var said = DebugCapture.start();
+        assertTrue(Languages.yaml(plugin, "menus/own-loop.yml").getKeys(false).isEmpty());
+        assertTrue(said.toString().contains("a block holds itself"), said.toString());
+    }
+
+    @Test
+    void anOverlayThatHoldsItselfLeavesTheBase() throws Exception {
+        pack("lang/en/overlays/lang-loop/menus/looped.yml", "title: Town\n");
+        onDisk("config.yml", "language: en\n");
+        onDisk("lang/en/menus/looped.yml", "title: Shop\n");
+        try {
+            assertTrue(Languages.overlay(plugin, LanguagesTest.class, "lang-loop", true));
+            onDisk("lang/en/overlays/lang-loop/menus/looped.yml", "title: Town\nitems: &a\n  - *a\n");
+            assertEquals("Shop", Languages.yaml(plugin, "menus/looped.yml").getString("title"));
+        } finally {
+            Languages.overlay(plugin, LanguagesTest.class, "lang-loop", false);
+        }
+    }
+
 }

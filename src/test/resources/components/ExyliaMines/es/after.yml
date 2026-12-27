@@ -1,0 +1,65 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# The boosts running on this server; a click stops one.
+
+title: "{primary}&lPOTENCIADORES {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No hay más potenciadores"
+    lore:
+      - "{letters_black}Inicia uno: /minesadmin boost start"
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Primera página"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Última página →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: EXPERIENCE_BOTTLE
+    name: "{letters}Potenciador {letters_black}▸ %boost_name%"
+    lore:
+      - "{letters_black}Potenciador activo · %boost_id%"
+      - ""
+      - "{highlight}✦ Estado"
+      - "  {letters_black}· {info}{icon:pickaxe} {letters}Minas{letters_black}: {info}%boost_mines%"
+      - "  {letters_black}· {info}{icon:tag} {letters}Jugador{letters_black}: {info}%boost_player%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Tiempo restante{letters_black}: {info}%boost_time%"
+      - ""
+      - "{highlight}♦ Multiplicadores"
+      - "  {letters_black}· {info}{icon:diamond} {letters}Drops{letters_black}: {info}x%boost_drops%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}x%boost_experience%"
+      - "  {letters_black}· {info}{icon:gold} {letters}Dinero{letters_black}: {info}x%boost_money%"
+      - ""
+      - "{error}{icon:click} Clic para detener"
+      - "{letters_black}Se te pedirá confirmación."
+    actions:
+      - "exyliamines:boost_stop %boost_key%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Minas"
+    actions:
+      - "exyliamines:open_list"

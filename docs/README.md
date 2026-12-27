@@ -5,6 +5,9 @@ lifecycle, performance) and where the code lives. Write and update these
 against the source — rules and routes are in `AGENTS.md` under
 *Documentation and path map*.
 
+Looking for a feature? Start at the generated [index](index.md) (task → first call → one page) or the
+[compiled examples](tasks.md). Agents: [agents.md](agents.md).
+
 | Module | What it is for | Since |
 | --- | --- | --- |
 | [Analytics](analytics.md) | Optional custom events for Exylia Analytics, a no-op without it | 1.625.0 |
@@ -34,6 +37,7 @@ against the source — rules and routes are in `AGENTS.md` under
 | [Actions](actions.md) | Compiled, namespaced actions shared by menus, items and other event boundaries | 1.20.0 |
 | [Items](items.md) | Items described in configuration — menu icons, special items, kits, shields — read once and drawn per player; values stored on live items since 1.63.0; Nexo, Oraxen, ItemsAdder and CraftEngine items by id since 1.328.0 | 1.22.0 |
 | [Menus](menus.md) | Menus written in configuration: paginated lists, reactive redrawing, clicks bound to actions | 1.22.0 |
+| [Menu components](menu-components.md) | The blocks every chest menu repeats (back, close, page arrows, background, empty slot), taken by name with `use:`; look and words in one catalogue, changed per server in `components.yml` | 1.811.0 |
 | [Regions](regions.md) | Areas of the world: shapes, an immutable spatial index, overlapping policies, enter/exit events, selection and outlines; `StoredRegion` (rows ExyliaCommons wrote) since 1.785.0 | 1.23.0 |
 | [Database](database.md) | Records stored in H2, MySQL, MariaDB, PostgreSQL or MongoDB — one pool for the server, no reflection per row, no blocking calls; atomic counters, compare-and-set and cross-server `RowLocks` since 1.163.0 (renewed leases since 1.167.0, `findFresh` for reads inside a hold since 1.319.0); `ForeignDatabase` (another plugin's SQLite or MySQL, read-only, for importers) since 1.480.0; `Rows` (writes that may have landed, the anti-dupe rule) and `PlayerSessions` (one server at a time on a player's rows) since 1.785.0 | 1.24.0 |
 | [Formats](formats.md) | Numbers, money, percentages and dates a player reads — and amounts a player types, such as `10M` | 1.25.0 |

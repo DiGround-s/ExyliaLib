@@ -1,5 +1,6 @@
 package net.exylia.lib.spectate;
 
+import net.exylia.lib.internal.PerPlugin;
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
@@ -51,7 +52,7 @@ import java.util.function.Supplier;
  */
 public final class Spectators {
 
-    private static final Map<String, Watchers> WATCHERS = new ConcurrentHashMap<>();
+    private static final PerPlugin<Watchers> WATCHERS = new PerPlugin<>(Watchers::new, Watchers::close);
 
     private Spectators() {
     }
@@ -68,13 +69,12 @@ public final class Spectators {
 
     /** The watchers of {@code plugin}, made on first call. */
     public static @NotNull Watchers of(@NotNull Plugin plugin) {
-        return WATCHERS.computeIfAbsent(plugin.getName(), k -> new Watchers(plugin));
+        return WATCHERS.get(plugin);
     }
 
-    /** On disable. */
+    /** Lets go of the plugin's watchers. The library does it when the plugin is disabled. */
     public static void release(@NotNull Plugin plugin) {
-        Watchers watchers = WATCHERS.remove(plugin.getName());
-        if (watchers != null) watchers.close();
+        WATCHERS.release(plugin);
     }
 
     /** A plugin's spectators. */

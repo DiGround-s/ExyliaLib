@@ -1,0 +1,55 @@
+# Los mejores jugadores de un trabajo. Puedes cambiar su estilo: una actualización solo añade lo que falta.
+#
+# Filas: %top_rank%, %top_name%, %top_level%, %top_prestige%. Contexto: %job%, %job_name%, %job_icon%.
+
+title: "{primary}&lTOP {letters_black}» {highlight}%job_name% {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}No hay más jugadores"
+    lore:
+      - "{letters_black}Trabaja en esto para subir"
+      - "{letters_black}en la lista."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Primera página"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Última página →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: "playerhead-%top_name%"
+    name: "{letters}Top {letters_black}▸ <gradient:{highlight}:{warning_light}>%top_name%</gradient> &8[{highlight}#%top_rank%&8]"
+    lore:
+      - "{letters_black}Clasificación"
+      - ""
+      - "{highlight}✦ Estado"
+      - "  {letters_black}· {highlight}{icon:star} {letters}Prestigio{letters_black}: {highlight}%top_prestige%"
+      - "  {letters_black}· {info}{icon:xp} {letters}Nivel{letters_black}: {info}%top_level%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Trabajo"
+    actions:
+      - "exyliajobs:open_job"

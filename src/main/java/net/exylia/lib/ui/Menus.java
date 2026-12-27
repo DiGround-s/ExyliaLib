@@ -14,8 +14,15 @@ import java.util.Optional;
  * <pre>{@code
  * PluginMenus menus = Menus.of(this);
  *
- * // when configs load
- * menus.load("kits", YamlConfiguration.loadConfiguration(kitsFile));
+ * // when configs load. Read the file strictly: loadConfiguration answers an empty
+ * // document for a broken file, and the menu would be replaced by nothing
+ * YamlConfiguration kits = new YamlConfiguration();
+ * try {
+ *     kits.load(kitsFile);
+ *     menus.load("kits", kits);
+ * } catch (IOException | InvalidConfigurationException broken) {
+ *     getLogger().log(Level.SEVERE, "kits.yml was not loaded", broken);
+ * }
  *
  * // when a player asks
  * menus.open(player, "kits");

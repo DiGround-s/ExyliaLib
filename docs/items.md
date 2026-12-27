@@ -300,6 +300,13 @@ they were), after any `attributes` the file adds. Code that builds its own items
 calls `net.exylia.lib.platform.AttributeLines.hide(meta, type)` (since 1.475.0)
 instead of adding the flag by hand.
 
+The trim and dye lines (*"Upgrade: …"*, *"Dyed"*) have the same trap up to
+1.21.4: `HIDE_ARMOR_TRIM` and `HIDE_DYE` are fields of the trim and the dye, so
+since 1.811.0 they are written together with `armor_trim` and `color`. A menu
+icon hides them unless its file says `hide-attributes: false`. An item a player
+is given (`render`) hides them when its file writes `hide-attributes: true` or
+names the flag in `flags`; the default alone leaves it as it was.
+
 That needs both an item flag and a data component, and the flag alone is not
 enough: an `ItemFlag` is only persisted alongside the data it hides, and a
 smithing template holds none — its block comes from the item *type*. So the

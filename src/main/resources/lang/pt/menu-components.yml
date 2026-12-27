@@ -1,0 +1,23 @@
+# The words of menu-components.yml, and nothing else: slots, materials and sounds are there.
+# `to` is the screen a back button leads to, for a menu that does not say.
+back:
+  params:
+    to: "Menu anterior"
+  name: "{letters}Voltar {letters_black}▸ <gradient:{error}:{error_light}>${to}</gradient>"
+  lore:
+    - "{error}{icon:click} Clique para voltar"
+
+close:
+  name: "{letters}Menu {letters_black}▸ <gradient:{error}:{error_light}>Fechar</gradient>"
+  lore:
+    - "{error}{icon:click} Clique para fechar"
+
+pager:
+  previous:
+    name: "{letters}Página {letters_black}▸ <gradient:{error}:{error_light}>← Anterior</gradient>"
+    lore:
+      - "  {letters_black}· {letters}Página{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+  next:
+    name: "{letters}Página {letters_black}▸ <gradient:{success}:{success_light}>Próxima →</gradient>"
+    lore:
+      - "  {letters_black}· {letters}Página{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"

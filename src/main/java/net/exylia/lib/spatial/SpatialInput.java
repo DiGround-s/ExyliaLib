@@ -233,6 +233,20 @@ public final class SpatialInput {
         for (int i = pointers.size() - 1; i >= 0; i--) pointers.get(i).end(reason);
     }
 
+    /** Ends what is still attached to exactly this connection of a player. */
+    private static void endOf(Player gone) {
+        List<SpatialPointer> left = new java.util.ArrayList<>(OBSERVERS.getOrDefault(gone.getUniqueId(), List.of()));
+        Deque<SpatialPointer> stack = STACKS.get(gone.getUniqueId());
+        if (stack != null) {
+            synchronized (stack) {
+                left.addAll(stack);
+            }
+        }
+        for (SpatialPointer pointer : left) {
+            if (pointer.viewer == gone) pointer.end(SpatialPointer.End.QUIT);
+        }
+    }
+
     /** Ends a disabled plugin's pointers. Called by the library. */
     public static void release(@NotNull Plugin plugin) {
         SpatialInput input = BY_PLUGIN.remove(plugin.getName());
@@ -369,7 +383,10 @@ public final class SpatialInput {
 
         @EventHandler(priority = EventPriority.MONITOR)
         public void onQuit(PlayerQuitEvent event) {
-            endAll(event.getPlayer().getUniqueId(), SpatialPointer.End.QUIT);
+            Player gone = event.getPlayer();
+            endAll(gone.getUniqueId(), SpatialPointer.End.QUIT);
+            // One attached by a quit listener that ran after this one: nothing else would ever end it.
+            SpatialMenus.later(() -> endOf(gone));
         }
 
         @EventHandler(priority = EventPriority.MONITOR)

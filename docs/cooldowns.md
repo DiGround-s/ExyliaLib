@@ -28,8 +28,11 @@ notices them; a quitting player's map is forgotten whole.
 ## Using
 
 ```java
-if (!Cooldowns.tryStart(player, "pearl", Duration.ofSeconds(16))) {
-    player.sendMessage("Wait " + Cooldowns.remainingFormatted(player, "pearl") + "s");
+PluginCooldowns cooldowns = Cooldowns.forPlugin(plugin);   // keys namespaced to the plugin
+if (!cooldowns.tryStart(player, "pearl", Duration.ofSeconds(16))) {
+    Text.of("{error}Wait %left%")
+            .with("left", cooldowns.remainingFormatted(player, "pearl", TimeFormats.Style.PRECISE))
+            .send(player);
     return;
 }
 ```

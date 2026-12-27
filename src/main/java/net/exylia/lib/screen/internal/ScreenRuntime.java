@@ -15,6 +15,7 @@ import org.bukkit.plugin.Plugin;
 
 import net.kyori.adventure.text.Component;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -29,13 +30,17 @@ import java.util.logging.Level;
 public final class ScreenRuntime {
 
     private static final Map<UUID, LiveScreen> OPEN = new ConcurrentHashMap<>();
-    /** Viewer to the players a closed screen hid who were offline then, with the plugin that hid them. */
-    private static final Map<UUID, Map<UUID, Plugin>> REVEAL = new ConcurrentHashMap<>();
+    /**
+     * Viewer to the players a closed screen hid who were offline then, with the plugin that hid them: only that one
+     * can show them again, disabled or not, and it is not kept in memory for it.
+     */
+    private static final Map<UUID, Map<UUID, WeakReference<Plugin>>> REVEAL = new ConcurrentHashMap<>();
 
     /** Shows {@code hidden} to {@code viewer} again when they next join. */
     static void revealOnJoin(Player viewer, UUID hidden, Plugin plugin) {
-        REVEAL.computeIfAbsent(viewer.getUniqueId(), id -> new ConcurrentHashMap<>()).put(hidden, plugin);
+        REVEAL.computeIfAbsent(viewer.getUniqueId(), id -> new ConcurrentHashMap<>()).put(hidden, new WeakReference<>(plugin));
     }
+
     private static final Map<UUID, ChatHold> CHAT = new ConcurrentHashMap<>();
     private static volatile Plugin library;
     private static volatile boolean warned;
@@ -53,12 +58,14 @@ public final class ScreenRuntime {
                 net.exylia.lib.task.Tasks.of(library).runAtEntity(held, () -> close(held.getUniqueId()));
             }
         });
+        net.exylia.lib.effect.internal.SoundBuilder.onPlayed(ScreenRuntime::heard);
         if (net.exylia.lib.packet.internal.PacketRuntime.isAvailable()) ScreenPackets.install();
         for (Player online : library.getServer().getOnlinePlayers()) {
             CHAT.put(online.getUniqueId(), new ChatHold());
         }
     }
 
+    /** {@code null} for a viewer who left, whose client cannot draw a screen, or whose view a camera holds. */
     public static ScreenSession open(Plugin plugin, Player player, Screen screen) {
         if (!net.exylia.lib.packet.Packets.isAvailable()) {
             if (!warned) {
@@ -68,7 +75,7 @@ public final class ScreenRuntime {
             }
             return null;
         }
-        if (refused(player)) return null;
+        if (!canSee(player) || refused(player)) return null;
         ScreenPackets.install();
         close(player.getUniqueId());
         LiveScreen live = new LiveScreen(plugin, player, screen);
@@ -87,6 +94,14 @@ public final class ScreenRuntime {
             }
         });
         return live;
+    }
+
+    /**
+     * Whether a screen can be shown to this player at all: they are here and their client draws one (Java, 1.20.2 or
+     * newer). Anyone else would be held still in front of nothing, with a session that says it is open.
+     */
+    static boolean canSee(Player player) {
+        return player.isOnline() && net.exylia.lib.ui.MenuStyles.canShowScreens(player);
     }
 
     /**
@@ -248,13 +263,58 @@ public final class ScreenRuntime {
     public static void release(Plugin plugin) {
         ScreenRoutes.release(plugin);
         for (LiveScreen live : List.copyOf(OPEN.values())) {
-            if (live.plugin() == plugin) live.close();
+            if (live.plugin() == plugin) end(live);
         }
     }
 
     /** Closes every screen, on library shutdown. */
     public static void releaseAll() {
-        for (LiveScreen live : List.copyOf(OPEN.values())) live.close();
+        for (LiveScreen live : List.copyOf(OPEN.values())) end(live);
+    }
+
+    /** Closes one screen whatever goes wrong with it, so the others still close. */
+    private static void end(LiveScreen live) {
+        try {
+            live.close();
+        } catch (RuntimeException | LinkageError failure) {
+            OPEN.remove(live.viewer().getUniqueId(), live);
+            live.plugin().getLogger().log(Level.WARNING, "A screen did not close cleanly for "
+                    + live.viewer().getName(), failure);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The sound of a refused action
+    // ------------------------------------------------------------------
+
+    /** Whose click is running an action, and whether the library played them a sound since. */
+    private static final Map<UUID, Boolean> ANSWERED = new ConcurrentHashMap<>();
+
+    /** The library played {@code viewer} a sound. Any thread. */
+    public static void heard(Player viewer) {
+        if (!ANSWERED.isEmpty()) ANSWERED.computeIfPresent(viewer.getUniqueId(), (id, before) -> true);
+    }
+
+    /**
+     * Runs an action a screen's click calls; one that is refused or fails is heard, as it is in a chest. Nothing when
+     * the refusal already sounded: a message with a sound in it, an error toast.
+     */
+    static void answer(Player viewer, java.util.function.Supplier<
+            java.util.concurrent.CompletionStage<net.exylia.lib.action.ActionResult>> action) {
+        UUID id = viewer.getUniqueId();
+        ANSWERED.put(id, false);
+        action.get().thenAccept(result -> {
+            if (result == null || result.status() != net.exylia.lib.action.ActionResult.Status.DENIED
+                    && result.status() != net.exylia.lib.action.ActionResult.Status.FAILED) return;
+            Plugin owner = library;
+            if (owner == null || !owner.isEnabled() || !viewer.isOnline()) return;
+            // A moment later: what the action says may be on its way to the viewer's thread.
+            net.exylia.lib.task.Tasks.of(owner).runAtEntityLater(viewer, 1L, () -> {
+                if (Boolean.FALSE.equals(ANSWERED.remove(id))) {
+                    viewer.playSound(viewer.getLocation(), "entity.villager.no", org.bukkit.SoundCategory.MASTER, 0.35f, 1f);
+                }
+            });
+        });
     }
 
     /** The player whose screen click is running as a chest click now, on this thread. */
@@ -323,11 +383,14 @@ public final class ScreenRuntime {
             CHAT.put(joined.getUniqueId(), new ChatHold());
             for (LiveScreen screen : OPEN.values()) screen.hideLater(joined);
             REVEAL.forEach((viewerId, pending) -> {
-                Plugin owner = pending.remove(joined.getUniqueId());
+                WeakReference<Plugin> hiddenBy = pending.remove(joined.getUniqueId());
                 if (pending.isEmpty()) REVEAL.remove(viewerId, pending);
                 Player viewer = org.bukkit.Bukkit.getPlayer(viewerId);
-                if (owner == null || viewer == null || !owner.isEnabled()) return;
-                net.exylia.lib.task.Tasks.of(owner).runAtEntity(viewer, () -> {
+                Plugin owner = hiddenBy == null ? null : hiddenBy.get();
+                Plugin runs = library;
+                if (owner == null || viewer == null || runs == null || !runs.isEnabled()) return;
+                // On the library's scheduler: a disabled plugin has none, and may still show what it hid.
+                net.exylia.lib.task.Tasks.of(runs).runAtEntity(viewer, () -> {
                     if (joined.isOnline()) viewer.showPlayer(owner, joined);
                 });
             });
@@ -342,6 +405,25 @@ public final class ScreenRuntime {
             // A new login starts with nobody hidden.
             REVEAL.remove(event.getPlayer().getUniqueId());
             MiniMap.forget(event.getPlayer().getUniqueId());
+            ANSWERED.remove(event.getPlayer().getUniqueId());
+            sweep(event.getPlayer());
+        }
+
+        /** What another quit listener or a late callback opened after this one ran: nobody will ever close it. */
+        private static void sweep(Player gone) {
+            Plugin owner = library;
+            if (owner == null || !owner.isEnabled()) return;
+            net.exylia.lib.task.Tasks.of(owner).runLater(1L, () -> {
+                UUID id = gone.getUniqueId();
+                LiveScreen late = OPEN.get(id);
+                if (late != null && late.viewer() == gone) end(late);
+                WorldBoard.closeOf(gone);
+                net.exylia.lib.stage.Stage.left(gone);
+                if (org.bukkit.Bukkit.getPlayer(id) == null) {
+                    CLOSED_AT.remove(id);
+                    ANSWERED.remove(id);
+                }
+            });
         }
 
         @EventHandler(priority = EventPriority.MONITOR)

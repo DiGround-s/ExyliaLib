@@ -56,6 +56,36 @@ class SchedulerFailureTest {
     }
 
     @Test
+    @DisplayName("Folia: a retired callback that throws is reported, not thrown at whoever scheduled the task")
+    void foliaRetiredFailureStaysInside() {
+        FoliaTaskScheduler tasks = new FoliaTaskScheduler(FakeServer.newPlugin("Retired"));
+        TaskHandle handle = tasks.runAtEntityLater(retiredEntity(), 5L, () -> { }, () -> {
+            throw new IllegalStateException("boom");
+        });
+        assertTrue(handle.isDone());
+        assertEquals(0, tasks.activeTasks());
+    }
+
+    @Test
+    @DisplayName("a task that cannot be cancelled does not leave the others running")
+    void cancelAllReachesEveryTask() {
+        BukkitTaskScheduler tasks = new BukkitTaskScheduler(FakeServer.newPlugin("Stubborn"));
+        AtomicInteger cancelled = new AtomicInteger();
+        java.util.List<TrackedHandle> kept = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            TrackedHandle handle = tasks.newHandle(true);
+            tasks.bind(handle, () -> {
+                cancelled.incrementAndGet();
+                throw new IllegalStateException("boom");
+            });
+            kept.add(handle);
+        }
+        tasks.cancelAll();
+        assertEquals(kept.size(), cancelled.get());
+        assertEquals(0, tasks.activeTasks());
+    }
+
+    @Test
     @DisplayName("a reloaded plugin gets its own scheduler, not the one left from its last load")
     void reloadGetsAFreshScheduler() {
         org.bukkit.plugin.Plugin first = FakeServer.newPlugin("Reloaded");

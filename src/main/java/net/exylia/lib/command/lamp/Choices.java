@@ -56,8 +56,17 @@ public final class Choices {
      * @return the closest values, best first; empty when nothing is close
      */
     public static @NotNull List<String> closest(@NotNull String typed, @NotNull Collection<String> ids, int limit) {
+        return closest(typed, ids, limit, typed.length() <= 3 ? 1 : 2);
+    }
+
+    /**
+     * {@link #closest(String, Collection, int)} with how many typos a near miss may have.
+     *
+     * @param typos one or two; more than two are never matched
+     * @since 1.811.0
+     */
+    public static @NotNull List<String> closest(@NotNull String typed, @NotNull Collection<String> ids, int limit, int typos) {
         String wanted = typed.toLowerCase(Locale.ROOT);
-        int typos = wanted.length() <= 3 ? 1 : 2;
         record Scored(String id, int score) {
         }
         List<Scored> scored = new ArrayList<>();

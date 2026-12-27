@@ -231,7 +231,16 @@ stops it properly.
 # plugins/ExyliaLib/config.yml
 auto-update: true
 update-check-minutes: 30   # 0 leaves only the startup and shutdown checks
+auto-update-major: false   # true lets 2.0 install itself over 1.x
 ```
+
+A new major is announced once in the console and not downloaded, not even by
+`/exylialib update`, until `auto-update-major` is `true`: it is the only number
+allowed to break the plugins on the server. Meanwhile the server keeps getting
+the fixes of the major it runs: the updater reads `latest.major1` from the
+`lib-manifest.json` of the newest release and stages that version, with the
+same checks as any other. A release withdrawn after this
+server staged it is removed from the update folder on the next check.
 
 **Several releases before one restart is the normal case.** Each check
 compares against the version *running*, not against the jar already staged,
@@ -257,10 +266,8 @@ staged: a download cut short is not a readable jar, and one that answered
 with something else does not carry the version. Both leave the staged jar
 untouched.
 
-**The major is not a gate.** A server is offered whatever is newest, 2.0.0
-included. The only direction that is refused is backwards: a build ahead of
-the newest release — what a developer running a local jar has — is left
-alone.
+**Backwards is always refused.** A build ahead of the newest release — what a
+developer running a local jar has — is left alone.
 
 ## A plugin: `Reloads` (since 1.15.0)
 
@@ -284,6 +291,7 @@ public void reload(CommandSender sender) {
 | --- | --- |
 | `Reloads.of(plugin)` | starts a declaration |
 | `.step(name, action)` | runs on the plugin's own reload, in declaration order |
+| `.checkedStep(name, alsoOnLibraryReload, problems)` | the same for a step that can fail in part: what it answers is named in the report (1.811.0+) |
 | `.stepAlsoOnLibraryReload(name, action)` | that, and also when the library reloads |
 | `.run()` | runs everything, returns a `Report`, prints nothing |
 | `.run(sender)` | that, plus a one-line summary to the sender and the console |

@@ -1,7 +1,7 @@
 package net.exylia.lib.ui.internal;
 
 import net.exylia.lib.action.ActionExecution;
-import net.exylia.lib.item.PluginItems;
+import net.exylia.lib.internal.LibrarySettings;
 import net.exylia.lib.skull.SkullHandle;
 import net.exylia.lib.skull.internal.PendingHeads;
 import net.exylia.lib.text.Text;
@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 /**
  * One open menu.
@@ -50,7 +51,7 @@ final class Session implements UiSession {
     private final MenuRuntime runtime;
     private final Player viewer;
     private final UiDefinition definition;
-    private final PluginItems items;
+    private final SlotRenderer items;
     private final Inventory inventory;
     private final int generation;
 
@@ -94,6 +95,20 @@ final class Session implements UiSession {
 
     /** What each slot was last drawn from, so a redraw that changes nothing draws nothing. */
     private final DrawnSlots drawn = new DrawnSlots();
+    /** {@link DrawnSlots#generation} when the item now being painted was rendered. */
+    private int renderedAt;
+
+    /** What each slot holds because this menu put it there, to tell what somebody else put in the window. */
+    private final Map<Integer, ItemStack> placed = new HashMap<>();
+
+    /** Slots a list always writes, arrows included; worked out once. */
+    private Set<Integer> listSlots;
+
+    /** The background and the panels, with the slots each one fills; worked out once. */
+    private List<Fill> fills;
+
+    private record Fill(UiItem item, List<Integer> slots) {
+    }
 
     /** Slots showing a head still being fetched, to the draw that showed it. */
     private final Map<Integer, Object> headWaits = new HashMap<>();
@@ -109,6 +124,8 @@ final class Session implements UiSession {
     private Set<Integer> inputSlots;
 
     private String lastTitle;
+
+    private Map<String, Object> scroll = Map.of();
 
     private boolean open = true;
 
@@ -129,7 +146,7 @@ final class Session implements UiSession {
     /** Set once the menu is on screen, from when a timer may be started. */
     private boolean refreshing;
 
-    Session(MenuRuntime runtime, Player viewer, UiDefinition definition, PluginItems items,
+    Session(MenuRuntime runtime, Player viewer, UiDefinition definition, SlotRenderer items,
             Inventory inventory, int generation, Map<String, Object> context) {
         this.runtime = runtime;
         this.viewer = viewer;
@@ -321,8 +338,8 @@ final class Session implements UiSession {
         }
         UiSection only = definition.section();
         if (only != null && namesAPage(definition.title())) {
-            lastTitle = filledTitle(definition.title(), context, page(only.id()),
-                    only.pagesFor(entries(only.id()).size()));
+            int pages = only.pagesFor(entries(only.id()).size());
+            lastTitle = filledTitle(writtenTitle(definition, pages), context, page(only.id()), pages);
         }
     }
 
@@ -408,6 +425,50 @@ final class Session implements UiSession {
     @Override
     public void refresh() {
         draw();
+    }
+
+    /**
+     * Takes new values and rows, then redraws once: a slot that would come out the same is left alone.
+     *
+     * <p>Every slot is still asked, so the window ends as {@link #refresh} would leave it: a button whose
+     * condition now fails gives its place back, and an item somebody else put in the window goes. What is
+     * skipped is the render, never the decision.
+     *
+     * @param rows the only list's new rows, or {@code null} to keep the ones it has
+     */
+    void update(Map<String, ?> values, @Nullable Collection<UiEntry> rows) {
+        context.putAll(values);
+        liveContext = anyLive(context);
+        contextText = null;
+        UiSection only = definition.section();
+        if (rows != null && only != null) {
+            sources.remove(only.id());
+            entries.put(only.id(), List.copyOf(rows));
+            pages.put(only.id(), Pages.clamp(page(only.id()), rows.size(), only.perPage()));
+        }
+        if (!routed) {
+            forgetForeign();
+        }
+        drawAll();
+        // A screen drawing this menu reads the title and the context itself, whatever the slots did.
+        painted();
+        if (rows != null) {
+            retitle();
+        }
+        ensureRefreshing();
+    }
+
+    /** Takes out what something other than this menu put in its slots, input slots aside, and draws those again. */
+    private void forgetForeign() {
+        Set<Integer> kept = inputSlots();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (kept.contains(slot)) continue;
+            ItemStack now = inventory.getItem(slot);
+            ItemStack ours = placed.get(slot);
+            if (now == ours || now != null && now.equals(ours)) continue;
+            set(slot, null);
+            drawn.forget(slot);
+        }
     }
 
     @Override
@@ -588,7 +649,9 @@ final class Session implements UiSession {
         }
         int delay = policy.clickDelay();
         if (delay <= 0) {
-            redrawChangeable(slot);
+            if (isOpen()) {
+                redrawChangeable(slot);
+            }
             return;
         }
         runtime.later(viewer, delay, () -> {
@@ -804,7 +867,7 @@ final class Session implements UiSession {
         UiSection only = definition.section();
         int page = only == null ? 1 : page(only.id());
         int pages = only == null ? 1 : only.pagesFor(entries(only.id()).size());
-        return titleText(definition.title(), contextValues(), page, pages).forPlayer(viewer).build();
+        return titleText(writtenTitle(definition, pages), contextValues(), page, pages).forPlayer(viewer).build();
     }
 
     @Override
@@ -872,6 +935,49 @@ final class Session implements UiSession {
         });
     }
 
+    /**
+     * What it takes to open this menu again as it is now: a followed list is asked again, a fixed one comes back
+     * with the rows it had.
+     */
+    record Stop(String menuId, Map<String, Object> context, Map<String, Integer> pages,
+                Map<String, List<UiEntry>> entries,
+                Map<String, Supplier<? extends Collection<UiEntry>>> sources,
+                Set<String> verbatim, Set<String> remembered, Map<String, Object> scroll) {
+
+        int rows() {
+            return entries.values().stream().mapToInt(List::size).sum();
+        }
+
+        /** The same place, without the rows; a followed list is asked for them again. */
+        Stop withoutRows() {
+            return new Stop(menuId, context, pages, Map.of(), sources, verbatim, remembered, scroll);
+        }
+
+        /** The same place, holding on to nothing the plugin built for its lists. */
+        Stop bare() {
+            return new Stop(menuId, context, pages, Map.of(), Map.of(), verbatim, remembered, scroll);
+        }
+    }
+
+    Stop stop() {
+        Map<String, List<UiEntry>> given = new LinkedHashMap<>(entries);
+        given.keySet().removeAll(sources.keySet());
+        return new Stop(menuId(), context(), pageSnapshot(), Map.copyOf(given), Map.copyOf(sources),
+                verbatimContext, Set.copyOf(remembered), MenuScreens.scrollOf(this));
+    }
+
+    /** Takes back what a {@link Stop} kept that is not its context, pages or rows, before the first draw. */
+    void restore(Stop stop) {
+        verbatimContext = stop.verbatim();
+        remembered.addAll(stop.remembered());
+        scroll = stop.scroll();
+    }
+
+    /** Where the lists of a screen stood when this menu was left, for the screen that draws it again. */
+    Map<String, Object> scroll() {
+        return scroll;
+    }
+
     /** What is drawn in a slot, for the click handler. */
     @Nullable Rendered renderedAt(int slot) {
         return slots.get(slot);
@@ -903,15 +1009,45 @@ final class Session implements UiSession {
         slots.clear();
         drawn.clear();
         reread();
-        clearOwnSlots();
+        if (!routed) {
+            clearOwnSlots();
+        }
+        drawAll();
+    }
+
+    /** Asks every slot what it should hold, in the order one covers another. */
+    private void drawAll() {
+        if (routed) {
+            painted();
+            return;
+        }
         drawFillers();
+        Set<Integer> covered = listSlots();
         for (Map.Entry<Integer, UiItem> fixed : definition.items().entrySet()) {
-            drawFixed(fixed.getKey(), fixed.getValue());
+            // The list draws this one itself when its row or arrow leaves the slot free; drawn here too, a
+            // button under an arrow would be rendered twice on every pass.
+            if (!covered.contains(fixed.getKey())) {
+                drawFixed(fixed.getKey(), fixed.getValue());
+            }
         }
         drawGroups();
         for (UiSection list : definition.sections().values()) {
             drawSection(list);
         }
+    }
+
+    private Set<Integer> listSlots() {
+        Set<Integer> all = listSlots;
+        if (all == null) {
+            all = new java.util.HashSet<>();
+            for (UiSection list : definition.sections().values()) {
+                all.addAll(list.slots());
+                if (list.previous() != null) all.add(list.previous().slot());
+                if (list.next() != null) all.add(list.next().slot());
+            }
+            listSlots = all;
+        }
+        return all;
     }
 
     /**
@@ -923,6 +1059,7 @@ final class Session implements UiSession {
     private void clearOwnSlots() {
         Set<Integer> kept = inputSlots();
         painted();
+        placed.clear();
         if (kept.isEmpty()) {
             inventory.clear();
             return;
@@ -934,9 +1071,23 @@ final class Session implements UiSession {
         }
     }
 
+    /** Writes one slot and remembers what the window then holds, which is not the instance handed to it. */
+    private void set(int slot, @Nullable ItemStack item) {
+        inventory.setItem(slot, item);
+        ItemStack held = item == null ? null : inventory.getItem(slot);
+        if (held == null) {
+            placed.remove(slot);
+        } else {
+            placed.put(slot, held);
+        }
+    }
+
     /** Writes one slot something other than a definition decided. */
     private void put(int slot, ItemStack item) {
-        inventory.setItem(slot, item);
+        if (routed) {
+            return;
+        }
+        set(slot, item);
         painted();
         drawn.forget(slot);
         headWaits.remove(slot);
@@ -977,21 +1128,34 @@ final class Session implements UiSession {
      */
     private ItemStack paint(int slot, UiItem item, Map<String, String> values, Set<String> formatted,
                             Set<String> verbatim, @Nullable ItemStack shared) {
-        Map<String, String> context = contextText();
-        Map<String, String> all = context.isEmpty() ? values : merged(context, values);
-        Set<String> parsed = context.isEmpty() ? formatted : parsed(context, values, formatted);
-        Set<String> kept = verbatim(verbatim);
-        if (drawn.unchanged(slot, item.item(), all, parsed, kept)) {
+        if (routed) {
+            return shared;
+        }
+        SlotValues given = new SlotValues(contextText(), verbatimContext, values, formatted, verbatim);
+        if (drawn.unchanged(slot, item.item(), given)) {
             return shared;
         }
         List<SkullHandle> fetching = new ArrayList<>(0);
+        if (shared == null) renderedAt = DrawnSlots.generation();
         ItemStack rendered = shared != null ? shared : ChestSkins.dress(viewer, PendingHeads.collect(
-                () -> items.renderIcon(item.item(), viewer, all, parsed, kept), fetching));
-        inventory.setItem(slot, rendered);
+                () -> render(item, given), fetching));
+        set(slot, rendered);
         painted();
-        drawn.record(slot, item.item(), all, parsed, kept);
+        drawn.record(slot, item.item(), given, renderedAt);
         awaitHeads(slot, fetching);
         return rendered;
+    }
+
+    /**
+     * Renders an item with the values it reads.
+     *
+     * <p>Only those, when nothing else decides what it looks like: every value handed over is looked for in
+     * every line, and an item that reads none is the same for everybody and comes from the shared cache.
+     */
+    private ItemStack render(UiItem item, SlotValues given) {
+        SlotValues read = DrawnSlots.selfContained(item.item(), given)
+                ? given.only(DrawnSlots.of(item.item()).names()) : given;
+        return items.render(item.item(), viewer, read.all(), read.parsed(), read.kept());
     }
 
     /**
@@ -1025,50 +1189,54 @@ final class Session implements UiSession {
      * necessarily the menu's.
      */
     private void drawFillers() {
-        UiFillers fillers = definition.fillers();
-        if (fillers.isEmpty()) {
-            return;
+        for (Fill fill : fills()) {
+            ItemStack shared = null;
+            for (int slot : fill.slots()) {
+                shared = paint(slot, fill.item(), Map.of(), Set.of(), Set.of(), shared);
+                slots.put(slot, Rendered.FILLER);
+            }
         }
+    }
+
+    private List<Fill> fills() {
+        if (fills != null) {
+            return fills;
+        }
+        UiFillers fillers = definition.fillers();
+        List<Fill> all = new ArrayList<>();
         Set<Integer> reserved = new LinkedHashSet<>(definition.items().keySet());
         reserved.addAll(definition.inputSlots());
         for (UiGroup group : definition.groups().values()) {
             reserved.addAll(group.slots());
         }
-        for (UiSection list : definition.sections().values()) {
-            reserved.addAll(list.slots());
-            // A page arrow's slot is the list's too, drawn or not: the list
-            // itself puts the background back when the arrow has nowhere to
-            // go, so painting glass over it here only wipes a live button on
-            // a redraw that leaves the lists alone.
-            if (list.previous() != null) reserved.add(list.previous().slot());
-            if (list.next() != null) reserved.add(list.next().slot());
-        }
+        // A page arrow's slot is the list's too, drawn or not: the list
+        // itself puts the background back when the arrow has nowhere to
+        // go, so painting glass over it here only wipes a live button on
+        // a redraw that leaves the lists alone.
+        reserved.addAll(listSlots());
 
         // Named panels first, so the background does not paint over them, and
         // in file order so the first to claim a slot keeps it.
         for (UiFillers.Panel panel : fillers.custom()) {
-            ItemStack shared = null;
+            List<Integer> free = new ArrayList<>();
             for (int slot : panel.slots()) {
-                if (slot < 0 || slot >= definition.size() || reserved.contains(slot)) {
-                    continue;
+                if (slot >= 0 && slot < definition.size() && reserved.add(slot)) {
+                    free.add(slot);
                 }
-                shared = paint(slot, panel.item(), Map.of(), Set.of(), Set.of(), shared);
-                slots.put(slot, Rendered.FILLER);
-                reserved.add(slot);
             }
+            all.add(new Fill(panel.item(), free));
         }
-
-        if (fillers.global() == null) {
-            return;
-        }
-        ItemStack background = null;
-        for (int slot = 0; slot < definition.size(); slot++) {
-            if (reserved.contains(slot)) {
-                continue;
+        if (fillers.global() != null) {
+            List<Integer> free = new ArrayList<>();
+            for (int slot = 0; slot < definition.size(); slot++) {
+                if (!reserved.contains(slot)) {
+                    free.add(slot);
+                }
             }
-            background = paint(slot, fillers.global(), Map.of(), Set.of(), Set.of(), background);
-            slots.put(slot, Rendered.FILLER);
+            all.add(new Fill(fillers.global(), free));
         }
+        fills = all;
+        return all;
     }
 
     /**
@@ -1154,15 +1322,16 @@ final class Session implements UiSession {
         List<UiEntry> rows = entries(list.id());
 
         int first = Pages.indexOf(page, list.perPage(), 0);
-        List<Integer> where = list.slots();
-        for (int index = 0; index < where.size(); index++) {
-            int slot = where.get(index);
-            int entryIndex = first + index;
-            if (entryIndex >= rows.size()) {
-                drawSectionFiller(list, slot);
-                continue;
+        List<Integer> where = list.slotsFor(Math.min(list.perPage(), rows.size() - first));
+        if (where.size() < list.perPage()) {
+            for (int slot : list.slots()) {
+                if (!where.contains(slot)) {
+                    drawSectionFiller(list, slot);
+                }
             }
-            drawRow(list, slot, rows.get(entryIndex));
+        }
+        for (int index = 0; index < where.size(); index++) {
+            drawRow(list, where.get(index), rows.get(first + index));
         }
         drawNavigation(list, rows.size());
     }
@@ -1173,10 +1342,8 @@ final class Session implements UiSession {
         UiSection list = definition.section(section);
         UiItem template = list == null ? null : list.template(entry.template());
         if (template == null || !passes(template, entry.values())) return null;
-        Map<String, String> context = contextText();
-        Map<String, String> all = context.isEmpty() ? entry.values() : merged(context, entry.values());
-        Set<String> parsed = context.isEmpty() ? entry.formatted() : parsed(context, entry.values(), entry.formatted());
-        return items.renderIcon(template.item(), viewer, all, parsed, verbatim(entry.verbatim()));
+        return render(template, new SlotValues(contextText(), verbatimContext, entry.values(), entry.formatted(),
+                entry.verbatim()));
     }
 
     /** Draws one row of a list into its slot. */
@@ -1191,7 +1358,10 @@ final class Session implements UiSession {
             slots.put(slot, Rendered.of(template, entry, list.id()));
             return;
         }
-        if (template == null || !passes(template, entry.values())) {
+        // A shelf's card or gap the file does not declare is never drawn as one more row for sale.
+        boolean bareShelf = entry.value() == null && entry.template() != null && entry.template().startsWith("shelf_")
+                && !list.hasTemplate(entry.template());
+        if (template == null || bareShelf || !passes(template, entry.values())) {
             drawSectionFiller(list, slot);
             return;
         }
@@ -1255,13 +1425,19 @@ final class Session implements UiSession {
      * moves — a button reading "Page 2/5" that still says 1/5 is worse than no
      * button at all.
      *
-     * <p>A button with nowhere to go is not drawn at all. An arrow that is
-     * there and does nothing is the same lie in every menu that has fewer rows
-     * than one page, which is most of them on a quiet server.
+     * <p>A list with one page has neither, unless the file or the server asks
+     * for them: two arrows that do nothing are the same lie in every menu with
+     * fewer rows than one page, which is most of them on a quiet server. With
+     * several pages, the one with nowhere to go turns muted.
      */
     private void drawNavigation(UiSection list, int rows) {
         int page = page(list.id());
         int pages = list.pagesFor(rows);
+        if (pages == 1 && !showsSinglePage(list)) {
+            vacate(list.previous());
+            vacate(list.next());
+            return;
+        }
         Map<String, String> values = Map.of(
                 "current_page", String.valueOf(page),
                 "total_pages", String.valueOf(pages),
@@ -1269,6 +1445,43 @@ final class Session implements UiSession {
                 "pages", String.valueOf(pages));
         drawPlaced(list.previous(), values, Pages.hasPrevious(page));
         drawPlaced(list.next(), values, Pages.hasNext(page, rows, list.perPage()));
+    }
+
+    /** Whether a list keeps its arrows and its page count while everything fits on one page. */
+    private static boolean showsSinglePage(@Nullable UiSection list) {
+        return list != null && list.singlePage() != null ? list.singlePage()
+                : "show".equalsIgnoreCase(LibrarySettings.get().menuSinglePage());
+    }
+
+    /** Leaves a page button's slot to what lies beneath it. */
+    private void vacate(UiSection.Placed placed) {
+        if (placed == null) {
+            return;
+        }
+        int slot = placed.slot();
+        UiGroup group = definition.items().containsKey(slot) ? null : definition.groupAt(slot);
+        if (group != null) {
+            drawGroup(group);
+            return;
+        }
+        drawBackground(slot, beneathArrow(slot));
+    }
+
+    /**
+     * What lies beneath a page button. The {@code page_first}/{@code page_last} panels that files declare there are
+     * the muted arrow of before 1.505.0, so they go with the arrows.
+     */
+    private @Nullable UiItem beneathArrow(int slot) {
+        UiItem fixed = definition.items().get(slot);
+        if (fixed != null) {
+            return fixed;
+        }
+        for (UiFillers.Panel panel : definition.fillers().custom()) {
+            if (panel.slots().contains(slot) && !panel.id().equals("page_first") && !panel.id().equals("page_last")) {
+                return panel.item();
+            }
+        }
+        return definition.fillers().global();
     }
 
     /**
@@ -1286,7 +1499,7 @@ final class Session implements UiSession {
         if (!reachable) {
             UiItem beneath = definition.beneath(placed.slot());
             if (placed.muted() == null || beneath == definition.items().get(placed.slot()) && beneath != null) {
-                drawBackground(placed.slot());
+                drawBackground(placed.slot(), beneath);
                 return;
             }
             paint(placed.slot(), placed.muted(), values, Set.of(), Set.of());
@@ -1304,11 +1517,12 @@ final class Session implements UiSession {
      * vacated looks exactly like it would have if the button had never been
      * declared there.
      */
-    private void drawBackground(int slot) {
-        UiItem beneath = definition.beneath(slot);
+    private void drawBackground(int slot, @Nullable UiItem beneath) {
         if (beneath == null) {
-            put(slot, null);
-            slots.remove(slot);
+            // Already empty: a screen is told of every write, and this is asked on every timed redraw.
+            if (slots.remove(slot) != null || placed.containsKey(slot)) {
+                put(slot, null);
+            }
             return;
         }
         if (beneath == definition.items().get(slot)) {
@@ -1344,25 +1558,11 @@ final class Session implements UiSession {
      * pasted in first it could carry tags or placeholders of its own.
      */
     private String resolve(String text, Map<String, String> values) {
-        Map<String, String> context = contextText();
-        Map<String, String> all = new HashMap<>(context.size() + values.size());
-        all.putAll(context);
-        // The row's own values win over the menu's, as they always have.
-        all.putAll(values);
+        // The row's own values win over the menu's, as they always have. Only the ones the text names: a
+        // condition is asked on every redraw, and reads one or two of them.
+        Map<String, String> all = new SlotValues(contextText(), Set.of(), values, Set.of(), Set.of())
+                .only(DrawnSlots.namesIn(text)).all();
         return Text.of(text).withAll(all, Set.of(), Set.of()).forPlayer(viewer).verbatim().plain();
-    }
-
-    /** The row's own verbatim values, plus the context keys the menu named. */
-    private Set<String> verbatim(Set<String> row) {
-        if (verbatimContext.isEmpty()) {
-            return row;
-        }
-        if (row.isEmpty()) {
-            return verbatimContext;
-        }
-        Set<String> all = new LinkedHashSet<>(verbatimContext);
-        all.addAll(row);
-        return all;
     }
 
     /**
@@ -1441,6 +1641,7 @@ final class Session implements UiSession {
         int page = only == null ? 1 : page(only.id());
         int pages = only == null ? 1 : only.pagesFor(entries(only.id()).size());
 
+        written = writtenTitle(definition, pages);
         String filled = filledTitle(written, context, page, pages);
         if (filled.equals(lastTitle)) {
             return;
@@ -1449,6 +1650,29 @@ final class Session implements UiSession {
         Component title = titleText(written, context, page, pages).forPlayer(viewer).build();
         if (definition.kind().type() == null) title = ChestSkins.title(viewer, definition.size(), title);
         Titles.retitle(viewer, definition.size(), title, runtime.plugin());
+    }
+
+    private static final String FORMAT = "(?:\\{\\w+}|<[^/<>%][^<>%]*>|&#[0-9a-fA-F]{6}|&[0-9a-fk-orA-FK-OR])";
+
+    /** A page count that ends a title, with the colours, brackets and separator that belong to it. */
+    private static final Pattern COUNT = Pattern.compile("(?:\\s|" + FORMAT + "|[-|:»›▸•·(\\[])*+"
+            + "(?:(?<!\\p{L})(?:page|página|pagina|seite|strona|страница|sayfa)\\s*:?(?:\\s|" + FORMAT + ")*+)?"
+            + "%(?:current_page|page)%(?:\\s|" + FORMAT + ")*+/(?:\\s|" + FORMAT + ")*+%(?:total_pages|pages)%"
+            + "(?:\\s|" + FORMAT + "|</[^<>]*>|[)\\]])*$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /**
+     * The title to fill in for a list of {@code pages} pages: without its count when there is one and the list hides
+     * it. A title that says nothing else, or that names the page anywhere but at its end, is left as written.
+     */
+    static String writtenTitle(UiDefinition definition, int pages) {
+        String written = definition.title();
+        UiSection only = definition.section();
+        if (pages != 1 || !namesAPage(written) || showsSinglePage(only)) {
+            return written;
+        }
+        String bare = COUNT.matcher(written).replaceFirst("");
+        boolean empty = bare.replaceAll(FORMAT + "|</[^<>]*>", "").isBlank();
+        return empty || namesAPage(bare) ? written : bare;
     }
 
     /** Returns whether a title asks for a page number at all. */
@@ -1499,7 +1723,7 @@ final class Session implements UiSession {
         int pages = rows == null ? 1 : only.pagesFor(rows.size());
         int page = rows == null ? 1
                 : Pages.clamp(remembered.getOrDefault(only.id(), 1), rows.size(), only.perPage());
-        return titleText(definition.title(), context, page, pages).forPlayer(viewer).build();
+        return titleText(writtenTitle(definition, pages), context, page, pages).forPlayer(viewer).build();
     }
 
     /**

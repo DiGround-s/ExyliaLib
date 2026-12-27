@@ -1,0 +1,65 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# The boosts running on this server; a click stops one.
+
+title: "{primary}&lBOOSTS {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}Plus aucun boost"
+    lore:
+      - "{letters_black}Lance-en un : /minesadmin boost start"
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Première page"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Dernière page →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: EXPERIENCE_BOTTLE
+    name: "{letters}Boost {letters_black}▸ %boost_name%"
+    lore:
+      - "{letters_black}Boost actif · %boost_id%"
+      - ""
+      - "{highlight}✦ État"
+      - "  {letters_black}· {info}{icon:pickaxe} {letters}Mines{letters_black}: {info}%boost_mines%"
+      - "  {letters_black}· {info}{icon:tag} {letters}Joueur{letters_black}: {info}%boost_player%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Temps restant{letters_black}: {info}%boost_time%"
+      - ""
+      - "{highlight}♦ Multiplicateurs"
+      - "  {letters_black}· {info}{icon:diamond} {letters}Drops{letters_black}: {info}x%boost_drops%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}x%boost_experience%"
+      - "  {letters_black}· {info}{icon:gold} {letters}Argent{letters_black}: {info}x%boost_money%"
+      - ""
+      - "{error}{icon:click} Clique pour arrêter"
+      - "{letters_black}Une confirmation te sera demandée."
+    actions:
+      - "exyliamines:boost_stop %boost_key%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Mines"
+    actions:
+      - "exyliamines:open_list"

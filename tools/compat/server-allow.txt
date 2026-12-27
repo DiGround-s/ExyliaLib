@@ -1,0 +1,7 @@
+# Calls the oldest supported server lacks and that never run there, because the caller asks first.
+# One finding per line, exactly as the gate prints it, then # and the guard. Never a whole class.
+# A line that matches nothing is reported as STALE: delete it.
+net.exylia.lib.replay.internal.Recording: missing method org.bukkit.Bukkit.isOwnedByCurrentRegion(Lorg/bukkit/World;IIII)Z   # only behind Platform.isFolia(), and Folia starts at 1.21.4
+net.exylia.lib.screen.internal.MarkupRender: missing method org.bukkit.inventory.meta.ItemMeta.getItemModel()Lorg/bukkit/NamespacedKey;   # drawnAs returns first without Features.itemModel()
+net.exylia.lib.screen.internal.MarkupRender: missing method org.bukkit.inventory.meta.ItemMeta.hasItemModel()Z   # drawnAs returns first without Features.itemModel()
+net.exylia.lib.tablist.internal.TabRuntime: missing method org.bukkit.entity.Player.setPlayerListOrder(I)V   # only behind Features.playerListOrder()

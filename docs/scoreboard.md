@@ -33,7 +33,8 @@ the library follows — an existing `interval: 15` must keep meaning 15 ticks.
 | Method | Contract |
 | --- | --- |
 | `show(plugin, player, config)` / with `data` | show a board; returns the `Board` |
-| `hide(player)` | remove the visible board |
+| `hide(player)` | remove the visible board, whoever shows it |
+| `hide(plugin, player)` | remove this plugin's boards, shown or paused, and nobody else's (*since 1.811.0*) |
 | `get(player)` / `has(player)` | queries |
 | `isSupported()` | false when scoreboard-library cannot run here |
 

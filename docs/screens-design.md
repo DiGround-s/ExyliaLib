@@ -107,6 +107,16 @@ of a tab, `c-back` the `‹ Parent` chip of a drill-in. Shell cost: about 66 dis
 
 Words that are `t=` keys (`label`, `line`, `hint`) come from the plugin's screen words file.
 
+### Boutique (1.811.0)
+
+The shop window of the cosmetic plugins (KillEffect, HitEffect, Arrows, ArmorSkin, ArmorTrims), classes only, inside
+`.bq-room` (480 x 270): `bq-beam` with `bq-tabs`/`bq-tab` and `bq-crate` (top), `bq-shop` with `bq-name`, `bq-glass` and
+`bq-sill` (the window, left), `bq-wall` with `bq-board`, `bq-shelf`, `bq-good`, `bq-halo`, `bq-n`, `bq-s` and `bq-foot` (the
+shelves, right), `bq-lip`, `bq-ground`, `bq-read`, `bq-do` with `bq-act` and `bq-tune` with `bq-opt` (the ground), and
+`bq-hall`, `bq-many`, `bq-pick`, `bq-reels`, `bq-reel`, `bq-cell` for a crate. Its colours are `--plate`, `--plate-2`,
+`--plate-3`, `--lip`, `--wood`, `--wall`, `--act` and `--ink`: redefine them in the plugin's `:root`. The plugin's sheet adds
+`small { font-size: 7px; }`, which is not in the library because it would reach every screen.
+
 ## 7. Interaction
 
 Selection state key: `pick_<section>`, so picks do not leak across sections. The panel stays on the pick across pages.
@@ -120,7 +130,7 @@ Selection state key: `pick_<section>`, so picks do not leak across sections. The
 
 Buttons say what they do, with price and key (`⎵ Hatch x3 · {success}{icon:gold} 1.2K`). A button that cannot run is shown
 disabled with its reason under it (`c-why`); it never disappears. Destructive or run-resetting actions use `action-hold`
-(fallback: `confirm ... dangerous`). Hover is a background step `--s2` to `--s3` on cards, chips, tabs; only a hero or the
+(fallback: `confirm ... dangerous`); the one under the cursor takes Space from the main button (1.811.0). Hover is a background step `--s2` to `--s3` on cards, chips, tabs; only a hero or the
 main button may scale. Hover never changes the detail panel. Tooltips leave the screen except on icon-only controls.
 
 ## 8. Motion and budget

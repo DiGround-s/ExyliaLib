@@ -9,6 +9,7 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -36,6 +37,27 @@ class ExyliaLibUpdaterTest {
             .getDeclaredMethod("isNewer", String.class, String.class);
         m.setAccessible(true);
         return (boolean) m.invoke(null, candidate, current);
+    }
+
+    private static boolean isNewMajor(String candidate, String current) throws Exception {
+        Method m = ExyliaLibUpdater.class
+            .getDeclaredMethod("isNewMajor", String.class, String.class);
+        m.setAccessible(true);
+        return (boolean) m.invoke(null, candidate, current);
+    }
+
+    private static String newestOfMajor(String manifest, String current) throws Exception {
+        Method m = ExyliaLibUpdater.class
+            .getDeclaredMethod("newestOfMajor", String.class, String.class);
+        m.setAccessible(true);
+        return (String) m.invoke(null, manifest, current);
+    }
+
+    private static boolean dropWithdrawn(Path staged, String latest, Predicate<String> withdrawn) throws Exception {
+        Method m = ExyliaLibUpdater.class
+            .getDeclaredMethod("dropWithdrawn", Path.class, String.class, Predicate.class);
+        m.setAccessible(true);
+        return (boolean) m.invoke(null, staged, latest, withdrawn);
     }
 
     private static boolean isAlready(Path file, String version) throws Exception {
@@ -80,8 +102,77 @@ class ExyliaLibUpdaterTest {
     void offersNewerRelease() throws Exception {
         assertTrue(isNewer("1.17.1", "1.17.0"));
         assertTrue(isNewer("1.18.0", "1.17.9"));
-        // The major is deliberately not a gate: a server runs whatever is newest.
         assertTrue(isNewer("2.0.0", "1.64.3"));
+    }
+
+    @Test
+    @DisplayName("a new major is told apart from every other update")
+    void recognisesNewMajor() throws Exception {
+        // It used to install itself like any other. Now it waits for auto-update-major.
+        assertTrue(isNewMajor("2.0.0", "1.64.3"));
+        assertFalse(isNewMajor("1.65.0", "1.64.3"));
+        assertFalse(isNewMajor("2.1.0", "2.0.0"));
+        assertFalse(isNewMajor("1.65.0", "2.0.0"));
+        assertFalse(isNewMajor("nightly", "1.64.3"));
+        assertFalse(isNewMajor("2.0.0", null));
+    }
+
+    @Test
+    @DisplayName("a server that stays on its major still finds the fixes of that major")
+    void findsFixesOfItsOwnMajor() throws Exception {
+        String manifest = "{\"versions\":{},\"latest\":{\"major1\":\"1.900.2\",\"major2\":\"2.1.0\"}}";
+        assertEquals("1.900.2", newestOfMajor(manifest, "1.808.0"));
+        assertEquals("2.1.0", newestOfMajor(manifest, "2.0.0"));
+    }
+
+    @Test
+    @DisplayName("a manifest that does not name a release of that major offers nothing")
+    void rejectsUnusableManifest() throws Exception {
+        assertNull(newestOfMajor("{\"latest\":{\"major2\":\"2.1.0\"}}", "1.808.0"));
+        assertNull(newestOfMajor("{\"latest\":{\"major1\":\"2.1.0\"}}", "1.808.0"));
+        assertNull(newestOfMajor("{\"latest\":{\"major1\":\"1.9.0/../../v2.0.0\"}}", "1.808.0"));
+        assertNull(newestOfMajor("{}", "1.808.0"));
+        assertNull(newestOfMajor("<html>", "1.808.0"));
+        assertNull(newestOfMajor("", "1.808.0"));
+    }
+
+    @Test
+    @DisplayName("a new major does not install itself unless the config says so")
+    void majorIsOptIn() throws Exception {
+        Object defaults = new LibrarySettings();
+        assertEquals(false, LibrarySettings.class.getMethod("autoUpdateMajor").invoke(defaults));
+    }
+
+    @Test
+    @DisplayName("any new major waiting to be installed is told, unless a fix is about to replace it")
+    void tellsOfAWaitingMajor() throws Exception {
+        Method m = ExyliaLibUpdater.class
+            .getDeclaredMethod("waitingNotice", String.class, String.class, String.class);
+        m.setAccessible(true);
+        assertTrue(((String) m.invoke(null, "2.0.0", "1.18.0", "1.18.0")).contains("ExyliaLib 2.0.0 is already waiting"));
+        assertEquals("", m.invoke(null, "2.0.0", "1.18.1", "1.18.0"));
+        assertEquals("", m.invoke(null, "1.18.1", "1.18.0", "1.18.0"));
+        assertEquals("", m.invoke(null, null, "1.18.0", "1.18.0"));
+    }
+
+    @Test
+    @DisplayName("a staged release that was withdrawn is removed")
+    void dropsWithdrawnRelease(@TempDir Path dir) throws Exception {
+        Path staged = jar(dir, "ExyliaLib.jar", "1.18.0");
+
+        assertTrue(dropWithdrawn(staged, "1.17.1", "1.18.0"::equals));
+        assertFalse(Files.exists(staged));
+    }
+
+    @Test
+    @DisplayName("a staged jar nobody withdrew stays, and so does one that is not ahead of the latest")
+    void keepsEverythingElse(@TempDir Path dir) throws Exception {
+        Path staged = jar(dir, "ExyliaLib.jar", "1.18.0");
+
+        assertFalse(dropWithdrawn(staged, "1.17.1", version -> false));
+        assertFalse(dropWithdrawn(staged, "1.18.0", version -> fail("asked about " + version)));
+        assertTrue(Files.exists(staged));
+        assertFalse(dropWithdrawn(dir.resolve("absent.jar"), "1.17.1", version -> true));
     }
 
     @Test

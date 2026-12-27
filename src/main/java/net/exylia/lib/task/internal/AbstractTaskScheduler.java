@@ -230,7 +230,11 @@ public abstract class AbstractTaskScheduler implements TaskScheduler {
             tracked.clear();
         }
         for (TrackedHandle handle : snapshot) {
-            handle.cancelSilently();
+            try {
+                handle.cancelSilently();
+            } catch (Throwable failure) {
+                plugin.getLogger().log(Level.WARNING, "A task of " + plugin.getName() + " could not be cancelled", failure);
+            }
         }
     }
 

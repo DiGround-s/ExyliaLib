@@ -46,6 +46,8 @@ final class MobImpl implements ClientMob {
     private int settle;
     private boolean removed;
     volatile boolean clickThrough;
+    /** The last pass could not draw it and said so. */
+    volatile boolean failing;
 
     private double tx, ty, tz;
     private double speed;

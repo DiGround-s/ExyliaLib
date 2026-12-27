@@ -1071,7 +1071,7 @@ be spammed:
 
 ```java
 if (!Cooldowns.tryStart(player, "pearl", Duration.ofSeconds(16))) {
-    player.sendMessage("Wait " + Cooldowns.remainingSeconds(player, "pearl") + "s");
+    player.sendMessage("Wait " + Cooldowns.remainingFormatted(player, "pearl", TimeFormats.Style.PRECISE));
     return;
 }
 ```
@@ -1144,7 +1144,7 @@ one time formatter (`TimeFormats`), so a chat message and a boss bar counting
 the same cooldown read the same way:
 
 ```java
-player.sendMessage("Wait " + Cooldowns.remainingFormatted(player, "pearl") + "s"); // 3.3
+player.sendMessage("Wait " + Cooldowns.remainingFormatted(player, "pearl"));       // 3.3, 1:35: add no unit
 player.sendMessage(Cooldowns.remainingFormatted(player, "raid", Style.CLOCK));     // 1:30
 ```
 

@@ -118,6 +118,22 @@ public final class Scoreboards {
     }
 
     /**
+     * Takes down the boards one plugin shows to a player, and nobody else's.
+     *
+     * <p>What a plugin that did not keep its {@link Board} handle wants when it is done with a player:
+     * {@link #hide(Player)} takes down whatever is on screen, which may be another plugin's board. A board
+     * of another plugin stays as it is, or comes back when it was paused underneath.
+     *
+     * @param plugin the plugin whose boards go
+     * @param player the viewer
+     * @return {@code true} when there was one to take down
+     * @since 1.811.0
+     */
+    public static boolean hide(@NotNull Plugin plugin, @NotNull Player player) {
+        return BoardManager.hide(plugin, player);
+    }
+
+    /**
      * Returns the board currently visible to a player.
      *
      * @param player the viewer

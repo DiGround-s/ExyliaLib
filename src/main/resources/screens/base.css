@@ -309,3 +309,100 @@ search:hover { outline: 1px var(--primary); }
 .c-hint { flex-direction: row; }
 .c-hint small { font-size: 6px; color: var(--letters-black); }
 /* ==== end Kit ==== */
+
+/* ==== Boutique (1.811.0): the shop window of the cosmetic screens (docs/screens-design.md, "Boutique"). Every class starts
+   with bq-, inside .bq-room, 480x270. Beam (top): where you are. Window (left): the cosmetic, worn or played. Shelves
+   (right): what there is, state in words. Ground (bottom): what you picked, the one main button (Space) in the centre. ==== */
+:root { --plate: #2a1230; --plate-2: #43204c; --plate-3: #62326e; --lip: #ffd07a; --wood: #a9744f; --wall: #331a3b; --act: #ffc44d; --ink: #1c1408; }
+.bq-room { width: 480px; height: 270px; background: #1c0c24; }
+.bq-tabs { gap: 0 2px; }
+.bq-gap { flex-grow: 1; }
+
+/* beam */
+.bq-beam { position: absolute; left: 0; top: 0; width: 480px; height: 22px; padding: 4px 6px; gap: 3px; align-items: center; background: var(--plate); z-index: 4; }
+.bq-tab { height: 14px; padding: 0; align-items: center; justify-content: center; font-size: 7px; color: var(--letters-black); text-align: center; }
+.bq-tab:hover { background: var(--plate-3); }
+.bq-tab[selected] { background: var(--plate-3); color: var(--letters); font-weight: bold; }
+.bq-crate { width: 66px; height: 14px; padding: 0; align-items: center; justify-content: center; gap: 3px; font-size: 7px; color: var(--letters); background: var(--plate-2); }
+.bq-crate:hover { background: var(--plate-3); }
+.bq-crate item { width: 9px; height: 9px; }
+
+/* the window: awning, name of the shop, glass, sill */
+.bq-shop { position: absolute; left: 6px; top: 25px; width: 170px; height: 177px; background: #59305c; }
+.bq-stripe { position: absolute; top: 0; width: 17px; height: 13px; background: #ff7d8d; }
+.bq-stripe.pale { background: #ffeed8; }
+.bq-name { position: absolute; left: 6px; top: 16px; width: 158px; height: 13px; align-items: center; justify-content: center; font-size: 8.4px; font-weight: bold; text-align: center; color: var(--letters); }
+.bq-glass { position: absolute; left: 6px; top: 31px; width: 158px; height: 128px; background: #120816; align-items: center; justify-content: center; }
+.bq-model { width: 60px; height: 60px; }
+.bq-sill { position: absolute; left: 6px; top: 161px; width: 158px; height: 14px; padding: 0; align-items: center; justify-content: center; font-size: 7px; text-align: center; color: var(--letters); background: var(--plate-2); }
+button.bq-sill:hover { background: var(--plate-3); }
+
+/* the shelves */
+.bq-wall { position: absolute; left: 180px; top: 25px; width: 294px; height: 177px; background: var(--wall); }
+.bq-board { position: absolute; left: 0; width: 294px; height: 2px; background: var(--wood); }
+.bq-shelf { position: absolute; left: 3px; top: 3px; gap: 3px 0; }
+.bq-good { width: 72px; height: 50px; align-items: center; }
+.bq-halo { position: absolute; left: 19px; top: 0; width: 34px; height: 27px; background: var(--plate-2); }
+.bq-halo.out { background: none; }
+.bq-halo.on { background: var(--success); }
+.bq-good:hover .bq-halo { background: var(--plate-3); }
+.bq-good[selected] .bq-halo { background: var(--act); }
+.bq-good item { position: absolute; left: 25px; top: 3px; width: 22px; height: 22px; z-index: 1; }
+.bq-n { position: absolute; left: 0; top: 29px; width: 72px; font-size: 7px; text-align: center; color: var(--letters); }
+.bq-s { position: absolute; left: 0; top: 39px; width: 72px; font-size: 7px; text-align: center; color: var(--letters-black); }
+.bq-s.on { color: var(--success); } .bq-s.buy { color: var(--highlight); }
+.bq-foot { position: absolute; left: 3px; top: 161px; width: 288px; height: 14px; align-items: center; gap: 4px; }
+.bq-foot button { height: 13px; padding: 0 5px; font-size: 7px; align-items: center; justify-content: center; color: var(--letters); background: var(--plate-2); }
+.bq-foot button:hover { background: var(--plate-3); }
+.bq-none { width: 288px; height: 150px; align-items: center; justify-content: center; gap: 5px; }
+
+/* ground */
+.bq-ground { position: absolute; left: 0; top: 204px; width: 480px; height: 66px; background: var(--plate); }
+.bq-lip { position: absolute; left: 0; top: 202px; width: 480px; height: 2px; background: var(--lip); }
+.bq-read { position: absolute; left: 8px; top: 209px; width: 160px; height: 58px; gap: 3px; align-items: start; text-align: left; }
+.bq-title { font-size: 11.25px; font-weight: bold; color: var(--letters); }
+.bq-meta { font-size: 7px; color: var(--letters); }
+.bq-say { font-size: 7px; white-space: normal; max-width: 158px; color: var(--letters-black); }
+.bq-do { position: absolute; left: 172px; top: 202px; width: 136px; height: 66px; gap: 4px; align-items: center; }
+.bq-act { width: 136px; height: 34px; padding: 0; gap: 1px; flex-direction: column; align-items: center; justify-content: center; font-size: 11.25px; font-weight: bold; color: var(--ink); background: var(--act); }
+.bq-act:hover { background: var(--lip); }
+.bq-act.stop { background: var(--warning-light); } .bq-act.stop:hover { background: var(--letters); }
+.bq-act.out { background: var(--secondary-light); } .bq-act.out:hover { background: var(--letters); }
+.bq-act.still { color: var(--letters); background: var(--plate-3); }
+.bq-key { font-size: 7px; font-weight: normal; color: var(--ink); }
+.bq-after { font-size: 7px; white-space: normal; max-width: 132px; text-align: center; color: var(--letters); }
+.bq-tune { position: absolute; left: 316px; top: 210px; width: 158px; height: 56px; gap: 4px; }
+.bq-line { gap: 3px; height: 17px; align-items: center; }
+.bq-opt { height: 17px; padding: 0 5px; font-size: 7px; align-items: center; justify-content: center; color: var(--letters); background: var(--plate-2); }
+.bq-opt:hover { background: var(--plate-3); }
+.bq-opt[selected] { color: var(--ink); background: var(--letters); }
+
+/* the crate: the chest on the counter, how many to open on the shelf under it */
+.bq-hall { position: absolute; left: 6px; top: 25px; width: 468px; height: 177px; align-items: center; background: var(--wall); }
+.bq-hall .bq-board { width: 468px; }
+.bq-chest { position: absolute; left: 194px; top: 14px; width: 80px; height: 80px; }
+.bq-count { position: absolute; left: 12px; top: 30px; width: 150px; gap: 3px; }
+.bq-count b { font-size: 17px; color: var(--act); }
+.bq-count.right { left: 306px; align-items: end; }
+.bq-many { position: absolute; left: 20px; top: 112px; gap: 4px; }
+.bq-pick { width: 57px; height: 50px; gap: 2px; align-items: center; justify-content: center; background: var(--plate-2); }
+.bq-pick:hover { background: var(--plate-3); }
+.bq-pick[selected] { background: var(--act); color: var(--ink); }
+.bq-pick b { font-size: 11.25px; }
+.bq-pick small { color: var(--letters-black); } .bq-pick[selected] small { color: var(--ink); }
+
+/* the reels */
+.bq-reels { position: absolute; left: 0; top: 16px; width: 468px; gap: 5px; align-items: center; }
+.bq-reel { justify-content: center; align-items: center; gap: 5px; }
+.bq-win { padding: 3px 4px; background: #1c0c24; }
+.bq-mark { font-size: 8px; color: var(--act); }
+.bq-cell { height: 32px; align-items: center; justify-content: center; background: var(--plate-2); }
+.bq-cell.few { width: 84px; } .bq-cell.many { width: 54px; }
+.bq-cell.lots { width: 38px; }
+.bq-cell.mid { height: 60px; gap: 2px; background: var(--plate-3); }
+.bq-cell.winner { background: #2f6a4a; } .bq-cell.duplicate { background: #7a5520; }
+.bq-cell.winner:hover, .bq-cell.duplicate:hover { background: var(--plate-3); }
+.bq-face { width: 20px; height: 20px; }
+.bq-prize { width: 30px; height: 30px; }
+.bq-n2 { font-size: 7px; color: var(--letters); }
+/* ==== end Boutique ==== */

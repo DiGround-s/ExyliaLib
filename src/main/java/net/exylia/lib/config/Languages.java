@@ -3,6 +3,7 @@ package net.exylia.lib.config;
 import net.exylia.lib.config.internal.BundledResources;
 import net.exylia.lib.config.internal.DefaultsMerge;
 import net.exylia.lib.config.internal.InstalledFiles;
+import net.exylia.lib.config.internal.YamlLines;
 import net.exylia.lib.debug.Debug;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -380,6 +381,7 @@ public final class Languages {
         for (File file : overlayFiles(plugin, resource)) {
             YamlConfiguration overlay = new YamlConfiguration();
             try {
+                YamlLines.refuseLoops(file.toPath());
                 overlay.load(file);
             } catch (IOException | InvalidConfigurationException broken) {
                 Debug.of(plugin).warn("The overlay " + file.getPath() + " could not be read, so "
@@ -403,7 +405,16 @@ public final class Languages {
      * @since 1.779.0
      */
     public static @NotNull YamlConfiguration yaml(@NotNull Plugin plugin, @NotNull String resource) {
-        return overlaid(plugin, resource, YamlConfiguration.loadConfiguration(file(plugin, resource)));
+        File file = file(plugin, resource);
+        try {
+            YamlLines.refuseLoops(file.toPath());
+        } catch (IOException unreadable) {
+            // Bukkit says so below, or stays quiet about a file that is not there.
+        } catch (InvalidConfigurationException loop) {
+            Debug.of(plugin).warn(file.getPath() + " could not be read: " + loop.getMessage());
+            return overlaid(plugin, resource, new YamlConfiguration());
+        }
+        return overlaid(plugin, resource, YamlConfiguration.loadConfiguration(file));
     }
 
     /** Copies every key of {@code from} into {@code to}, section by section; anything else replaces whole. */
@@ -488,6 +499,7 @@ public final class Languages {
     private static boolean isSameYaml(Path file, String text) throws IOException {
         try {
             YamlConfiguration disk = DefaultsMerge.yaml();
+            YamlLines.refuseLoops(file);
             disk.load(file.toFile());
             YamlConfiguration shipped = DefaultsMerge.yaml();
             shipped.loadFromString(text);

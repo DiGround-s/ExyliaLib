@@ -118,11 +118,12 @@ public final class WorldBoard {
      * Opens {@code screen} as a board floating in front of {@code player}, sized and placed as {@code screens.yml}'s
      * {@code board} says, closing their screen or board first. On the player's thread.
      *
-     * @return the session, or {@code null} without PacketEvents or while a camera holds the player
+     * @return the session, or {@code null} for a player who left or whose client cannot draw it, while a camera holds
+     *         them, or when its first render failed
      */
     public static @Nullable ScreenSession follow(@NotNull Plugin plugin, @NotNull Player player, @NotNull Screen screen) {
         if (!net.exylia.lib.packet.Packets.isAvailable()) return null;
-        if (ScreenRuntime.refused(player)) return null;
+        if (!ScreenRuntime.canSee(player) || ScreenRuntime.refused(player)) return null;
         closeAll(player.getUniqueId());
         net.exylia.lib.screen.ScreenSettings.Board settings = net.exylia.lib.screen.ScreenSettings.get().boardOrDefault();
         double distance = Math.max(1, Math.min(8, settings.distance()));
@@ -137,6 +138,7 @@ public final class WorldBoard {
         FOLLOWING.put(player.getUniqueId(), view);
         view.attach();
         view.render();
+        if (!view.open()) return null;
         board.ticker = board.tasks.runTimer(20, 20, board::redrawAll);
         board.tracker = board.tasks.runAtEntityTimer(player, 2, 2, board::follow);
         return view;
@@ -154,6 +156,12 @@ public final class WorldBoard {
         if (view != null) view.drop();
     }
 
+    /** Closes the board following exactly this connection of a player, and never the one of their next login. */
+    static void closeOf(Player gone) {
+        View view = FOLLOWING.get(gone.getUniqueId());
+        if (view != null && view.viewer == gone) view.drop();
+    }
+
     /** Closes the player's board and their screen: they have one of either at a time. */
     static void closeAll(UUID player) {
         close(player);
@@ -164,7 +172,12 @@ public final class WorldBoard {
     /** Redraws every board {@code plugin} has following a player whose session passes {@code which}. */
     public static void redrawAll(@NotNull Plugin plugin, @NotNull java.util.function.Predicate<ScreenSession> which) {
         for (View view : FOLLOWING.values()) {
-            if (view.board().plugin == plugin && which.test(view)) view.redraw();
+            if (view.board().plugin != plugin) continue;
+            try {
+                if (which.test(view)) view.redraw();
+            } catch (RuntimeException failure) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "A redrawAll test failed", failure);
+            }
         }
     }
 
@@ -373,6 +386,8 @@ public final class WorldBoard {
         private SpatialPointer pointer;
         private Hotspot hotspot;
         private volatile boolean dropped;
+        /** The last render failed and was reported; the next failure in a row is not. */
+        private boolean failing;
         /** A sneak began while the board was open, and whether a click came during it (a shift-click). */
         volatile boolean sneakArmed;
         volatile boolean sneakClicked;
@@ -496,10 +511,27 @@ public final class WorldBoard {
             render();
         }
 
-        /** Lays the screen out and sends what changed. On the viewer's thread. */
+        /**
+         * Lays the screen out and sends what changed. On the viewer's thread. A render that fails is reported once: a
+         * player's own board closes, one standing in the world keeps its last frame and is tried again.
+         */
         synchronized void render() {
             pending = false;
             if (dropped) return;
+            try {
+                draw();
+                failing = false;
+            } catch (RuntimeException | LinkageError | StackOverflowError failure) {
+                if (!failing) {
+                    plugin.getLogger().log(java.util.logging.Level.WARNING, "A board failed to render for "
+                            + viewer.getName(), failure);
+                }
+                failing = true;
+                if (owner != null) drop();
+            }
+        }
+
+        private void draw() {
             List<Layout.Placed> laid = Layout.lay(screen.render().apply(this), screen.width(), screen.height());
             Map<String, Look> looks = looks(laid);
             placed = laid;
@@ -636,11 +668,18 @@ public final class WorldBoard {
                 if (ticker != null) ticker.cancel();
             }
             if (pointer != null) pointer.detach();
-            if (!sent.isEmpty()) {
+            if (!sent.isEmpty() && viewer.isOnline()) {
                 wire.send(List.of(ScreenPackets.destroy(sent.values().stream().mapToInt(Integer::intValue).toArray())));
-                sent.clear();
             }
-            if (screen.onClose() != null) screen.onClose().accept(this);
+            sent.clear();
+            if (screen.onClose() != null) {
+                try {
+                    screen.onClose().accept(this);
+                } catch (RuntimeException failure) {
+                    plugin.getLogger().log(java.util.logging.Level.WARNING, "A board's onClose failed for "
+                            + viewer.getName(), failure);
+                }
+            }
         }
 
         @Override

@@ -9,7 +9,9 @@ import net.exylia.lib.debug.Debug;
 import net.exylia.lib.item.Problems;
 import net.exylia.lib.task.Tasks;
 import net.exylia.lib.ui.internal.BuiltInActions;
+import net.exylia.lib.ui.internal.MenuComponents;
 import net.exylia.lib.ui.internal.MenuLoader;
+import net.exylia.lib.ui.internal.MenuReads;
 import net.exylia.lib.ui.internal.MenuRuntime;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -37,11 +39,12 @@ import java.util.Optional;
  * <pre>{@code
  * PluginMenus menus = Menus.of(this);
  *
- * // when configs load, once
- * menus.load("kits", YamlConfiguration.loadConfiguration(kitsFile));
+ * // on enable, and again on reload
+ * MenuSet files = menus.files(MyPlugin.class).owned("menus/admin").editable("menus/user");
+ * files.load();
  *
  * // when somebody asks for it
- * menus.open(player, "kits");
+ * menus.open(player, "menus/user/kits");
  * }</pre>
  *
  * @since 1.22.0
@@ -127,10 +130,35 @@ public final class PluginMenus {
      */
     public @NotNull UiDefinition load(@NotNull String id, @NotNull ConfigurationSection config,
                                       @NotNull Problems problems) {
-        UiDefinition definition = MenuLoader.load(qualify(id), config, actions::template,
-                defaults, problems::found);
+        UiDefinition definition = compile(id, config, problems::found);
         runtime.register(definition);
         return definition;
+    }
+
+    /**
+     * The menu files this plugin ships, installed, read and registered as one: a broken file costs only its own menu.
+     *
+     * <pre>{@code
+     * MenuSet files = menus.files(MyPlugin.class).owned("menus/admin").editable("menus/user");
+     * files.load();   // on enable, and on reload
+     * }</pre>
+     *
+     * @param anchor a class packaged with the files
+     * @return a new, empty set; keep it, so a reload knows what was read before
+     * @since 1.811.0
+     */
+    public @NotNull MenuSet files(@NotNull Class<?> anchor) {
+        return new MenuSet(this, anchor);
+    }
+
+    UiDefinition compile(String id, ConfigurationSection config, MenuLoader.Problems problems) {
+        return MenuLoader.load(qualify(id), MenuComponents.expand(plugin, config, problems::found),
+                actions::template, defaults, problems);
+    }
+
+    /** Swaps menus in and forgets others in one write. */
+    void publish(Collection<UiDefinition> compiled, Collection<String> gone) {
+        runtime.publish(compiled, gone.stream().map(this::qualify).toList());
     }
 
     /**
@@ -159,12 +187,27 @@ public final class PluginMenus {
     public @NotNull List<String> check(@NotNull ConfigurationSection config) {
         List<String> problems = new java.util.ArrayList<>();
         try {
-            MenuLoader.load(qualify("check"), config, actions::template, defaults,
-                    (where, problem) -> problems.add(where + ": " + problem));
+            compile("check", config, (where, problem) -> problems.add(where + ": " + problem));
         } catch (IllegalArgumentException structural) {
             problems.add(structural.getMessage());
         }
         return problems;
+    }
+
+    /**
+     * What is wrong with the text of a menu file, with the line of each problem, without registering anything.
+     *
+     * <p>Says more than {@link #check(ConfigurationSection)}, which no longer has the text: a syntax error, a key
+     * nothing reads with the one it was probably meant to be, a key written twice, a value of the wrong kind and a
+     * material that does not exist. Those are hints: the menu opens with them.
+     *
+     * @param yaml the file's contents
+     * @return one line per problem, {@code line 7, items.back.matrial: what}; empty when the menu is clean
+     * @since 1.811.0
+     */
+    public @NotNull List<String> check(@NotNull String yaml) {
+        return MenuReads.check(plugin, yaml, config -> { }, (config, problems) -> compile("check", config, problems))
+                .stream().map(LoadReport.Problem::toString).toList();
     }
 
     /**
@@ -203,6 +246,8 @@ public final class PluginMenus {
     /**
      * Replaces a directory in this plugin's data folder with its packaged files.
      *
+     * <p>{@link #files(Class)} with {@link MenuSet#owned} does this and loads them too, one broken file at a time.
+     *
      * <p>Call this during startup before loading bundled menus, so updated files
      * replace old defaults while administrator changes outside this directory
      * remain untouched.
@@ -239,6 +284,9 @@ public final class PluginMenus {
 
     /**
      * Installs and updates a directory of menus a server owner may edit.
+     *
+     * <p>{@link #files(Class)} with {@link MenuSet#editable(String...)} does this and loads them too, one broken file
+     * at a time.
      *
      * <p>The same as {@link BundledFiles#refresh(Plugin, Class, String)} for a
      * directory: missing files are written, keys new since the owner last
@@ -444,8 +492,14 @@ public final class PluginMenus {
      * }
      * }</pre>
      *
-     * <p>Must be called on the thread that owns the player, since it touches
-     * the window that is on screen.
+     * <p>Only the slots that read something that changed are rendered: a
+     * countdown shown on one card costs that card, not the menu. What a slot
+     * shows for reasons no value names is not looked at again; ask for it with
+     * {@link UiSession#invalidateSlot(int)} or {@link UiSession#refresh()}.
+     *
+     * <p>Call it on the thread that owns the player. From any other thread the
+     * redraw is moved onto that one, and the answer says whether the menu was
+     * open when it was asked.
      *
      * @param viewer  who is looking
      * @param id      the menu, as it was loaded
@@ -457,7 +511,17 @@ public final class PluginMenus {
      */
     public boolean update(@NotNull Player viewer, @NotNull String id,
                           @NotNull Map<String, ?> context, @Nullable Collection<UiEntry> rows) {
-        return update(session(viewer).orElse(null), qualify(id), context, rows);
+        String menuId = qualify(id);
+        if (Tasks.of(plugin).isOwnedBy(viewer)) {
+            return update(session(viewer).orElse(null), menuId, context, rows);
+        }
+        if (session(viewer).filter(open -> open.menuId().equals(menuId)).isEmpty()) {
+            return false;
+        }
+        Map<String, ?> values = new LinkedHashMap<>(context);
+        List<UiEntry> held = rows == null ? null : List.copyOf(rows);
+        Tasks.of(plugin).runAtEntity(viewer, () -> update(session(viewer).orElse(null), menuId, values, held));
+        return true;
     }
 
     /**
@@ -480,6 +544,9 @@ public final class PluginMenus {
         // Equal, not a suffix: "mines:levels" must not answer for "mines:mine_levels".
         if (session == null || !session.menuId().equals(menuId)) {
             return false;
+        }
+        if (MenuRuntime.update(session, context, rows)) {
+            return true;
         }
         context.forEach(session::context);
         if (rows != null) {

@@ -1,6 +1,7 @@
 package net.exylia.lib.util.teleport;
 
 import net.exylia.lib.util.teleport.internal.TeleportRuntime;
+import net.exylia.lib.util.teleport.internal.TpaBook;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -98,6 +99,7 @@ public final class Teleports {
      */
     public static void release(@NotNull String pluginName) {
         TeleportRuntime.endAllOf(pluginName);
+        TpaBook.release(pluginName);
         BY_PLUGIN.remove(pluginName);
     }
 

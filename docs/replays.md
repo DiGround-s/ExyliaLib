@@ -759,7 +759,7 @@ The playback runs on it with the arena written for real, so a viewer can walk on
 what was built and the server agrees with every block they see.
 
 ```java
-replays.stage(replay).thenAccept(stage -> Tasks.at(viewer, () ->
+replays.stage(replay).thenAccept(stage -> Tasks.of(plugin).runAtEntity(viewer, () ->
         ReplayViewer.open(plugin, viewer, stage, focus).thenAccept(watching -> {
             watching.hud(status -> bar(status));
             watching.onLeave(() -> overlay.hide(viewer));
@@ -798,7 +798,7 @@ plays it there, with nothing staged:
 
 ```java
 box.capture(victim.getUniqueId(), 7, 2, false)            // no terrain: not needed here
-        .thenAccept(replay -> Tasks.at(viewer, () ->
+        .thenAccept(replay -> Tasks.of(plugin).runAtEntity(viewer, () ->
                 ReplayViewer.openLive(plugin, viewer, replay, victim.getUniqueId())
                         .thenAccept(watching -> watching.onLeave(() -> overlay.hide(viewer)))));
 ```

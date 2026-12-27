@@ -39,6 +39,7 @@ public final class AuctionsModule extends PluginModule {
 | `registerConfigs()` | before `onEnable`, and on every reload | must be safe to repeat |
 | `onEnable()` | at `register`, when the switch is on and every `requiredPlugins()` / `requiredModules()` is running | the module counts as enabled only once it returns |
 | `actions`, `menus`, `commands` | once, through `registerActions`, `menuIds`, `registerCommands` | only for running modules |
+| `idleMenuIds()` | whenever a `MenuSet` asks | the menus of what is not running, for its `except` (1.811.0+) |
 | `loadOnlinePlayers` | once, at start | not on reload |
 | `timers()` | at `startTimers`, and after every reload | the previous timers are cancelled first |
 | `onReload()` | on `reloadConfigs`, after `registerConfigs`, while enabled | the switch is read at start; change it live with `setEnabled` |

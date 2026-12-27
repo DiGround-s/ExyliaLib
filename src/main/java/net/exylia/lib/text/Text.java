@@ -10,6 +10,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.exylia.lib.text.internal.EffectTag;
 import net.exylia.lib.text.internal.EffectTagPlayer;
 import net.exylia.lib.text.internal.Paint;
+import net.exylia.lib.text.internal.SmallText;
 import net.exylia.lib.text.internal.TextEffects;
 import net.exylia.lib.text.internal.TextEngine;
 import net.kyori.adventure.text.Component;
@@ -320,7 +321,9 @@ public final class Text {
         // Moved after the values are in, so a flow runs across them too.
         TextEffects.Split effects = TextEffects.split(raw);
         String source = effects == null ? raw : effects.body();
-        List<String> values = new ArrayList<>(pairs.size() / 2);
+        // What a placeholder answered: a nickname or a clan tag a player chose
+        // may be in it, so only its colours are honoured.
+        List<Marked> values = new ArrayList<>(pairs.size() / 2);
         for (int i = 0; i < pairs.size(); i += 2) {
             String placeholder = pairs.get(i);
             if (!source.contains(placeholder)) {
@@ -332,16 +335,15 @@ public final class Text {
             }
             String marker = String.valueOf((char) (MARKER_BASE + values.size()));
             source = source.replace(placeholder, marker);
-            values.add(pairs.get(i + 1));
+            values.add(new Marked(marker, pairs.get(i + 1), true, false, true, false, false));
         }
+        source = byLetters(source, TextEngine.smallText(), values);
         String labelled = values.isEmpty() ? source : Paint.mark(source, MARKER_BASE, MARKER_LAST);
         boolean painted = labelled != source;
         Component component = TextEngine.parse(labelled);
         Component[] replacements = new Component[values.size()];
         for (int i = 0; i < values.size(); i++) {
-            // What a placeholder answered: a nickname or a clan tag a player
-            // chose may be in it, so only its colours are honoured.
-            replacements[i] = TextEngine.parseRestricted(values.get(i), false);
+            replacements[i] = values.get(i).drawn();
         }
         Component substituted = substituteMarkers(component, replacements);
         Component result = painted ? Paint.apply(substituted) : substituted;
@@ -530,7 +532,7 @@ public final class Text {
         }
         String current = typed;
         for (int pass = 0; pass < 8; pass++) {
-            String next = PLAIN.serialize(TextEngine.parseExact(current));
+            String next = PLAIN.serialize(TextEngine.parseWords(current));
             if (next.equals(current)) {
                 return current;
             }
@@ -704,8 +706,10 @@ public final class Text {
             String marker = String.valueOf((char) (MARKER_BASE + marked.size()));
             source = source.replace(substitution.key(), marker);
             marked.add(new Marked(marker, substitution.value(), substitution.formatted(),
-                    verbatim || substitution.verbatim(), substitution.restricted()));
+                    verbatim || substitution.verbatim(), substitution.restricted(),
+                    substitution.verbatim(), false));
         }
+        source = byLetters(source, TextEngine.smallText() && !verbatim, marked);
 
         // Centring is measured on what the player will read, not on the
         // template: "%players%/%max%" is nine pixels per token wide and "0/32"
@@ -734,15 +738,12 @@ public final class Text {
         Component[] replacements = new Component[marked.size()];
         for (int i = 0; i < marked.size(); i++) {
             Marked value = marked.get(i);
-            replacements[i] = !value.formatted() ? Component.text(value.value())
-                    : value.restricted() ? TextEngine.parseRestricted(value.value(), value.verbatim())
-                    : value.verbatim() ? TextEngine.parseExact(value.value())
-                    : TextEngine.parseValue(value.value());
+            replacements[i] = value.drawn();
             if (clickable) {
                 // A command runs the words, never the formatting around them:
                 // a styled clan name in /clan join is the name.
                 commands.put(value.marker(), value.formatted()
-                        ? PLAIN.serialize(TextEngine.parseExact(value.value())) : value.value());
+                        ? PLAIN.serialize(TextEngine.parseWords(value.value())) : value.value());
             }
         }
         component = substituteMarkers(component, replacements);
@@ -753,6 +754,48 @@ public final class Text {
             component = effects.dress(component);
         }
         return commands.isEmpty() ? component : fillClicks(component, commands);
+    }
+
+    /**
+     * Gives a formatted value of its own to each marker that {@code <normal>}
+     * or {@code <small>} draws differently from the rest of the line: a value
+     * is parsed apart from the text, so it does not see the tag around it.
+     *
+     * <p>A literal value is drawn as given in any of them, and so is one asked
+     * for as somebody's own words.
+     *
+     * @param source the text, values already stood in for by markers
+     * @param small  how the line draws letters outside those tags
+     * @param marked the values; the ones drawn differently are added
+     * @return the text, with those markers swapped for the added ones
+     */
+    private static String byLetters(String source, boolean small, List<Marked> marked) {
+        boolean[] letters = marked.isEmpty() ? null : SmallText.letters(source, small);
+        if (letters == null) {
+            return source;
+        }
+        StringBuilder result = new StringBuilder(source);
+        int written = marked.size();
+        int[] added = new int[written];
+        for (int at = 0; at < letters.length; at++) {
+            int index = source.charAt(at) - MARKER_BASE;
+            if (index < 0 || index >= written || letters[at] == small) {
+                continue;
+            }
+            Marked value = marked.get(index);
+            if (!value.formatted() || value.own()) {
+                continue;
+            }
+            if (added[index] == 0) {
+                if (MARKER_BASE + marked.size() > MARKER_LAST) {
+                    break;
+                }
+                added[index] = marked.size();
+                marked.add(value.as(String.valueOf((char) (MARKER_BASE + marked.size())), letters[at]));
+            }
+            result.setCharAt(at, (char) (MARKER_BASE + added[index]));
+        }
+        return result.toString();
     }
 
     /**
@@ -829,7 +872,11 @@ public final class Text {
         }
 
         // The width of every line on screen, cutting the template wherever a
-        // value breaks the line.
+        // value breaks the line. Its letters are put in first when a tag decides
+        // them: a cut loses the tag it stood inside of.
+        boolean tagged = SmallText.tagged(source);
+        boolean small = SmallText.enabled() && !tagged;
+        String drawn = tagged ? SmallText.apply(source, SmallText.enabled()) : source;
         List<Integer> widths = new ArrayList<>();
         int width = 0;
         int from = 0;
@@ -842,7 +889,7 @@ public final class Text {
             if (!shown(source, value.marker())) {
                 continue; // before measuring: what is in front of it is counted by the next cut
             }
-            width += Centering.pixelWidth(source.substring(from, at), net.exylia.lib.text.internal.SmallText.enabled(),
+            width += Centering.pixelWidth(drawn.substring(from, at), small,
                     Centering.boldAfter(source.substring(0, from)));
             boolean bold = Centering.boldAfter(source.substring(0, at));
             from = at + 1;
@@ -855,7 +902,7 @@ public final class Text {
                 width += Centering.pixelWidth(lines[i], value.measuredSmall(), bold);
             }
         }
-        widths.add(width + Centering.pixelWidth(source.substring(from), net.exylia.lib.text.internal.SmallText.enabled(),
+        widths.add(width + Centering.pixelWidth(drawn.substring(from), small,
                 Centering.boldAfter(source.substring(0, from))));
 
         // The first line is padded in front of the template; every other line
@@ -1018,14 +1065,31 @@ public final class Text {
 
     /** A value and the marker standing in for it while the text is parsed. */
     private record Marked(String marker, String value, boolean formatted, boolean verbatim,
-                          boolean restricted) {
+                          boolean restricted, boolean own, boolean small) {
+        /** The same value inside a tag that decides its letters. */
+        Marked as(String marker, boolean small) {
+            return new Marked(marker, value, formatted, !small, restricted, own, small);
+        }
+
+        /** The value as it is put in the text. */
+        Component drawn() {
+            if (!formatted) {
+                return Component.text(value);
+            }
+            if (restricted) {
+                return small ? TextEngine.parseRestrictedSmall(value) : TextEngine.parseRestricted(value, verbatim);
+            }
+            return small ? TextEngine.parseValue('<' + SmallText.SMALL_TAG + '>' + value)
+                    : verbatim ? TextEngine.parseExact(value) : TextEngine.parseValue(value);
+        }
+
         /** Whether the value is drawn as small capitals, and so measured as such. */
         boolean measuredSmall() {
-            return formatted && !verbatim && TextEngine.smallText();
+            return formatted && (small || !verbatim && TextEngine.smallText());
         }
 
         Marked withValue(String value) {
-            return new Marked(marker, value, formatted, verbatim, restricted);
+            return new Marked(marker, value, formatted, verbatim, restricted, own, small);
         }
     }
 
@@ -1064,7 +1128,7 @@ public final class Text {
             // What a placeholder answered is never trusted with more than colours.
             boolean formattedValue = triples.get(i + 2).equals("formatted");
             values.add(new Substitution(triples.get(i), triples.get(i + 1),
-                    formattedValue, verbatim, formattedValue));
+                    formattedValue, false, formattedValue));
         }
         values.addAll(substitutions);
         return values;
@@ -1294,7 +1358,7 @@ public final class Text {
             if (parsed.hasEffects()) {
                 EffectTagPlayer.play(parsed, player);
             }
-            if (parsed.hud() != null && !parsed.centered() && net.exylia.lib.hud.Huds.visible(player)) {
+            if (parsed.hud() != null && !parsed.centered() && net.exylia.lib.hud.Huds.of(hudOwner()).drawable(player)) {
                 hud(player, parsed.hud());
                 return;
             }
@@ -1308,9 +1372,12 @@ public final class Text {
     private void hud(Player player, String group) {
         String bare = raw.replace(PREFIX_TOKEN + " ", "").replace(PREFIX_TOKEN, "");
         Component text = new Text(bare, substitutions, viewer, owner, resolveFormatted, verbatim).build();
-        Plugin plugin = owner != null ? owner : org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(Text.class);
-        net.exylia.lib.hud.Huds.of(plugin).notify(player,
+        net.exylia.lib.hud.Huds.of(hudOwner()).notify(player,
                 net.exylia.lib.hud.HudNotice.of(text).group(group.isEmpty() ? null : group));
+    }
+
+    private Plugin hudOwner() {
+        return owner != null ? owner : org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(Text.class);
     }
 
     /**

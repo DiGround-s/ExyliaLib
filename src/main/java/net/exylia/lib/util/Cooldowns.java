@@ -25,8 +25,11 @@ import java.util.logging.Logger;
  * else to whoever is asking.
  *
  * <pre>{@code
- * if (!Cooldowns.tryStart(player, "pearl", Duration.ofSeconds(16))) {
- *     player.sendMessage("Wait " + Cooldowns.remainingFormatted(player, "pearl") + "s");
+ * PluginCooldowns cooldowns = Cooldowns.forPlugin(plugin);   // keys namespaced to the plugin
+ * if (!cooldowns.tryStart(player, "pearl", Duration.ofSeconds(16))) {
+ *     Text.of("{error}Wait %left%")
+ *             .with("left", cooldowns.remainingFormatted(player, "pearl", TimeFormats.Style.PRECISE))
+ *             .send(player);
  *     return;
  * }
  * }</pre>
@@ -307,7 +310,7 @@ public final class Cooldowns {
      * Returns what is left, written the way a player should read it.
      *
      * <pre>{@code
-     * player.sendMessage("Wait " + Cooldowns.remainingFormatted(player, "pearl") + "s");
+     * Cooldowns.remainingFormatted(player, "myplugin:pearl");   // "3.3", "42", "1:35"
      * }</pre>
      *
      * <p>Uses {@link TimeFormats.Style#AUTO}: tenths under ten seconds, whole

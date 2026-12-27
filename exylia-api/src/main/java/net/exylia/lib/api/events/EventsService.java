@@ -75,11 +75,14 @@ public interface EventsService {
      * {@link net.exylia.lib.api.events.event.GameEndEvent} handler.
      *
      * @param player the player
-     * @return their team, or empty when they are on none or the event has no teams
+     * @return their team, or empty when they are on none, the event has no teams
+     *         or the installed ExyliaEvents is older than this method
      * @since 3.9.0
      */
     @NotNull
-    Optional<String> teamOf(@NotNull UUID player);
+    default Optional<String> teamOf(@NotNull UUID player) {
+        return Optional.empty();
+    }
 
     /**
      * One running event by the id of the run.
@@ -228,10 +231,13 @@ public interface EventsService {
      *
      * @param player  the player joining
      * @param eventId the run's id
-     * @return {@code true} when they are in it afterwards
+     * @return {@code true} when they are in it afterwards; {@code false} too when
+     *         the installed ExyliaEvents is older than this method
      * @since 3.9.0
      */
-    boolean forceJoin(@NotNull Player player, @NotNull String eventId);
+    default boolean forceJoin(@NotNull Player player, @NotNull String eventId) {
+        return false;
+    }
 
     /**
      * Takes a player out of whatever event has them, playing or spectating.

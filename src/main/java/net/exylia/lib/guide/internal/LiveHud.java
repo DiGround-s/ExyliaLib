@@ -153,7 +153,7 @@ public final class LiveHud extends Piece {
     void draw(Player player, long tick) {
         now = tick;
         for (Consumer<Player> task; (task = queued.poll()) != null; ) task.accept(player);
-        if (stepsAside(player)) {
+        if (stepsAside(player, owner())) {
             clear(player);
             notices.removeIf(notice -> notice.until <= now);
             return;
@@ -330,7 +330,7 @@ public final class LiveHud extends Piece {
     private void leave(Player player, Element element) {
         double depth = element.sentDepth;
         if (!element.spawned()) return;
-        boolean slide = !stepsAside(player) && element.spot != null;
+        boolean slide = !stepsAside(player, owner()) && element.spot != null;
         double k = SHRUNK;
         double[] out = slide ? HudGeometry.popped(element.spot, element.tall, k) : null;
         for (int i = 0; i < element.parts.size(); i++) {
@@ -491,18 +491,22 @@ public final class LiveHud extends Piece {
         return speed == null ? Double.NaN : speed.getValue();
     }
 
-    private boolean stepsAside(Player player) {
+    private String owner() {
+        return session == null ? null : session.plugin().getName();
+    }
+
+    /** Whether {@code owner}'s HUD is not drawn on the player now. On the player's thread. */
+    public static boolean stepsAside(Player player, String owner) {
         return player.isDead() || player.getGameMode() == GameMode.SPECTATOR || filmed(player)
-                || screenOpen(player) || !net.exylia.lib.hud.Huds.visible(player) || keptElsewhere(player);
+                || screenOpen(player) || !net.exylia.lib.hud.Huds.visible(player) || keptElsewhere(player, owner);
     }
 
     /**
      * Whether another plugin's stay keeps the player (an arena, a match): this plugin's widgets would crowd the HUD
      * that plugin draws there, so they step aside until the player is given back, like the hotbars do.
      */
-    private boolean keptElsewhere(Player player) {
-        if (session == null) return false;
-        String owner = session.plugin().getName();
+    private static boolean keptElsewhere(Player player, String owner) {
+        if (owner == null) return false;
         return net.exylia.lib.session.Stays.keeper(player.getUniqueId()).filter(keeper -> !keeper.equals(owner)).isPresent();
     }
 

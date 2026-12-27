@@ -1,0 +1,57 @@
+# NOT INSTALLED and not a workflow of this repository. For a private one that keeps the plain jar
+# of every plugin version still supported, in a release called "shipped"; that archive does not
+# exist yet. Premium jars and their names stay there: this repository only receives a verdict.
+name: Private gate
+
+on:
+  workflow_dispatch:
+  # With the candidate channel on, add (hourly: a candidate waits 4 h, so it is linked before that):
+  # schedule:
+  #   - cron: '47 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  link:
+    # The off switch: a repository variable that does not exist until somebody creates it.
+    if: vars.CANDIDATE_CHANNEL == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LIB: DiGround-s/ExyliaLib
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: DiGround-s/ExyliaLib
+          ref: main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Shipped plugin jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download shipped -R "$GITHUB_REPOSITORY" --pattern '*.jar' --dir jars
+
+      # Every pending candidate: the one promoted is the newest that waited, usually not the newest.
+      - name: Every pending candidate against every shipped jar
+        env:
+          GH_TOKEN: ${{ secrets.LIB_RELEASES_TOKEN }}   # fine-grained: contents write on ExyliaLib only
+        run: |
+          set -euo pipefail
+          releases="$(gh api "repos/$LIB/releases?per_page=100")"
+          failed=0
+          for v in $(GITHUB_REPOSITORY="$LIB" tools/release/channel.sh pending <<< "$releases"); do
+            gh release download "v$v" -R "$LIB" --pattern "ExyliaLib-$v.jar" --dir "lib-$v"
+            status=0
+            java tools/compat/LibCompat.java link "lib-$v/ExyliaLib-$v.jar" jars/*.jar > "link-$v.txt" || status=$?
+            case $status in
+              0) verdict=linked ;;
+              4) verdict=blocked; failed=1; grep '^ERROR' "link-$v.txt" ;;
+              *) echo "::error::could not link $v (exit $status)"; failed=1; continue ;;
+            esac
+            date -u +%FT%TZ > "$verdict"
+            gh release upload "v$v" "$verdict" -R "$LIB" --clobber
+          done
+          exit "$failed"

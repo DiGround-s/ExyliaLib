@@ -432,6 +432,23 @@ public final class PluginModules {
     }
 
     /**
+     * The menus of every registered module that is not running, for a
+     * {@link net.exylia.lib.ui.MenuSet#except(java.util.function.Supplier)}:
+     * their files are installed, and compiling them would report every button
+     * whose action nobody registered.
+     *
+     * @return the ids, in registration order
+     * @since 1.811.0
+     */
+    public @NotNull List<String> idleMenuIds() {
+        List<String> ids = new ArrayList<>();
+        for (PluginModule module : all()) {
+            if (!module.isEnabled()) step(module, "menus", () -> ids.addAll(module.menus()));
+        }
+        return ids;
+    }
+
+    /**
      * Every running module's command handlers, for the plugin to register with
      * its own Lamp: {@code lamp.register(modules.commandHandlers().toArray())}.
      *

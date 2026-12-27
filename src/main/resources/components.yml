@@ -1,0 +1,16 @@
+# Changes how the blocks every menu shares look, on this server: the back button, the page arrows, the background.
+#
+# Empty means the library's own look. Write only what you want different, then reload the plugins whose menus it is for:
+#
+#   fill:
+#     material: BLACK_STAINED_GLASS_PANE
+#
+#   back:
+#     material: ARROW
+#     sound: []
+#
+# A key you leave out is inherited. `[]` means none. What a menu's own file writes still wins over this file.
+# The blocks: back, close, pager (with previous and next under it), fill, empty.
+#
+# Text written here shows in every language. To change one language only, write the same shape in
+# lang/<code>/components.yml, next to this file.

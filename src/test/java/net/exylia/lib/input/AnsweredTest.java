@@ -2,6 +2,10 @@ package net.exylia.lib.input;
 
 import net.exylia.lib.FakePlayer;
 import net.exylia.lib.FakeServer;
+import net.exylia.lib.input.internal.InputSession;
+import net.exylia.lib.input.internal.TestTransports;
+import net.exylia.lib.input.internal.Transport;
+import net.exylia.lib.input.internal.TransportKind;
 import net.exylia.lib.task.Tasks;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
@@ -75,6 +79,68 @@ class AnsweredTest {
         ask(InputResult.ended(InputOutcome.DISCONNECTED));
         ask(InputResult.ended(InputOutcome.REPLACED));
         ask(InputResult.ended(InputOutcome.SHUT_DOWN));
+
+        assertTrue(accepted.isEmpty());
+        assertEquals(0, abandoned.get());
+    }
+
+    private void confirm(InputResult<Object> ending) {
+        List<InputSession> shown = new ArrayList<>();
+        TestTransports.init(plugin);
+        TestTransports.install(List.of(new Transport() {
+            @Override
+            public boolean show(InputSession session) {
+                return shown.add(session);
+            }
+
+            @Override
+            public void close(InputSession session) {
+            }
+
+            @Override
+            public TransportKind kind() {
+                return TransportKind.MENU;
+            }
+        }));
+        try {
+            PluginInputs inputs = Inputs.of(plugin);
+            inputs.confirmed(steve.player(), inputs.confirm(steve.player(), "Delete?"),
+                    () -> accepted.add("yes"), abandoned::incrementAndGet);
+            FakeServer.tick(1);
+            if (ending.completed()) {
+                shown.getFirst().complete(ending.value());
+            } else {
+                shown.getFirst().end(ending.outcome());
+            }
+            FakeServer.tick(2);
+        } finally {
+            TestTransports.clear();
+        }
+    }
+
+    @Test
+    @DisplayName("confirmed acts on a yes alone")
+    void confirmedYes() {
+        confirm(InputResult.completed(true));
+
+        assertEquals(List.of("yes"), accepted);
+        assertEquals(0, abandoned.get());
+    }
+
+    @Test
+    @DisplayName("confirmed goes back on a no and on a cancel, once each")
+    void confirmedNo() {
+        confirm(InputResult.completed(false));
+        confirm(InputResult.ended(InputOutcome.CANCELLED));
+
+        assertTrue(accepted.isEmpty());
+        assertEquals(2, abandoned.get());
+    }
+
+    @Test
+    @DisplayName("confirmed runs neither when nobody answered")
+    void confirmedTimeout() {
+        confirm(InputResult.ended(InputOutcome.TIMED_OUT));
 
         assertTrue(accepted.isEmpty());
         assertEquals(0, abandoned.get());

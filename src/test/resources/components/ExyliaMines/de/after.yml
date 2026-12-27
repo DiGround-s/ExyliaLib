@@ -1,0 +1,67 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# Die Boosts, die auf diesem Server laufen; ein Klick stoppt einen.
+
+title: "{primary}&lBOOSTS {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}Keine weiteren Boosts"
+    lore:
+      - "{letters_black}Starte einen: /minesadmin boost start"
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Erste Seite"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Letzte Seite →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: EXPERIENCE_BOTTLE
+    name: "{letters}Boost {letters_black}▸ %boost_name%"
+    lore:
+      - "{letters_black}Laufender Boost · %boost_id%"
+      - ""
+      - "{highlight}✦ Status"
+      - "  {letters_black}· {info}{icon:pickaxe} {letters}Mine{letters_black}: {info}%boost_mines%"
+      - "  {letters_black}· {info}{icon:tag} {letters}Spieler{letters_black}: {info}%boost_player%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Restzeit{letters_black}: {info}%boost_time%"
+      - ""
+      - "{highlight}♦ Multiplikatoren"
+      - "  {letters_black}· {info}{icon:diamond} {letters}Drops{letters_black}: {info}x%boost_drops%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}x%boost_experience%"
+      - "  {letters_black}· {info}{icon:gold} {letters}Geld{letters_black}: {info}x%boost_money%"
+      - ""
+      - "{error}{icon:click} Klicke zum Stoppen"
+      - "{letters_black}Du musst es bestätigen."
+    actions:
+      - "exyliamines:boost_stop %boost_key%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Minen"
+    lore:
+      - "{error}{icon:click} Klicke zum Zurückgehen"
+    actions:
+      - "exyliamines:open_list"

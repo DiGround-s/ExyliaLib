@@ -78,6 +78,11 @@ public final class Stays {
                 stays != null && stays.plugin() == plugin ? stays : new PluginStays(plugin));
     }
 
+    /** Forgets a disabled plugin's view; what its players are owed is in the database. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        BY_PLUGIN.computeIfPresent(plugin.getName(), (name, stays) -> stays.plugin() == plugin ? null : stays);
+    }
+
     /**
      * Whether any plugin is still recovering the player after a join.
      *

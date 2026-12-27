@@ -88,9 +88,9 @@ public final class ConfigMenu {
     /**
      * Where each viewer came in from a plugin's own hub: that plugin, the permission it accepts
      * on top of {@link ConfigMenus#PERMISSION}, and what BACK on the top screen does. Replaced on
-     * every open, dropped by a plain open.
+     * every open; dropped by a plain open, when the viewer leaves and when that plugin is
+     * disabled, since what BACK does is the plugin's own code.
      */
-    // ponytail: an entry outlives a quit until the next open or a disable; it holds a name, a string and a lambda.
     private static final Map<UUID, Entry> ENTRIES = new ConcurrentHashMap<>();
 
     private record Entry(String plugin, @Nullable String permission, @Nullable Consumer<Player> back,
@@ -203,6 +203,16 @@ public final class ConfigMenu {
         library = null;
         ENTRIES.clear();
         READS.clear();
+    }
+
+    /** Forgets where a viewer came in from, when they leave. */
+    public static void forget(@NotNull UUID viewer) {
+        ENTRIES.remove(viewer);
+    }
+
+    /** Forgets whoever came in from a plugin's own hub, when that plugin is disabled. */
+    public static void release(@NotNull String plugin) {
+        ENTRIES.values().removeIf(entry -> entry.plugin().equals(plugin));
     }
 
     // ------------------------------------------------------------------ opening

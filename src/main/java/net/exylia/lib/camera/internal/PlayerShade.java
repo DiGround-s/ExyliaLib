@@ -1,17 +1,19 @@
 package net.exylia.lib.camera.internal;
 
+import net.exylia.lib.internal.PerPlugin;
+import net.exylia.lib.task.TaskScheduler;
 import net.exylia.lib.task.Tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -23,13 +25,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PlayerShade implements Listener {
 
     private static final Map<UUID, Plugin> HIDING = new ConcurrentHashMap<>();
-    private static final Set<Plugin> LISTENING = ConcurrentHashMap.newKeySet();
+    private static final PerPlugin<PlayerShade> LISTENING = new PerPlugin<>(plugin -> {
+        PlayerShade shade = new PlayerShade();
+        Bukkit.getPluginManager().registerEvents(shade, plugin);
+        return shade;
+    }, HandlerList::unregisterAll);
 
     private PlayerShade() {
     }
 
     public static void hide(Plugin plugin, Player viewer) {
-        if (LISTENING.add(plugin)) Bukkit.getPluginManager().registerEvents(new PlayerShade(), plugin);
+        LISTENING.get(plugin);
         HIDING.put(viewer.getUniqueId(), plugin);
         Tasks.of(plugin).runAtEntity(viewer, () -> {
             if (HIDING.get(viewer.getUniqueId()) != plugin) return;
@@ -41,12 +47,25 @@ public final class PlayerShade implements Listener {
 
     public static void show(Player viewer) {
         Plugin plugin = HIDING.remove(viewer.getUniqueId());
-        if (plugin == null || !plugin.isEnabled()) return;
-        Tasks.of(plugin).runAtEntity(viewer, () -> {
+        if (plugin != null) giveBack(plugin, viewer, Tasks.of(plugin));
+    }
+
+    private static void giveBack(Plugin plugin, Player viewer, TaskScheduler tasks) {
+        tasks.runAtEntity(viewer, () -> {
             for (Player other : Bukkit.getOnlinePlayers()) {
                 if (other != viewer) viewer.showPlayer(plugin, other);
             }
         }, null);
+    }
+
+    /** Gives back everyone a disabled plugin still kept out of a view, on {@code tasks} of a plugin that is running. */
+    public static void release(Plugin plugin, TaskScheduler tasks) {
+        HIDING.forEach((id, owner) -> {
+            if (owner != plugin || !HIDING.remove(id, owner)) return;
+            Player viewer = Bukkit.getPlayer(id);
+            if (viewer != null) giveBack(plugin, viewer, tasks);
+        });
+        LISTENING.release(plugin);
     }
 
     public static boolean hidden(Player viewer) {

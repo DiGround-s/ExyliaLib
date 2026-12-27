@@ -3,6 +3,7 @@ package net.exylia.lib.ui;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +44,9 @@ import java.util.Map;
  * @param previous the previous-page button, if any
  * @param next     the next-page button, if any
  * @param filler   what fills leftover slots, if anything
+ * @param singlePage whether the arrows and the page count are drawn while everything fits on one page
+ *                   ({@code single-page: show|hide}), or {@code null} for the server's {@code menu-single-page}
+ * @param centred  whether a row of slots with fewer entries than slots is centred ({@code align: center})
  * @since 1.22.0
  */
 public record UiSection(
@@ -51,7 +55,9 @@ public record UiSection(
         @NotNull Map<String, UiItem> templates,
         @Nullable Placed previous,
         @Nullable Placed next,
-        @Nullable UiItem filler) {
+        @Nullable UiItem filler,
+        @Nullable Boolean singlePage,
+        boolean centred) {
 
     /**
      * The name given to the list of a menu written with {@code pagination}.
@@ -72,6 +78,21 @@ public record UiSection(
     public UiSection {
         slots = List.copyOf(slots);
         templates = Map.copyOf(templates);
+    }
+
+    /** A list with neither {@code single-page} nor {@code align}, as every list was before 1.811.0. */
+    public UiSection(@NotNull String id, @NotNull List<Integer> slots, @NotNull Map<String, UiItem> templates,
+                     @Nullable Placed previous, @Nullable Placed next, @Nullable UiItem filler) {
+        this(id, slots, templates, previous, next, filler, null, false);
+    }
+
+    /**
+     * This list with other templates and everything else as the file has it.
+     *
+     * @since 1.811.0
+     */
+    public @NotNull UiSection withTemplates(@NotNull Map<String, UiItem> replaced) {
+        return new UiSection(id, slots, replaced, previous, next, filler, singlePage, centred);
     }
 
     /**
@@ -103,6 +124,37 @@ public record UiSection(
     /** How many rows fit on one page. */
     public int perPage() {
         return slots.size();
+    }
+
+    /**
+     * Where the entries of a page go, in order.
+     *
+     * <p>The first slots, unless the list is {@link #centred}: then the last line of the window they reach, when
+     * they do not fill it, is laid out by {@link UiGroup#layoutSplit}.
+     *
+     * @param shown how many entries the page has
+     * @return one slot per entry
+     * @since 1.811.0
+     */
+    public @NotNull List<Integer> slotsFor(int shown) {
+        if (shown >= slots.size()) {
+            return slots;
+        }
+        if (!centred) {
+            return slots.subList(0, Math.max(0, shown));
+        }
+        List<Integer> placed = new ArrayList<>(shown);
+        for (int from = 0; placed.size() < shown; ) {
+            int to = from + 1;
+            while (to < slots.size() && slots.get(to) / 9 == slots.get(from) / 9) {
+                to++;
+            }
+            for (int index : UiGroup.layoutSplit(shown - placed.size(), to - from)) {
+                placed.add(slots.get(from + index));
+            }
+            from = to;
+        }
+        return placed;
     }
 
     /**

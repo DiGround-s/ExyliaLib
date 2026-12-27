@@ -1,0 +1,16 @@
+menu-version: 3
+title: 'Hub'
+size: 27
+items:
+  back:
+    slot: 22
+    to: Mines
+  info:
+    slot: 13
+    material: BOOK
+    name: 'Info'
+    lore:
+      - 'First'
+      - 'Second'
+    labels:
+      shown: 'Shown'

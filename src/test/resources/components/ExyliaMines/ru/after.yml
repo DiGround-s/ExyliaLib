@@ -1,0 +1,65 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# The boosts running on this server; a click stops one.
+
+title: "{primary}&lБУСТЫ {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}Больше нет бустов"
+    lore:
+      - "{letters_black}Запуск: /minesadmin boost start"
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Первая страница"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Последняя страница →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: EXPERIENCE_BOTTLE
+    name: "{letters}Буст {letters_black}▸ %boost_name%"
+    lore:
+      - "{letters_black}Активный буст · %boost_id%"
+      - ""
+      - "{highlight}✦ Статус"
+      - "  {letters_black}· {info}{icon:pickaxe} {letters}Шахты{letters_black}: {info}%boost_mines%"
+      - "  {letters_black}· {info}{icon:tag} {letters}Игрок{letters_black}: {info}%boost_player%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Осталось{letters_black}: {info}%boost_time%"
+      - ""
+      - "{highlight}♦ Множители"
+      - "  {letters_black}· {info}{icon:diamond} {letters}Дроп{letters_black}: {info}x%boost_drops%"
+      - "  {letters_black}· {info}{icon:xp} {letters}Опыт{letters_black}: {info}x%boost_experience%"
+      - "  {letters_black}· {info}{icon:gold} {letters}Деньги{letters_black}: {info}x%boost_money%"
+      - ""
+      - "{error}{icon:click} Нажми, чтобы остановить"
+      - "{letters_black}Потребуется подтверждение."
+    actions:
+      - "exyliamines:boost_stop %boost_key%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Шахты"
+    actions:
+      - "exyliamines:open_list"

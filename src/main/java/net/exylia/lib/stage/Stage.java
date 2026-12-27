@@ -709,11 +709,55 @@ public class Stage implements CardSprite.Canvas {
             open.remove(stage);
             return open.isEmpty() ? null : open;
         });
-        if (!stage.viewer.isOnline()) {
-            // Nobody calls watchers(viewer, none) for a player who left: their audience would hold
-            // every bystander's Player object until the next login.
-            WATCHED.remove(stage.viewer.getUniqueId());
-            SHOWING.remove(stage.viewer.getUniqueId());
+        // Nobody calls watchers(viewer, none) for a player who left: their audience would hold
+        // every bystander's Player object until the next login.
+        if (!stage.viewer.isOnline()) unwatch(stage.viewer);
+    }
+
+    /** Ends what this login of a player shows to others; what a later login set up is left alone. */
+    private static void unwatch(Player gone) {
+        WATCHED.computeIfPresent(gone.getUniqueId(), (id, watching) -> watching.get(0) == gone ? null : watching);
+        SHOWING.computeIfPresent(gone.getUniqueId(), (id, shown) -> shown == gone ? null : shown);
+    }
+
+    /**
+     * Forgets every stage drawn for a player who left and takes them out of the audiences they were in.
+     * Called by the library a moment after they quit, once their game has closed its own; consumers never
+     * call it. What a new login of theirs has drawn by then stays.
+     */
+    public static void left(@NotNull Player gone) {
+        drop(stage -> stage.viewer == gone);
+        unwatch(gone);
+        WATCHED.replaceAll((id, watching) -> without(watching, gone));
+        WATCHED.values().removeIf(watching -> watching.size() == 1);
+        for (Set<Stage> live : LIVE.values()) {
+            synchronized (live) {
+                live.forEach(stage -> stage.audience = without(stage.audience, gone));
+            }
+        }
+    }
+
+    private static List<Player> without(List<Player> watching, Player gone) {
+        for (Player player : watching) {
+            if (player == gone) return watching.stream().filter(other -> other != gone).toList();
+        }
+        return watching;
+    }
+
+    private static void drop(java.util.function.Predicate<Stage> which) {
+        for (UUID id : OPEN.keySet()) {
+            OPEN.computeIfPresent(id, (key, open) -> {
+                open.removeIf(which);
+                return open.isEmpty() ? null : open;
+            });
+        }
+        for (UUID id : LIVE.keySet()) {
+            LIVE.computeIfPresent(id, (key, live) -> {
+                live.removeIf(which);
+                if (!live.isEmpty()) return live;
+                DARK.remove(key);
+                return null;
+            });
         }
     }
 
@@ -723,9 +767,7 @@ public class Stage implements CardSprite.Canvas {
      */
     public static void release(@NotNull Plugin plugin) {
         PluginDisplays mine = Displays.of(plugin);
-        for (Set<Stage> open : OPEN.values()) {
-            open.stream().filter(stage -> stage.displays.root() == mine).toList().forEach(Stage::forget);
-        }
+        drop(stage -> stage.displays.root() == mine);
     }
 
     /** Forgets every stage, for shutdown. */

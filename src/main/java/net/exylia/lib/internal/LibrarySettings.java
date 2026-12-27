@@ -21,6 +21,10 @@ import net.exylia.lib.config.Time;
 @Comment("version after startup and stages it for the next restart.")
 @Comment("Set to false if you prefer to update manually.")
 @Comment("")
+@Comment("auto-update-major: whether a new major version (1.x to 2.0) may install")
+@Comment("itself too. It is the only kind of update that may need newer versions of")
+@Comment("your plugins, so it is off: the console says when there is one.")
+@Comment("")
 @Comment("update-check-minutes: how often to look again while the server runs.")
 @Comment("The staged jar is applied on the next restart either way; checking")
 @Comment("periodically means a server that crashes instead of stopping still")
@@ -180,8 +184,28 @@ public record LibrarySettings(
 
         @Comment("Player parties (/party), shared by every plugin that groups players: dungeons,")
         @Comment("duels, events. The command only appears once a plugin uses parties.")
-        Parties parties
+        Parties parties,
+
+        @Key("auto-update-major")
+        @Comment("Whether auto-update also installs a new major version (1.x to 2.0) by itself.")
+        boolean autoUpdateMajor,
+
+        @Key("menu-single-page")
+        @Comment("Whether a menu's list with one page still draws its page arrows and its 1/1: hide or show.")
+        @Comment("A menu file decides for itself with 'single-page' in its list.")
+        String menuSinglePage
 ) {
+
+    /** The settings before a new major had to be accepted. */
+    public LibrarySettings(String language, boolean autoUpdate, int updateCheckMinutes, boolean debug, boolean smallText,
+                           String textShadow, String fallbackHead, String timezone, String ragdollSkinQuality,
+                           Metrics metrics, PluginUpdates pluginUpdates, WebEditor webEditor, String webhookHead,
+                           PlayerSettings settings, Toasts toasts, Notices notices, Logs logs, boolean shareDatabase,
+                           String networkGroup, Parties parties) {
+        this(language, autoUpdate, updateCheckMinutes, debug, smallText, textShadow, fallbackHead, timezone,
+                ragdollSkinQuality, metrics, pluginUpdates, webEditor, webhookHead, settings, toasts, notices, logs,
+                shareDatabase, networkGroup, parties, false, "hide");
+    }
 
     /**
      * The {@code parties:} block.

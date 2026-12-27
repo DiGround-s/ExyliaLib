@@ -14,6 +14,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.BannerMeta;
@@ -33,6 +34,7 @@ import org.bukkit.potion.PotionType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
 /**
@@ -60,10 +62,13 @@ public final class TraitApplier {
      * @param traits   what to write
      * @param owner    whose namespace stored values go under, or {@code null}
      * @param resolve  how to resolve placeholders in a value
+     * @param hidden   the tooltip lines to hide of what is written here. Up to
+     *                 1.21.4 a flag is a field of the very component it hides,
+     *                 so it is only kept when set together with the trim or dye
      * @param problems where to report parts that could not be applied
      */
-    public static void apply(ItemStack item, Traits traits, Plugin owner,
-                             UnaryOperator<String> resolve, Reporter problems) {
+    static void apply(ItemStack item, Traits traits, Plugin owner,
+                      UnaryOperator<String> resolve, Set<ItemFlag> hidden, Reporter problems) {
         if (traits.isEmpty()) {
             return;
         }
@@ -71,13 +76,13 @@ public final class TraitApplier {
             potion(item, traits.potion(), resolve, problems);
         }
         if (traits.trim() != null) {
-            trim(item, traits.trim(), resolve, problems);
+            trim(item, traits.trim(), resolve, hidden, problems);
         }
         if (traits.banner() != null) {
             banner(item, traits.banner(), resolve, problems);
         }
         if (traits.dye() != null) {
-            dye(item, traits.dye(), resolve, problems);
+            dye(item, traits.dye(), resolve, hidden, problems);
         }
         if (traits.consumable() != null) {
             consumable(item, traits.consumable(), problems);
@@ -98,7 +103,7 @@ public final class TraitApplier {
      * trim on a sword is ignored.
      */
     private static void dye(ItemStack item, String written, UnaryOperator<String> resolve,
-                            Reporter problems) {
+                            Set<ItemFlag> hidden, Reporter problems) {
         if (!(item.getItemMeta() instanceof LeatherArmorMeta meta)) {
             return;
         }
@@ -109,6 +114,9 @@ public final class TraitApplier {
             return;
         }
         meta.setColor(colour);
+        if (hidden.contains(ItemFlag.HIDE_DYE)) {
+            meta.addItemFlags(ItemFlag.HIDE_DYE);
+        }
         item.setItemMeta(meta);
     }
 
@@ -151,7 +159,7 @@ public final class TraitApplier {
     }
 
     private static void trim(ItemStack item, Trim trim, UnaryOperator<String> resolve,
-                             Reporter problems) {
+                             Set<ItemFlag> hidden, Reporter problems) {
         if (!(item.getItemMeta() instanceof ArmorMeta meta)) {
             return;
         }
@@ -170,6 +178,9 @@ public final class TraitApplier {
             return;
         }
         meta.setTrim(new ArmorTrim(material, pattern));
+        if (hidden.contains(ItemFlag.HIDE_ARMOR_TRIM)) {
+            meta.addItemFlags(ItemFlag.HIDE_ARMOR_TRIM);
+        }
         item.setItemMeta(meta);
     }
 

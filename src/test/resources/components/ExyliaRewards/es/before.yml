@@ -1,0 +1,80 @@
+# DO NOT EDIT — REGENERATED ON EVERY STARTUP.
+#
+# The season's top: XP gained this season, best first.
+#
+# Rows: %top_rank% %top_name% %top_xp%. Context: %season_name% %rank% %xp_total% %time_left%
+
+menu-version: 1
+title: "{primary}&lPASE DE BATALLA {letters_black}» {highlight}Top {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    name: "{muted}No hay más jugadores"
+    lore:
+      - "{letters_black}Gana XP esta temporada para subir."
+    hide_tooltip: false
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: "playerhead-%top_name%"
+    glow: "%top_glow%"
+    name: "{letters}Top {letters_black}▸ <gradient:{highlight}:{warning_light}>%top_name%</gradient> &8[{highlight}#%top_rank%&8]"
+    lore:
+      - "{letters_black}Clasificación · %season_name%"
+      - ""
+      - "{highlight}✦ Estado"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP esta temporada{letters_black}: {info}%top_xp%"
+
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Página {letters_black}▸ <gradient:{error}:{error_light}>← Anterior</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Página{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+      actions:
+        - 'previous_page'
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Página {letters_black}▸ <gradient:{success}:{success_light}>Siguiente →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Página{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+      actions:
+        - 'next_page'
+
+items:
+  you:
+    slot: 45
+    material: "playerhead-%player%"
+    name: "{letters}Top {letters_black}▸ <gradient:{highlight}:{warning_light}>Tu puesto</gradient>"
+    lore:
+      - "{letters_black}Clasificación · %season_name%"
+      - ""
+      - "{highlight}✦ Estado"
+      - "  {letters_black}· {highlight}{icon:star} {letters}Puesto{letters_black}: %rank%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}%xp_total%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Termina en{letters_black}: {info}%time_left%"
+
+  back:
+    slot: 49
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Volver {letters_black}▸ <gradient:{error}:{error_light}>Pase de batalla</gradient>"
+    lore:
+      - "{error}{icon:click} Clic para volver"
+    actions:
+      - "exyliarewards:battlepass_open"

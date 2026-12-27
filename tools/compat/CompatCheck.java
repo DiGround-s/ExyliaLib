@@ -44,7 +44,10 @@ import java.util.zip.ZipFile;
  * <p>A class that names newer API but is known to be safe where it loads (it
  * checks for the feature itself, the way a gated class's caller would) can be
  * listed in an allow file, one binary class name per line, with {@code #}
- * comments saying why. Its nested classes are allowed with it.
+ * comments saying why. Its nested classes are allowed with it. A line may also
+ * be one finding exactly as printed ({@code class: missing method ...}), which
+ * allows that reference and no other; once it matches nothing it is reported
+ * as {@code STALE}.
  *
  * <p>Usage: {@code java CompatCheck.java [--allow <file>] <api-jars-dir> <classes-dir-or-jar>...}.
  * Prints one line per finding and exits 1 when there is any.
@@ -61,6 +64,7 @@ public final class CompatCheck {
 
     private final Map<String, Info> api = new HashMap<>();
     private final Set<String> allowed = new HashSet<>();
+    private final Set<String> exact = new TreeSet<>();
 
     public static void main(String[] args) throws IOException {
         if (args.length < 2) {
@@ -72,15 +76,20 @@ public final class CompatCheck {
         if (args[0].equals("--allow")) {
             for (String line : Files.readAllLines(Path.of(args[1]))) {
                 String name = line.replaceAll("#.*", "").trim();
-                if (!name.isEmpty()) check.allowed.add(name.replace('.', '/'));
+                if (name.contains(": ")) check.exact.add(name);
+                else if (!name.isEmpty()) check.allowed.add(name.replace('.', '/'));
             }
             first = 2;
         }
         try (Stream<Path> jars = Files.list(Path.of(args[first]))) {
             for (Path jar : jars.filter(p -> p.toString().endsWith(".jar")).toList()) check.loadApi(jar);
         }
+        if (check.api.isEmpty()) throw new IOException("no server API in " + args[first]);
         Set<String> findings = new TreeSet<>();
         for (int i = first + 1; i < args.length; i++) check.scan(Path.of(args[i]), findings);
+        for (String line : check.exact) {
+            if (!findings.remove(line)) System.out.println("STALE   " + line + "  # matches nothing any more: delete the line");
+        }
         findings.forEach(System.out::println);
         System.exit(findings.isEmpty() ? 0 : 1);
     }

@@ -16,6 +16,9 @@ done
 [ $# -gt 0 ] || { echo "usage: $0 [--minimum <version>] <classes-dir-or-jar>..."; exit 2; }
 API="$HERE/api/build/api-$MIN-R0.1-SNAPSHOT"
 if [ ! -d "$API" ]; then
-  "$HERE/../../gradlew" -q -p "$HERE/api" apiJars -Pminimum="$MIN" >/dev/null
+  "$HERE/../../gradlew" -q -p "$HERE/api" apiJars -Pminimum="$MIN" >/dev/null || {
+    echo "the $MIN server API could not be downloaded from repo.papermc.io: run this again later" >&2
+    exit 5
+  }
 fi
 exec java "$HERE/CompatCheck.java" "${ALLOW[@]}" "$API" "$@"

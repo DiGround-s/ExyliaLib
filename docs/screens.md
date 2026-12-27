@@ -231,6 +231,12 @@ on close. From code: `net.exylia.lib.input.Links.open(player, url, title)` and `
 - A screen stands at the player's eyes, so it cannot be seen or clicked from a camera (a cinematic, a replay, a spectator's target). A camera that
   takes the view closes it, and while one holds the player opens are refused with a line in chat: `Screens.open` returns `null`, a routed or skinned
   menu opens no window, and an input goes through its Dialog or chat instead (1.518.4). It opens again once the view is back.
+- **Only for a client that can draw it** (1.811.0): `Screens.open` and `openBoard` return `null` for a player
+  `MenuStyles.canShowScreens` answers no for (Bedrock, Java before 1.20.2, no PacketEvents) or who left. Before, they
+  got a session that said it was open and were held still in front of nothing. A game that charges asks
+  `canShowScreens` first; a screen with no other form says why nothing opened.
+- A render that fails closes the screen and is logged once. A plugin action a click calls that is refused or fails is
+  heard (`entity.villager.no`), unless its message or an error toast already made a sound (1.811.0).
 - Damage closes it, as do death, a world change, a teleport of more than a block (1.485.1), quitting, the opening plugin being disabled, and
   another screen opening for the same player (one per player across all plugins).
 
@@ -247,6 +253,12 @@ on close. From code: `net.exylia.lib.input.Links.open(player, url, title)` and `
   and none on release, so a mouse click on a hold box only shows "Hold Space to confirm". Use it for what is costly
   to undo (a rebirth, a release); a `confirm` dialog stays the choice when the player should read something first.
   Cost: 1 rect and one linear glide while held.
+  Since 1.811.0 Space goes to **the hold box under the cursor first**, and to the box with `key="space"` only when the
+  cursor is on no hold box; a `disabled` hold box under the cursor takes Space too, and refuses. A hold ends, running
+  nothing, when a render disables its button, changes what it runs (the filled `action`, or the row its `track` or
+  `<detail key>` names) or puts another button under the cursor, when a dialog, the settings or a tour opens over it, and when an input takes the
+  screen aside. Put the id in the action or give the list a `track`, so a changed row is told apart. In Java a hold is
+  known by its box's id alone.
 
 While a screen is open the player is frozen in place (`Packets#movement`). Opened in mid-air (a jump, a step off a
 ledge), the viewer is first brought straight down to the floor under them and the screen shows there, a tick later on
@@ -391,7 +403,7 @@ board.remove(); // on disable: it is sent as packets, nothing is saved in the wo
 ## Boards in front of the player (1.617.0)
 
 `Screens.of(plugin).openBoard(player, screen)` opens any screen as a board floating in front of one player, the
-way `open` puts it at their eyes. It returns a `ScreenSession` like `open` (`null` without PacketEvents or while a
+way `open` puts it at their eyes. It returns a `ScreenSession` like `open` (`null` for a player whose client cannot draw it or while a
 camera holds the player), and `session(player)`, `close(player)` and `redrawAll` cover it too. One player has a
 screen or a board, never both: each open closes the other.
 
@@ -485,7 +497,7 @@ that is not well-formed throws, when it is read.
 | `card` | A themed box, usually a grid cell |
 | `empty` | Shown by its repeating parent when the source has no rows; several may each carry an `if`. Outside a repeat it is a centred note |
 | `toggle`, `checkbox` | On/off: `state="key"` flips local state, or `checked="%field%"` with an `action`; `on`/`off` change the toggle's words |
-| `pager` | `for="<source>"`: previous, `page / pages`, next; `keys="a d"` (1.492.0) turns the page with those movement keys |
+| `pager` | `for="<source>"` (or the grid's `id`): previous, `page / pages`, next; `keys="a d"` (1.492.0) turns the page with those movement keys. Not drawn with one page unless `single-page="show"` (1.811.0) |
 | `icon` | An item sprite by material (`<icon>diamond_sword</icon>` or `material=`), `glyph=` below 1.21.9 |
 | `item` (1.488.0) | A real item model, no resource pack: `material="diamond_sword"`, `head="<player>"`, `texture="<base64>"` or `url="<skin url>"`. Since 1.518.0 `material=` takes whatever a chest template's `material:` does: a `bytes:` snapshot, `basehead-...`, `playerhead-...`, a custom item (`nexo:ruby`) |
 | `window` (1.538.0) | A hole in the screen looking at a preview played for real behind it: `preview="<value>"` or `wearing="<outfit>"`; its children stand in when there is nothing to show. See [Windows](#windows-a-preview-in-the-screen-15380) |
@@ -528,7 +540,9 @@ A `<nl>` (or `<br>`) inside text or a value, as lore values write their line bre
 - `refresh="5t"` (1.496.0): redraws the screen this often (2 ticks at least) while the element is shown, instead
   of every second: a countdown.
 - `key="w|a|s|d|space"` (1.492.0; `keybind=` is the same since 1.494.0): pressing that movement key clicks the box while it is on screen and reachable
-  (inside the open dialog when one is up). `Node#key` in Java.
+  (inside the open dialog when one is up). `Node#key` in Java. Two boxes on one key: the first in the markup that is
+  drawn takes it, a hold box under the cursor before both for Space. No other key reaches the server: `ScreenLint`
+  reports one (1.811.0).
 - `selected`, `disabled`, `checked`: present (a bare `disabled` works since 1.494.0, or true after
   placeholders) adds that CSS flag. A
   `disabled` box refuses clicks with a quiet villager sound.
@@ -1497,7 +1511,7 @@ A routed screen is drawn from the same data as the chest menu it stands for, so 
 - `source="<section>"` / `<for each="x in <section>">` (the `<for>` since 1.507.0) reads **the menu's rows** of that section (`main`, or the
   section ids of a `sections:` menu) when no binding of the screen has that name, refreshed as the plugin refreshes
   them (`entries(...)`, live suppliers).
-- Each of those rows also carries `row_template` (1.504.0): the template the chest would draw it with (`empty`,
+- Each of those rows also carries `row_template` (1.504.0; rows bound with `.rows(...)` too since 1.811.0): the template the chest would draw it with (`empty`,
   `locked`, `shop`... as the plugin set it with `UiEntry.Builder#template`), `''` for the default one. A screen
   uses it to style a locked or rotating row: `class="shop ${row_template}"`. A row that has a `row_template`
   value of its own keeps it. A row that carries nothing (no object, values or item: a chest's placeholder that only

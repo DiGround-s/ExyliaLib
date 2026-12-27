@@ -1,0 +1,65 @@
+# NIE EDYTUJ — GENEROWANE PONOWNIE PRZY KAŻDYM STARCIE.
+#
+# Boosty działające na tym serwerze; kliknięcie zatrzymuje wybrany boost.
+
+title: "{primary}&lBOOSTY {muted}%current_page%/%total_pages%"
+size: 54
+type: PAGINATION
+
+open_sounds:
+  - "minecraft:block.ender_chest.open|1.0|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|1.0|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|1.0|0.7"
+
+filler:
+  global: { use: fill }
+  pagination:
+    use: empty
+    name: "{muted}Brak kolejnych boostów"
+    lore:
+      - "{letters_black}Uruchom boost: /minesadmin boost start"
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Pierwsza strona"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Ostatnia strona →"
+
+pagination:
+  slots: '0-35'
+
+  item_template:
+    material: EXPERIENCE_BOTTLE
+    name: "{letters}Boost {letters_black}▸ %boost_name%"
+    lore:
+      - "{letters_black}Aktywny boost · %boost_id%"
+      - ""
+      - "{highlight}✦ Status"
+      - "  {letters_black}· {info}{icon:pickaxe} {letters}Kopalnie{letters_black}: {info}%boost_mines%"
+      - "  {letters_black}· {info}{icon:tag} {letters}Gracz{letters_black}: {info}%boost_player%"
+      - "  {letters_black}· {info}{icon:clock} {letters}Pozostały czas{letters_black}: {info}%boost_time%"
+      - ""
+      - "{highlight}♦ Mnożniki"
+      - "  {letters_black}· {info}{icon:diamond} {letters}Zdobycze{letters_black}: {info}x%boost_drops%"
+      - "  {letters_black}· {info}{icon:xp} {letters}XP{letters_black}: {info}x%boost_experience%"
+      - "  {letters_black}· {info}{icon:gold} {letters}Pieniądze{letters_black}: {info}x%boost_money%"
+      - ""
+      - "{error}{icon:click} Kliknij, aby zatrzymać"
+      - "{letters_black}Poprosimy o potwierdzenie."
+    actions:
+      - "exyliamines:boost_stop %boost_key%"
+
+  navigation: { use: pager }
+
+items:
+  back:
+    use: back
+    slot: 49
+    to: "Kopalnie"
+    actions:
+      - "exyliamines:open_list"

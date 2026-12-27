@@ -149,6 +149,7 @@ final class LiveScreen implements ScreenSession {
     private final TaskScheduler tasks;
     private final Map<String, Object> state = new ConcurrentHashMap<>();
     private Vector3d origin;
+    private org.bukkit.World world;
     /** Blocks a layout pixel stands for; read everywhere, written under {@code this} and {@link #input}. */
     private volatile double unit;
     /** {@link #unit} at 100%. */
@@ -583,6 +584,7 @@ final class LiveScreen implements ScreenSession {
         // A camera-view client stands up as it turns spectator, so a sneaking or swimming viewer's eyes rise.
         double eyeY = screen.wheel() ? eyes.getY() : eyes.getY() - player.getEyeHeight() + player.getEyeHeight(true);
         this.origin = new Vector3d(eyes.getX(), eyeY, eyes.getZ());
+        this.world = eyes.getWorld();
         this.lastYaw = eyes.getYaw();
         this.homeYaw = lastYaw;
         this.lastPitch = eyes.getPitch();
@@ -596,6 +598,16 @@ final class LiveScreen implements ScreenSession {
 
     /** On the viewer's thread. */
     void show() {
+        try {
+            raise();
+        } catch (RuntimeException | LinkageError failure) {
+            // Whatever was held (view, movement, sight) before it failed is given back by closing.
+            standing = true;
+            broken(failure);
+        }
+    }
+
+    private void raise() {
         ScreenRuntime.quietBegin(player);
         if (!screen.wheel()) {
             Packets.of(plugin).fakeGameMode().cameraView(player, true);
@@ -747,6 +759,7 @@ final class LiveScreen implements ScreenSession {
         synchronized (this) {
             if (!open || away || !standing) return input.get();
             away = true;
+            hold = null;
             for (Drawn d : drawn.values()) ids.add(d.id());
             drawn.clear();
             ids.addAll(leaving);
@@ -788,7 +801,7 @@ final class LiveScreen implements ScreenSession {
             away = false;
         }
         // What the input led to may be a window (a chest menu opened from its answer): that covers the screen.
-        if (player.getOpenInventory().getTopInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) {
+        if (left() || player.getOpenInventory().getTopInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) {
             close();
             return;
         }
@@ -914,18 +927,26 @@ final class LiveScreen implements ScreenSession {
 
     /** On the viewer's thread. */
     private void render() {
+        try {
+            draw();
+        } catch (RuntimeException | LinkageError | StackOverflowError failure) {
+            broken(failure);
+        }
+    }
+
+    /** A frame could not be drawn, and the next would fail the same way: said once, and the screen closes. */
+    private void broken(Throwable failure) {
+        if (!open()) return;
+        plugin.getLogger().log(Level.WARNING, "A screen failed to render for " + player.getName(), failure);
+        close();
+    }
+
+    private void draw() {
         synchronized (this) {
             if (!open || away) return;
         }
         renderedAt = System.nanoTime();
-        Node root;
-        try {
-            root = Objects.requireNonNull(screen.render().apply(this), "render returned null");
-        } catch (RuntimeException | StackOverflowError failure) {
-            plugin.getLogger().log(Level.WARNING, "A screen failed to render for " + player.getName(), failure);
-            close();
-            return;
-        }
+        Node root = Objects.requireNonNull(screen.render().apply(this), "render returned null");
         root = withEffects(root);
         if (fitStep > 0) root = over(root, FitPanel.of(this));
         else if (settingsOpen) root = over(root, SettingsPanel.of(this));
@@ -951,10 +972,21 @@ final class LiveScreen implements ScreenSession {
             lastPrint = print;
             lastToastVersion = toastVersion;
             List<Layout.Placed> laid = new ArrayList<>(core);
-            if (held != null) addHoldBar(laid, held);
-            addToasts(laid);
             Coach tour = coach;
-            if (tour != null && ask == null && !settingsOpen && fitStep <= 0) addCoach(laid, core, tour);
+            boolean touring = tour != null && ask == null && !settingsOpen && fitStep <= 0;
+            if (held != null && hold == held) {
+                if (touring || holdMoved(core, held)) {
+                    hold = null;
+                    resync = true;
+                    // The label is in this frame already: the next one has the box's own words back.
+                    redraw();
+                } else {
+                    addHoldBar(laid, held);
+                    holdDrawn = held.gen();
+                }
+            }
+            addToasts(laid);
+            if (touring) addCoach(laid, core, tour);
             overlayFrom = Layout.overlayStart(laid);
             // Outside the layout, and gone under a dialog: a dialog takes every click.
             if (overlayFrom < 0) {
@@ -1640,8 +1672,22 @@ final class LiveScreen implements ScreenSession {
 
     /** A timed redraw, after following a size changed from {@code /settings} or another server. */
     private void tick() {
+        if (left()) {
+            close();
+            return;
+        }
         rescale();
         renderNow();
+    }
+
+    /**
+     * Whether the viewer is no longer where the screen stands. The events that say so close it on Paper; Folia fires no
+     * world change and not every teleport, so it is looked at there.
+     */
+    private boolean left() {
+        if (!net.exylia.lib.platform.Platform.isFolia() || player.isInsideVehicle()) return false;
+        Location at = player.getLocation();
+        return at.getWorld() != world || Math.hypot(at.getX() - origin.x, at.getZ() - origin.z) > 1;
     }
 
     /** Renders as often as the fastest {@link Node#refresh} on screen asks, a second otherwise. Holds the lock. */
@@ -2629,7 +2675,11 @@ final class LiveScreen implements ScreenSession {
                 // Past the ceiling the animations wait where they are.
                 if (!motionAllowed()) return;
                 animClock += animStep;
-                sync(true);
+                try {
+                    sync(true);
+                } catch (RuntimeException | LinkageError failure) {
+                    broken(failure);
+                }
             }
         });
     }
@@ -3586,7 +3636,6 @@ final class LiveScreen implements ScreenSession {
         handle(box.node().onScroll(), new ScreenEvent(this, ScreenEvent.Kind.SCROLL, steps, box.node().id()));
     }
 
-    private static final String[] KEYS = {"w", "a", "s", "d", "space"};
     private int keysDown;
 
     /** Movement keys as bits (w, a, s, d, space): a key just pressed clicks the box bound to it, or moves the focus. */
@@ -3620,59 +3669,105 @@ final class LiveScreen implements ScreenSession {
             for (int bit = 0; bit < 4; bit++) if ((pressed & 1 << bit) != 0) focus(bit);
             return;
         }
+        // The hold box under the cursor takes Space from the box bound to it.
+        if ((pressed & 16) != 0 && holdPointed()) pressed &= ~16;
         List<Layout.Placed> targets = view.targets();
-        boolean spaceBound = false;
-        for (int bit = 0; bit < KEYS.length; bit++) {
+        for (int bit = 0; bit < Compile.KEYS.size(); bit++) {
             if ((pressed & 1 << bit) == 0) continue;
-            String key = KEYS[bit];
+            String key = Compile.KEYS.get(bit);
             for (Layout.Placed box : targets) {
                 if (!key.equals(box.node().key()) || box.node().onClick() == null) continue;
-                if (bit == 4) spaceBound = true;
                 if (box.node().holdTicks() > 0) {
-                    startHold(box, 1 << bit);
+                    startHold(box, 1 << bit, false);
                     break;
                 }
-                sound("ui.button.click", 0.35f, 1.4f);
-                press(box.key());
-                handle(box.node().onClick(), new ScreenEvent(this, ScreenEvent.Kind.LEFT, 0, box.node().id()));
+                strike(box);
                 break;
             }
         }
-        // Space with no box bound to it holds the hold box under the cursor.
-        if ((pressed & 16) != 0 && !spaceBound) holdPointed();
+    }
+
+    /** Clicks a box from a key. */
+    private void strike(Layout.Placed box) {
+        sound("ui.button.click", 0.35f, 1.4f);
+        press(box.key());
+        handle(box.node().onClick(), new ScreenEvent(this, ScreenEvent.Kind.LEFT, 0, box.node().id()));
     }
 
     // ------------------------------------------------------------------
     // Hold to confirm (1.672.0)
     // ------------------------------------------------------------------
 
-    /** A hold in progress: the held box's layout key, the movement bit holding it, its colour. */
-    private record Hold(String key, int bit, long gen, String colour) {
+    /**
+     * A hold in progress: the held box's layout key, the movement bit holding it, its colour, what it would run, and
+     * whether the cursor chose the box.
+     */
+    private record Hold(String key, int bit, long gen, String colour, Object action, boolean pointed) {
     }
 
     private volatile Hold hold;
     private long holdGen;
+    /** The hold a frame was last drawn with; guarded by {@code this}. */
+    private long holdDrawn;
 
-    /** Space on the hold box under the cursor starts its hold; false when the cursor is on none. */
+    /**
+     * Space on the hold box under the cursor starts its hold, or is refused when the box is disabled; false when the
+     * cursor is on none. Read from the current layout: a render may have changed what a still cursor is on.
+     */
     private boolean holdPointed() {
-        Layout.Placed box;
+        double x, y;
+        Layout.Placed lit;
         synchronized (input) {
-            box = pointedBox;
+            x = px();
+            y = py();
+            lit = pointedBox;
         }
-        if (box == null || box.node().holdTicks() <= 0 || box.node().onClick() == null) return false;
-        startHold(box, 16);
+        List<Layout.Placed> targets = view.targets();
+        Layout.Placed box = pick(targets, x, y, lit);
+        // A part of the button that only has a tooltip is still the button.
+        if (box == null || box.node().onClick() == null) box = Layout.under(targets, x, y, node -> node.onClick() != null);
+        if (box == null) return false;
+        if (box.node().holdTicks() > 0) startHold(box, 16, true);
+        else if (box.node().holdAction() != null) strike(box);
+        else return false;
         return true;
     }
 
+    /**
+     * Whether a render took the held box away (gone, disabled, under an overlay), gave it something else to run, or
+     * put another button under the cursor that was on it. Holds the lock.
+     */
+    private boolean holdMoved(List<Layout.Placed> laid, Hold held) {
+        int from = Layout.overlayStart(laid);
+        List<Layout.Placed> targets = from < 0 ? laid : laid.subList(from, laid.size());
+        Layout.Placed box = null;
+        for (Layout.Placed one : targets) {
+            if (one.key().equals(held.key())) {
+                box = one;
+                break;
+            }
+        }
+        if (box == null || box.node().onClick() == null || box.node().holdTicks() <= 0
+                || !Objects.equals(box.node().holdAction(), held.action())) return true;
+        // Not on the hold's first frame, when its own label may have resized the button.
+        if (!held.pointed() || holdDrawn != held.gen()) return false;
+        Layout.Placed before = underPointer();
+        if (before == null || !before.key().equals(held.key())) return false;
+        double[] at = pointer();
+        Layout.Placed now = pick(targets, at[0], at[1], hoveredBox);
+        return now != null && now.node().onClick() != null && !now.key().equals(held.key());
+    }
+
     /** Draws the held box's bar, growing over the hold, and runs the click when it is full. */
-    private void startHold(Layout.Placed box, int bit) {
+    private void startHold(Layout.Placed box, int bit, boolean pointed) {
         int ticks = box.node().holdTicks();
         long gen;
         synchronized (this) {
             if (hold != null) return;
             gen = ++holdGen;
             hold = new Hold(box.key(), bit, gen,
-                    box.node().holdColour() != null ? box.node().holdColour() : "{primary}");
+                    box.node().holdColour() != null ? box.node().holdColour() : "{primary}",
+                    box.node().holdAction(), pointed);
             resync = true;
         }
         sound("ui.button.click", 0.25f, 1.0f);
@@ -3702,9 +3797,7 @@ final class LiveScreen implements ScreenSession {
             redraw();
             return;
         }
-        sound("ui.button.click", 0.35f, 1.4f);
-        press(box.key());
-        handle(box.node().onClick(), new ScreenEvent(this, ScreenEvent.Kind.LEFT, 0, box.node().id()));
+        strike(box);
     }
 
     /**
@@ -3931,7 +4024,10 @@ final class LiveScreen implements ScreenSession {
             toastVersion++;
         }
         if ("success".equals(tone)) sound("entity.experience_orb.pickup", 0.3f, 1.6f);
-        else if ("error".equals(tone)) sound("entity.villager.no", 0.35f, 1f);
+        else if ("error".equals(tone)) {
+            sound("entity.villager.no", 0.35f, 1f);
+            ScreenRuntime.heard(player);
+        }
         redraw();
         if (open() && plugin.isEnabled()) tasks.runAtEntityLater(player, millis / 50 + 1, this::redraw);
     }

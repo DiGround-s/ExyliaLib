@@ -79,6 +79,8 @@ public final class SqlBackend implements AutoCloseable {
     private final Dialect dialect;
     private final SqlSchema schema;
     private final HikariDataSource pool;
+    /** Set for an embedded H2 file only: it needs more than its pool closed. */
+    private final @Nullable H2Files.Lease file;
 
     /**
      * Statement text, keyed by shape.
@@ -90,10 +92,11 @@ public final class SqlBackend implements AutoCloseable {
      */
     private final Map<String, String> statements = new ConcurrentHashMap<>();
 
-    private SqlBackend(Dialect dialect, HikariDataSource pool) {
+    private SqlBackend(Dialect dialect, HikariDataSource pool, @Nullable H2Files.Lease file) {
         this.dialect = dialect;
         this.schema = new SqlSchema(dialect);
         this.pool = pool;
+        this.file = file;
     }
 
     /**
@@ -149,10 +152,21 @@ public final class SqlBackend implements AutoCloseable {
         // "SELECT 1" per checkout and log a warning about it besides.
         config.setAutoCommit(true);
 
+        H2Files.Lease file = null;
+        if (H2Guard.applies(settings)) {
+            H2Files.prepare(settings);
+            file = H2Files.lease(settings.file());
+        }
         try {
             HikariDataSource pool = new HikariDataSource(config);
-            return new SqlBackend(serverDialect(dialect, pool), pool);
+            if (file != null) {
+                file.opened(config.getJdbcUrl(), settings);
+            }
+            return new SqlBackend(serverDialect(dialect, pool), pool, file);
         } catch (RuntimeException failure) {
+            if (file != null) {
+                file.release();
+            }
             // Hikari opens its first connection eagerly, so a wrong password or
             // an unreachable host arrives here rather than on the first query.
             // The URL is safe to name; the password is not, and is not in it.
@@ -1318,7 +1332,7 @@ public final class SqlBackend implements AutoCloseable {
     }
 
     /**
-     * Closes the pool.
+     * Closes the pool, and an embedded H2 file with it (see {@link H2Files}).
      *
      * <p>Every connection is closed, in-flight or not. Called when the library
      * disables: a pool that outlives its plugin holds threads and sockets that
@@ -1326,7 +1340,11 @@ public final class SqlBackend implements AutoCloseable {
      */
     @Override
     public void close() {
-        pool.close();
+        if (file != null) {
+            file.close(pool);
+        } else {
+            pool.close();
+        }
     }
 
     /** A pooled connection, for maintenance (backups) and the cross-server bus. Closed by the caller. */

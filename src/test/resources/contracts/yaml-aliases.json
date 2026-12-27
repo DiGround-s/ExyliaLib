@@ -1,0 +1,387 @@
+[
+ {
+  "name": "ítem|display-name|display_name",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    display-name: \"X\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    display_name: \"X\"\n"
+ },
+ {
+  "name": "ítem|glow|glowing",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    glow: true\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    glowing: true\n"
+ },
+ {
+  "name": "ítem|hide-tooltip|hide_tooltip",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    hide-tooltip: true\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    hide_tooltip: true\n"
+ },
+ {
+  "name": "ítem|hide-attributes|hide_attributes",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    hide-attributes: false\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    hide_attributes: false\n"
+ },
+ {
+  "name": "ítem|custom-model-data|custom_model_data",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    custom-model-data: 7\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    custom_model_data: 7\n"
+ },
+ {
+  "name": "ítem|max_stack_size|max-stack-size",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    max_stack_size: 7\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    max-stack-size: 7\n"
+ },
+ {
+  "name": "ítem|max_stack_size|maxStackSize",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    max_stack_size: 7\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    maxStackSize: 7\n"
+ },
+ {
+  "name": "ítem|flags|item-flags",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    flags: [HIDE_ENCHANTS]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    item-flags: [HIDE_ENCHANTS]\n"
+ },
+ {
+  "name": "ítem|flags|item_flags",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    flags: [HIDE_ENCHANTS]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    item_flags: [HIDE_ENCHANTS]\n"
+ },
+ {
+  "name": "ítem|item_model|item-model",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    item_model: \"minecraft:stone\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    item-model: \"minecraft:stone\"\n"
+ },
+ {
+  "name": "ítem|tooltip_style|tooltip-style",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    tooltip_style: \"minecraft:x\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    tooltip-style: \"minecraft:x\"\n"
+ },
+ {
+  "name": "ítem|keep_own_text|keep-own-text",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    keep_own_text: true\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    keep-own-text: true\n"
+ },
+ {
+  "name": "ítem|color|colour",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    color: \"#ff0000\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    colour: \"#ff0000\"\n"
+ },
+ {
+  "name": "ítem|color|leather-color",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    color: \"#ff0000\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    leather-color: \"#ff0000\"\n"
+ },
+ {
+  "name": "ítem|color|leather_color",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    color: \"#ff0000\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    leather_color: \"#ff0000\"\n"
+ },
+ {
+  "name": "ítem|armor_trim|armor-trim",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    armor_trim: { pattern: coast, material: gold }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    armor-trim: { pattern: coast, material: gold }\n"
+ },
+ {
+  "name": "ítem|banner_design|banner-design",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    banner_design: \"%design%\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    banner-design: \"%design%\"\n"
+ },
+ {
+  "name": "ítem|force-consumable|force_consumable",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force_consumable: true\n"
+ },
+ {
+  "name": "ítem|consumable-time|consumable_time",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable-time: 3\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable_time: 3\n"
+ },
+ {
+  "name": "ítem|consumable-nutrition|consumable_nutrition",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable-nutrition: 3\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable_nutrition: 3\n"
+ },
+ {
+  "name": "ítem|consumable-saturation|consumable_saturation",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable-saturation: 3\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable_saturation: 3\n"
+ },
+ {
+  "name": "ítem|consumable-sound|consumable_sound",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable-sound: \"x\"\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    force-consumable: true\n    consumable_sound: \"x\"\n"
+ },
+ {
+  "name": "ítem|slot: 4|slots: \"4\"",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    \n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slots: \"4\"\n    material: STONE\n    \n"
+ },
+ {
+  "name": "ítem|slots: \"4-6\"|slots: [4, 5, 6]",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slots: \"4-6\"\n    material: STONE\n    \n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slots: [4, 5, 6]\n    material: STONE\n    \n"
+ },
+ {
+  "name": "ítem|slots: \"4-6\"|slots: [\"4-5\", 6]",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slots: \"4-6\"\n    material: STONE\n    \n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slots: [\"4-5\", 6]\n    material: STONE\n    \n"
+ },
+ {
+  "name": "ítem|lore: [a, b]|lore: \"a<nl>b\"",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    lore: [a, b]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    lore: \"a<nl>b\"\n"
+ },
+ {
+  "name": "ítem|actions: [x]|actions: x",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: \"compat:x\"\n"
+ },
+ {
+  "name": "ítem|enchantments: { SHARPNESS: 2 }|enchantments: [\"SHARPNESS:2\"]",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    enchantments: { SHARPNESS: 2 }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    enchantments: [\"SHARPNESS:2\"]\n"
+ },
+ {
+  "name": "ítem|enchantments: [\"SHARPNESS:2\"]|enchantments: [\"SHARPNESS|2\"]",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    enchantments: [\"SHARPNESS:2\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    enchantments: [\"SHARPNESS|2\"]\n"
+ },
+ {
+  "name": "ítem|enchantments: [\"SHARPNESS:1\"]|enchantments: [SHARPNESS]",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    enchantments: [\"SHARPNESS:1\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    enchantments: [SHARPNESS]\n"
+ },
+ {
+  "name": "ítem|nbt: { k: v }|nbt: [\"k:v\"]",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    nbt: { k: v }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    nbt: [\"k:v\"]\n"
+ },
+ {
+  "name": "ítem|potion.base_type|potion.base",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base_type: HEALING }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base: HEALING }\n"
+ },
+ {
+  "name": "ítem|potion.base_type: STRONG_X|potion.upgraded: true",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base_type: STRONG_HEALING }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base_type: HEALING, upgraded: true }\n"
+ },
+ {
+  "name": "ítem|potion.base_type: LONG_X|potion.extended: true",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base_type: LONG_SWIFTNESS }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base_type: SWIFTNESS, extended: true }\n"
+ },
+ {
+  "name": "ítem|potion.base_type|base_potion_type",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { base_type: HEALING }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    base_potion_type: HEALING\n"
+ },
+ {
+  "name": "ítem|potion.color|potion_color",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { color: \"#ff0000\" }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion_color: \"#ff0000\"\n"
+ },
+ {
+  "name": "ítem|potion.custom_effects|potion_effects",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion: { custom_effects: [{ type: SPEED }] }\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    potion_effects: [{ type: SPEED }]\n"
+ },
+ {
+  "name": "material|basehead-|headbase-",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: basehead-abcd\n    \n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: headbase-abcd\n    \n"
+ },
+ {
+  "name": "material|urlhead-|headurl-",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: urlhead-http://textures.minecraft.net/texture/ab\n    \n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: headurl-http://textures.minecraft.net/texture/ab\n    \n"
+ },
+ {
+  "name": "prefijo de clic|shift_left:|shift-left:",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"shift_left: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"shift-left: compat:x\"]\n"
+ },
+ {
+  "name": "prefijo de clic|shift_right:|shift-right:",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"shift_right: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"shift-right: compat:x\"]\n"
+ },
+ {
+  "name": "prefijo de clic|control_drop:|control-drop:",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"control_drop: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"control-drop: compat:x\"]\n"
+ },
+ {
+  "name": "prefijo de clic|swap:|swap_offhand:",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"swap: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"swap_offhand: compat:x\"]\n"
+ },
+ {
+  "name": "prefijo de clic|double:|double_click:",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"double: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"double_click: compat:x\"]\n"
+ },
+ {
+  "name": "prefijo de clic|any:|all:",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"any: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"all: compat:x\"]\n"
+ },
+ {
+  "name": "prefijo de clic|any:|(sin prefijo)",
+  "a": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"any: compat:x\"]\n",
+  "b": "title: T\nsize: 54\nitems:\n  a:\n    slot: 4\n    material: STONE\n    actions: [\"compat:x\"]\n"
+ },
+ {
+  "name": "raíz|size: 27|rows: 3",
+  "a": "title: T\nsize: 27\n",
+  "b": "title: T\nrows: 3\n"
+ },
+ {
+  "name": "raíz|menu-version|defaults-version",
+  "a": "menu-version: 2\ntitle: T\n",
+  "b": "defaults-version: 2\ntitle: T\n"
+ },
+ {
+  "name": "raíz|editable_slots|input-slots",
+  "a": "title: T\nsize: 54\neditable_slots: \"1-3\"\n",
+  "b": "title: T\nsize: 54\ninput-slots: \"1-3\"\n"
+ },
+ {
+  "name": "raíz|sounds.open|open_sounds",
+  "a": "title: T\nsize: 54\nsounds: { open: \"X|1|1\" }\n",
+  "b": "title: T\nsize: 54\nopen_sounds: [\"X|1|1\"]\n"
+ },
+ {
+  "name": "raíz|open_sounds|open-sounds",
+  "a": "title: T\nsize: 54\nopen_sounds: [\"X|1|1\"]\n",
+  "b": "title: T\nsize: 54\nopen-sounds: \"X|1|1\"\n"
+ },
+ {
+  "name": "raíz|sounds.close|close_sounds",
+  "a": "title: T\nsize: 54\nsounds: { close: \"X|1|1\" }\n",
+  "b": "title: T\nsize: 54\nclose_sounds: [\"X|1|1\"]\n"
+ },
+ {
+  "name": "raíz|close_sounds|close-sounds",
+  "a": "title: T\nsize: 54\nclose_sounds: [\"X|1|1\"]\n",
+  "b": "title: T\nsize: 54\nclose-sounds: \"X|1|1\"\n"
+ },
+ {
+  "name": "raíz|sounds.click|click_sounds",
+  "a": "title: T\nsize: 54\nsounds: { click: \"X|1|1\" }\n",
+  "b": "title: T\nsize: 54\nclick_sounds: [\"X|1|1\"]\n"
+ },
+ {
+  "name": "raíz|click_sounds|click-sounds",
+  "a": "title: T\nsize: 54\nclick_sounds: [\"X|1|1\"]\n",
+  "b": "title: T\nsize: 54\nclick-sounds: \"X|1|1\"\n"
+ },
+ {
+  "name": "raíz|sounds.denied|denied_sounds",
+  "a": "title: T\nsize: 54\nsounds: { denied: \"X|1|1\" }\n",
+  "b": "title: T\nsize: 54\ndenied_sounds: [\"X|1|1\"]\n"
+ },
+ {
+  "name": "raíz|denied_sounds|denied-sounds",
+  "a": "title: T\nsize: 54\ndenied_sounds: [\"X|1|1\"]\n",
+  "b": "title: T\nsize: 54\ndenied-sounds: \"X|1|1\"\n"
+ },
+ {
+  "name": "raíz|sounds.failed|failed_sounds",
+  "a": "title: T\nsize: 54\nsounds: { failed: \"X|1|1\" }\n",
+  "b": "title: T\nsize: 54\nfailed_sounds: [\"X|1|1\"]\n"
+ },
+ {
+  "name": "raíz|failed_sounds|failed-sounds",
+  "a": "title: T\nsize: 54\nfailed_sounds: [\"X|1|1\"]\n",
+  "b": "title: T\nsize: 54\nfailed-sounds: \"X|1|1\"\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: SIMPLE",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: SIMPLE\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: PAGINATION",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: PAGINATION\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: MULTI_PAGINATION",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: MULTI_PAGINATION\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: FULL_INVENTORY",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: FULL_INVENTORY\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: PAGINATION_FULL",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: PAGINATION_FULL\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: MULTI_PAGINATION_FULL",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: MULTI_PAGINATION_FULL\n"
+ },
+ {
+  "name": "raíz|type: CHEST|type: ITEM_INPUT",
+  "a": "title: T\nsize: 54\ntype: CHEST\n",
+  "b": "title: T\nsize: 54\ntype: ITEM_INPUT\n"
+ },
+ {
+  "name": "refresh|click_delay|click-delay",
+  "a": "title: T\nsize: 54\nrefresh: { mode: FULL, click_delay: 3 }\n",
+  "b": "title: T\nsize: 54\nrefresh: { mode: FULL, click-delay: 3 }\n"
+ },
+ {
+  "name": "refresh|mode: ON_CLICK|mode: ON-CLICK",
+  "a": "title: T\nsize: 54\nrefresh: { mode: ON_CLICK }\n",
+  "b": "title: T\nsize: 54\nrefresh: { mode: ON-CLICK }\n"
+ },
+ {
+  "name": "refresh|mode: ON_CLICK|mode: CLICK",
+  "a": "title: T\nsize: 54\nrefresh: { mode: ON_CLICK }\n",
+  "b": "title: T\nsize: 54\nrefresh: { mode: CLICK }\n"
+ },
+ {
+  "name": "refresh|mode: SMART|mode: SLOT_ONLY",
+  "a": "title: T\nsize: 54\nrefresh: { mode: SMART }\n",
+  "b": "title: T\nsize: 54\nrefresh: { mode: SLOT_ONLY }\n"
+ },
+ {
+  "name": "refresh|mode: SMART|mode: SLOT-ONLY",
+  "a": "title: T\nsize: 54\nrefresh: { mode: SMART }\n",
+  "b": "title: T\nsize: 54\nrefresh: { mode: SLOT-ONLY }\n"
+ },
+ {
+  "name": "refresh|interval: 20|interval: 1s",
+  "a": "title: T\nsize: 54\nrefresh: { mode: FULL, interval: 20 }\n",
+  "b": "title: T\nsize: 54\nrefresh: { mode: FULL, interval: 1s }\n"
+ },
+ {
+  "name": "filler|global|border",
+  "a": "title: T\nsize: 54\nfiller: { global: { material: STONE } }\n",
+  "b": "title: T\nsize: 54\nfiller: { border: { material: STONE } }\n"
+ },
+ {
+  "name": "lista|pagination|sections.main",
+  "a": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  item_template:\n    material: STONE\n",
+  "b": "title: T\nsize: 54\nsections:\n  main:\n    slots: \"10-16\"\n    item_template:\n      material: STONE\n"
+ },
+ {
+  "name": "lista|item_template|template",
+  "a": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  item_template:\n    material: STONE\n",
+  "b": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  template:\n    material: STONE\n"
+ },
+ {
+  "name": "lista|item_template|item-template",
+  "a": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  item_template:\n    material: STONE\n",
+  "b": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  item-template:\n    material: STONE\n"
+ },
+ {
+  "name": "lista|selected_template|selected-template",
+  "a": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  item_template: { material: STONE }\n  selected_template: { material: DIRT }\n",
+  "b": "title: T\nsize: 54\npagination:\n  slots: \"10-16\"\n  item_template: { material: STONE }\n  selected-template: { material: DIRT }\n"
+ }
+]

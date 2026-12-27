@@ -53,6 +53,11 @@ public final class GuidePlaces {
         PROVIDERS.remove(normalise(prefix));
     }
 
+    /** Stops asking a disabled plugin. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        PROVIDERS.values().removeIf(provider -> provider.plugin() == plugin);
+    }
+
     /** Where {@code key} leads for this player now, or {@code null} when no enabled plugin knows it or it leads nowhere. */
     public static @Nullable Location locate(@NotNull Player player, @Nullable String key) {
         if (key == null || key.isBlank()) return null;

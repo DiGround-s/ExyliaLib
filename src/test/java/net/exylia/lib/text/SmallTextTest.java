@@ -59,9 +59,145 @@ class SmallTextTest {
     }
 
     @Test
-    @DisplayName("accented letters drop the accent instead of staying full size")
-    void accentedLettersBecomeSmallCapitals() {
-        assertEquals("ᴇsᴛᴀs ʙᴀɴᴇᴀᴅᴏ ɴᴏ ᴀᴇɪᴏᴜ", plain("ESTÁS BANEADO ÑO áéíóú"));
+    @DisplayName("accented letters keep their accent, as the lowercase letter")
+    void accentedLettersKeepTheirAccent() {
+        assertEquals("ᴇsᴛás ʙᴀɴᴇᴀᴅᴏ ñᴏ áéíóú", plain("ESTÁS BANEADO ÑO áéíóú"));
+        assertEquals(plain("GÜNAYDIN ÇÖP ŁĄKA ŚĆŻŹ"), plain("günaydin çöp łąka śćżź"));
+        assertEquals("łąᴋᴀ üçã ß", plain("ŁĄKA ÜÇÃ ß"));
+        // Turkish: both dotted letters are the small I, the dotless one is itself.
+        assertEquals("ɪı", plain("İı"));
+        // Already small: unchanged, the glyph drawn for Q included.
+        assertEquals("ǫᴜé", plain(plain("QUÉ")));
+    }
+
+    @Test
+    @DisplayName("an accented letter is measured as the vanilla font draws it")
+    void accentedWidths() {
+        assertEquals(6, Centering.pixelWidth("ñ"));
+        assertEquals(3, Centering.pixelWidth("Í"), "drawn í, two pixels and the gap");
+        assertEquals(Centering.pixelWidth(TextEngine.parse("{primary}ÍÑŁæ")), Centering.pixelWidth("{primary}ÍÑŁæ"));
+    }
+
+    // ------------------------------------------------------------------
+    // Per part: <normal> and <small>
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("<normal> leaves its letters, and only its letters, as written")
+    void normalPart() {
+        assertEquals("ᴀʙ Read Me ᴄᴅ", plain("ab <normal>Read Me</normal> cd"));
+        assertEquals("ᴀ Bc", plain("a <normal>Bc"), "unclosed: to the end");
+        assertEquals("ᴀ Bcᴅ", plain("a <NORMAL>Bc</NORMAL>d"), "names have no case, as in MiniMessage");
+        assertEquals("ʜᴇʟʟᴏ World", plain("{primary}Hello {info}<normal>&lWorld"));
+    }
+
+    @Test
+    @DisplayName("<small> draws small capitals with the switch off")
+    void smallPart() {
+        TextEngine.smallText(false);
+        assertEquals("Read ᴍᴇ Now", plain("Read <small>Me</small> Now"));
+        assertEquals("Read ᴍᴇ", PLAIN.serialize(Text.verbatim("Read <small>Me")));
+        TextEngine.smallText(true);
+        assertEquals("Read ᴍᴇ Now", PLAIN.serialize(Text.verbatim("Read <small>Me</small> Now")));
+    }
+
+    @Test
+    @DisplayName("they nest and end as every other tag does")
+    void partsNest() {
+        assertEquals("ᴀ B ᴄ D ᴇ", plain("a <normal>B <small>c</small> D</normal> e"));
+        assertEquals("Aʙ", plain("<b><normal>A</b>b"), "closing the tag around it closes it");
+        assertEquals("Aʙ", plain("<normal>A<reset>b"));
+        assertEquals("Aʙ", plain("<normal>A&rb"));
+        assertEquals("ᴀ</normal>", plain("a</normal>"), "closing nothing is text");
+        assertEquals("<normal>ᴀʙ", plain("\\<normal>ab"), "escaped is text");
+    }
+
+    @Test
+    @DisplayName("colour, gradient, hover and click hold around and inside them")
+    void partsKeepFormatting() {
+        Component gradient = TextEngine.parse("<gradient:#8a51c4:#ff6b9d>Ab<normal>Cd</normal></gradient>");
+        assertEquals("ᴀʙCd", PLAIN.serialize(gradient));
+        assertEquals(TextColor.fromHexString("#8a51c4"), firstColor(gradient));
+        assertTrue(gradient.toString().toLowerCase(java.util.Locale.ROOT).contains("#ff6b9d"), "it still reaches its last colour");
+
+        Component click = TextEngine.parse("<click:run_command:'/kit Pvp'><normal>Go</normal> now</click>");
+        assertEquals("Go ɴᴏᴡ", PLAIN.serialize(click));
+        assertEquals("/kit Pvp", Text.clickValue(click.clickEvent()));
+
+        Component hover = TextEngine.parse("<hover:show_text:'<red>One <normal>Two'>Name</hover>");
+        assertEquals("ɴᴀᴍᴇ", PLAIN.serialize(hover), "what a hover's text opens ends with it");
+        assertEquals("ᴏɴᴇ Two", PLAIN.serialize((Component) hover.hoverEvent().value()));
+    }
+
+    @Test
+    @DisplayName("a value is drawn as the part it stands in")
+    void valuesInParts() {
+        assertEquals("ᴋɪᴛ Diamond ᴅɪᴀᴍᴏɴᴅ", Text.of("Kit <normal>%kit%</normal> %kit%")
+                .withFormatted("%kit%", "<red>Diamond").plain());
+        assertEquals("Cᴏʟᴏᴜʀᴇᴅ".substring(1), Text.of("%tag%").withColored("%tag%", "<red>Coloured").plain().substring(1));
+        assertEquals("Coloured", Text.of("<normal>%tag%").withColored("%tag%", "<red>Coloured").plain());
+        assertEquals("Diamond ᴋɪᴛ", Text.of("<gradient:#8a51c4:#ff6b9d><normal>%kit%</normal> kit</gradient>")
+                .withFormatted("%kit%", "Diamond").plain());
+        assertEquals("Alex ᴀʟᴇx", PLAIN.serialize(
+                Text.component("<normal>%n%</normal> %n%", java.util.List.of("%n%", "Alex"))));
+        TextEngine.smallText(false);
+        assertEquals("ᴋɪᴛ ᴅɪᴀᴍᴏɴᴅ Steve Bob Diamond", Text.of("<small>Kit %kit% %name% %said%</small> %kit%")
+                .withFormatted("%kit%", "<red>Diamond").with("%name%", "Steve").withVerbatim("%said%", "Bob").plain(),
+                "a literal value and somebody's own words are never redrawn");
+        assertEquals("ᴀʟᴇx", PLAIN.serialize(Text.component("<small>%n%", java.util.List.of("%n%", "Alex"))));
+    }
+
+    @Test
+    @DisplayName("a value keeps the tags it was written with")
+    void partsInsideAValue() {
+        assertEquals("ᴋɪᴛ Read ᴍᴇ", Text.of("Kit %kit%").withFormatted("%kit%", "<normal>Read</normal> Me").plain());
+    }
+
+    @Test
+    @DisplayName("the caches keep both looks of a tagged line apart")
+    void partsAndCaches() {
+        String line = "{primary}One <normal>Two</normal> <small>Three</small>";
+        for (int pass = 0; pass < 2; pass++) {
+            assertEquals("ᴏɴᴇ Two ᴛʜʀᴇᴇ", plain(line));
+            assertEquals("One Two ᴛʜʀᴇᴇ", PLAIN.serialize(Text.verbatim(line)));
+        }
+        TextEngine.smallText(false);
+        assertEquals("One Two ᴛʜʀᴇᴇ", plain(line));
+    }
+
+    @Test
+    @DisplayName("what a player types cannot open either")
+    void partsAreNotInjected() {
+        String typed = "<small>Steve</small> <normal>x";
+        assertEquals(typed, Text.of("%t%").with("%t%", typed).plain());
+        assertEquals(typed, PLAIN.serialize(Text.colored(typed)), "a coloured value honours colours only");
+        assertEquals(typed, PLAIN.serialize(Text.verbatim(Text.escape(typed))));
+        assertEquals(typed, PLAIN.serialize(Text.verbatim(Text.safe(typed))));
+        assertEquals("Steve x", Text.strip(typed), "stripped to the letters typed, not redrawn");
+        TextEngine.smallText(false);
+        assertEquals("Steve x", Text.strip(typed));
+    }
+
+    @Test
+    @DisplayName("a command takes a value's words, not its small capitals")
+    void commandsTakeTheWords() {
+        Component line = Text.of("<click:run_command:'/clan join %c%'>Join</click>")
+                .withFormatted("%c%", "<small>Wolves</small>").build();
+        assertEquals("/clan join Wolves", Text.clickValue(line.clickEvent()));
+    }
+
+    @Test
+    @DisplayName("tags take no width, and a centred line is measured as drawn")
+    void partsAreMeasured() {
+        for (String line : new String[] {"<normal>fill it</normal> fill", "fill <small>fill</small> &lfill", "<hover:show_text:'<normal>x'>fill</hover>"}) {
+            assertEquals(Centering.pixelWidth(TextEngine.parse(line)), Centering.pixelWidth(line), line);
+        }
+        assertEquals(4, Lines.visibleLength("<normal>fill</normal>"));
+        String centred = Text.of("[center]<normal>fill %a% till</normal>").withFormatted("%a%", "kill\nlittle").plain();
+        for (String line : centred.split("\n")) {
+            assertEquals(Centering.center("<normal>" + line.strip()).indexOf('<'),
+                    line.length() - line.stripLeading().length(), line);
+        }
     }
 
     @Test

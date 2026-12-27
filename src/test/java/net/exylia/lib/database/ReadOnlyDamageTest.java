@@ -38,11 +38,10 @@ class ReadOnlyDamageTest {
         SqlSettings settings = SqlSettings.file("h2", dir.resolve("h2"));
         SqlBackend writable = SqlBackend.open(settings, "ReadOnlyDamageTest");
         writable.ensureTable(MODEL);
-        try (Connection connection = new org.h2.Driver().connect(writable.dialect().jdbcUrl(settings), credentials());
-             Statement statement = connection.createStatement()) {
+        try (Connection connection = writable.connection(); Statement statement = connection.createStatement()) {
             statement.execute("INSERT INTO \"read_only_runs\" VALUES ('resource_drop', 1)");
-            statement.execute("SHUTDOWN");
         }
+        // Closes the database too. A SHUTDOWN under the open pool would let it reopen the file writable.
         writable.close();
 
         SqlBackend backend = SqlBackend.open(settings.property("ACCESS_MODE_DATA", "r"), "ReadOnlyDamageTest");

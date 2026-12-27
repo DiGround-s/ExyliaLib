@@ -127,7 +127,7 @@ public final class DefaultsMerge {
         YamlConfiguration next = yaml();
         Set<String> offered = reviewed == null ? Set.of() : Set.copyOf(reviewed.getStringList(OFFERED));
         List<String> stillOffered = new ArrayList<>();
-        walk(disk, reviewed, shipped, next, new ArrayList<>(), added, pending, offered, stillOffered, followData);
+        walk(disk, reviewed, shipped, next, new ArrayList<>(), added, pending, offered, stillOffered, followData, menu(shipped));
         if (!stillOffered.isEmpty()) {
             next.set(OFFERED, stillOffered);
         }
@@ -207,7 +207,7 @@ public final class DefaultsMerge {
     private static void walk(@Nullable ConfigurationSection disk, @Nullable ConfigurationSection reviewed,
                              ConfigurationSection shipped, ConfigurationSection next, List<String> path,
                              List<Change> added, List<Change> pending,
-                             Set<String> offered, List<String> stillOffered, boolean followData) {
+                             Set<String> offered, List<String> stillOffered, boolean followData, boolean menu) {
         Set<String> keys = new LinkedHashSet<>(shipped.getKeys(false));
         if (reviewed != null) {
             keys.addAll(reviewed.getKeys(false));
@@ -232,8 +232,22 @@ public final class DefaultsMerge {
             if (now instanceof ConfigurationSection nowSection
                     && current instanceof ConfigurationSection currentSection
                     && (!known || before instanceof ConfigurationSection)) {
+                boolean component = nowSection.isString(MenuBlocks.USE);
+                if (menu && MenuBlocks.takesComponent(dotted) && (currentSection.isString(MenuBlocks.USE) != component
+                        || known && ((ConfigurationSection) before).isString(MenuBlocks.USE) != component)) {
+                    // One of the two is written out and the other taken from a component, or what was reviewed was.
+                    // Their keys do not mean the same, and one the owner deleted would look new, so the whole block
+                    // is one value.
+                    if (known && same(current, before)) {
+                        pending.add(new Change(childPath, Kind.CHANGED, plain(current), plain(now)));
+                        put(next, key, before);
+                    } else {
+                        put(next, key, now);
+                    }
+                    continue;
+                }
                 walk(currentSection, known ? (ConfigurationSection) before : null, nowSection,
-                        next.createSection(key), childPath, added, pending, offered, stillOffered, followData);
+                        next.createSection(key), childPath, added, pending, offered, stillOffered, followData, menu);
                 continue;
             }
 
@@ -286,6 +300,11 @@ public final class DefaultsMerge {
                 put(next, key, now);
             }
         }
+    }
+
+    /** Whether a shipped file is a menu, the only kind of file where {@link MenuBlocks#USE} means a component. */
+    private static boolean menu(ConfigurationSection root) {
+        return root.contains("title") && (root.contains("items") || root.contains("pagination") || root.contains("sections"));
     }
 
     private static final java.util.regex.Pattern PLACEHOLDER = java.util.regex.Pattern.compile("%[A-Za-z0-9_]+%");

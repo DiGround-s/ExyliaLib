@@ -39,6 +39,12 @@ public final class Eliminations {
         return OPEN.computeIfAbsent(name, key -> new PluginEliminations(plugin, name, scope));
     }
 
+    /** Closes a disabled plugin's scopes; the rows stay. Called by the library. */
+    public static void release(@NotNull Plugin plugin) {
+        for (PluginEliminations open : OPEN.values()) if (open.plugin() == plugin) open.close();
+        OPEN.values().removeIf(open -> open.plugin() == plugin);
+    }
+
     private static PluginEliminations closed(PluginEliminations stale) {
         stale.close();
         return null;
