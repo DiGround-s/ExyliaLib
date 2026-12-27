@@ -1,0 +1,125 @@
+# IKKE REDIGER — GENERERES PÅ NYTT VED HVER OPPSTART.
+#
+# Admin-huben til en kosmetikkplugin, åpnet av adminkommandoen uten argumenter.
+# Alle kosmetikkplugins bygget på bibliotekets kasse deler disse skjermene.
+#
+# Verdier: %admin_title% %admin_catalogue% %admin_online% %admin_showcases% %admin_blocks%
+# %admin_in_use% %admin_wearing% (spillere med en på), %admin_activity_label% %admin_activity%
+# (pluginens eget levende tall); en linje med en verdi pluginen ikke gir, tegnes ikke.
+title: '{primary}&lADMIN {letters_black}» {highlight}%admin_title%'
+size: 27
+type: SIMPLE
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+groups:
+  cards:
+    slots: "10-16"
+    spacing: split
+items:
+  header:
+    slot: 4
+    material: NETHER_STAR
+    name: "<gradient:{primary}:{secondary_light}>%admin_title%</gradient>"
+    lore:
+      - "{letters_black}Kosmetikkadmin"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Katalogen, spillerne,"
+      - " {letters}utstillingene og kasseblokkene."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Kosmetikk{letters_black}: {info}%admin_catalogue%"
+      - "  {letters_black}· {info}{icon:eye} {letters}I bruk{letters_black}: {info}%admin_in_use% {letters}av {info}%admin_online%"
+      - "  {letters_black}· {info}{icon:spark} {letters}%admin_activity_label%{letters_black}: {info}%admin_activity%"
+  catalogue:
+    group: cards
+    material: BOOKSHELF
+    name: "{letters}Kosmetikk {letters_black}▸ <gradient:{primary}:{secondary_light}>Katalog</gradient>"
+    lore:
+      - "{letters_black}Oppsettseksjon"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}All kosmetikk: del ut gjenstanden,"
+      - " {letters}kassenøkler, eller se en {highlight}visning{letters}."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:star} {letters}Kosmetikk{letters_black}: {info}%admin_catalogue%"
+      - ""
+      - "{primary}{icon:click} Klikk for å bla"
+    actions:
+      - 'exylialib:cosmetics catalogue'
+  players:
+    group: cards
+    material: PLAYER_HEAD
+    name: "{letters}Kosmetikk {letters_black}▸ <gradient:{primary}:{secondary_light}>Spillere</gradient>"
+    lore:
+      - "{letters_black}Oppsettseksjon"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Nøkler, opplåsninger og hva hver"
+      - " {letters}spiller på nett har {highlight}utrustet{letters}."
+      - "%admin_players_status%"
+      - "%admin_players_status%{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:eye} {letters}Bruker en nå{letters_black}: {info}%admin_wearing% {letters}av {info}%admin_online%"
+      - "  {letters_black}· {info}{icon:spark} {letters}%admin_activity_label%{letters_black}: {info}%admin_activity%"
+      - ""
+      - "{primary}{icon:click} Klikk for å bla"
+    actions:
+      - 'exylialib:cosmetics players'
+  showcases:
+    group: cards
+    condition: '%admin_has_showcases% == true'
+    material: ARMOR_STAND
+    name: "{letters}Kosmetikk {letters_black}▸ <gradient:{primary}:{secondary_light}>Utstillinger</gradient>"
+    lore:
+      - "{letters_black}Oppsettseksjon"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Steder som viser kosmetikken"
+      - " {letters}i {highlight}løkke {letters}til dem i nærheten."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Plassert{letters_black}: {info}%admin_showcases%"
+      - ""
+      - "{primary}{icon:click} Klikk for å administrere"
+    actions:
+      - 'exylialib:cosmetics showcases'
+  blocks:
+    group: cards
+    material: ENDER_CHEST
+    name: "{letters}Kosmetikk {letters_black}▸ <gradient:{primary}:{secondary_light}>Kasseblokker</gradient>"
+    lore:
+      - "{letters_black}Oppsettseksjon"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Blokker som åpner kassen"
+      - " {letters}når en spiller {highlight}klikker {letters}på dem."
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:iron} {letters}Bundet{letters_black}: {info}%admin_blocks%"
+      - ""
+      - "{primary}{icon:click} Klikk for å administrere"
+    actions:
+      - 'exylialib:cosmetics blocks'
+  settings:
+    slot: 18
+    material: COMPARATOR
+    name: "{letters}Plugin {letters_black}▸ <gradient:{primary}:{secondary_light}>Innstillinger</gradient>"
+    lore:
+      - "{letters_black}Konfigurasjon"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Endre pluginens innstillinger"
+      - " {letters}uten å redigere {highlight}filene{letters}."
+      - ""
+      - "{primary}{icon:click} Klikk {letters_black}· {letters}Åpne innstillinger"
+    actions:
+      - 'exylialib:cosmetics settings'

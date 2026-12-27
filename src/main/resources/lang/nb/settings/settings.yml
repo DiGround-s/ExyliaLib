@@ -1,0 +1,30 @@
+# Ordene på innstillingsskjermen (settings/settings.html), ett per t="key" der. Fargekoder som {info} virker
+# her; behold %placeholders%. Endringer vises på åpne skjermer innen noen sekunder.
+title: '{highlight}Innstillinger'
+subtitle:
+  root: '{letters_black}Hvordan serveren møter deg, samlet'
+  list: '{letters_black}Klikk et kort for å endre · hold over for å lese'
+root:
+  settings: Innstillinger
+  settings_about: Hvordan andre når deg og hvordan funksjonene møter deg
+  announcements: Kunngjøringer
+  announcements_about: Hvilke meldinger til hele serveren som når chatten din
+open: Åpne
+count: '{info}%entry_count% {letters_black}innstillinger'
+channels: '{info}%entry_count% {letters_black}kanaler · {error}%entry_muted% {letters_black}dempet'
+'on': '{success}● På'
+'off': '{error}● Av'
+locked: '{error}✘ {letters_black}Ikke for din rang'
+unavailable: '{letters_black}Av på denne serveren'
+this_server: '{letters_black}Bare på denne serveren'
+hint:
+  toggle: '{letters_black}Klikk · bytt'
+  step: '{letters_black}Klikk · neste   Høyre · forrige'
+  number: '{letters_black}Klikk · +%entry_step%   Høyre · -%entry_step%'
+  type: Skriv en verdi
+  open: '{letters_black}Klikk · åpne'
+empty:
+  title: Ingenting å stille inn her
+  hint: 'Plugins på serveren legger til her'
+back: '‹ %settings_parent%'
+close: Lukk

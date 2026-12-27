@@ -1,0 +1,42 @@
+# Modusskjermene: alle måter å spille på som pluginene på denne serveren tilbyr.
+# Endre stilen fritt: biblioteket legger bare til nøkler som mangler i filen.
+# Huben: opptil sju kategorikort. pagination.slots settes av
+# biblioteket, som sentrerer kortene på tredje rad (plass 18-26).
+menu-version: 1
+
+title: '{primary}&lMODUSER'
+size: 45
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+pagination:
+  item_template:
+    material: '%icon%'
+    name: '%name%'
+    glow: '%glow%'
+    lore:
+      - '%lore%'
+    actions:
+      - 'exylialib:modes_click'
+items:
+  header:
+    slot: 4
+    material: NETHER_STAR
+    name: "<gradient:{info}:{info_light}>Moduser</gradient>"
+    lore:
+      - "{letters_black}Servermoduser"
+      - ""
+      - "{info}✎ Informasjon"
+      - " {letters}Alle måter å spille på her,"
+      - " {letters}gruppert etter {highlight}type{letters}."
+      - ""
+      - "{info}✦ Statistikk"
+      - "  {letters_black}· {info}{icon:eye} {letters}Spiller{letters_black}: {info}%modes_playing%"

@@ -1,0 +1,12 @@
+# Ordene på modusskjermen (modes/modes.html), ett per t="key" der. Fargekoder som {info} virker
+# her; behold %placeholders%. Endringer vises på åpne skjermer innen noen sekunder.
+subtitle: '{letters_black}Velg en å spille · hold over et kort for å lese'
+count: '{info}%entry_count% {letters_black}moduser'
+open: '{success}● Åpen'
+closed: '{error}● Stengt'
+locked: '{error}✘ {letters_black}Ikke for din rang'
+playing: '{letters_black}· {info}%entry_players% {letters_black}spiller'
+empty:
+  title: 'Ingen moduser ennå'
+  hint: 'Plugins på serveren legger til her'
+back: '‹ %modes_parent%'

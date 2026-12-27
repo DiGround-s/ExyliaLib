@@ -1,0 +1,11 @@
+# Ordene på kasseåpningsskjermen (crate/opening.html), ett per t="key" der. Fargekoder som {success}
+# virker her; behold %placeholders%. Endringer vises på åpne skjermer innen noen sekunder.
+title: 'Åpner kasse'
+hint: '{letters_black}Shift hopper over · klikk for fart'
+counter: '{letters_black}Kasse'
+refund: '{warning}Eier den allerede {letters_black}» {highlight}+%crate_refund% {letters}tilbake'
+duplicate: '{warning}Eier den allerede'
+new: '{success}✔ Ny i samlingen din'
+rolling: '{letters_black}Trekker…'
+again: '{success}&lÅPNE EN TIL'
+done: '{highlight}&lFERDIG'

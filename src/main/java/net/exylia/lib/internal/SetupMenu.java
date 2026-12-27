@@ -60,7 +60,8 @@ public final class SetupMenu {
             new Language("tr", "Türkçe", "MAGENTA_BANNER"),
             new Language("de", "Deutsch", "YELLOW_BANNER"),
             new Language("pl", "Polski", "PINK_BANNER"),
-            new Language("it", "Italiano", "GREEN_BANNER"));
+            new Language("it", "Italiano", "GREEN_BANNER"),
+            new Language("nb", "Norsk", "LIGHT_BLUE_BANNER"));
 
     /** A colour theme: the five colours that make the identity; the meaning colours stay as they are. */
     record Theme(String id, String name, String icon, String primary, String secondary, String secondaryLight,
@@ -124,7 +125,7 @@ public final class SetupMenu {
     public static void load(@NotNull PluginMenus target) {
         hubChoices = SetupChoices.all().size();
         target.load(HUB, hub(hubChoices));
-        target.load(LANGUAGE, page(36, "11,12,13,14,15,20,21,23,24", 31, "BOOK", Lore.Tone.INFO,
+        target.load(LANGUAGE, page(36, "11,12,13,14,15,20,21,22,23,24", 31, "BOOK", Lore.Tone.INFO,
                 Phrases.tr("Language"), Phrases.tr("Setup · step 1"),
                 List.of(Phrases.tr("Every plugin set to {highlight}default"),
                         Phrases.tr("speaks the language chosen here."))));

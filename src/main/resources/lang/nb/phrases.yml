@@ -1,0 +1,2195 @@
+' {error}{0} too big to store were left out.': '{error}{0} for store til å lagres ble utelatt.'
+' {letters_black}(auto)': ' {letters_black}(auto)'
+' {letters_black}(faint)': ' {letters_black}(svak)'
+' {letters_black}» {letters}reloaded {0}': ' {letters_black}» {letters}lastet {0} på nytt'
+' {letters_black}» {warning}reload {0} {warning}to see it': ' {letters_black}» {warning}last {0} {warning}på nytt for å se det'
+' {letters_black}» {warning}{0} changed on disk and were left alone': ' {letters_black}» {warning}{0} endret på disk og ble latt i fred'
+' {letters_black}▎ {letters}Height {letters_black}» {info}Full': ' {letters_black}▎ {letters}Høyde {letters_black}» {info}Full'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}first corner': ' {letters_black}▎ {letters}Venstreklikk {letters_black}» {success}første hjørne'
+' {letters_black}▎ {letters}No default change waits for a decision.': ' {letters_black}▎ {letters}Ingen standardendring venter på et valg.'
+' {letters_black}▎ {letters}Right-click {letters_black}» {error}second corner': ' {letters_black}▎ {letters}Høyreklikk {letters_black}» {error}andre hjørne'
+' {letters_black}▎ {muted}and {0} more': ' {letters_black}▎ {muted}og {0} til'
+' {letters}(every {info}{0}{letters}min)': ' {letters}(hvert {info}{0}{letters}. min)'
+'%player% is the target, %mob% the template id. No leading slash.': '%player% er målet, %mob% mal-id-en. Uten skråstrek først.'
+'%player_name% and colour codes work': '%player_name% og fargekoder virker'
+'%player_name% is the player, no leading slash': '%player_name% er spilleren, uten skråstrek først'
+'%player_name% is the player, no leading slash; one command per line': '%player_name% er spilleren, uten skråstrek; én kommando per linje'
+'%player_name% is the player. No leading slash.': '%player_name% er spilleren. Uten skråstrek først.'
+'%player_name% is the player; one command per line, no slash': '%player_name% er spilleren; én kommando per linje, uten skråstrek'
+(no command): (ingen kommando)
+(no item): (ingen gjenstand)
+(not set): (ikke satt)
+(nothing yet): (ingenting ennå)
+0 appears behind the target. Above 0 blinks to a random spot on the ground that far.: 0 dukker opp bak målet. Over 0 blinker til et tilfeldig sted på bakken så langt unna.
+0 detonates at once: 0 detonerer med en gang
+0 for no fire. 3s.: 0 for ingen ild. 3s.
+0 for no limit. With either set, a mob with no target does not cast it.: 0 for ingen grense. Er en av dem satt, bruker en mob uten mål den ikke.
+0 for none, or blocks: 0 for ingen, eller blokker
+0 gives it to the target alone.: 0 gir den bare til målet.
+0 goes anywhere. Past it, it walks back; 8 blocks further, it is put back.: 0 går hvor som helst. Forbi den går den tilbake; 8 blokker lenger settes den tilbake.
+0 is east, 90 is south: 0 er øst, 90 er sør
+0 is level I: 0 er nivå I
+0 is only the flash.: 0 er bare blinket.
+0 lets its health decide. Above 0 nothing hurts it; each player's hit counts one.: 0 lar helsen avgjøre. Over 0 skader ingenting den; hvert treff fra en spiller teller én.
+0 only leaps. Above 0, whoever is that close as it lands takes its attack damage.: 0 bare hopper. Over 0 tar alle så nær ved landingen angrepsskaden.
+0 stays put: 0 står stille
+0 the model itself, 5 head, 7 dropped, 8 item frame: 0 selve modellen, 5 hode, 7 sluppet, 8 gjenstandsramme
+0 to 1: 0 til 1
+0 to 15: 0 til 15
+0, 1 or 2: 0, 1 eller 2
+0, or 0.4: 0, eller 0.4
+0, or 1s: 0, eller 1s
+0, or x,y,z for a tumble: 0, eller x,y,z for tumling
+0.05, or 50ms: 0.05, eller 50ms
+0.1, or 100ms: 0.1, eller 100ms
+0.15, or 150ms: 0.15, eller 150ms
+0.2 is four ticks; 1m30s works too: 0.2 er fire ticks; 1m30s går også
+0.3, or 300ms: 0.3, eller 300ms
+0.32, or 320ms: 0.32, eller 320ms
+0.4, or 400ms: 0.4, eller 400ms
+0.45, or 450ms: 0.45, eller 450ms
+0.5, or 500ms: 0.5, eller 500ms
+0.7, or 700ms: 0.7, eller 700ms
+0.9, or 900ms: 0.9, eller 900ms
+0; vanilla is 32: 0; vanilla er 32
+1 is the start; its fight's phases follow. 0 for any.: 1 er starten; kampens faser følger. 0 for alle.
+1 line: 1 linje
+1 reaches it: 1 når den
+1, from 0.5 to 2: 1, fra 0.5 til 2
+1, or 1-1.6: 1, eller 1-1.6
+1, or 1m30s: 1, eller 1m30s
+1, or 1s: 1, eller 1s
+100 blocks every hit. In hits mode no hit counts while it lasts.: 100 blokkerer alle treff. I treffmodus teller ingen treff så lenge den varer.
+12 when 0, 24 at most. It runs the way it faced as it wound up.: 12 når 0, høyst 24. Den løper dit den så da den ladet opp.
+16 at most, a fifth of a second apart.: Høyst 16, med et femtedels sekund mellom.
+1; also how far it carries: 1; også hvor langt den rekker
+1; dust particles only: 1; bare støvpartikler
+2.2, or 2s200ms: 2.2, eller 2s200ms
+3.5, or 1m: 3.5, eller 1m
+30s at most. Two per mob at once. Aim SELF makes it go with the mob.: Høyst 30s. To per mob samtidig. Sikte SELF gjør at den følger moben.
+30s, 1m30s, or forever.: 30s, 1m30s, eller for alltid.
+5, or 1m30s: 5, eller 1m30s
+5m, 1h. 0 stays until it dies.: 5m, 1h. 0 blir til den dør.
+A bare number is ticks. 10t, 1s, 1m30s.: Et tall alene er ticks. 10t, 1s, 1m30s.
+A cloud in the colour of what it casts.: En sky i fargen til det den kaster.
+A giant blade falls from the sky onto you.: Et kjempesverd faller fra himmelen over deg.
+A head: Et hode
+A second pose, so it goes down while you watch: En ny positur, så den går ned mens du ser på
+A shockwave ring that throws people back.: En sjokkbølgering som kaster folk bakover.
+A shriek that drowns everyone in darkness.: Et hyl som drukner alle i mørke.
+A spring off the ground in a puff of dust.: Et sprang fra bakken i en støvsky.
+A survival or adventure player. 0 needs nobody.: En spiller i survival eller adventure. 0 trenger ingen.
+A value is required.: En verdi er påkrevd.
+A vanished block goes back to its placer.: En forsvunnet blokk går tilbake til den som plasserte den.
+A whole amount between the two, paid each time the line comes up: Et helt tall mellom de to, betales hver gang linjen kommer
+ARROW RAIN: PILREGN
+AUTO is the type's own. GROUND strikes where the target stood as the wind-up began.: AUTO er typens egen. GROUND slår der målet sto da oppladningen startet.
+Added to its name while in this phase, such as &c⚡. NONE for none.: Legges til navnet i denne fasen, f.eks. &c⚡. NONE for ingen.
+After any skill but EFFECT and COMMAND, how long before the next. 0 for none.: 'Ventetid til neste, etter alle evner unntatt EFFECT og COMMAND. 0 for ingen.'
+Aim: Sikte
+Alive at once: Levende samtidig
+Always runs around: Løper alltid rundt
+Answer yes or no.: Svar ja eller nei.
+Anything but NONE makes it glow.: Alt unntatt NONE får den til å lyse.
+Appears at, as x,y,z: Dukker opp ved, som x,y,z
+Around its target. 6 when 0.: Rundt målet. 6 når 0.
+Arrows fall on the spots it marks.: Piler faller på stedene den merker.
+At {0}% health: Ved {0}% helse
+Aura: Aura
+BALL, BALL_LARGE, STAR, BURST or CREEPER: BALL, BALL_LARGE, STAR, BURST eller CREEPER
+BLADE RING: SVERDRING
+BLINK: BLINK
+Between two attacks: Mellom to angrep
+Between two hits of one player: Mellom to treff fra én spiller
+Blank keeps the vanilla value.: 'Tomt beholder vanilla-verdien.'
+Blinks up to: Blinker opptil
+Block it is made of: Blokken den er laget av
+Blocks: Blokker
+Blocks and entities can be used.: Blokker og entiteter kan brukes.
+Browse a head: Finn et hode
+Burns: Brenner
+Burns for: Brenner i
+CHAIN LIGHTNING: KJEDELYN
+CHARGE: STORMLØP
+CLEAVE: KLØYVING
+'CONE: its angle in degrees, 60 when 0. LINE: its width in blocks, 1.6 when 0.': 'CONE: vinkelen i grader, 60 når 0. LINE: bredden i blokker, 1.6 når 0.'
+CYCLE changes it every second.: CYCLE bytter den hvert sekund.
+Calls a burning rock down where you stand.: Kaller ned en brennende stein der du står.
+Cancel: Avbryt
+Cannot be ridden, leashed, fed or opened: Kan ikke ris, bindes, mates eller åpnes
+Carried by whoever set it off: Bæres av den som utløste den
+Chains from the wrists to the floor this far out: Lenker fra håndleddene til gulvet så langt ut
+Chance out of 100: Sjanse av 100
+Chance, in percent: Sjanse, i prosent
+Change something: Endre noe
+Change the effects: Endre effektene
+Change the effects on those inside: Endre effektene på dem inni
+Change the icon: Endre ikonet
+Change the item: Endre gjenstanden
+Change what it plays: Endre hva den spiller
+Channels a burst of healing.: Kanaliserer en bølge av helbredelse.
+Choose a position from the grid.: Velg en posisjon i rutenettet.
+Choose an option: Velg et alternativ
+Choose one of the available options.: Velg et av alternativene.
+'Choose one of: {0}': 'Velg en av: {0}'
+Colour: Farge
+Colour it fades to: Fargen den toner til
+Command the console runs: Kommando konsollen kjører
+Command, without the slash: Kommando, uten skråstrek
+Condition: Betingelse
+Condition (blank for none): Betingelse (tomt for ingen)
+Confirm: Bekreft
+Cooldown: Nedkjøling
+Crouches, then lands on you hard.: Huker seg og lander hardt på deg.
+Currency: Valuta
+Custom Head: Tilpasset hode
+Custom Item: Tilpasset gjenstand
+Custom model data: Custom model data
+DREAD: GRU
+Damage: Skade
+Damage a second: Skade per sekund
+Damage each: Skade per treff
+Damage it blocks, in percent: Skade den blokkerer, i prosent
+Damage per strike: Skade per nedslag
+Damage, times its own: Skade, ganger sin egen
+Dances the frames again when they end; the cycle must close: Danser bildene på nytt når de er ferdige; syklusen må lukkes
+Degrees further round each beat: Grader lenger rundt per slag
+Degrees it turns on the spot: Grader den snur på stedet
+Display name: Visningsnavn
+Does not burn in daylight: Brenner ikke i dagslys
+Drags everyone around it inwards.: Drar alle rundt seg innover.
+Drags you to it on a chain.: Drar deg til seg i en lenke.
+Draw it with: Tegn den med
+Draws a constellation, then drops its stars.: Tegner et stjernebilde, og slipper så stjernene.
+Drops no vanilla experience: Slipper ingen vanilla-XP
+Drops no vanilla loot: Slipper ingen vanilla-loot
+EARTHSPLITTER: JORDKLØYVER
+ENRAGE: RASERI
+ERUPTION: UTBRUDD
+Effect: Effekt
+Effects: Effekter
+Enabled: Aktivert
+Ends at, as x,y,z: Slutter ved, som x,y,z
+Ends up at, as x,y,z: Havner ved, som x,y,z
+Enter a duration of at least {0}.: Skriv en varighet på minst {0}.
+Enter a duration of at most {0}.: Skriv en varighet på høyst {0}.
+Enter a duration, such as 30s or 1h30m.: Skriv en varighet, f.eks. 30s eller 1h30m.
+Enter a number.: Skriv et tall.
+Enter a value of at least {0}.: Skriv en verdi på minst {0}.
+Enter a value of at most {0}.: Skriv en verdi på høyst {0}.
+Enter a whole number.: Skriv et helt tall.
+Enter an amount of at least {0}.: Skriv et antall på minst {0}.
+Enter an amount of at most {0}.: Skriv et antall på høyst {0}.
+Enter an amount, such as 100 or 10M.: Skriv et antall, f.eks. 100 eller 10M.
+Enter an id.: Skriv en id.
+Enter something that can become an id.: Skriv noe som kan bli en id.
+Entering each phase: Ved starten av hver fase
+Entering phase {0}: Ved starten av fase {0}
+Every: Hver
+Every day: Hver dag
+Every {0}: Hver {0}
+Exactly as it is spelled in game, such as {0}.: Nøyaktig slik det staves i spillet, f.eks. {0}.
+Experience levels: XP-nivåer
+Experience points: XP-poeng
+Export: Eksporter
+FIXED, VERTICAL, HORIZONTAL or CENTER: FIXED, VERTICAL, HORIZONTAL eller CENTER
+FROST NOVA: FROSTNOVA
+Fade in: Ton inn
+Fade out: Ton ut
+Faint particles, the way a beacon gives them: Svake partikler, slik et beacon gir dem
+Falling hurts players.: Fall skader spillere.
+Falls at, in blocks per second squared: Faller med, i blokker per sekund i andre
+Fires at this much health, in percent: Utløses ved så mye helse, i prosent
+Fixed light level: Fast lysnivå
+Fixed roll, in degrees: Fast rulling, i grader
+Fixed tilt, in degrees: Fast helning, i grader
+Fixed turn, in degrees: Fast dreining, i grader
+Flight time: Flytid
+Flinches when it is struck: Rykker til når den blir truffet
+Focuses a crystal, then fires a searing beam.: Samler en krystall, og skyter en brennende stråle.
+For: For
+Frames it is drawn over: Bilder den tegnes over
+Freezes everyone close in place.: Fryser alle i nærheten fast.
+From this much health, in percent: Fra så mye helse, i prosent
+GRAVITY WELL: GRAVITASJONSBRØNN
+GROUND SLAM: BAKKESLAG
+Glows through walls: Lyser gjennom vegger
+Goes up by: Øker med
+Group {0}, every: Gruppe {0}, hver
+HOOK: KROK
+Health: Helse
+Health, range and players it needs.: Helse, rekkevidde og spillere den trenger.
+Height above the anchor: Høyde over ankeret
+Hits left in hits mode. 0 and 100 for always.: Treff igjen i treffmodus. 0 og 100 for alltid.
+Hits left in hits mode. Between 0 and 100.: Treff igjen i treffmodus. Mellom 0 og 100.
+Hits mode only. 500ms, 1s. 0 for none.: Bare treffmodus. 500ms, 1s. 0 for ingen.
+Hits to break it: Treff for å knuse den
+How an item is held: Hvordan en gjenstand holdes
+How big it is; 1 is player-sized: Hvor stor den er; 1 er spillerstørrelse
+How far a blow shoves it, in blocks: Hvor langt et slag dytter den, i blokker
+How far it leaps from one player to the next. 6 when 0.: Hvor langt den hopper fra spiller til spiller. 6 når 0.
+How far off the ground it hangs: Hvor høyt over bakken den henger
+How far the arms and legs open out: Hvor langt armer og bein åpner seg
+How fast it plays, or a range it rolls from each play: Hvor fort den spilles, eller et intervall den trekker fra hver gang
+How fast the pieces leave, outwards: Hvor fort bitene drar utover
+How fast they leave, upwards: Hvor fort de drar oppover
+'How finely a body in blocks is drawn, 1 to 5 (5: the design on every face)': 'Hvor fint en kropp av blokker tegnes, 1 til 5 (5: designet på hver side)'
+'How it is drawn: its warning, its release and its impact.': 'Hvordan den tegnes: varsel, slipp og treff.'
+How it lies: Hvordan den ligger
+How long: Hvor lenge
+How long a temporary block lasts.: Hvor lenge en midlertidig blokk varer.
+How long before any of that happens: Hvor lenge før noe av det skjer
+How long before that second pose: Hvor lenge før den andre posituren
+How long between beats: Hvor lenge mellom slagene
+How long between blows: Hvor lenge mellom treffene
+How long between frames: Hvor lenge mellom bildene
+How long between tilts: Hvor lenge mellom vippene
+How long from the start until the strings or chains break: Hvor lenge fra start til tråder eller lenker ryker
+How long it hangs there: Hvor lenge den henger der
+How long it lasts: Hvor lenge den varer
+How long it stands whole first: Hvor lenge den står hel først
+How long it stays: Hvor lenge den blir
+How long the lift takes: Hvor lenge løftet tar
+How long the movement takes: Hvor lenge bevegelsen tar
+How long the pieces last: Hvor lenge bitene varer
+How long to wait: Hvor lenge det skal ventes
+How many: Hvor mange
+How many tilts: Hvor mange vipper
+How many times it is struck: Hvor mange ganger den blir truffet
+How many times its size a head reaches: Hvor mange ganger sin størrelse et hode rekker
+How much experience: Hvor mye XP
+How much money: Hvor mye penger
+How much of it is the entry, played once: Hvor mye av den som er inngangen, spilt én gang
+How much the loose joints lag and overshoot: Hvor mye de løse leddene henger etter og svinger forbi
+How much the pieces differ in size: Hvor mye bitene varierer i størrelse
+How much the pieces differ, 0 to 1: Hvor mye bitene varierer, 0 til 1
+How often it is tried. 1s at least.: Hvor ofte det prøves. Minst 1s.
+How tall one letter is, in blocks: Hvor høy én bokstav er, i blokker
+How the change looks, the mob held still 1.2s for it. Default is enrage; none also skips the hold.: Hvordan byttet ser ut, moben holdes stille i 1.2s. Standard er enrage; none hopper over pausen.
+How the movement is spread: Hvordan bevegelsen fordeles
+Hunts the nearest player: Jakter på nærmeste spiller
+Immune to fire and lava: Immun mot ild og lava
+Import: Importer
+Insert an item: Sett inn en gjenstand
+It stops, faces its aim and telegraphs this long before it lands. 0 lands at once. 800ms, 1.5s.: Den stopper, sikter og varsler så lenge før den treffer. 0 treffer straks. 800ms, 1.5s.
+Item: Gjenstand
+Its group decides how often. This is the least time between two of its own casts; 0 for none.: Gruppen avgjør hvor ofte. Dette er minste tid mellom to av dens egne bruk; 0 for ingen.
+Its style, tint and your own lines.: Stil, nyanse og dine egne linjer.
+JUDGEMENT: DOM
+Jump range: Hopperekkevidde
+Jump range, in blocks: Hopperekkevidde, i blokker
+Jumps: Hopper
+LINE: LINE
+Lands hard within: Lander hardt innenfor
+Lands hard within, in blocks: Lander hardt innenfor, i blokker
+Lasts: Varer
+Leaps and shatters the floor around it.: Hopper og knuser bakken rundt seg.
+Least amount: Minste antall
+Least money: Minste beløp
+Leave it off to keep the item this line already gives: La stå av for å beholde gjenstanden linjen allerede gir
+Leaves a poison cloud where you stood.: Etterlater en giftsky der du sto.
+Leaves a trail: Etterlater et spor
+Leaves after: Forsvinner etter
+Level, as a player reads it: Nivå, slik spilleren leser det
+Light level, 0 to 15: Lysnivå, 0 til 15
+Lightning that leaps from player to player.: Et lyn som hopper fra spiller til spiller.
+Looks like: Ser ut som
+Lowers its head and runs you down.: Senker hodet og løper deg ned.
+METEOR: METEOR
+MIASMA: MIASMA
+MONEY: PENGER
+Makes no sound: Lager ingen lyd
+Marks a spot, then calls a bolt onto it.: Merker et sted, og kaller et lyn ned på det.
+Material: Materiale
+Message to send: Melding som sendes
+Message when it lands: Melding når den lander
+Message when it lands (blank for none): Melding når den lander (tomt for ingen)
+Minimum players online: Minste antall spillere på nett
+Minions never summon.: Undersåtter tilkaller aldri.
+Most amount: Høyeste antall
+Most money: Høyeste beløp
+Name: Navn
+Name (blank to show the command): Navn (tomt for å vise kommandoen)
+Name (blank to show the first line): Navn (tomt for å vise første linje)
+Name gains: Navnet får
+Needs a player within: Trenger en spiller innenfor
+Needs a player within, in blocks: Trenger en spiller innenfor, i blokker
+Never picks up items: Plukker aldri opp gjenstander
+Never targets anything: Angriper aldri noe
+'No': Nei
+No auras are registered. NONE for none.: Ingen auraer er registrert. NONE for ingen.
+Nothing drawn; only its own lines play.: Ingenting tegnes; bare egne linjer spilles.
+Now {0}. The effect list opens after submitting.: Nå {0}. Effektlisten åpnes etter innsending.
+Now {0}. The line list opens after submitting.: Nå {0}. Linjelisten åpnes etter innsending.
+On death: Ved død
+On spawn: Ved spawn
+Once to each player it runs through, who is thrown aside.: Én gang per spiller den løper gjennom, som kastes til side.
+One command per line, without the slash: Én kommando per linje, uten skråstrek
+One line; add another for a second.: Én linje; legg til en til for en andre.
+One skill of the group per period, picked by weight. 1s at least.: Én evne fra gruppen per periode, valgt etter vekt. Minst 1s.
+Only blocks a player placed can break.: Bare blokker en spiller har plassert kan knuses.
+Explosions only break blocks a player placed.: Eksplosjoner knuser bare blokker en spiller har plassert.
+Only in phase: Bare i fase
+Only matters while the particles are shown.: Teller bare så lenge partiklene vises.
+Only region members can act inside.: Bare medlemmer av regionen kan handle inni.
+Only the allowed blocks can be placed.: Bare de tillatte blokkene kan plasseres.
+Only the breakable blocks can break.: Bare de knusbare blokkene kan knuses.
+Opens portals and calls its minions through.: Åpner portaler og kaller undersåttene gjennom.
+Outline colour: Konturfarge
+POUNCE: SPRANGANGREP
+PRISM BEAM: PRISMESTRÅLE
+Particles per point: Partikler per punkt
+Permission (blank for none): Tillatelse (tomt for ingen)
+Permission needed: Krever tillatelse
+Permission needed (blank for none): Krever tillatelse (tomt for ingen)
+Phase: Fase
+Pick what it does and build it from scratch.: Velg hva den gjør og bygg den fra bunnen.
+Pitch: Tonehøyde
+Placed blocks vanish on their own.: Plasserte blokker forsvinner av seg selv.
+Player Head: Spillerhode
+Players can break blocks.: Spillere kan knuse blokker.
+Players can come in, teleports included.: Spillere kan komme inn, teleport inkludert.
+Players can drop items.: Spillere kan slippe gjenstander.
+Players can hurt each other.: Spillere kan skade hverandre.
+Players can leave, teleports included.: Spillere kan gå ut, teleport inkludert.
+Players can pick items up.: Spillere kan plukke opp gjenstander.
+Players can place blocks.: Spillere kan plassere blokker.
+Players it hits in all, the target first. 8 at most.: Spillere den treffer totalt, målet først. Høyst 8.
+Plays: Spiller av
+Plays the path again when it ends; it must close: Spiller banen på nytt når den slutter; den må være lukket
+Points away from the centre: Peker bort fra sentrum
+Priority, higher plays first: Prioritet, høyest spilles først
+Projectile: Prosjektil
+Props tied to its joints, by name from rigs.yml: Rekvisitter festet til leddene, etter navn fra rigs.yml
+Puppet strings up to this height: Marionettetråder opp til denne høyden
+Put a different item in: Legg inn en annen gjenstand
+RENEW: FORNY
+Radius: Radius
+Radius, in blocks: Radius, i blokker
+Reach: Rekkevidde
+Reach, in blocks: Rekkevidde, i blokker
+Reaches: Rekker
+Resistance: Motstand
+Resists: Motstår
+Restores: Gjenoppretter
+Restores, in percent of max health: Gjenoppretter, i prosent av maks helse
+Roam, in blocks: Vandrer, i blokker
+Roars and runs faster for a while.: Brøler og løper raskere en stund.
+Rotation group: Rotasjonsgruppe
+Rotation, in degrees: Rotasjon, i grader
+Runs: Løper
+SHIELD BUBBLE: SKJOLDBOBLE
+SMITE: LYNSLAG
+STARFALL: STJERNEREGN
+SUMMON PORTAL: TILKALLINGSPORTAL
+SUPERNOVA: SUPERNOVA
+Scale: Skala
+Scatter: Spredning
+Scatter, in blocks: Spredning, i blokker
+Seconds between beats: Sekunder mellom slagene
+'Seen by: a radius, 0 for them alone, or world': 'Sett av: en radius, 0 for bare dem, eller world'
+Sets them alight for: Setter fyr på dem i
+Shakes players this close, in blocks: Rister spillere så nær, i blokker
+Shape: Form
+Show the icon in the corner of the screen: Vis ikonet i hjørnet av skjermen
+Show the swirling particles: Vis virvelpartiklene
+Shows the icon in the corner of the screen: Viser ikonet i hjørnet av skjermen
+Shows the swirling particles: Viser virvelpartiklene
+Shrinks away at the end: Krymper bort til slutt
+Shrinks down with a pop.: Krymper med et plopp.
+Size: Størrelse
+Size it ends at: Sluttstørrelse
+Size it starts at: Startstørrelse
+'Skills of one group take turns: one per period, picked by weight. NONE rolls on its own.': 'Evner i samme gruppe bytter på: én per periode, valgt etter vekt. NONE trekker alene.'
+Spawns as a baby: Spawner som baby
+Speed: Fart
+Speed kept on landing, 0 to 1: Fart beholdt ved landing, 0 til 1
+Speed lines and a gust.: Fartsstriper og et vindkast.
+Speed, times its own: Fart, ganger sin egen
+Spins a ring of blades around itself.: Snurrer en ring av sverd rundt seg.
+Spins up a tornado that hurls you away.: Lager en tornado som slynger deg bort.
+Splits the ground in a line at you.: Sprekker bakken i en linje mot deg.
+Spread: Spredning
+Spread, as x,y,z: Spredning, som x,y,z
+Spread, in blocks: Spredning, i blokker
+Starts at, as x,y,z: Starter ved, som x,y,z
+Starts below: Starter under
+Starts below this much health, in percent: Starter under så mye helse, i prosent
+Stays for: Blir i
+Stops turning once it lands: Slutter å snurre når den lander
+Strength: Styrke
+Strikes: Nedslag
+Style: Stil
+Submit: Send inn
+Subtitle: Undertittel
+Swallows the light, then bursts like a star.: Sluker lyset, og sprekker som en stjerne.
+Swells up with a pop.: Svulmer opp med et plopp.
+TEMPEST: UVÆR
+TYPE A HEX VALUE: SKRIV EN HEX-VERDI
+Takes aim, then fires at you.: Sikter, og skyter på deg.
+Takes turns in {0}: Bytter på i {0}
+Target: Mål
+Target at least this far, in blocks: Mål minst så langt unna, i blokker
+Target at most this far, in blocks: Mål høyst så langt unna, i blokker
+Template: Mal
+Template id: Mal-id
+Ten at most.: Høyst ti.
+That duration is too large.: Den varigheten er for lang.
+That option is not accepted.: Det valget godtas ikke.
+That position is already taken.: Den posisjonen er allerede tatt.
+That value could not be read.: Den verdien kunne ikke leses.
+That value is not accepted.: Den verdien godtas ikke.
+The choreography, frame by frame: Koreografien, bilde for bilde
+The colour it is drawn in; the theme's by default.: Fargen den tegnes i; temaets som standard.
+The damage it takes is divided by this. 1 changes nothing; 0.1 to 10.: Skaden den tar deles på dette. 1 endrer ingenting; 0.1 til 10.
+The fastest a looping body may get: Det raskeste en kropp i løkke kan bli
+The ground under you boils, then bursts.: Bakken under deg koker, og sprekker.
+The line above the hotbar: Linjen over hurtigfeltet
+The line, as it is written: Linjen, slik den er skrevet
+The message: Meldingen
+The most the gap may be divided by: Det meste mellomrommet kan deles på
+The name of a skill cast right after this one lands. NONE for none.: Navnet på en evne som brukes rett etter at denne lander. NONE for ingen.
+The shortest gap between two casts. 5s, 1m.: Korteste tid mellom to bruk. 5s, 1m.
+The style that suits its type.: Stilen som passer typen.
+The whole line, after the token: Hele linjen, etter taggen
+Then: Deretter
+This field is required.: Dette feltet er påkrevd.
+Throws: Kaster
+Tier: Nivå
+Tier (blank for none): Nivå (tomt for ingen)
+Times it plays: Antall avspillinger
+Tint: Nyanse
+Title: Tittel
+To whoever stands within a block and a half as it lands.: Til den som står innen halvannen blokk når den lander.
+Travels towards the centre: Beveger seg mot sentrum
+Turns a second: Omdreininger per sekund
+Turns around: Snur seg
+Turns it carries round the anchor: Omdreininger den gjør rundt ankeret
+Turns it makes while it hangs: Omdreininger mens den henger
+Turns over its life: Omdreininger i levetiden
+Turns to face the player: Snur seg mot spilleren
+Turns to face the viewer: Snur seg mot den som ser
+Turns to face whoever did it: Snur seg mot den som gjorde det
+'Travels with whoever did it': Følger den som gjorde det
+Twinkles: Blinker
+UNKNOWN: UKJENT
+Up to this much health, in percent: Opp til så mye helse, i prosent
+Upward speed. 0.8 is a hop, 1.5 a leap.: Fart oppover. 0.8 er et hopp, 1.5 et byks.
+Use at least {0} characters.: Bruk minst {0} tegn.
+Use at most {0} characters.: Bruk høyst {0} tegn.
+Use only letters, numbers, - and _.: Bruk bare bokstaver, tall, - og _.
+Use this item: Bruk denne gjenstanden
+VOLLEY: SALVE
+Vanishes and reappears behind you.: Forsvinner og dukker opp bak deg.
+Variant: Variant
+Volume: Volum
+Waits first: Venter først
+Watch it from a stand-in four blocks ahead.: Se den fra en stedfortreder fire blokker foran.
+Wears what they died in: Har på seg det de døde i
+Weight: Vekt
+Weight against its siblings: Vekt mot søsknene
+'Copies in total, every player (0 for no limit)': Eksemplarer totalt, alle spillere (0 for ingen grense)
+Weight in its group: Vekt i gruppen
+What a sign body spells: Hva en skiltkropp staver
+What another skill's Then calls it by. NONE for none.: Navnet en annen evnes Deretter bruker. NONE for ingen.
+What can be placed when the list is on.: Hva som kan plasseres når listen er på.
+What can break when the list is on.: Hva som kan knuses når listen er på.
+What happens to the body: Hva som skjer med kroppen
+What is left of a flattened piece's height: Hva som er igjen av høyden til en flat bit
+What is worn on the head: Hva som bæres på hodet
+What it does after the last frame: Hva den gjør etter siste bilde
+What the gap is divided by after each beat: Hva mellomrommet deles på etter hvert slag
+What the left hand holds: Hva venstre hånd holder
+What the right hand holds: Hva høyre hånd holder
+What the speed is multiplied by each cycle: Hva farten ganges med hver syklus
+When: Når
+When it fires and what it does.: Når den utløses og hva den gjør.
+When it hits: Når den treffer
+When it is hit: Når den blir truffet
+Where the camera goes, frame by frame: Hvor kameraet går, bilde for bilde
+Which: Hvilken
+Which block: Hvilken blokk
+'Which figure': Hvilken figur
+Which effect: Hvilken effekt
+Which one do you want to change?: Hvilken vil du endre?
+Which particle: Hvilken partikkel
+Which sound: Hvilken lyd
+Which spectator a {crowd} body wears: Hvilken tilskuer en {crowd}-kropp bærer
+Which way it is thrown or flies, in degrees: Hvilken vei den kastes eller flyr, i grader
+Whose eyes it takes: Hvem sine øyne den tar
+Wind-up: Opplading
+Wind-up, aim, turns and what it chains into.: Opplading, sikte, omdreininger og hva den kjeder til.
+Winds back, then sweeps everything ahead.: Trekker seg bak og feier alt foran.
+Wipe: Slett
+Worn on its back: Bæres på ryggen
+Wraps itself in a ward that blunts blows.: Pakker seg inn i et vern som demper slag.
+'Write it as #rrggbb, such as #8a51c4.': 'Skriv det som #rrggbb, f.eks. #8a51c4.'
+'Yes': Ja
+Your own lines, played as it lands. With any, AUTO draws no style.: Dine egne linjer, spilt når den lander. Med noen tegner AUTO ingen stil.
+Your own lines, played as the wind-up starts.: Dine egne linjer, spilt når oppladingen starter.
+a custom item: en tilpasset gjenstand
+'a name or #rrggbb': 'et navn eller #rrggbb'
+'a name or #rrggbb; dust particles only': 'et navn eller #rrggbb; bare støvpartikler'
+'a name, #rrggbb or a {palette} token': 'et navn, #rrggbb eller en {palette}-kode'
+a section: en seksjon
+an item: en gjenstand
+an item, as in CARVED_PUMPKIN: en gjenstand, som CARVED_PUMPKIN
+an item, as in POPPY: en gjenstand, som POPPY
+at least {0} since the last one: minst {0} siden sist
+at most {0} online: høyst {0} på nett
+auto: auto
+'auto: {0}': 'auto: {0}'
+blank keeps each one's own: tomt beholder hver sin
+blank keeps each one; - removes it from all: tomt beholder hver; - fjerner den fra alle
+blank keeps each one; {0} removes it from all: tomt beholder hver; {0} fjerner den fra alle
+burst, spread, knocked, vortex, balloon, helicopter, plane, flatten, melt, sign, thrown or animate: burst, spread, knocked, vortex, balloon, helicopter, plane, flatten, melt, sign, thrown eller animate
+command: kommando
+custom skull: tilpasset hode
+default: standard
+economy: økonomi
+enrage {letters_black}(auto): enrage {letters_black}(auto)
+every registered table ({0}): alle registrerte tabeller ({0})
+every {0}: hver {0}
+experience: XP
+for a resource pack model: for en modell fra en resource pack
+for block and item particles: for blokk- og gjenstandspartikler
+forever: for alltid
+hold, burst, collapse, implode, dissolve or spell: hold, burst, collapse, implode, dissolve eller spell
+in {0}: om {0}
+in, out, in_out, back, bounce, elastic or linear: in, out, in_out, back, bounce, elastic eller linear
+item: gjenstand
+item, block, head or text: item, block, head eller text
+item, block, head or text; leave empty for particles: item, block, head eller text; la stå tomt for partikler
+just now: akkurat nå
+lying, standing, crawling, sneaking or spinning: lying, standing, crawling, sneaking eller spinning
+message: melding
+min|max, such as 0.7|1.8, or one number. 0.1 at least.: min|max, f.eks. 0.7|1.8, eller ett tall. Minst 0.1.
+money: penger
+never: aldri
+none: ingen
+'none: it has impact lines': 'ingen: den har treff-linjer'
+nothing: ingenting
+now {0}; a picker opens after submitting: nå {0}; en velger åpnes etter innsending
+now {0}; the effect list opens after submitting: nå {0}; effektlisten åpnes etter innsending
+out, in, in_out or linear: out, in, in_out eller linear
+potion: trylledrikk
+s ⌚: s ⌚
+same as size: samme som størrelsen
+shorthand for to:0,n,0: kortform for to:0,n,0
+source, target or both; source by default: source, target eller both; source som standard
+the check did not finish: sjekken ble ikke ferdig
+the last frame: det siste bildet
+the target: målet
+the whole world: hele verden
+them alone: bare dem
+theme: tema
+ticks, or 1s; 1 draws it at once: ticks, eller 1s; 1 tegner den straks
+ticks, or 5s; 100 by default: ticks, eller 5s; 100 som standard
+tophat, or crown,wand for two: tophat, eller crown,wand for to
+true, victim or false: true, victim eller false
+unknown: ukjent
+world's own: verdens egen
+x, y or z: x, y eller z
+'{0} XP': '{0} XP'
+'{0} a second': '{0} per sekund'
+'{0} ago': for {0} siden
+'{0} blocks': '{0} blokker'
+'{0} coins': '{0} mynter'
+'{0} has no registered tables.': '{0} har ingen registrerte tabeller.'
+'{0} lines': '{0} linjer'
+'{0} wide': '{0} bred'
+'{0} {letters_black}» {letters}a whole number, 0 or more': '{0} {letters_black}» {letters}et helt tall, 0 eller mer'
+'{0}% health': '{0}% helse'
+'{0}''s Head': '{0} sitt hode'
+'{0}+ players online': '{0}+ spillere på nett'
+'{0}-{1} blocks': '{0}-{1} blokker'
+'{error}&lCANCEL': '{error}&lAVBRYT'
+'{error}&lUNREADABLE ENTRY': '{error}&lULESELIG OPPFØRING'
+'{error}&l← PREVIOUS PAGE': '{error}&l← FORRIGE SIDE'
+'{error}Cancel': '{error}Avbryt'
+'{error}DENY': '{error}AVSLÅ'
+'{error}Deny': '{error}Avslå'
+'{error}Taken': '{error}Opptatt'
+'{error}Taken {letters_black}» {letters}{0}': '{error}Opptatt {letters_black}» {letters}{0}'
+'{error}That block holds nothing to import.': '{error}Den blokken har ingenting å importere.'
+'{error}That head is too long to store.': '{error}Det hodet er for langt til å lagres.'
+'{error}That is not a head.': '{error}Det er ikke et hode.'
+'{error}That item is too big to store as an icon. Pick a material or a head instead.': '{error}Gjenstanden er for stor til å lagres som ikon. Velg et materiale eller et hode.'
+'{error}That item is too big to store. Shorten its lore, or use a plainer item.': '{error}Gjenstanden er for stor til å lagres. Kort ned loren, eller bruk en enklere gjenstand.'
+'{error}That option could not be read.': '{error}Det valget kunne ikke leses.'
+'{error}The search box is unavailable here.': '{error}Søkefeltet er ikke tilgjengelig her.'
+'{error}failed': '{error}mislyktes'
+'{error}none': '{error}ingen'
+'{error}off': '{error}av'
+'{error}removed': '{error}fjernet'
+'{error}● {letters}Right Click {letters_black}» Delete': '{error}● {letters}Høyreklikk {letters_black}» Slett'
+'{error}✘ Turned off': '{error}✘ Slått av'
+'{highlight}&lEVERYTHING IN A CHEST': '{highlight}&lALT I EN KISTE'
+'{highlight}● {letters}Shift + Left {letters_black}» Copy': '{highlight}● {letters}Shift + venstre {letters_black}» Kopier'
+'{info}{0} material': '{info}{0} materiale'
+'{info}{0} materials': '{info}{0} materialer'
+'{letters_black}Hidden': '{letters_black}Skjult'
+'{letters_black}▎ {error}Cancelled {letters_black}» {letters}the backup export failed, so nothing was deleted.': '{letters_black}▎ {error}Avbrutt {letters_black}» {letters}eksporten av sikkerhetskopien mislyktes, så ingenting ble slettet.'
+'{letters_black}▎ {error}Failed {letters_black}» {letters}{0}': '{letters_black}▎ {error}Mislyktes {letters_black}» {letters}{0}'
+'{letters_black}▎ {error}That confirmation is not valid.': '{letters_black}▎ {error}Den bekreftelsen er ikke gyldig.'
+'{letters_black}▎ {error}This deletes rows. There is no undo.': '{letters_black}▎ {error}Dette sletter rader. Det kan ikke angres.'
+? '{letters_black}▎ {error}force MERGES, it does not replace{letters}: rows whose key is in the dump are overwritten, rows that are not in the dump stay exactly where they are.'
+: '{letters_black}▎ {error}force SLÅR SAMMEN, den erstatter ikke{letters}: rader med nøkkel i dumpen overskrives, rader som ikke er i dumpen blir liggende akkurat der de er.'
+'{letters_black}▎ {error}{0} has no registered tables.': '{letters_black}▎ {error}{0} har ingen registrerte tabeller.'
+'{letters_black}▎ {error}{0} has no table named {1}.': '{letters_black}▎ {error}{0} har ingen tabell som heter {1}.'
+'{letters_black}▎ {info}{0} {letters}still to review <click:run_command:''/exylialib updates''>{warning}[Review]</click>': '{letters_black}▎ {info}{0} {letters}gjenstår å se gjennom <click:run_command:''/exylialib updates''>{warning}[Se over]</click>'
+'{letters_black}▎ {letters}A code is issued for one sender, one plugin and one table, and expires after {0} seconds.': '{letters_black}▎ {letters}En kode utstedes for én avsender, én plugin og én tabell, og utløper etter {0} sekunder.'
+'{letters_black}▎ {letters}A plugin appears here once it has asked for its first repository.': '{letters_black}▎ {letters}En plugin vises her når den har bedt om sitt første repository.'
+'{letters_black}▎ {letters}Copy every entry here {letters_black}({0})': '{letters_black}▎ {letters}Kopier alle oppføringer hit {letters_black}({0})'
+'{letters_black}▎ {letters}Discard every change and': '{letters_black}▎ {letters}Forkast alle endringer og'
+'{letters_black}▎ {letters}Engine {letters_black}» {info}{0} {letters_black}({1}{letters_black})': '{letters_black}▎ {letters}Motor {letters_black}» {info}{0} {letters_black}({1}{letters_black})'
+'{letters_black}▎ {letters}Fetching results…': '{letters_black}▎ {letters}Henter resultater…'
+'{letters_black}▎ {letters}Keep every change made here.': '{letters_black}▎ {letters}Behold alle endringer gjort her.'
+'{letters_black}▎ {letters}Page {info}{0}{letters_black}/{info}{1}': '{letters_black}▎ {letters}Side {info}{0}{letters_black}/{info}{1}'
+'{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}': '{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Redis {letters_black}» {0}': '{letters_black}▎ {letters}Redis {letters_black}» {0}'
+'{letters_black}▎ {letters}close this screen.': '{letters_black}▎ {letters}lukk denne skjermen.'
+? '{letters_black}▎ {letters}{0} still holds these rows in memory; until the restart, writes to its tables are ignored so they cannot come back. Wipe other tables first if you need to.'
+: '{letters_black}▎ {letters}{0} har fortsatt disse radene i minnet; til omstart ignoreres skriving til tabellene så de ikke kan komme tilbake. Tøm andre tabeller først om du trenger det.'
+? '{letters_black}▎ {letters}{0} still holds these rows in memory; until the restart, writes to {1} are ignored so they cannot come back. Wipe other tables first if you need to.'
+: '{letters_black}▎ {letters}{0} har fortsatt disse radene i minnet; til omstart ignoreres skriving til {1} så de ikke kan komme tilbake. Tøm andre tabeller først om du trenger det.'
+'{letters_black}▎ {muted}A reload cannot swap a library every plugin is bound to.': '{letters_black}▎ {muted}En omlasting kan ikke bytte et bibliotek alle plugins er bundet til.'
+'{letters_black}▎ {muted}A table a plugin registers lazily is not listed here and will not be exported.': '{letters_black}▎ {muted}En tabell en plugin registrerer sent, står ikke her og blir ikke eksportert.'
+'{letters_black}▎ {muted}Nothing was deleted.': '{letters_black}▎ {muted}Ingenting ble slettet.'
+'{letters_black}▎ {muted}Still running {letters}{0}{muted}. Nothing was changed.': '{letters_black}▎ {muted}Kjører fortsatt {letters}{0}{muted}. Ingenting ble endret.'
+'{letters_black}▎ {muted}Use {0} (or {1}) to wipe every one of them.': '{letters_black}▎ {muted}Bruk {0} (eller {1}) for å tømme alle.'
+'{letters_black}▎ {muted}none found on this server': '{letters_black}▎ {muted}ingen funnet på denne serveren'
+'{letters_black}▎ {secondary}Already staged {letters_black}» {info}{0} {letters}is waiting in the update folder.': '{letters_black}▎ {secondary}Allerede klargjort {letters_black}» {info}{0} {letters}venter i update-mappen.'
+'{letters_black}▎ {secondary}Auto-update {letters_black}» {0}': '{letters_black}▎ {secondary}Automatisk oppdatering {letters_black}» {0}'
+'{letters_black}▎ {secondary}Available {letters_black}» {0}': '{letters_black}▎ {secondary}Tilgjengelig {letters_black}» {0}'
+? '{letters_black}▎ {secondary}Backup {letters_black}» {letters}a dump is written into {0} first, and the wipe is cancelled if it fails'
+: '{letters_black}▎ {secondary}Sikkerhetskopi {letters_black}» {letters}en dump skrives først til {0}, og tømmingen avbrytes om det mislykkes'
+'{letters_black}▎ {secondary}Backup {letters_black}» {letters}writing a dump first, into {0}': '{letters_black}▎ {secondary}Sikkerhetskopi {letters_black}» {letters}skriver først en dump til {0}'
+'{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0} {muted}({1} rows)': '{letters_black}▎ {secondary}Sikkerhetskopi {letters_black}» {letters}{0} {muted}({1} rader)'
+'{letters_black}▎ {secondary}Checking {letters_black}» {letters}asking GitHub for the newest release...': '{letters_black}▎ {secondary}Sjekker {letters_black}» {letters}spør GitHub etter nyeste versjon...'
+'{letters_black}▎ {secondary}Debug {letters_black}» {0}': '{letters_black}▎ {secondary}Debug {letters_black}» {0}'
+? '{letters_black}▎ {secondary}Export {letters_black}» {letters}{muted}/exylialib export <plugin>{letters} — writes that plugin''s tables to a dump.'
+: '{letters_black}▎ {secondary}Eksport {letters_black}» {letters}{muted}/exylialib export <plugin>{letters} — skriver tabellene til pluginen til en dump.'
+'{letters_black}▎ {secondary}Exporting {letters_black}» {info}{0} {letters}({1} tables)': '{letters_black}▎ {secondary}Eksporterer {letters_black}» {info}{0} {letters}({1} tabeller)'
+'{letters_black}▎ {secondary}File {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Fil {letters_black}» {letters}{0}'
+? '{letters_black}▎ {secondary}Import {letters_black}» {letters}{muted}/exylialib import <plugin> <file> [force]{letters} — reads one back; force MERGES rather than replacing.'
+: '{letters_black}▎ {secondary}Import {letters_black}» {letters}{muted}/exylialib import <plugin> <file> [force]{letters} — leser en tilbake; force SLÅR SAMMEN i stedet for å erstatte.'
+'{letters_black}▎ {secondary}Importing {letters_black}» {info}{0}': '{letters_black}▎ {secondary}Importerer {letters_black}» {info}{0}'
+'{letters_black}▎ {secondary}Kept {info}{0} {letters}value as it was.': '{letters_black}▎ {secondary}Beholdt {info}{0} {letters}verdi som den var.'
+'{letters_black}▎ {secondary}Kept {info}{0} {letters}values as they were.': '{letters_black}▎ {secondary}Beholdt {info}{0} {letters}verdier som de var.'
+'{letters_black}▎ {secondary}Mode {letters_black}» {0}': '{letters_black}▎ {secondary}Modus {letters_black}» {0}'
+'{letters_black}▎ {secondary}Platform {letters_black}» {info}{0}': '{letters_black}▎ {secondary}Plattform {letters_black}» {info}{0}'
+? '{letters_black}▎ {secondary}Reload {letters_black}» {letters}{muted}/exylialib reload{letters} — refreshes colours, formats, economy detection and input settings.'
+: '{letters_black}▎ {secondary}Omlasting {letters_black}» {letters}{muted}/exylialib reload{letters} — oppdaterer farger, formater, økonomisøk og inndatainnstillinger.'
+'{letters_black}▎ {secondary}Reloaded {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Lastet på nytt {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Result {letters_black}» {0}': '{letters_black}▎ {secondary}Resultat {letters_black}» {0}'
+'{letters_black}▎ {secondary}Rows {letters_black}» {info}{0}': '{letters_black}▎ {secondary}Rader {letters_black}» {info}{0}'
+'{letters_black}▎ {secondary}Small text {letters_black}» {0}': '{letters_black}▎ {secondary}Liten tekst {letters_black}» {0}'
+'{letters_black}▎ {secondary}Tables {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Tabeller {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Target {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Mål {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Took {letters_black}» {info}{0}ms': '{letters_black}▎ {secondary}Tok {letters_black}» {info}{0}ms'
+? '{letters_black}▎ {secondary}Update {letters_black}» {letters}{muted}/exylialib update{letters} — checks GitHub now and stages a newer release.'
+: '{letters_black}▎ {secondary}Oppdatering {letters_black}» {letters}{muted}/exylialib update{letters} — sjekker GitHub nå og klargjør en nyere versjon.'
+? '{letters_black}▎ {secondary}Updates {letters_black}» {letters}{muted}/exylialib updates{letters} — default changes plugin updates shipped, to apply or keep.'
+: '{letters_black}▎ {secondary}Oppdateringer {letters_black}» {letters}{muted}/exylialib updates{letters} — endrede standarder fra plugin-oppdateringer, å ta i bruk eller beholde.'
+? '{letters_black}▎ {secondary}Wipe {letters_black}» {letters}{muted}/exylialib wipe <plugin> <table|*>{letters} — empties tables, after a typed confirmation and an automatic dump.'
+: '{letters_black}▎ {secondary}Tømming {letters_black}» {letters}{muted}/exylialib wipe <plugin> <table|*>{letters} — tømmer tabeller, etter en skrevet bekreftelse og en automatisk dump.'
+'{letters_black}▎ {secondary}Wiping {letters_black}» {info}{0} {letters}({1} tables)': '{letters_black}▎ {secondary}Tømmer {letters_black}» {info}{0} {letters}({1} tabeller)'
+'{letters_black}▎ {secondary}Wiping {letters_black}» {info}{0} {letters}({1})': '{letters_black}▎ {secondary}Tømmer {letters_black}» {info}{0} {letters}({1})'
+'{letters_black}▎ {success}Applied {info}{0} {letters}change.': '{letters_black}▎ {success}Tok i bruk {info}{0} {letters}endring.'
+'{letters_black}▎ {success}Applied {info}{0} {letters}changes.': '{letters_black}▎ {success}Tok i bruk {info}{0} {letters}endringer.'
+'{letters_black}▎ {success}Nothing to review. {letters}New defaults are added on their own; changed ones wait here.': '{letters_black}▎ {success}Ingenting å se over. {letters}Nye standarder legges til av seg selv; endrede venter her.'
+'{letters_black}▎ {success}Reloaded {letters_black}» {letters}colours, formats, economy and input are live everywhere.': '{letters_black}▎ {success}Lastet på nytt {letters_black}» {letters}farger, formater, økonomi og inndata gjelder overalt.'
+'{letters_black}▎ {success}Staged {letters_black}» {info}{0} {letters}downloaded and verified.': '{letters_black}▎ {success}Klargjort {letters_black}» {info}{0} {letters}lastet ned og verifisert.'
+'{letters_black}▎ {success}Up to date {letters_black}» {letters}running {info}{0}{letters}, which is the newest release.': '{letters_black}▎ {success}Oppdatert {letters_black}» {letters}kjører {info}{0}{letters}, som er nyeste versjon.'
+'{letters_black}▎ {warning}Nothing pending matches {letters}%target%{warning}.': '{letters_black}▎ {warning}Ingenting ventende passer med {letters}%target%{warning}.'
+'{letters_black}▎ {warning}Reload {letters}{0} {warning}to see it live.': '{letters_black}▎ {warning}Last {letters}{0} {warning}på nytt for å se det.'
+'{letters_black}▎ {warning}{0} {letters}changed on disk since the list was shown, and were left alone.': '{letters_black}▎ {warning}{0} {letters}ble endret på disk etter at listen ble vist, og ble latt i fred.'
+'{letters}Default {muted}({0})': '{letters}Standard {muted}({0})'
+'{letters}Type to search': '{letters}Skriv for å søke'
+'{letters}safe': '{letters}trygg'
+'{muted}AUTO': '{muted}AUTO'
+'{muted}DEFAULT': '{muted}STANDARD'
+'{muted}Default': '{muted}Standard'
+'{muted}N/A (PacketEvents not present)': '{muted}N/A (PacketEvents mangler)'
+'{muted}No materials': '{muted}Ingen materialer'
+'{muted}Place it at the next free position': '{muted}Sett den på neste ledige plass'
+'{muted}Set by the plugin': '{muted}Satt av pluginen'
+'{muted}Type to filter': '{muted}Skriv for å filtrere'
+'{muted}Type to search': '{muted}Skriv for å søke'
+'{muted}Type {highlight}%cancel%{muted} to cancel, or {highlight}%back%{muted} to revisit the previous field.': '{muted}Skriv {highlight}%cancel%{muted} for å avbryte, eller {highlight}%back%{muted} for å gå til forrige felt.'
+'{muted}Type {highlight}%cancel%{muted} to cancel.': '{muted}Skriv {highlight}%cancel%{muted} for å avbryte.'
+'{muted}[Keep all]': '{muted}[Behold alle]'
+'{muted}[Keep]': '{muted}[Behold]'
+'{muted}none': '{muted}ingen'
+'{muted}nothing yet': '{muted}ingenting ennå'
+'{muted}off': '{muted}av'
+'{muted}skipped': '{muted}hoppet over'
+'{muted}transfer': '{muted}overføring'
+'{muted}update': '{muted}oppdatering'
+'{muted}updates': '{muted}oppdateringer'
+'{primary}&l%key% &8[{error}REMOVED&8]': '{primary}&l%key% &8[{error}FJERNET&8]'
+'{primary}&l%key% &8[{success}NEW&8]': '{primary}&l%key% &8[{success}NY&8]'
+'{primary}&l%updates_file% {muted}%current_page%/%total_pages%': '{primary}&l%updates_file% {muted}%current_page%/%total_pages%'
+'{primary}&l%updates_plugin% {muted}%current_page%/%total_pages%': '{primary}&l%updates_plugin% {muted}%current_page%/%total_pages%'
+'{primary}&lA COMMAND': '{primary}&lEN KOMMANDO'
+'{primary}&lADD A SKILL': '{primary}&lLEGG TIL EN EVNE'
+'{primary}&lAN ITEM': '{primary}&lEN GJENSTAND'
+'{primary}&lAPPEARANCE': '{primary}&lUTSEENDE'
+'{primary}&lATTRIBUTES': '{primary}&lATTRIBUTTER'
+'{primary}&lAUTO &8[{info}{0}&8]': '{primary}&lAUTO &8[{info}{0}&8]'
+'{primary}&lBEHAVIOUR': '{primary}&lATFERD'
+'{primary}&lBELOW {0}%': '{primary}&lUNDER {0}%'
+'{primary}&lCONDITIONS': '{primary}&lBETINGELSER'
+'{primary}&lCUSTOM': '{primary}&lTILPASSET'
+'{primary}&lCUSTOM &8[{info}#rrggbb&8]': '{primary}&lTILPASSET &8[{info}#rrggbb&8]'
+'{primary}&lEDIT ALL {0} LINES': '{primary}&lREDIGER ALLE {0} LINJER'
+'{primary}&lEDIT ALL {0} REWARDS': '{primary}&lREDIGER ALLE {0} BELØNNINGER'
+'{primary}&lEDIT COMMAND': '{primary}&lREDIGER KOMMANDO'
+'{primary}&lEDIT EFFECT': '{primary}&lREDIGER EFFEKT'
+'{primary}&lEDIT LOOT': '{primary}&lREDIGER LOOT'
+'{primary}&lEDIT REWARD': '{primary}&lREDIGER BELØNNING'
+'{primary}&lEDIT SCHEDULE': '{primary}&lREDIGER TIDSPLAN'
+'{primary}&lEDIT SKILL': '{primary}&lREDIGER EVNE'
+'{primary}&lEDIT {0}': '{primary}&lREDIGER {0}'
+'{primary}&lEDITOR': '{primary}&lEDITOR'
+'{primary}&lEFFECTS': '{primary}&lEFFEKTER'
+'{primary}&lFIGHT': '{primary}&lKAMP'
+'{primary}&lFLAGS': '{primary}&lFLAGG'
+'{primary}&lFLAGS &8[{info}{0}&8/{info}{1}&8]': '{primary}&lFLAGG &8[{info}{0}&8/{info}{1}&8]'
+'{primary}&lIMPACT LINES': '{primary}&lTREFFLINJER'
+'{primary}&lIMPACT LINES &8[{info}{0}&8]': '{primary}&lTREFFLINJER &8[{info}{0}&8]'
+'{primary}&lIMPORT FROM A CHEST': '{primary}&lIMPORTER FRA KISTE'
+'{primary}&lINSERT AN ITEM': '{primary}&lSETT INN GJENSTAND'
+'{primary}&lINSERT THE ITEMS': '{primary}&lSETT INN GJENSTANDENE'
+'{primary}&lLOADOUT': '{primary}&lUTRUSTNING'
+'{primary}&lLOOK': '{primary}&lUTSEENDE'
+'{primary}&lMECHANICS': '{primary}&lMEKANIKKER'
+'{primary}&lMONEY': '{primary}&lPENGER'
+'{primary}&lPHASE': '{primary}&lFASE'
+'{primary}&lPHASES': '{primary}&lFASER'
+'{primary}&lPHASES &8[{info}{0}&8]': '{primary}&lFASER &8[{info}{0}&8]'
+'{primary}&lREACTIONS': '{primary}&lREAKSJONER'
+'{primary}&lREGION FLAGS': '{primary}&lREGIONFLAGG'
+'{primary}&lREGION SELECTOR': '{primary}&lREGIONVELGER'
+'{primary}&lREPLACE THE ITEM': '{primary}&lBYTT UT GJENSTANDEN'
+'{primary}&lSEARCH RESULTS': '{primary}&lSØKERESULTATER'
+'{primary}&lSEVERAL COMMANDS': '{primary}&lFLERE KOMMANDOER'
+'{primary}&lSEVERAL ITEMS': '{primary}&lFLERE GJENSTANDER'
+'{primary}&lSTYLE': '{primary}&lSTIL'
+'{primary}&lSTYLE &8[{info}{0}&8]': '{primary}&lSTIL &8[{info}{0}&8]'
+'{primary}&lTHEME': '{primary}&lTEMA'
+'{primary}&lTIMING': '{primary}&lTIDSSTYRING'
+'{primary}&lTIMING & AIM': '{primary}&lTID OG SIKTE'
+'{primary}&lTINT': '{primary}&lNYANSE'
+'{primary}&lTINT &8[{info}{0}&8]': '{primary}&lNYANSE &8[{info}{0}&8]'
+'{primary}&lUPDATES {muted}%current_page%/%total_pages%': '{primary}&lOPPDATERINGER {muted}%current_page%/%total_pages%'
+'{primary}&lWHAT DO THEY RUN?': '{primary}&lHVA KJØRER DE?'
+'{primary}&lWHAT DO YOU WANT TO ADD?': '{primary}&lHVA VIL DU LEGGE TIL?'
+'{primary}&lWHAT DOES IT DO?': '{primary}&lHVA GJØR DEN?'
+'{primary}&lWHAT DOES IT GIVE?': '{primary}&lHVA GIR DEN?'
+'{primary}&lWHAT DOES IT PLAY?': '{primary}&lHVA SPILLER DEN?'
+'{primary}&lWHAT DOES IT RUN?': '{primary}&lHVA KJØRER DEN?'
+'{primary}&lWHAT EFFECTS?': '{primary}&lHVILKE EFFEKTER?'
+'{primary}&lWHAT ICON?': '{primary}&lHVILKET IKON?'
+'{primary}&lWHAT IT PLAYS': '{primary}&lHVA DEN SPILLER'
+'{primary}&lWHAT ITEM?': '{primary}&lHVILKEN GJENSTAND?'
+'{primary}&lWHEN IT PLAYS': '{primary}&lNÅR DEN SPILLES'
+'{primary}&lWHEN?': '{primary}&lNÅR?'
+'{primary}&lWHICH COLOUR?': '{primary}&lHVILKEN FARGE?'
+'{primary}&lWHICH EFFECT?': '{primary}&lHVILKEN EFFEKT?'
+'{primary}&lWHICH ENCHANTMENT?': '{primary}&lHVILKEN FORTRYLLELSE?'
+'{primary}&lWHICH ITEM?': '{primary}&lHVILKEN GJENSTAND?'
+'{primary}&lWHICH MATERIAL?': '{primary}&lHVILKET MATERIALE?'
+'{primary}&lWHICH PARTICLE?': '{primary}&lHVILKEN PARTIKKEL?'
+'{primary}&lWHICH SHAPE?': '{primary}&lHVILKEN FORM?'
+'{primary}&lWHICH FIGURE?': '{primary}&lHVILKEN FIGUR?'
+'{primary}&lWHICH SOUND?': '{primary}&lHVILKEN LYD?'
+'{primary}&lWIND-UP LINES': '{primary}&lOPPLADINGSLINJER'
+'{primary}&lWIND-UP LINES &8[{info}{0}&8]': '{primary}&lOPPLADINGSLINJER &8[{info}{0}&8]'
+'{primary}&lWIPE&r {muted}{0}': '{primary}&lTØM&r {muted}{0}'
+'{primary}&l← ARMOUR & OFFHAND': '{primary}&l← RUSTNING OG VENSTRE HÅND'
+'{primary}&l▶ PREVIEW': '{primary}&l▶ FORHÅNDSVIS'
+'{primary}Next': '{primary}Neste'
+'{primary}Previous': '{primary}Forrige'
+'{primary}Search': '{primary}Søk'
+'{primary}Type a colour as #rrggbb': '{primary}Skriv en farge som #rrggbb'
+'{secondary}&lNEXT »': '{secondary}&lNESTE »'
+'{secondary}&l« PREVIOUS': '{secondary}&l« FORRIGE'
+'{secondary}Database:': '{secondary}Database:'
+'{secondary}Depending plugins:': '{secondary}Avhengige plugins:'
+'{secondary}Effect:': '{secondary}Effekt:'
+'{secondary}Gives:': '{secondary}Gir:'
+'{secondary}Phase:': '{secondary}Fase:'
+'{secondary}Plays:': '{secondary}Spiller av:'
+'{secondary}Problems:': '{secondary}Problemer:'
+'{secondary}Runs:': '{secondary}Kjører:'
+'{secondary}Selection:': '{secondary}Markering:'
+'{secondary}Settings:': '{secondary}Innstillinger:'
+'{secondary}State:': '{secondary}Tilstand:'
+'{secondary}When:': '{secondary}Når:'
+'{secondary}✔ {letters}Kept {info}{0} {letters}value': '{secondary}✔ {letters}Beholdt {info}{0} {letters}verdi'
+'{secondary}✔ {letters}Kept {info}{0} {letters}values': '{secondary}✔ {letters}Beholdt {info}{0} {letters}verdier'
+'{success}&l%count% {letters}match(es)': '{success}&l%count% {letters}treff'
+'{success}&lADD': '{success}&lLEGG TIL'
+'{success}&lALL CAUGHT UP': '{success}&lALT ER OPPDATERT'
+'{success}&lNEXT PAGE →': '{success}&lNESTE SIDE →'
+'{success}&lSEARCH {letters}%query%': '{success}&lSØK {letters}%query%'
+'{success}&lUSE THIS ITEM': '{success}&lBRUK DENNE'
+'{success}ALLOW': '{success}TILLAT'
+'{success}Added {info}{0} {success}reward.': '{success}La til {info}{0} {success}belønning.'
+'{success}Added {info}{0} {success}rewards.': '{success}La til {info}{0} {success}belønninger.'
+'{success}Allow': '{success}Tillat'
+'{success}Free': '{success}Gratis'
+'{success}Imported {info}{0} {success}line.': '{success}Importerte {info}{0} {success}linje.'
+'{success}Imported {info}{0} {success}lines.': '{success}Importerte {info}{0} {success}linjer.'
+'{success}Reloaded {highlight}{0} {success}step in {info}{1}ms': '{success}Lastet {highlight}{0} {success}steg på nytt på {info}{1}ms'
+'{success}Reloaded {highlight}{0} {success}steps in {info}{1}ms': '{success}Lastet {highlight}{0} {success}steg på nytt på {info}{1}ms'
+'{success}Shown': '{success}Vises'
+'{success}[Apply all]': '{success}[Bruk alle]'
+'{success}[Apply]': '{success}[Bruk]'
+'{success}always': '{success}alltid'
+'{success}new ': '{success}ny '
+'{success}on': '{success}på'
+'{success}on {letters_black}({0})': '{success}på {letters_black}({0})'
+'{success}success': '{success}vellykket'
+'{success}● {letters}Left Click {letters_black}» Edit': '{success}● {letters}Venstreklikk {letters_black}» Rediger'
+'{success}✔ {letters}Applied {info}{0} {letters}change': '{success}✔ {letters}Tok i bruk {info}{0} {letters}endring'
+'{success}✔ {letters}Applied {info}{0} {letters}changes': '{success}✔ {letters}Tok i bruk {info}{0} {letters}endringer'
+'{warning}Browse a head': '{warning}Finn et hode'
+'{warning}Paste a head {muted}(playerhead-Notch, basehead-<base64>, urlhead-<url>)': '{warning}Lim inn et hode {muted}(playerhead-Notch, basehead-<base64>, urlhead-<url>)'
+'{warning}Reloaded {highlight}{0}/{1} {warning}steps in {info}{2}ms {letters_black}» {error}{3}': '{warning}Lastet {highlight}{0}/{1} {warning}steg på nytt på {info}{2}ms {letters_black}» {error}{3}'
+'{warning}Search a material': '{warning}Søk etter et materiale'
+'{warning}That is enough changes for now; nothing was created.': '{warning}Det holder med endringer for nå; ingenting ble opprettet.'
+'{warning}You are already at the first field.': '{warning}Du er allerede på første felt.'
+'{warning}You are not holding anything. Take the item and try again.': '{warning}Du holder ingenting. Ta gjenstanden og prøv igjen.'
+'{warning}force {letters}(merge)': '{warning}force {letters}(slå sammen)'
+'{warning}partial': '{warning}delvis'
+'{warning}{0} {letters}(layout drifted)': '{warning}{0} {letters}(oppsettet har endret seg)'
+'{warning}⚠ {letters}Not finished yet': '{warning}⚠ {letters}Ikke ferdig ennå'
+'{warning}➥ Click to discard': '{warning}➥ Klikk for å forkaste'
+'{warning}➥ Confirm within {0}s:': '{warning}➥ Bekreft innen {0}s:'
+'{warning}➥ Re-run with force to write anyway:': '{warning}➥ Kjør på nytt med force for å skrive likevel:'
+'{warning}➥ Restart the server to apply it': '{warning}➥ Start serveren på nytt for å ta det i bruk'
+'{warning}➥ Restart the server to apply it.': '{warning}➥ Start serveren på nytt for å ta det i bruk.'
+'{warning}➥ Restore it with:': '{warning}➥ Gjenopprett med:'
+'{warning}➥ Shift + left-click to confirm': '{warning}➥ Shift + venstreklikk for å bekrefte'
+'{warning}➥ Start again:': '{warning}➥ Start på nytt:'
+'{warning}➥ {letters}Left-click the chest you want to copy.': '{warning}➥ {letters}Venstreklikk kisten du vil kopiere.'
+… {0} more: … {0} til
+' {letters_black}▎ {letters}No reward is waiting to be delivered.': ' {letters_black}▎ {letters}Ingen belønning venter på levering.'
+'{error}✘ {letters}{0} is offline. Their rewards wait for their next join.': '{error}✘ {letters}{0} er frakoblet. Belønningene venter til neste innlogging.'
+'{letters_black}▎ {error}Nobody called {0} has played here.': '{letters_black}▎ {error}Ingen ved navn {0} har spilt her.'
+? '{letters_black}▎ {secondary}Pending rewards {letters_black}» {letters}{muted}/exylialib pendingrewards [player]{letters} — rewards waiting to be delivered, to give now or cancel.'
+: '{letters_black}▎ {secondary}Ventende belønninger {letters_black}» {letters}{muted}/exylialib pendingrewards [spiller]{letters} — belønninger som venter, å gi nå eller avbryte.'
+? '{letters_black}▎ {secondary}Logs {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [action]{letters} — the staff audit log every plugin records into.'
+: '{letters_black}▎ {secondary}Logger {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [handling]{letters} — stabens revisjonslogg som alle plugins skriver til.'
+'{letters_black}▎ {success}No reward is waiting to be delivered.': '{letters_black}▎ {success}Ingen belønning venter på levering.'
+'{muted}offline': '{muted}frakoblet'
+'{muted}pending rewards': '{muted}ventende belønninger'
+'{primary}&l%pending_name%': '{primary}&l%pending_name%'
+'{primary}&l%pending_name% {muted}%current_page%/%total_pages%': '{primary}&l%pending_name% {muted}%current_page%/%total_pages%'
+'{primary}&lPENDING REWARDS {muted}%current_page%/%total_pages%': '{primary}&lVENTENDE BELØNNINGER {muted}%current_page%/%total_pages%'
+'{success}&lALL DELIVERED': '{success}&lALT LEVERT'
+'{success}online': '{success}på nett'
+'{success}✔ {letters}Cancelled {info}{0} {letters}reward(s) owed to {highlight}{1}': '{success}✔ {letters}Avbrøt {info}{0} {letters}belønning(er) til {highlight}{1}'
+'{success}✔ {letters}Gave {info}{0} {letters}reward(s) to {highlight}{1}': '{success}✔ {letters}Ga {info}{0} {letters}belønning(er) til {highlight}{1}'
+'{warning}✘ {letters}That batch was already gone.': '{warning}✘ {letters}Den bunken var allerede borte.'
+'{letters_black}▎ {letters}{0} {letters_black}» {error}failed: {1}': '{letters_black}▎ {letters}{0} {letters_black}» {error}mislyktes: {1}'
+'{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(available)': '{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(tilgjengelig)'
+'{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(ready)': '{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(klar)'
+'{letters_black}▎ {letters}{0} {letters_black}» {muted}skipped: {1}': '{letters_black}▎ {letters}{0} {letters_black}» {muted}hoppet over: {1}'
+'{letters_black}▎ {letters}{0} {letters_black}» {success}up to date {muted}({1})': '{letters_black}▎ {letters}{0} {letters_black}» {success}oppdatert {muted}({1})'
+'{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}is a new major version; install it by hand': '{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}er en ny hovedversjon; installer den for hånd'
+'{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}waits for a newer ExyliaLib': '{letters_black}▎ {letters}{0} {letters_black}» {warning}{1} {letters}venter på en nyere ExyliaLib'
+'{letters_black}▎ {muted}No installed plugin names a repository to update from.': '{letters_black}▎ {muted}Ingen installert plugin oppgir et repository å oppdatere fra.'
+'{letters_black}▎ {secondary}Checking {letters_black}» {letters}asking GitHub for each plugin''s newest release...': '{letters_black}▎ {secondary}Sjekker {letters_black}» {letters}spør GitHub etter nyeste versjon av hver plugin...'
+? '{letters_black}▎ {secondary}Plugins {letters_black}» {letters}{muted}/exylialib plugins{letters} — checks every Exylia plugin for a newer release and stages it.'
+: '{letters_black}▎ {secondary}Plugins {letters_black}» {letters}{muted}/exylialib plugins{letters} — ser etter nyere versjon av hver Exylia-plugin og klargjør den.'
+'{muted}plugin updates': '{muted}plugin-oppdateringer'
+? '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}plugin update(s) available. {warning}Run /exylialib plugins to install them'
+: '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}plugin-oppdatering(er) tilgjengelig. {warning}Kjør /exylialib plugins for å installere'
+? '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}plugin update(s) ready. {warning}Restart to apply them {muted}(/exylialib plugins)'
+: '{primary}&lEXYLIALIB {letters_black}•<reset> {info}{0} {letters}plugin-oppdatering(er) klar. {warning}Start på nytt for å ta dem i bruk {muted}(/exylialib plugins)'
+'{warning}➥ Restart the server to apply them': '{warning}➥ Start serveren på nytt for å ta dem i bruk'
+'Discord: Server Settings » Integrations » Webhooks » Copy URL': 'Discord: Serverinnstillinger » Integrasjoner » Webhooks » Kopier URL'
+Paste the webhook URL.: Lim inn webhook-URL-en.
+That is not a URL.: Det er ikke en URL.
+The URL has to start with https://: URL-en må starte med https://
+That URL is not from discord.com.: Den URL-en er ikke fra discord.com.
+Paste the URL exactly as Discord gives it, with nothing added.: Lim inn URL-en nøyaktig slik Discord gir den, uten noe ekstra.
+That is not a webhook URL. Copy it from Integrations » Webhooks.: Det er ikke en webhook-URL. Kopier den fra Integrasjoner » Webhooks.
+The webhook URL is incomplete. Copy it again.: Webhook-URL-en er ufullstendig. Kopier den på nytt.
+Name {muted}(optional): Navn {muted}(valgfritt)
+Starts {muted}(id): Starter {muted}(id)
+When it runs: Når den kjører
+At set times: Til faste tider
+On a repeating timer: På en gjentakende timer
+Every {muted}(e.g. 2h, 90m): Hver {muted}(f.eks. 2h, 90m)
+From {muted}(blank = 00:00): Fra {muted}(tomt = 00:00)
+Until {muted}(blank = 23:59): Til {muted}(tomt = 23:59)
+Times {muted}(24h, e.g. 20:00, 22:30): Klokkeslett {muted}(24t, f.eks. 20:00, 22:30)
+Monday: Mandag
+Tuesday: Tirsdag
+Wednesday: Onsdag
+Thursday: Torsdag
+Friday: Fredag
+Saturday: Lørdag
+Sunday: Søndag
+Edit conditions next {muted}(players, cooldown, checks): Rediger så betingelsene {muted}(spillere, nedkjøling, sjekker)
+'{primary}&lSCHEDULE CONDITIONS': '{primary}&lBETINGELSER FOR TIDSPLAN'
+Maximum players online {muted}(0 = no limit): Maks spillere på nett {muted}(0 = ingen grense)
+Wait between runs {muted}(e.g. 1h): Ventetid mellom kjøringer {muted}(f.eks. 1h)
+Only if {0}: Bare hvis {0}
+Custom condition {muted}(e.g. %server_tps% >= 18): Egen betingelse {muted}(f.eks. %server_tps% >= 18)
+'{error}no answer {letters_black}— {letters}is ExyliaProxyUtils on the proxy, on the same Redis and key-prefix?': '{error}ikke noe svar {letters_black}— {letters}er ExyliaProxyUtils på proxyen, med samme Redis og key-prefix?'
+'{error}{0}': '{error}{0}'
+'{letters_black}▎ {letters}Actions {letters_black}» {info}{0}': '{letters_black}▎ {letters}Handlinger {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Configs loaded {letters_black}» {info}{0}': '{letters_black}▎ {letters}Configer lastet {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Effects {letters_black}» {info}{0}': '{letters_black}▎ {letters}Effekter {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Holograms {letters_black}» {0}': '{letters_black}▎ {letters}Hologrammer {letters_black}» {0}'
+'{letters_black}▎ {letters}Menus {letters_black}» {info}{0} {letters}plugins': '{letters_black}▎ {letters}Menyer {letters_black}» {info}{0} {letters}plugins'
+'{letters_black}▎ {letters}Network players {letters_black}» {info}{0}': '{letters_black}▎ {letters}Spillere i nettverket {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Proxy bridge {letters_black}» {0}': '{letters_black}▎ {letters}Proxybro {letters_black}» {0}'
+'{letters_black}▎ {letters}Regions {letters_black}» {info}{0} {letters}plugins': '{letters_black}▎ {letters}Regioner {letters_black}» {info}{0} {letters}plugins'
+'{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}': '{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Server id {letters_black}» {info}{0}': '{letters_black}▎ {letters}Server-id {letters_black}» {info}{0}'
+? '{letters_black}▎ {secondary}Status {letters_black}» {letters}{muted}/exylialib status{letters} — settings, proxy bridge, modules, databases and dependents.'
+: '{letters_black}▎ {secondary}Status {letters_black}» {letters}{muted}/exylialib status{letters} — innstillinger, proxybro, moduler, databaser og avhengige.'
+'{muted}off {letters_black}— {letters}no plugin turns Redis on': '{muted}av {letters_black}— {letters}ingen plugin slår på Redis'
+'{secondary}Modules:': '{secondary}Moduler:'
+'{secondary}Network:': '{secondary}Nettverk:'
+'{success}{0} {letters_black}({info}{1}ms{letters_black})': '{success}{0} {letters_black}({info}{1}ms{letters_black})'
+'{warning}answered, but too old to know ping {letters_black}— {letters}update ExyliaProxyUtils': '{warning}svarte, men er for gammel til å kjenne ping {letters_black}— {letters}oppdater ExyliaProxyUtils'
+' {letters_black}▎ {letters}Every setting this plugin offers,': ' {letters_black}▎ {letters}Alle innstillinger pluginen har,'
+' {letters_black}▎ {letters}How other players reach you': ' {letters_black}▎ {letters}Hvordan andre spillere når deg'
+' {letters_black}▎ {letters}Page {info}%current_page%{letters_black}/{info}%total_pages%': ' {letters_black}▎ {letters}Side {info}%current_page%{letters_black}/{info}%total_pages%'
+' {letters_black}▎ {letters}Plugins on this server add theirs here.': ' {letters_black}▎ {letters}Plugins på serveren legger til her.'
+' {letters_black}▎ {letters}Returns to %settings_parent%.': ' {letters_black}▎ {letters}Går tilbake til %settings_parent%.'
+' {letters_black}▎ {letters}State {letters_black}» {0}': ' {letters_black}▎ {letters}Tilstand {letters_black}» {0}'
+' {letters_black}▎ {letters}Which server-wide messages': ' {letters_black}▎ {letters}Hvilke meldinger til hele serveren'
+' {letters_black}▎ {letters}and how each feature treats you.': ' {letters_black}▎ {letters}og hvordan funksjonene møter deg.'
+' {letters_black}▎ {letters}grouped by what it is about.': ' {letters_black}▎ {letters}gruppert etter hva de gjelder.'
+' {letters_black}▎ {letters}reach your {highlight}chat{letters}.': ' {letters_black}▎ {letters}som når {highlight}chatten{letters} din.'
+ANNOUNCEMENTS: KUNNGJØRINGER
+Plugins: Plugins
+SETTINGS: INNSTILLINGER
+This feature is off on this server.: Funksjonen er slått av på denne serveren.
+Your rank does not include it.: Rangen din har ikke dette.
+'[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Your settings are still loading. Try again in a moment.': '[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Innstillingene dine lastes fortsatt. Prøv igjen om litt.'
+the plugin list: pluginlisten
+the settings menu: innstillingsmenyen
+this server: denne serveren
+'{error}Disabled': '{error}Deaktivert'
+'{error}Locked': '{error}Låst'
+'{muted}Nothing more here': '{muted}Ikke mer her'
+'{muted}Unavailable': '{muted}Utilgjengelig'
+'{primary}&l%settings_section% {letters_black}» {highlight}%settings_title%': '{primary}&l%settings_section% {letters_black}» {highlight}%settings_title%'
+'{primary}&l%settings_section% {letters_black}» {highlight}%settings_title% {muted}%current_page%/%total_pages%': '{primary}&l%settings_section% {letters_black}» {highlight}%settings_title% {muted}%current_page%/%total_pages%'
+'{primary}&l%settings_title%': '{primary}&l%settings_title%'
+'{primary}&lSETTINGS': '{primary}&lINNSTILLINGER'
+'{success}Enabled': '{success}Aktivert'
+'{warning}➥ Click to open': '{warning}➥ Klikk for å åpne'
+'{warning}➥ Left-click {letters_black}» {letters}+{0}': '{warning}➥ Venstreklikk {letters_black}» {letters}+{0}'
+'{warning}➥ Left-click {letters_black}» {letters}next option': '{warning}➥ Venstreklikk {letters_black}» {letters}neste valg'
+'{warning}➥ Right-click {letters_black}» {letters}-{0}': '{warning}➥ Høyreklikk {letters_black}» {letters}-{0}'
+'{warning}➥ Right-click {letters_black}» {letters}previous option': '{warning}➥ Høyreklikk {letters_black}» {letters}forrige valg'
+weight: vekt
+'{info}▲ {letters}Shift + Left {letters_black}» Raise {0}': '{info}▲ {letters}Shift + venstre {letters_black}» Flytt {0} opp'
+'{info}▼ {letters}Shift + Right {letters_black}» Lower {0}': '{info}▼ {letters}Shift + høyre {letters_black}» Flytt {0} ned'
+'{highlight}● {letters}Q {letters_black}» Copy': '{highlight}● {letters}Q {letters_black}» Kopier'
+Icon: Ikon
+an item, such as EMERALD: en gjenstand, f.eks. EMERALD
+Frame: Ramme
+TASK, GOAL or CHALLENGE: TASK, GOAL eller CHALLENGE
+Text: Tekst
+'%prefix% {letters}While you were away {letters_black}({info}{0}{letters_black})': '%prefix% {letters}Mens du var borte {letters_black}({info}{0}{letters_black})'
+not registered on this server any more ({0}): ikke lenger registrert på denne serveren ({0})
+'refused by the file''s own rules: {0}': 'avvist av filens egne regler: {0}'
+you lack the permission for it: du mangler tillatelsen for det
+'it is set in game, not in the editor': det settes i spillet, ikke i editoren
+'{error}Could not {0}: {1}': '{error}Kunne ikke {0}: {1}'
+'{error}No installed plugin offers anything to edit, or you lack the permission for it.': '{error}Ingen installert plugin har noe å redigere, eller du mangler tillatelsen.'
+'{error}The snapshot is {0} KB; the editor takes at most {1} KB.': '{error}Øyeblikksbildet er {0} KB; editoren tar høyst {1} KB.'
+'{error}The web editor is turned off in plugins/ExyliaLib/config.yml.': '{error}Webeditoren er slått av i plugins/ExyliaLib/config.yml.'
+'{error}{0} offers nothing to edit here, or you lack the permission for it.': '{error}{0} har ingenting å redigere her, eller du mangler tillatelsen.'
+'{error}✘ {letters}{0} {letters_black}» {error}{1}': '{error}✘ {letters}{0} {letters_black}» {error}{1}'
+'{letters}{0} changes are waiting, and some need a second look:': '{letters}{0} endringer venter, og noen bør ses på en gang til:'
+'{muted}A session lives a day and does not survive a restart. Open another with /exylialib editor.': '{muted}En økt varer en dag og overlever ikke en omstart. Åpne en ny med /exylialib editor.'
+'{muted}Codes expire in a few minutes; reload the page and read it again.': '{muted}Koder utløper etter noen minutter; last siden på nytt og les den igjen.'
+'{muted}Open one plugin at a time: /exylialib editor <plugin>': '{muted}Åpne én plugin om gangen: /exylialib editor <plugin>'
+'{muted}Save there first, then run this again.': '{muted}Lagre der først, og kjør dette igjen.'
+'{muted}Set web-editor.enabled to true and run /exylialib reload.': '{muted}Sett web-editor.enabled til true og kjør /exylialib reload.'
+'{muted}The browser now shows what the server has; keep editing and apply again.': '{muted}Nettleseren viser nå det serveren har; fortsett å redigere og bruk på nytt.'
+'{muted}The editor was not reached, or refused. Try again in a moment.': '{muted}Editoren ble ikke nådd, eller den nektet. Prøv igjen om litt.'
+'{muted}…and {0} more.': '{muted}…og {0} til.'
+'{primary}&lWEB EDITOR&r': '{primary}&lWEBEDITOR&r'
+'{success}✔ {letters}{0} {letters_black}» {info}{1} {letters}changes written': '{success}✔ {letters}{0} {letters_black}» {info}{1} {letters}endringer skrevet'
+'{success}✔ {letters}{0} {letters_black}» {muted}already up to date': '{success}✔ {letters}{0} {letters_black}» {muted}allerede oppdatert'
+'{warning}{0} {letters}changed on the server after the browser loaded it; applying overwrites that.': '{warning}{0} {letters}ble endret på serveren etter at nettleseren lastet den; bruk overskriver det.'
+'{warning}{0} {letters}changes {info}{1}{letters}, a setting marked sensitive.': '{warning}{0} {letters}endrer {info}{1}{letters}, en innstilling merket som sensitiv.'
+'{warning}{0} {letters}sets {info}{1} {letters}to a line that runs as the console.': '{warning}{0} {letters}setter {info}{1} {letters}til en linje som kjøres som konsollen.'
+'{warning}{0} {letters}deletes {info}{1}{letters}.': '{warning}{0} {letters}sletter {info}{1}{letters}.'
+'{error}No browser is waiting with that code on this session.': '{error}Ingen nettleser venter med den koden i denne økten.'
+'{error}No session with that code is open on this server.': '{error}Ingen økt med den koden er åpen på denne serveren.'
+'{letters}Nothing has been saved in the browser yet for that session.': '{letters}Ingenting er lagret i nettleseren for den økten ennå.'
+'{letters}Opens the editor in your browser': '{letters}Åpner editoren i nettleseren din'
+'{letters}Puts the command in your chat box': '{letters}Legger kommandoen i chatfeltet'
+'{letters}Puts the command in your chat box; add the code the browser shows': '{letters}Legger kommandoen i chatfeltet; legg til koden nettleseren viser'
+'{success}That browser may now edit the session.': '{success}Den nettleseren kan nå redigere økten.'
+'{info}&l[APPLY]': '{info}&l[BRUK]'
+'{info}&l[TRUST]': '{info}&l[STOL PÅ]'
+'{letters_black}Another browser? ': '{letters_black}Annen nettleser? '
+'{letters_black}Saved there? ': '{letters_black}Lagret der? '
+'{letters}{highlight}{0} {letters}subjects, ready to edit in your browser.': '{letters}{highlight}{0} {letters}emner, klare til redigering i nettleseren.'
+'{success}&l[✔ OPEN THE EDITOR]': '{success}&l[✔ ÅPNE EDITOREN]'
+'{warning}&l[✔ APPLY ANYWAY]': '{warning}&l[✔ BRUK LIKEVEL]'
+'{error}{0} is {1} MB, over the {2} MB the editor takes for one plugin; it was left out.': '{error}{0} er {1} MB, over de {2} MB editoren tar for én plugin; den ble utelatt.'
+'{muted}The other plugins are in the editor as usual.': '{muted}De andre pluginene ligger i editoren som vanlig.'
+'{error}{0} could not be sent to the editor: {1}': '{error}{0} kunne ikke sendes til editoren: {1}'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}add a point': ' {letters_black}▎ {letters}Venstreklikk {letters_black}» {success}legg til et punkt'
+' {letters_black}▎ {letters}Right-click {letters_black}» {error}undo the last point': ' {letters_black}▎ {letters}Høyreklikk {letters_black}» {error}angre siste punkt'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}pen down or up': ' {letters_black}▎ {letters}Venstreklikk {letters_black}» {success}penn ned eller opp'
+' {letters_black}▎ {letters}Left-click {letters_black}» {success}centre': ' {letters_black}▎ {letters}Venstreklikk {letters_black}» {success}sentrum'
+' {letters_black}▎ {letters}Right-click {letters_black}» {info}edge': ' {letters_black}▎ {letters}Høyreklikk {letters_black}» {info}kant'
+' {letters_black}▎ {letters}Shape {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Form {letters_black}» {info}{0}'
+' {letters_black}▎ {letters}Shift + right-click {letters_black}» {highlight}change shape': ' {letters_black}▎ {letters}Shift + høyreklikk {letters_black}» {highlight}bytt form'
+' {letters_black}▎ {letters}Every bone below it follows.': ' {letters_black}▎ {letters}Alle bein under følger med.'
+0 for either works the boxes out from the model. Up to 16.: 0 i en av dem regner ut boksene fra modellen. Opptil 16.
+1 plays it as animated; 0.1 to 10.: 1 spiller den som animert; 0.1 til 10.
+A block or item, such as gold_block. Blank keeps its own look.: En blokk eller gjenstand, f.eks. gold_block. Tomt beholder eget utseende.
+'A colour such as #ff3b3b or red, around a mob wearing a 3D model. NONE for none.': 'En farge som #ff3b3b eller red, rundt en mob med 3D-modell. NONE for ingen.'
+A mob wearing a 3D model grows or shrinks to this. 1 changes nothing; 0.1 to 4.: En mob med 3D-modell vokser eller krymper til dette. 1 endrer ingenting; 0.1 til 4.
+Bone: Bein
+Drawn: Tegnet
+Drawn in: Tegnet i
+Height, in blocks: Høyde, i blokker
+Hidden: Skjult
+It grows with the mob's own scale too. 0.1 to 16.: Den vokser også med mobens egen skala. 0.1 til 16.
+Its own right, up and back, before it turns with the mob. -8 to 8.: Modellens høyre, opp og bak, før den snur med moben. -8 til 8.
+Model outline: Modellkontur
+Model size: Modellstørrelse
+Model size, times its own: Modellstørrelse, ganger sin egen
+Moved back, in blocks: Flyttet bakover, i blokker
+Moved right, in blocks: Flyttet til høyre, i blokker
+Moved up, in blocks: Flyttet opp, i blokker
+Shows a boss bar to players nearby: Viser en boss bar til spillere i nærheten
+Size, 1 as modelled: Størrelse, 1 som modellert
+Width, in blocks: Bredde, i blokker
+its own look: eget utseende
+'{0}, times its own pace': '{0}, ganger eget tempo'
+'{error}hidden': '{error}skjult'
+'{muted}No bone': '{muted}Ingen bein'
+'{primary}&lBONE': '{primary}&lBEIN'
+'{primary}&lHITBOX': '{primary}&lHITBOX'
+'{primary}&lMODEL TWEAKS {letters_black}» {highlight}{0}': '{primary}&lMODELLJUSTERING {letters_black}» {highlight}{0}'
+'{primary}&lSIZE & PLACE': '{primary}&lSTØRRELSE OG PLASS'
+'{primary}&lSPEEDS': '{primary}&lHASTIGHETER'
+'{secondary}Bone:': '{secondary}Bein:'
+0 deals its attack damage attribute.: 0 gir skaden fra angrepsattributtet.
+'A blow: how far past its body. A throw: how far it shoots.': 'Et slag: hvor langt forbi kroppen. Et kast: hvor langt den skyter.'
+Animation: Animasjon
+Arc: Bue
+Arc, in degrees: Bue, i grader
+Blank lands on its animation's release or impact key.: Tomt treffer på animasjonens release- eller impact-nøkkel.
+Blank plays the one its name gives.: Tomt spiller den navnet gir.
+Extra knockback: Ekstra tilbakeslag
+How wide in front of it a blow reaches. 360 hits all round.: Hvor bredt foran seg et slag rekker. 360 treffer rundt hele.
+It plays attack_<name> from its model, else attack.: Spiller attack_<name> fra modellen, ellers attack.
+Kind: Type
+Knockback: Tilbakeslag
+Lands: Treffer
+Lands after: Treffer etter
+NONE strikes with its body.: NONE slår med kroppen.
+On top of the vanilla push. 0 for none.: Oppå vanilla-dyttet. 0 for ingen.
+Range: Rekkevidde
+Reach, or range, in blocks: Rekkevidde, eller avstand, i blokker
+a blow: et slag
+after {0}s: etter {0}s
+its attack damage: angrepsskaden dens
+on its animation's beat: på animasjonens slag
+throws {0}: kaster {0}
+'{primary}&lATTACK': '{primary}&lANGREP'
+'{secondary}Attack:': '{secondary}Angrep:'
+0 is its kind's own.: 0 er typens egen.
+0 never flees.: 0 flykter aldri.
+Death: Død
+Each blow: Hvert slag
+Each is sound|volume|pitch, such as minecraft:entity.iron_golem.step|0.7|0.7. Blank is silent.: Hver er lyd|volum|tonehøyde, f.eks. minecraft:entity.iron_golem.step|0.7|0.7. Tomt er lydløst.
+Each step: Hvert steg
+Flees below, in percent of its health: Flykter under, i prosent av helsen
+Floats over the ground, in blocks: Svever over bakken, i blokker
+For archers and casters. 0 closes in to strike.: For bueskyttere og kastere. 0 går tett på for å slå.
+Hover and flyer only. 0 is its kind's own.: Bare hover og flyer. 0 er typens egen.
+Hurt: Skadet
+Keeps away, in blocks: Holder avstand, i blokker
+Now and then: Nå og da
+Now and then, every seconds: Nå og da, hvert antall sekunder
+Speed, blocks a second: Fart, blokker i sekundet
+Walker, heavy, climber, flyer, hover, swimmer or static. Vanilla keeps the type's own AI and size.: Walker, heavy, climber, flyer, hover, swimmer eller static. Vanilla beholder typens egen AI og størrelse.
+'{primary}&lBODY': '{primary}&lKROPP'
+'{primary}&lSOUNDS': '{primary}&lLYDER'
+'{error}Take off what {0} has equipped?': '{error}Ta av det {0} har utrustet?'
+'{error}Clear every favourite of {0}?': '{error}Tøm alle favoritter for {0}?'
+'{error}Take back every unlock of {0}?': '{error}Ta tilbake alle opplåsninger for {0}?'
+'{error}Remove every showcase?': '{error}Fjerne alle utstillinger?'
+'{error}Unbind every crate block?': '{error}Løsne alle kasseblokker?'
+'{error}Remove this showcase?': '{error}Fjerne denne utstillingen?'
+'{error}Unbind this crate block?': '{error}Løsne denne kasseblokken?'
+'{primary}&lKEY ITEMS TO RECEIVE': '{primary}&lNØKLER Å MOTTA'
+'{primary}&lCRATE KEYS {letters_black}» {highlight}{0}': '{primary}&lKASSENØKLER {letters_black}» {highlight}{0}'
+'{error}Look at a block within six blocks first.': '{error}Se på en blokk innen seks blokker først.'
+'{error}That block already opens the crate.': '{error}Den blokken åpner allerede kassen.'
+'{error}That place is not on this server.': '{error}Det stedet er ikke på denne serveren.'
+'{muted}None': '{muted}Ingen'
+'{primary}&lTRADE {letters_black}» {highlight}%player%': '{primary}&lBYTTE {letters_black}» {highlight}%player%'
+'{warning}&lCONFIRM': '{warning}&lBEKREFT'
+'{error}Your belongings are still being restored. Try again in a moment.': '{error}Eiendelene dine gjenopprettes fortsatt. Prøv igjen om litt.'
+Categories: Kategorier
+'[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}That mode is not open right now.': '[sound:ENTITY_VILLAGER_NO|0.7|1.0]{error}✘ {letters}Den modusen er ikke åpen akkurat nå.'
+the modes menu: modusmenyen
+'{letters_black}▎ {letters}Previous ids {letters_black}» {info}{0}': '{letters_black}▎ {letters}Tidligere id-er {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Proxy name {letters_black}» {0}': '{letters_black}▎ {letters}Proxynavn {letters_black}» {0}'
+'{success}✔ {info}{0}': '{success}✔ {info}{0}'
+'{error}✘ {info}{0} {letters_black}(server-id is {1}, they must match)': '{error}✘ {info}{0} {letters_black}(server-id er {1}, de må være like)'
+' {letters_black}▎ {letters}Effects {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Effekter {letters_black}» {info}{0}'
+Trigger, odds, cooldown and chaining.: Utløser, sjanse, nedkjøling og kjeding.
+What must hold before it rolls.: Hva som må gjelde før den trekkes.
+What it does when it goes off.: Hva den gjør når den utløses.
+Chance, in percent, or a formula of level: Sjanse i prosent, eller en formel av nivå
+Cooldown, or a formula of level in seconds: Nedkjøling, eller en formel av nivå i sekunder
+Its damage may set off other abilities: Skaden kan utløse andre evner
+'One per line, such as  target: player': 'Én per linje, f.eks.  target: player'
+'{primary}&lCRATE OPENING': '{primary}&lÅPNER KASSE'
+'{secondary_light}&lCRATE OPENING': '{secondary_light}&lÅPNER KASSE'
+'{muted}Crate {letters}%current% {letters_black}/ {letters}%total%': '{muted}Kasse {letters}%current% {letters_black}/ {letters}%total%'
+'{letters_black}Crate {letters}%current% {letters_black}/ {letters}%total%': '{letters_black}Kasse {letters}%current% {letters_black}/ {letters}%total%'
+'{muted}Sneak to skip': '{muted}Snik for å hoppe over'
+'{letters_black}Sneak to skip': '{letters_black}Snik for å hoppe over'
+'{success}✔ New to your collection': '{success}✔ Ny i samlingen din'
+'{warning}Already owned {letters_black}» {highlight}+%refund% {letters}keys back': '{warning}Eier den allerede {letters_black}» {highlight}+%refund% {letters}nøkler tilbake'
+'{warning}Already owned {letters_black}» {highlight}+%refund% {letters}%refund:key|keys% back': '{warning}Eier den allerede {letters_black}» {highlight}+%refund% {letters}%refund:nøkkel|nøkler% tilbake'
+'{success}&lOPEN ANOTHER': '{success}&lÅPNE EN TIL'
+'{highlight}&lDONE': '{highlight}&lFERDIG'
+'{warning}&lSKIP': '{warning}&lHOPP OVER'
+' {letters_black}▎ {letters}Hands every prize over now.': ' {letters_black}▎ {letters}Deler ut alle premier nå.'
+'{warning}➥ Right-click or sneak to skip': '{warning}➥ Høyreklikk eller snik for å hoppe over'
+Highest Y a block can be placed at. 0 means no limit.: Høyeste Y en blokk kan plasseres på. 0 er ingen grense.
+' {letters_black}▎ {letters}Only plugins with tables in scope are listed.': ' {letters_black}▎ {letters}Bare plugins med aktuelle tabeller vises.'
+A player reset never touches {0} tables.: Å tilbakestille en spiller rører aldri {0}-tabeller.
+Account: Konto
+Another wipe is still running.: En annen tømming kjører fortsatt.
+Cache: Cache
+Chosen kinds: Valgte typer
+History: Historikk
+New season: Ny sesong
+'Nothing matches: no table of those kinds names a player.': 'Ingenting passer: ingen tabell av de typene nevner en spiller.'
+'Nothing matches: no table of those kinds.': 'Ingenting passer: ingen tabell av de typene.'
+One player: Én spiller
+One plugin: Én plugin
+Player data only: Bare spillerdata
+Progress: Fremgang
+Returns to the plugins.: Går tilbake til pluginene.
+Returns to the previous screen.: Går tilbake til forrige skjerm.
+Returns to the ways to wipe.: Går tilbake til tømmemåtene.
+Rows: Rader
+Setup: Oppsett
+State: Tilstand
+Tables kept: Tabeller beholdt
+'The backup of {0} failed: {1}': 'Sikkerhetskopien av {0} mislyktes: {1}'
+Unclassified: Uklassifisert
+World: Verden
+'{0} is no longer loaded, so it could not be backed up.': '{0} er ikke lenger lastet, så den kunne ikke sikkerhetskopieres.'
+? '{0} is not a kind or a preset. Use @season, @players, @progress, @world, @account, @history, @cache, @setup or @unspecified.'
+: '{0} er ikke en type eller forhåndsinnstilling. Bruk @season, @players, @progress, @world, @account, @history, @cache, @setup eller @unspecified.'
+'{0} is online on {1}. A player is reset while offline or on this server.': '{0} er på nett på {1}. En spiller tilbakestilles mens de er frakoblet eller på denne serveren.'
+'{error}&lTYPE WIPE TO CONFIRM': '{error}&lSKRIV WIPE FOR Å BEKREFTE'
+'{error}&lWIPE': '{error}&lTØM'
+'{error}Reset {0}? There is no undo.': '{error}Tilbakestille {0}? Det kan ikke angres.'
+'{error}deleted': '{error}slettet'
+'{error}✘ {letters}Not confirmed: nothing was deleted.': '{error}✘ {letters}Ikke bekreftet: ingenting ble slettet.'
+'{error}✘ {letters}You need {0} to reset a player.': '{error}✘ {letters}Du trenger {0} for å tilbakestille en spiller.'
+'{error}➥ Click to confirm': '{error}➥ Klikk for å bekrefte'
+'{letters_black}▎ {error}Cancelled {letters_black}» {letters}{0}': '{letters_black}▎ {error}Avbrutt {letters_black}» {letters}{0}'
+'{letters_black}▎ {error}Nobody by that name has played here.': '{letters_black}▎ {error}Ingen med det navnet har spilt her.'
+'{letters_black}▎ {letters}Every run shows what goes and a code; run it again with the code to confirm.': '{letters_black}▎ {letters}Hver kjøring viser hva som går og en kode; kjør igjen med koden for å bekrefte.'
+'{letters_black}▎ {letters}Until then the emptied tables ignore writes and only staff with {0} can join.': '{letters_black}▎ {letters}Til da ignorerer de tømte tabellene skriving, og bare stab med {0} kan logge på.'
+'{letters_black}▎ {muted}No table of those kinds holds rows to delete.': '{letters_black}▎ {muted}Ingen tabell av de typene har rader å slette.'
+'{letters_black}▎ {muted}Restore one with /exylialib import <plugin> <file> true': '{letters_black}▎ {muted}Gjenopprett en med /exylialib import <plugin> <file> true'
+'{letters_black}▎ {muted}{0} tables name no player and are left alone.': '{letters_black}▎ {muted}{0} tabeller nevner ingen spiller og blir latt i fred.'
+? '{letters_black}▎ {secondary}Backup {letters_black}» {letters}every affected plugin is exported first; a failed export cancels everything'
+: '{letters_black}▎ {secondary}Sikkerhetskopi {letters_black}» {letters}alle berørte plugins eksporteres først; mislykkes en eksport, avbrytes alt'
+'{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Sikkerhetskopi {letters_black}» {letters}{0}'
+? '{letters_black}▎ {secondary}Kinds {letters_black}» {letters}@progress, @world, @account, @history, @cache, @setup, @unspecified'
+: '{letters_black}▎ {secondary}Typer {letters_black}» {letters}@progress, @world, @account, @history, @cache, @setup, @unspecified'
+'{letters_black}▎ {secondary}Kinds {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Typer {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Presets {letters_black}» {letters}@season, @players': '{letters_black}▎ {secondary}Forhåndsinnstillinger {letters_black}» {letters}@season, @players'
+'{letters_black}▎ {secondary}Scope {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Omfang {letters_black}» {letters}{0}'
+'{letters_black}▎ {secondary}Vanilla {letters_black}» {letters}player files of the main world too': '{letters_black}▎ {secondary}Vanilla {letters_black}» {letters}også spillerfilene i hovedverdenen'
+'{letters_black}▎ {success}Done {letters_black}» {info}{0} {letters}rows removed': '{letters_black}▎ {success}Ferdig {letters_black}» {info}{0} {letters}rader fjernet'
+'{letters_black}▎ {warning}Players are kicked and the servers stay locked until they restart.': '{letters_black}▎ {warning}Spillere kastes ut, og serverne forblir låst til de startes på nytt.'
+'{letters_black}▎ {warning}The player is kicked and locked out for a few seconds.': '{letters_black}▎ {warning}Spilleren kastes ut og stenges ute i noen sekunder.'
+'{letters}It restarts soon; join again in a moment.': '{letters}Den starter snart på nytt; logg på igjen om litt.'
+'{letters}Join again in a few seconds.': '{letters}Logg på igjen om noen sekunder.'
+'{letters}This server''s data was wiped.': '{letters}Dataene på denne serveren ble slettet.'
+'{letters}Your data is being reset.': '{letters}Dataene dine tilbakestilles.'
+'{letters}{0} {letters_black}» {1} {letters}rows': '{letters}{0} {letters_black}» {1} {letters}rader'
+'{muted}({0} unclassified kept)': '{muted}({0} uklassifiserte beholdt)'
+'{muted}No more plugins': '{muted}Ingen flere plugins'
+'{muted}Reading every plugin''s tables…': '{muted}Leser tabellene til alle plugins…'
+'{muted}counting…': '{muted}teller…'
+'{muted}kept': '{muted}beholdt'
+'{muted}never in this wipe': '{muted}aldri i denne tømmingen'
+'{muted}nothing': '{muted}ingenting'
+'{primary}&lDATA RESET': '{primary}&lDATATILBAKESTILLING'
+'{primary}&lDATA WIPE': '{primary}&lDATATØMMING'
+'{primary}&lNEW SEASON': '{primary}&lNY SESONG'
+'{primary}&lONE PLAYER': '{primary}&lÉN SPILLER'
+'{primary}&lONE PLUGIN': '{primary}&lÉN PLUGIN'
+'{primary}&lONE PLUGIN {muted}%current_page%/%total_pages%': '{primary}&lÉN PLUGIN {muted}%current_page%/%total_pages%'
+'{primary}&lPLAYER DATA ONLY': '{primary}&lBARE SPILLERDATA'
+'{primary}&lRESET&r {muted}{0}': '{primary}&lTILBAKESTILL&r {muted}{0}'
+'{primary}&lTABLES {letters_black}» {highlight}%wipe_plugin% {muted}%current_page%/%total_pages%': '{primary}&lTABELLER {letters_black}» {highlight}%wipe_plugin% {muted}%current_page%/%total_pages%'
+'{primary}&lWHAT IS DELETED': '{primary}&lHVA SOM SLETTES'
+'{primary}&lWHICH PLAYER?': '{primary}&lHVILKEN SPILLER?'
+'{primary}&lWIPE {letters_black}» {highlight}%wipe_scope% {muted}%current_page%/%total_pages%': '{primary}&lTØM {letters_black}» {highlight}%wipe_scope% {muted}%current_page%/%total_pages%'
+'{secondary}Deleted:': '{secondary}Slettet:'
+'{secondary}➥ {letters}Backing up, then deleting. This can take a while.': '{secondary}➥ {letters}Sikkerhetskopierer, og sletter. Det kan ta litt tid.'
+'{success}included': '{success}med'
+'{success}kept': '{success}beholdt'
+'{warning}✘ {letters}Still reading the tables. Try again in a moment.': '{warning}✘ {letters}Leser fortsatt tabellene. Prøv igjen om litt.'
+'{warning}➥ Left-click {letters_black}» {letters}leave it out': '{warning}➥ Venstreklikk {letters_black}» {letters}utelat den'
+'{warning}➥ Left-click {letters_black}» {letters}put it back': '{warning}➥ Venstreklikk {letters_black}» {letters}ta den med igjen'
+'{warning}➥ Restart every server of the network now.': '{warning}➥ Start alle servere i nettverket på nytt nå.'
+'{warning}➥ Right-click {letters_black}» {letters}see its tables': '{warning}➥ Høyreklikk {letters_black}» {letters}se tabellene'
+'{error}✘ {letters}No plugin called {0} is running.': '{error}✘ {letters}Ingen plugin ved navn {0} kjører.'
+'{error}✘ {letters}Settings are changed in game. From here, use {highlight}/exylialib editor{letters}.': '{error}✘ {letters}Innstillinger endres i spillet. Herfra bruker du {highlight}/exylialib editor{letters}.'
+'{error}This runs a command as the console. Save it?': '{error}Dette kjører en kommando som konsollen. Lagre?'
+'{info}{0} {letters}lines': '{info}{0} {letters}linjer'
+'{info}{0} {letters}settings': '{info}{0} {letters}innstillinger'
+'{letters_black}Edit it with {letters}/exylialib editor{letters_black}.': '{letters_black}Rediger med {letters}/exylialib editor{letters_black}.'
+'{muted}Empty': '{muted}Tomt'
+One entry per line: Én oppføring per linje
+'{primary}&lNEW {0}': '{primary}&lNY {0}'
+'[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} was not accepted: {1}': '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} ble ikke godtatt: {1}'
+the files of {0}: filene til {0}
+the plugins: pluginene
+the previous screen: forrige skjerm
+the section above: seksjonen over
+'{warning}✘ {letters}{0} has no settings to change here.': '{warning}✘ {letters}{0} har ingen innstillinger å endre her.'
+'{info}{0} {letters}entries': '{info}{0} {letters}oppføringer'
+'{info}{0} {letters}keys': '{info}{0} {letters}nøkler'
+'{primary}&lNEW ENTRY': '{primary}&lNY OPPFØRING'
+? '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} cannot be used: letters, digits, - _ and . only, and not one already taken.'
+: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} kan ikke brukes: bare bokstaver, tall, - _ og ., og ikke en som er tatt.'
+'{error}Delete {0}? It is removed from the file.': '{error}Slette {0}? Den fjernes fra filen.'
+'[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} was not saved: {1}': '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} ble ikke lagret: {1}'
+'{error}Save this change? {0}': '{error}Lagre denne endringen? {0}'
+' {letters_black}▎ {letters}Entries {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Oppføringer {letters_black}» {info}{0}'
+' {letters_black}▎ {letters}Version {letters_black}» {info}{0}': ' {letters_black}▎ {letters}Versjon {letters_black}» {info}{0}'
+General: Generelt
+Settings: Innstillinger
+The main options of this file.: Hovedvalgene i denne filen.
+'[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} must be between {info}{1} {letters}and {info}{2}{letters}.': '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} må være mellom {info}{1} {letters}og {info}{2}{letters}.'
+the settings of {0}: innstillingene til {0}
+? '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} can''t be lower than {1} {letters_black}({2}{letters_black}){letters}.'
+: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} kan ikke være lavere enn {1} {letters_black}({2}{letters_black}){letters}.'
+? '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} can''t be higher than {1} {letters_black}({2}{letters_black}){letters}.'
+: '[sound:ENTITY_VILLAGER_NO|0.7|1]{error}✘ {letters}{0} kan ikke være høyere enn {1} {letters_black}({2}{letters_black}){letters}.'
+'{letters_black}▎ {success}The current value.': '{letters_black}▎ {success}Nåværende verdi.'
+'{muted}Type {highlight}%blank%{muted} to leave it blank.': '{muted}Skriv {highlight}%blank%{muted} for å la det stå tomt.'
+'{muted}Now {letters}%value%{muted}. Type {highlight}%keep%{muted} to keep it.': '{muted}Nå {letters}%value%{muted}. Skriv {highlight}%keep%{muted} for å beholde.'
+? '{muted}Now {letters}%value%{muted}. Type {highlight}%keep%{muted} to keep it, or {highlight}%blank%{muted} to leave it blank.'
+: '{muted}Nå {letters}%value%{muted}. Skriv {highlight}%keep%{muted} for å beholde, eller {highlight}%blank%{muted} for å la det stå tomt.'
+'  {letters_black}· {error}{icon:barrier} {letters}Problems{letters_black}: {error}{0}': '  {letters_black}· {error}{icon:barrier} {letters}Problemer{letters_black}: {error}{0}'
+'  {letters_black}· {error}{icon:hopper} {letters}Deleted{letters_black}: %wipe_kinds_list%': '  {letters_black}· {error}{icon:hopper} {letters}Slettes{letters_black}: %wipe_kinds_list%'
+'  {letters_black}· {info}{icon:book} {letters}Default{letters_black}: {0}': '  {letters_black}· {info}{icon:book} {letters}Standard{letters_black}: {0}'
+'  {letters_black}· {info}{icon:book} {letters}Source{letters_black}: {info}%source%': '  {letters_black}· {info}{icon:book} {letters}Kilde{letters_black}: {info}%source%'
+'  {letters_black}· {info}{icon:book} {letters}Tables{letters_black}: {info}%wipe_table_count%': '  {letters_black}· {info}{icon:book} {letters}Tabeller{letters_black}: {info}%wipe_table_count%'
+'  {letters_black}· {info}{icon:hopper} {letters}Changes{letters_black}: {info}%changes%': '  {letters_black}· {info}{icon:hopper} {letters}Endringer{letters_black}: {info}%changes%'
+'  {letters_black}· {info}{icon:iron} {letters}Entries{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:iron} {letters}Oppføringer{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:iron} {letters}Rows{letters_black}: %wipe_count%': '  {letters_black}· {info}{icon:iron} {letters}Rader{letters_black}: %wipe_count%'
+'  {letters_black}· {info}{icon:iron} {letters}Settings{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:iron} {letters}Innstillinger{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:key} {letters}Owner column{letters_black}: %wipe_owner%': '  {letters_black}· {info}{icon:key} {letters}Eierkolonne{letters_black}: %wipe_owner%'
+'  {letters_black}· {info}{icon:paper} {letters}Files{letters_black}: {info}%files%': '  {letters_black}· {info}{icon:paper} {letters}Filer{letters_black}: {info}%files%'
+'  {letters_black}· {info}{icon:paper} {letters}File{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:paper} {letters}Fil{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:ping} {letters}Player{letters_black}: %status%': '  {letters_black}· {info}{icon:ping} {letters}Spiller{letters_black}: %status%'
+'  {letters_black}· {info}{icon:redstone} {letters}Flags set here{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:redstone} {letters}Flagg satt her{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:redstone} {letters}Now{letters_black}: {0}': '  {letters_black}· {info}{icon:redstone} {letters}Nå{letters_black}: {0}'
+'  {letters_black}· {info}{icon:redstone} {letters}State{letters_black}: %wipe_vanilla_state%': '  {letters_black}· {info}{icon:redstone} {letters}Tilstand{letters_black}: %wipe_vanilla_state%'
+'  {letters_black}· {info}{icon:redstone} {letters}This wipe{letters_black}: %wipe_status%': '  {letters_black}· {info}{icon:redstone} {letters}Denne tømmingen{letters_black}: %wipe_status%'
+'  {letters_black}· {info}{icon:tag} {letters}Kind{letters_black}: %wipe_kind%': '  {letters_black}· {info}{icon:tag} {letters}Type{letters_black}: %wipe_kind%'
+'  {letters_black}· {letters}1{letters_black}: {letters}Helmet': '  {letters_black}· {letters}1{letters_black}: {letters}Hjelm'
+'  {letters_black}· {letters}2{letters_black}: {letters}Chestplate': '  {letters_black}· {letters}2{letters_black}: {letters}Brystplate'
+'  {letters_black}· {letters}3{letters_black}: {letters}Leggings': '  {letters_black}· {letters}3{letters_black}: {letters}Bukser'
+'  {letters_black}· {letters}4{letters_black}: {letters}Boots': '  {letters_black}· {letters}4{letters_black}: {letters}Støvler'
+'  {letters_black}· {letters}5{letters_black}: {letters}Offhand': '  {letters_black}· {letters}5{letters_black}: {letters}Venstre hånd'
+'  {letters_black}· {info}{icon:clock} {letters}After{letters_black}: {info}{0}s': '  {letters_black}· {info}{icon:clock} {letters}Etter{letters_black}: {info}{0}s'
+'  {letters_black}· {letters}Amount{letters_black}: {info}{0}': '  {letters_black}· {letters}Antall{letters_black}: {info}{0}'
+'  {letters_black}· {letters}At{letters_black}: {info}{0}{letters_black}, {info}{1}{letters_black}, {info}{2}': '  {letters_black}· {letters}Ved{letters_black}: {info}{0}{letters_black}, {info}{1}{letters_black}, {info}{2}'
+'  {letters_black}· {letters}Chance{letters_black}: {0}': '  {letters_black}· {letters}Sjanse{letters_black}: {0}'
+'  {letters_black}· {letters}Chance{letters_black}: {info}{0}%': '  {letters_black}· {letters}Sjanse{letters_black}: {info}{0}%'
+'  {letters_black}· {letters}Command{letters_black}: {warning}{0}': '  {letters_black}· {letters}Kommando{letters_black}: {warning}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Completes in{letters_black}: {info}{0}s': '  {letters_black}· {info}{icon:clock} {letters}Ferdig om{letters_black}: {info}{0}s'
+'  {letters_black}· {letters}Conditions{letters_black}: {info}{0}': '  {letters_black}· {letters}Betingelser{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Condition{letters_black}: {info}{0}': '  {letters_black}· {letters}Betingelse{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Cooldown{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:clock} {letters}Nedkjøling{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Currency{letters_black}: {info}{0}': '  {letters_black}· {letters}Valuta{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Days{letters_black}: {info}{0}': '  {letters_black}· {letters}Dager{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Effects{letters_black}: {info}{0}': '  {letters_black}· {letters}Effekter{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Gives{letters_black}: {info}{0}': '  {letters_black}· {letters}Gir{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Icon{letters_black}: {0}': '  {letters_black}· {letters}Ikon{letters_black}: {0}'
+'  {letters_black}· {letters}If{letters_black}: {info}{0}': '  {letters_black}· {letters}Hvis{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Lasts{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:clock} {letters}Varer{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Level{letters_black}: {info}{0}': '  {letters_black}· {letters}Nivå{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Matches{letters_black}: {info}{0}': '  {letters_black}· {letters}Treff{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Money{letters_black}: {success}{0}': '  {letters_black}· {letters}Penger{letters_black}: {success}{0}'
+'  {letters_black}· {letters}Name gains{letters_black}: {0}': '  {letters_black}· {letters}Navnet får{letters_black}: {0}'
+'  {letters_black}· {letters}Needs{letters_black}: {info}{0}': '  {letters_black}· {letters}Krever{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Owed{letters_black}: {info}%owed%': '  {letters_black}· {info}{icon:clock} {letters}Skyldig{letters_black}: {info}%owed%'
+'  {letters_black}· {letters}Page{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%': '  {letters_black}· {letters}Side{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%'
+'  {letters_black}· {letters}Page{letters_black}: {info}{0}{letters_black}/{info}{1}': '  {letters_black}· {letters}Side{letters_black}: {info}{0}{letters_black}/{info}{1}'
+'  {letters_black}· {letters}Particles{letters_black}: {0}': '  {letters_black}· {letters}Partikler{letters_black}: {0}'
+'  {letters_black}· {letters}Permission{letters_black}: {info}{0}': '  {letters_black}· {letters}Tillatelse{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Query{letters_black}: {0}': '  {letters_black}· {letters}Søk{letters_black}: {0}'
+'  {letters_black}· {letters}Real{letters_black}: {success}{0}% {muted}of all drops': '  {letters_black}· {letters}Reell{letters_black}: {success}{0}% {muted}av alle drops'
+'  {letters_black}· {letters}Seen by{letters_black}: {info}{0}': '  {letters_black}· {letters}Sett av{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Server{letters_black}: {info}{0}': '  {letters_black}· {letters}Server{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Tables without a player{letters_black}: {info}%wipe_skipped%': '  {letters_black}· {letters}Tabeller uten spiller{letters_black}: {info}%wipe_skipped%'
+'  {letters_black}· {letters}Tier{letters_black}: {info}{0}': '  {letters_black}· {letters}Nivå{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Time{letters_black}: {info}{0}': '  {letters_black}· {letters}Tid{letters_black}: {info}{0}'
+'  {letters_black}· {letters}Value{letters_black}: {highlight}{0}': '  {letters_black}· {letters}Verdi{letters_black}: {highlight}{0}'
+'  {letters_black}· {letters}Weight 🎲{letters_black}: {highlight}{0}': '  {letters_black}· {letters}Vekt 🎲{letters_black}: {highlight}{0}'
+'  {letters_black}· {letters}Weight 🎲{letters_black}: {info}{0}': '  {letters_black}· {letters}Vekt 🎲{letters_black}: {info}{0}'
+'  {letters_black}· {letters}When{letters_black}: {info}{0}': '  {letters_black}· {letters}Når{letters_black}: {info}{0}'
+'  {letters_black}· {letters}World{letters_black}: {info}{0}': '  {letters_black}· {letters}Verden{letters_black}: {info}{0}'
+' &8[{error}REMOVED&8]': ' &8[{error}FJERNET&8]'
+' &8[{info}{0}&8/{info}{1}&8]': ' &8[{info}{0}&8/{info}{1}&8]'
+' &8[{success}NEW&8]': ' &8[{success}NY&8]'
+' {error}Cancelling deletes this batch.': ' {error}Å avbryte sletter denne bunken.'
+' {letters_black}Nothing is written until you leave.': ' {letters_black}Ingenting skrives før du går ut.'
+' {letters_black}Nothing is written until you save.': ' {letters_black}Ingenting skrives før du lagrer.'
+' {letters_black}Replaces whatever is there now.': ' {letters_black}Erstatter det som er der nå.'
+' {letters_black}The rows below are the inventory,': ' {letters_black}Radene under er inventaret,'
+' {letters_black}the last one being the hotbar.': ' {letters_black}den siste er hurtigfeltet.'
+' {letters}A {highlight}backup {letters}is always taken first.': ' {letters}En {highlight}sikkerhetskopi {letters}tas alltid først.'
+' {letters}A {highlight}changed default {letters}waits here:': ' {letters}En {highlight}endret standard {letters}venter her:'
+' {letters}Add {info}{0} {letters}copied entries to': ' {letters}Legg til {info}{0} {letters}kopierte oppføringer i'
+' {letters}Add {info}{0} {letters}copied entry to': ' {letters}Legg til {info}{0} {letters}kopiert oppføring i'
+' {letters}Any change resets both confirmations.': ' {letters}Alle endringer nullstiller begge.'
+' {letters}Built by staff: warps, kits,': ' {letters}Bygget av staben: warps, kits,'
+' {letters}Change a value on every': ' {letters}Endre en verdi på alle'
+' {letters}Choose the kinds of data that go.': ' {letters}Velg datatypene som skal bort.'
+' {letters}Copy every entry here {letters_black}({0})': ' {letters}Kopier alle oppføringer hit {letters_black}({0})'
+' {letters}Create a new entry and': ' {letters}Opprett en ny oppføring og'
+' {letters}Deletes data by {highlight}what it is{letters},': ' {letters}Sletter data etter {highlight}hva det er{letters},'
+' {letters}Deletes what these screens list,': ' {letters}Sletter det disse skjermene viser,'
+' {letters}Discard every change and': ' {letters}Forkast alle endringer og'
+' {letters}Each item above becomes': ' {letters}Hver gjenstand over blir'
+' {letters}Empties every slot.': ' {letters}Tømmer alle plasser.'
+' {letters}Every batch this player is owed,': ' {letters}Alle bunker denne spilleren har til gode,'
+' {letters}Every change in this file.': ' {letters}Alle endringer i denne filen.'
+' {letters}Every change in this plugin.': ' {letters}Alle endringer i denne pluginen.'
+' {letters}Every player''s progress goes;': ' {letters}Alle spilleres fremgang forsvinner;'
+' {letters}Every table of one plugin,': ' {letters}Alle tabellene til én plugin,'
+' {letters}Every table says what it holds.': ' {letters}Hver tabell sier hva den inneholder.'
+' {letters}Every value in this file stays as it is.': ' {letters}Alle verdier i filen blir som de er.'
+' {letters}Every value in this plugin stays as it is.': ' {letters}Alle verdier i pluginen blir som de er.'
+' {letters}Hands over every batch now.': ' {letters}Leverer alle bunker nå.'
+' {letters}Has {error}not confirmed {letters}yet.': ' {letters}Har {error}ikke bekreftet {letters}ennå.'
+' {letters}Has {success}confirmed {letters}the trade.': ' {letters}Har {success}bekreftet {letters}byttet.'
+' {letters}How big it is drawn, and where it': ' {letters}Hvor stor den tegnes, og hvor den'
+' {letters}How fast each state plays, as a': ' {letters}Hvor fort hver tilstand spilles, som et'
+' {letters}Inventories, ender chests, stats and': ' {letters}Inventar, enderkister, statistikk og'
+' {letters}Its odds, who sees it, how long': ' {letters}Sjansene, hvem som ser det, hvor lenge'
+' {letters}Keep every change made here.': ' {letters}Behold alle endringer gjort her.'
+' {letters}Keeps the layout as it is now.': ' {letters}Beholder oppsettet slik det er nå.'
+' {letters}Lays your own armour, offhand,': ' {letters}Legger ut din egen rustning, venstre hånd,'
+' {letters}Leaves every value as it is and stops': ' {letters}Lar alle verdier være og slutter å'
+' {letters}Leaves it exactly as it was.': ' {letters}Lar den være akkurat som den var.'
+' {letters}Left out: nothing of it is deleted.': ' {letters}Utelatt: ingenting av det slettes.'
+' {letters}Logs and history: matches,': ' {letters}Logger og historikk: kamper,'
+' {letters}Most common first; press again': ' {letters}Vanligste først; trykk igjen'
+' {letters}New settings arrive on their own.': ' {letters}Nye innstillinger kommer av seg selv.'
+' {letters}No restart needed.': ' {letters}Ingen omstart nødvendig.'
+' {letters}Not in your file yet. It may be one': ' {letters}Ikke i filen din ennå. Den kan være en'
+' {letters}One player''s rows everywhere.': ' {letters}Én spillers rader overalt.'
+' {letters}Only a whole-plugin wipe takes them.': ' {letters}Bare tømming av hele pluginen tar dem.'
+' {letters}Only while the player is {highlight}online{letters}.': ' {letters}Bare mens spilleren er {highlight}på nett{letters}.'
+' {letters}Pick the kinds that go.': ' {letters}Velg typene som skal bort.'
+' {letters}Player progress, world state': ' {letters}Spillerfremgang, verdenstilstand'
+' {letters}Put at least one item in first.': ' {letters}Legg i minst én gjenstand først.'
+' {letters}Puts it in front of you for 30s,': ' {letters}Setter den foran deg i 30s,'
+' {letters}Read the item above and use': ' {letters}Les gjenstanden over og bruk'
+' {letters}Rebuilt by itself: cooldowns,': ' {letters}Bygges opp av seg selv: nedkjølinger,'
+' {letters}Replaces everything here with': ' {letters}Erstatter alt her med'
+' {letters}Rewards a player could not receive': ' {letters}Belønninger en spiller ikke kunne motta'
+' {letters}Shared state of this playthrough:': ' {letters}Delt tilstand for denne gjennomspillingen:'
+' {letters}Show every option again.': ' {letters}Vis alle valg igjen.'
+' {letters}Survives a season: purchases,': ' {letters}Overlever en sesong: kjøp,'
+' {letters}Tables nobody classified yet.': ' {letters}Tabeller ingen har klassifisert ennå.'
+' {letters}The box it is hit by. Zero works it': ' {letters}Boksen den treffes på. Null regner den'
+' {letters}The catalogue could not be reached.': ' {letters}Kunne ikke nå katalogen.'
+' {letters}The player never receives it.': ' {letters}Spilleren får den aldri.'
+' {letters}The plugin no longer ships it.': ' {letters}Pluginen leverer den ikke lenger.'
+' {letters}The rest follow their {muted}Default{letters}.': ' {letters}Resten følger {muted}Standard{letters}.'
+' {letters}This plugin keeps its own table and': ' {letters}Pluginen har sin egen tabell og'
+' {letters}This row could not be described.': ' {letters}Denne raden kunne ikke beskrives.'
+' {letters}Type to filter these results.': ' {letters}Skriv for å filtrere resultatene.'
+' {letters}Waiting for both confirmations.': ' {letters}Venter på begge bekreftelsene.'
+' {letters}What a player earns while playing:': ' {letters}Det en spiller tjener mens de spiller:'
+' {letters}Writes every new default and reloads': ' {letters}Skriver alle nye standarder og laster'
+' {letters}You get the item back either way.': ' {letters}Du får gjenstanden tilbake uansett.'
+' {letters}You get the items back either way.': ' {letters}Du får gjenstandene tilbake uansett.'
+' {letters}You have {error}not confirmed {letters}yet.': ' {letters}Du har {error}ikke bekreftet {letters}ennå.'
+' {letters}You {success}confirmed {letters}this trade.': ' {letters}Du har {success}bekreftet {letters}byttet.'
+' {letters}Your offer on the left, theirs on the right.': ' {letters}Ditt tilbud til venstre, deres til høyre.'
+' {letters}advancements of the {highlight}main world{letters}.': ' {letters}fremskritt i {highlight}hovedverdenen{letters}.'
+' {letters}after a {highlight}backup {letters}of every plugin.': ' {letters}etter en {highlight}sikkerhetskopi {letters}av alle plugins.'
+' {letters}and caches start over.': ' {letters}og cacher starter på nytt.'
+' {letters}arenas, crates, shop products.': ' {letters}arenaer, kasser, butikkvarer.'
+' {letters}cannot list it yet. Update it to': ' {letters}kan ikke liste den ennå. Oppdater til'
+' {letters}claims, listings and builds stay.': ' {letters}claims, oppføringer og bygg blir.'
+' {letters}claims, listings, graves, clans.': ' {letters}claims, oppføringer, graver, klaner.'
+' {letters}close this screen.': ' {letters}lukk denne skjermen.'
+' {letters}configure it right away.': ' {letters}sette den opp med en gang.'
+' {letters}entry here at once {letters_black}({0})': ' {letters}oppføring hit på én gang {letters_black}({0})'
+' {letters}for the rarest first.': ' {letters}for de sjeldneste først.'
+' {letters}homes, balances, stats, ranks.': ' {letters}hjem, saldoer, statistikk, ranger.'
+' {letters}inventory and hotbar into the grid.': ' {letters}inventar og hurtigfelt i rutenettet.'
+' {letters}it as the icon.': ' {letters}den som ikon.'
+' {letters}it waits, and what it needs.': ' {letters}den venter, og hva den trenger.'
+' {letters}its own entry.': ' {letters}sin egen oppføring.'
+' {letters}its setup included if you want.': ' {letters}med oppsettet om du vil.'
+' {letters}ledgers, audits, replays.': ' {letters}regnskap, revisjoner, repriser.'
+' {letters}listing these changes.': ' {letters}liste opp disse endringene.'
+' {letters}multiple of the pace it was animated at.': ' {letters}multiplum av tempoet den ble animert i.'
+' {letters}never by table name.': ' {letters}aldri etter tabellnavn.'
+' {letters}oldest first, plugin by plugin.': ' {letters}eldste først, plugin for plugin.'
+' {letters}out from the model''s own size.': ' {letters}ut fra modellens egen størrelse.'
+' {letters}ready to paste somewhere else.': ' {letters}klar til å limes inn et annet sted.'
+' {letters}review its rewards here.': ' {letters}se gjennom belønningene her.'
+' {letters}sits on the mob that wears it.': ' {letters}sitter på moben som har den på.'
+' {letters}stat caches, queues.': ' {letters}statistikkcacher, køer.'
+' {letters}the plugins they belong to.': ' {letters}pluginene de hører til.'
+' {letters}the recommended list.': ' {letters}den anbefalte listen.'
+' {letters}this list.': ' {letters}denne listen.'
+' {letters}turning and playing every animation.': ' {letters}snur og spiller alle animasjoner.'
+' {letters}unlocks, settings, punishments.': ' {letters}opplåsninger, innstillinger, straffer.'
+' {letters}wait here until their {highlight}next join{letters}.': ' {letters}venter her til {highlight}neste innlogging{letters}.'
+' {letters}you removed on purpose.': ' {letters}du fjernet med vilje.'
+' {letters}your value may be the one you want.': ' {letters}din verdi kan være den du vil ha.'
+' {muted}/exylialib resetplayer <player>': ' {muted}/exylialib resetplayer <player>'
+' {muted}/exylialib wipe <plugin|all> <@kind|table>': ' {muted}/exylialib wipe <plugin|all> <@kind|table>'
+' {muted}all left at their defaults': ' {muted}alle latt på standard'
+' {muted}and {0} more': ' {muted}og {0} til'
+' {muted}nothing yet': ' {muted}ingenting ennå'
+Add: Legg til
+Advanced: Avansert
+Allowed blocks: Tillatte blokker
+Allowed blocks only: Bare tillatte blokker
+Announcements: Kunngjøringer
+Any other click keeps it: Alle andre klikk beholder den
+Applies to: Gjelder
+Apply all: Bruk alle
+Apply everything: Bruk alt
+Armour & offhand: Rustning og venstre hånd
+Attack: Angrep
+Back: Tilbake
+Block: Blokk
+Block lifetime: Blokkens levetid
+Break: Knus
+Breakable blocks: Knusbare blokker
+Breakable blocks only: Bare knusbare blokker
+Build: Bygg
+Build height: Byggehøyde
+Button: Knapp
+Cast: Kast
+Changed default: Endret standard
+Changed defaults: Endrede standarder
+Channels: Kanaler
+Chat announcements: Kunngjøringer i chat
+Clear: Tøm
+Clear the grid: Tøm rutenettet
+Click to add: Klikk for å legge til
+Click to apply all: Klikk for å bruke alle
+Click to change it: Klikk for å endre den
+Click to change them: Klikk for å endre dem
+Click to change, then save: Klikk for å endre, så lagre
+Click to choose: Klikk for å velge
+Click to choose this option.: Klikk for å velge dette.
+Click to clear: Klikk for å tømme
+Click to clear the search: Klikk for å tømme søket
+Click to confirm: Klikk for å bekrefte
+Click to confirm your offer: Klikk for å bekrefte tilbudet
+Click to copy: Klikk for å kopiere
+Click to cycle: Klikk for å bytte
+Click to delete it too: Klikk for å slette den også
+Click to discard: Klikk for å forkaste
+Click to edit all: Klikk for å redigere alle
+Click to edit the list: Klikk for å redigere listen
+Click to give all: Klikk for å dele ut alt
+Click to go back: Klikk for å gå tilbake
+Click to import: Klikk for å importere
+Click to keep all: Klikk for å beholde alle
+Click to keep it: Klikk for å beholde den
+Click to load, then save: Klikk for å laste, så lagre
+Click to open: Klikk for å åpne
+Click to open the text box: Klikk for å åpne tekstfeltet
+Click to paste: Klikk for å lime inn
+Click to play: Klikk for å spille av
+Click to review: Klikk for å se gjennom
+Click to save: Klikk for å lagre
+Click to see it as it stands: Klikk for å se den slik den er
+Click to set: Klikk for å sette
+Click to sort: Klikk for å sortere
+Click to swap: Klikk for å bytte om
+Click to take it back: Klikk for å ta den tilbake
+Click to toggle: Klikk for å slå av/på
+Click {letters_black}· {letters}change: Klikk {letters_black}· {letters}endre
+Click {letters_black}· {letters}next: Klikk {letters_black}· {letters}neste
+Click {letters_black}· {letters}open: Klikk {letters_black}· {letters}åpne
+Click {letters_black}· {letters}switch: Klikk {letters_black}· {letters}bytt
+Clipboard: Utklippstavle
+Close: Lukk
+Close without choosing.: Lukk uten å velge.
+Closed: Stengt
+Command: Kommando
+Confirmed: Bekreftet
+Copy all: Kopier alle
+Current: Nåværende
+Danger zone: Faresone
+Data wipe: Datatømming
+Database table: Databasetabell
+Deleted: Slettet
+Disabled: Deaktivert
+Edit all: Rediger alle
+Editing moves it to where you stand: Redigering flytter den dit du står
+Effect setting: Effektinnstilling
+Entry: Oppføring
+Exit: Avslutt
+Fall damage: Fallskade
+Files: Filer
+Filter: Filtrer
+Flag: Flagg
+Flags: Flagg
+Flags action: Flagghandling
+Game mode: Spillmodus
+Give everything: Del ut alt
+Gives: Gir
+Hitbox: Hitbox
+Import my inventory: Importer inventaret mitt
+Information: Informasjon
+Interact: Samhandle
+Item drop: Slippe gjenstander
+Item input: Gjenstandsinndata
+Item pickup: Plukke opp gjenstander
+Items: Gjenstander
+Keep all: Behold alle
+Keep everything: Behold alt
+Kind of data: Type data
+Left / Right-click {letters_black}· {letters}+{0} / -{0}: Venstre- / høyreklikk {letters_black}· {letters}+{0} / -{0}
+Left click to add it: Venstreklikk for å legge til
+Left click to apply the new default: Venstreklikk for å bruke ny standard
+Left click to give it now: Venstreklikk for å gi den nå
+Left click to remove it: Venstreklikk for å fjerne den
+Left out of this wipe: Utelatt fra denne tømmingen
+Left-click: Venstreklikk
+Left-click {letters_black}· {letters}next: Venstreklikk {letters_black}· {letters}neste
+List: Liste
+List action: Listehandling
+List editor: Listeeditor
+List entry: Listeoppføring
+Load defaults: Last standard
+Loadout: Utrustning
+Loadout action: Utrustningshandling
+Loadout layout: Utrustningsoppsett
+Locked: Låst
+Loot: Loot
+Materials: Materialer
+Members only: Bare medlemmer
+Mode: Modus
+Mode category: Moduskategori
+Model: Modell
+Model action: Modellhandling
+Model bone: Modellbein
+Model setting: Modellinnstilling
+Modes: Moduser
+Modes menu: Modusmeny
+Muted: Dempet
+New default: Ny standard
+New entry: Ny oppføring
+New setting: Ny innstilling
+Next: Neste
+Not part of this preset: Ikke med i denne forhåndsinnstillingen
+Odds: Sjanser
+On screen: På skjermen
+Only for: Bare for
+Only if: Bare hvis
+Open: Åpen
+Option: Alternativ
+Owed batch: Skyldig bunke
+Owed by: Skyldes i
+Owed rewards: Skyldige belønninger
+PVP: PVP
+Page: Side
+Paste: Lim inn
+Pending rewards: Ventende belønninger
+Place: Plass
+Player blocks only: Bare spillerblokker
+Explosion-proof map: Eksplosjonssikkert kart
+Player trade: Spillerbytte
+Players: Spillere
+Playing: Spiller
+Plugin: Plugin
+Plugin in this wipe: Plugin i denne tømmingen
+Plugin list: Pluginliste
+Plugin settings: Plugin-innstillinger
+Plugin updates: Plugin-oppdateringer
+Plugin with data: Plugin med data
+Press Q: Trykk Q
+Press Q {letters_black}· {letters}type a sound: Trykk Q {letters_black}· {letters}skriv en lyd
+Press Q {letters_black}· {letters}type a value: Trykk Q {letters_black}· {letters}skriv en verdi
+Preview: Forhåndsvisning
+Previous: Forrige
+Previous screen: Forrige skjerm
+Refresh: Oppdater
+Region: Region
+Region flag: Regionflagg
+Region flags: Regionflagg
+Removed setting: Fjernet innstilling
+Reset player: Tilbakestill spiller
+Results: Resultater
+Return blocks: Gi tilbake blokker
+Reviewed updates: Gjennomgåtte oppdateringer
+Reward: Belønning
+Reward queue: Belønningskø
+Rewards: Belønninger
+Rewards action: Belønningshandling
+Right click to keep it: Høyreklikk for å beholde den
+Right click to keep your value: Høyreklikk for å beholde din verdi
+Right click to leave it out: Høyreklikk for å utelate den
+Right-click: Høyreklikk
+Right-click for default: Høyreklikk for standard
+Right-click to remove: Høyreklikk for å fjerne
+Right-click {letters_black}· {letters}previous: Høyreklikk {letters_black}· {letters}forrige
+Save: Lagre
+Save & back: Lagre og tilbake
+Says: Sier
+Schedule: Tidsplan
+Search: Søk
+Search action: Søkehandling
+Search again to retry: Søk igjen for å prøve på nytt
+Searching: Søker
+Section above: Seksjonen over
+Set a time before it can run: Sett et tidspunkt før den kan kjøre
+Setting: Innstilling
+Settings category: Innstillingskategori
+Settings menu: Innstillingsmeny
+Shift + left click to apply all: Shift + venstreklikk for å bruke alle
+Shift + left-click: Shift + venstreklikk
+Shift + right click again to confirm: Shift + høyreklikk igjen for å bekrefte
+Shift + right click to cancel it: Shift + høyreklikk for å avbryte den
+Shift + right click to keep all: Shift + høyreklikk for å beholde alle
+Shift + right-click: Shift + høyreklikk
+Shift-click {letters_black}· {letters}±{0}: Shift-klikk {letters_black}· {letters}±{0}
+Size & place: Størrelse og plass
+Skill: Evne
+Sort by weight: Sorter etter vekt
+Speeds: Hastigheter
+Stack: Stabel
+Status: Status
+Table: Tabell
+Temporary blocks: Midlertidige blokker
+The current value.: Nåværende verdi.
+The five slots to the left: De fem plassene til venstre
+Their offer: Deres tilbud
+Trade: Bytte
+Unavailable: Utilgjengelig
+Unreadable: Uleselig
+Updates: Oppdateringer
+Updates action: Oppdateringshandling
+Use these items: Bruk disse gjenstandene
+Vanilla player files: Vanilla-spillerfiler
+Way to wipe: Tømmemåte
+Ways to wipe: Tømmemåter
+What is deleted: Hva som slettes
+When it plays: Når den spilles
+Wipe now: Tøm nå
+Wipe setting: Tømmeinnstilling
+Wipes and resets: Tømming og tilbakestilling
+You will be asked to confirm.: Du blir bedt om å bekrefte.
+Your offer: Ditt tilbud
+Your setting: Din innstilling
+Your value: Din verdi
+copy: kopier
+delete: slett
+edit: rediger
+leave it out: utelat den
+lower {0}: flytt {0} ned
+next option: neste valg
+previous option: forrige valg
+put it back: ta den med igjen
+raise {0}: flytt {0} opp
+see its tables: se tabellene
+'{0} files': '{0} sine filer'
+'{0} settings': '{0} sine innstillinger'
+'{letters_black}Every bone below it follows.': '{letters_black}Alle bein under følger med.'
+'{letters_black}Fetching results…': '{letters_black}Henter resultater…'
+'{letters_black}No default change waits for a decision.': '{letters_black}Ingen standardendring venter på et valg.'
+'{letters_black}No reward is waiting to be delivered.': '{letters_black}Ingen belønning venter på levering.'
+'{letters_black}Only plugins with tables in scope are listed.': '{letters_black}Bare plugins med aktuelle tabeller vises.'
+'{letters_black}… and {0} more': '{letters_black}… og {0} til'
+'{letters}{0}{letters_black}: {1} {letters}rows': '{letters}{0}{letters_black}: {1} {letters}rader'
+'{letters}{0}{letters_black}: {info}{1}': '{letters}{0}{letters_black}: {info}{1}'
+'{muted}Offline: delivered on their next join.': '{muted}Frakoblet: leveres ved neste innlogging.'
+'{success}All caught up': '{success}Alt er oppdatert'
+'{success}All delivered': '{success}Alt levert'
+'{letters_black}▎ {success}No problems {letters_black}» {letters}Screens{letters_black}: {info}{0}': '{letters_black}▎ {success}Ingen problemer {letters_black}» {letters}Skjermer{letters_black}: {info}{0}'
+? '{letters_black}▎ {warning}Problems{letters_black}: {warning}{0} {letters_black}» {letters}Screens{letters_black}: {info}{1}'
+: '{letters_black}▎ {warning}Problemer{letters_black}: {warning}{0} {letters_black}» {letters}Skjermer{letters_black}: {info}{1}'
+'{letters_black}▎ {success}Read again {letters_black}» {letters}Screens{letters_black}: {info}{0}': '{letters_black}▎ {success}Lest på nytt {letters_black}» {letters}Skjermer{letters_black}: {info}{0}'
+Interface: Grensesnitt
+'{letters_black}▎ {error}No screen {0} in {1}': '{letters_black}▎ {error}Ingen skjerm {0} i {1}'
+No previous page: Ingen forrige side
+No more pages: Ingen flere sider
+You are on the first page.: Du er på første side.
+You are on the last page.: Du er på siste side.
+'{letters_black}▎ {error}Name a player': '{letters_black}▎ {error}Oppgi en spiller'
+'{letters_black}▎ {error}Style must be classic, screen, board or default': '{letters_black}▎ {error}Stilen må være classic, screen, board eller default'
+'{letters_black}▎ {success}Menu style cleared {letters_black}» {letters}{0}': '{letters_black}▎ {success}Menystil fjernet {letters_black}» {letters}{0}'
+'{letters_black}▎ {success}Menu style set {letters_black}» {letters}{0}{letters_black}: {info}{1}': '{letters_black}▎ {success}Menystil satt {letters_black}» {letters}{0}{letters_black}: {info}{1}'
+'{letters_black}▎ {warning}{0} cannot draw screens, they still get classic menus': '{letters_black}▎ {warning}{0} kan ikke tegne skjermer, de får fortsatt klassiske menyer'
+' {letters}Click an item to take a copy;': ' {letters}Klikk en gjenstand for en kopi;'
+' {letters}The tabs below switch category.': ' {letters}Fanene under bytter kategori.'
+' {letters}it lands in your inventory.': ' {letters}den havner i inventaret ditt.'
+Arrows: Piler
+Build your own kit: Bygg ditt eget kit
+Category: Kategori
+Consumables: Forbruksvarer
+Empty: Tomt
+Gear: Utstyr
+Kit room: Kitrom
+Kit room category: Kitromkategori
+Kit room category · shown: Kitromkategori · vises
+New category: Ny kategori
+Potions: Trylledrikker
+Shows its items above.: Viser gjenstandene over.
+What players see on the tab. Colour codes work.: Det spillere ser på fanen. Fargekoder virker.
+'{error}✘ {letters}Your inventory is full.': '{error}✘ {letters}Inventaret ditt er fullt.'
+'{letters_black}Staff add them in the kit room editor.': '{letters_black}Staben legger dem til i kitromeditoren.'
+'{muted}No more items': '{muted}Ingen flere gjenstander'
+'{primary}&lCATEGORY': '{primary}&lKATEGORI'
+'{primary}&lKIT ROOM': '{primary}&lKITROM'
+'{primary}&lKIT ROOM {letters_black}» {highlight}Categories': '{primary}&lKITROM {letters_black}» {highlight}Kategorier'
+'{primary}&lKIT ROOM {letters_black}» {highlight}{0}': '{primary}&lKITROM {letters_black}» {highlight}{0}'
+' {highlight}Shift {letters}takes a full stack,': ' {highlight}Shift {letters}tar en hel stabel,'
+' {highlight}F {letters}puts it in your off hand.': ' {highlight}F {letters}legger den i venstre hånd.'
+'{warning}Menus open again when this view ends.': '{warning}Menyer åpnes igjen når visningen slutter.'
+Screen settings: Skjerminnstillinger
+Cursor speed: Pekerfart
+Cursor: Peker
+Normal: Normal
+Raw: Direkte
+Prediction: Forutsigelse
+Glides after your mouse: Glir etter musen din
+Moves at once, in small steps: Flyttes straks, i små steg
+Glides ahead of your mouse: Glir foran musen din
+Cursor assist: Pekerhjelp
+Makes buttons easier to hit, never on a game board: Gjør knapper lettere å treffe, aldri på et spillbrett
+Reduced motion: Redusert bevegelse
+Menu style: Menystil
+Screen size: Skjermstørrelse
+'On': På
+'Off': Av
+Reset: Tilbakestill
+Done: Ferdig
+Server's choice: Serverens valg
+Chest windows: Kistevinduer
+Screens: Skjermer
+Floating board: Svevende brett
+Ctrl + Space opens this from anywhere: Ctrl + mellomrom åpner dette overalt
+'First screen: set its size and cursor speed': 'Første skjerm: velg størrelse og pekerfart'
+Type to narrow it down: Skriv for å snevre inn
+Loading: Laster
+Could not load these right now: Kunne ikke laste disse nå
+No matches: Ingen treff
+found: funnet
+space: mellomrom
+Play: Spill
+How to play: Slik spiller du
+Payouts: Utbetalinger
+Rules: Regler
+Again: Igjen
+Change stake: Endre innsats
+Auto: Auto
+Leave: Forlat
+'{letters_black}▎ {error}Form must be screen, 3d or default': '{letters_black}▎ {error}Formen må være screen, 3d eller default'
+'{letters_black}▎ {success}Game form cleared {letters_black}» {letters}{0}': '{letters_black}▎ {success}Spillform fjernet {letters_black}» {letters}{0}'
+'{letters_black}▎ {success}Game form set {letters_black}» {letters}{0}{letters_black}: {info}{1}': '{letters_black}▎ {success}Spillform satt {letters_black}» {letters}{0}{letters_black}: {info}{1}'
+'{letters_black}▎ {warning}{0} cannot draw screens, they still play in 3D': '{letters_black}▎ {warning}{0} kan ikke tegne skjermer, de spiller fortsatt i 3D'
+Common: Vanlig
+Uncommon: Uvanlig
+Rare: Sjelden
+Epic: Episk
+Legendary: Legendarisk
+Mythic: Mytisk
+Open link: Åpne lenke
+Copy link: Kopier lenke
+Copies it to your clipboard: Kopierer den til utklippstavlen
+Links: Lenker
+'{letters}Click to open its links': '{letters}Klikk for å åpne lenkene'
+Default currency: Standardvaluta
+'{info}{0} {letters}items': '{info}{0} {letters}gjenstander'
+Add an item: Legg til en gjenstand
+Remove an item: Fjern en gjenstand
+Edit as text: Rediger som tekst
+Click to change: Klikk for å endre
+Pick from the server's currencies.: Velg blant serverens valutaer.
+Click to edit: Klikk for å redigere
+Add or remove items.: Legg til eller fjern gjenstander.
+Click to switch: Klikk for å bytte
+Takes effect right away.: Gjelder med en gang.
+Steps to the next option.: Går til neste valg.
+Type an amount, such as 10k.: Skriv et antall, f.eks. 10k.
+Type the new value.: Skriv den nye verdien.
+Type a length, such as 2h.: Skriv en varighet, f.eks. 2h.
+Pick an item.: Velg en gjenstand.
+Plays the next sound to you.: Spiller neste lyd for deg.
+Opens it, ready to edit.: Åpnes, klar til redigering.
+Shift-right-click {letters_black}· {letters}reset: Shift-høyreklikk {letters_black}· {letters}tilbakestill
+Ready again in: Klar igjen om
+Show HUD: Vis HUD
+Money, quests and notices kept on your screen while you play: Penger, oppdrag og varsler på skjermen mens du spiller
+Lighter screens: Lettere skjermer
+Less detail on full-screen menus, for a faster game: Færre detaljer i fullskjermsmenyer, for raskere spill
+A client that cannot draw screens: En klient som ikke kan tegne skjermer
+A port is 1 to 65535: En port er 1 til 65535
+Address: Adresse
+Admins stop being invited.: Adminer slutter å bli invitert.
+Chest windows or full screens.: Kistevinduer eller fullskjermer.
+Chest windows until they do.: Kistevinduer til de kan.
+Choose the language, menus, colours: Velg språk, menyer, farger
+Classic inventory menus.: Klassiske inventarmenyer.
+Click to apply: Klikk for å bruke
+Click to be asked next time: Klikk for å bli spurt neste gang
+Click to finish: Klikk for å fullføre
+Click to open the setup: Klikk for å åpne oppsettet
+Click to set up: Klikk for å sette opp
+Colour theme: Fargetema
+Colour theme · in use: Fargetema · i bruk
+Colours, letters and the address.: Farger, bokstaver og adressen.
+Custom: Tilpasset
+Database: Database
+Database name: Databasenavn
+Database · in use: Database · i bruk
+Draws every line in small: Tegner hver linje i små
+Each player picks in {highlight}/settings{letters}.: Hver spiller velger i {highlight}/settings{letters}.
+Each plugin keeps its data in: Hver plugin lagrer dataene sine i
+Empty for the engine's default: Tomt for motorens standard
+Engine: Motor
+Every client draws them.: Alle klienter tegner dem.
+Every plugin on {highlight}default: Alle plugins på {highlight}default
+Every plugin redraws at once.: Alle plugins tegnes på nytt straks.
+Every plugin repaints at once.: Alle plugins males på nytt straks.
+Every plugin set to {highlight}default: Alle plugins satt til {highlight}default
+Finish: Fullfør
+First steps: Første steg
+Four choices for every Exylia: Fire valg for alle Exylia
+Full-screen menus with a: Fullskjermsmenyer med en
+Go back: Gå tilbake
+Host: Vert
+How the menus of every plugin open.: Hvordan menyene til alle plugins åpnes.
+In use: I bruk
+Its name on the proxy, such as lobby-1: Navnet på proxyen, f.eks. lobby-1
+LATER: SENERE
+Language: Språk
+Last step: Siste steg
+Lettering: Skrift
+Letters, numbers, dots, dashes and underscores: Bokstaver, tall, punktum, binde- og understrek
+Look: Utseende
+Menu style · in use: Menystil · i bruk
+Menus: Menyer
+Menus open this way from now on.: Menyene åpnes slik fra nå av.
+Messages: Meldinger
+Messages between servers: Meldinger mellom servere
+Move: Flytt
+Network: Nettverk
+Nothing to set up.: Ingenting å sette opp.
+One MySQL, MariaDB, PostgreSQL: Én MySQL, MariaDB, PostgreSQL
+Open it any time with /exylialib setup: Åpne det når som helst med /exylialib setup
+Opens with the current address.: Åpnes med nåværende adresse.
+Pick another one to switch.: Velg en annen for å bytte.
+Players choose: Spillerne velger
+Players keep their data between: Spillere beholder dataene mellom
+Port: Port
+Reopen it with {highlight}/exylialib setup{letters}.: Åpne igjen med {highlight}/exylialib setup{letters}.
+Running plugins switch on restart.: Plugins som kjører bytter ved omstart.
+SERVER SETUP: SERVEROPPSETT
+SET UP: SETT OPP
+SETUP: OPPSETT
+Says if a restart is still needed.: Sier om en omstart fortsatt trengs.
+Server: Server
+Server address: Serveradresse
+Server language: Serverspråk
+Server language · in use: Serverspråk · i bruk
+Server setup: Serveroppsett
+Setup · step 1: Oppsett · steg 1
+Setup · step 2: Oppsett · steg 2
+Setup · step 3: Oppsett · steg 3
+Setup · step 4: Oppsett · steg 4
+Six languages, applied at once.: Seks språk, gjelder med en gang.
+Small capitals: Små versaler
+Step 1: Steg 1
+Step 2: Steg 2
+Step 3: Steg 3
+Step 4: Steg 4
+Tested before anything is saved.: Testes før noe lagres.
+The address players join with,: Adressen spillerne kobler til,
+The colours and letters of every: Fargene og bokstavene til alle
+The language every plugin speaks.: Språket alle plugins snakker.
+Theme: Tema
+This server: Denne serveren
+This server only: Bare denne serveren
+This server's name: Navnet på denne serveren
+Three ways, applied at once.: Tre måter, gjelder med en gang.
+Through the database: Gjennom databasen
+Turns /settings on after a restart.: Slår på /settings etter en omstart.
+User: Bruker
+Welcome!: Velkommen!
+Where every plugin keeps its data.: Hvor alle plugins lagrer dataene sine.
+a file on this server. Right: en fil på denne serveren. Riktig
+always gets chest windows.: får alltid kistevinduer.
+and database of every Exylia plugin.: og databasen til alle Exylia-plugins.
+at the foot of every scoreboard.: nederst på alle scoreboards.
+'capitals: the Exylia look.': 'versaler: Exylia-utseendet.'
+cursor, drawn on 1.21.4+.: peker, tegnet fra 1.21.4+.
+for one server on its own.: for en server alene.
+message, menu and scoreboard.: melding, meny og scoreboard.
+or MongoDB every server shares.: eller MongoDB alle servere deler.
+plugin. Each one applies at once.: plugins. Hver gjelder med en gang.
+servers only when every server: servere bare når alle servere
+shares one database.: deler én database.
+speaks it, and so does this setup.: snakker det, og det gjør oppsettet også.
+speaks the language chosen here.: snakker språket som velges her.
+'{error}Could not connect: {letters}{0}': '{error}Kunne ikke koble til: {letters}{0}'
+'{letters}Address set to {highlight}{0}{letters}.': '{letters}Adressen satt til {highlight}{0}{letters}.'
+? '{letters}Back to one server? The plugins the setup moved use their own files again after a restart. What they saved in {highlight}{0} {letters}stays there.'
+: '{letters}Tilbake til én server? Pluginene oppsettet flyttet bruker egne filer igjen etter en omstart. Det de lagret i {highlight}{0} {letters}blir liggende der.'
+'{letters}Language set to {highlight}{0}{letters}.': '{letters}Språket satt til {highlight}{0}{letters}.'
+'{letters}Menus set to {highlight}{0}{letters}.': '{letters}Menyene satt til {highlight}{0}{letters}.'
+'{letters}Nothing was saved. Click {highlight}Network {letters}to try again with the same values.': '{letters}Ingenting ble lagret. Klikk {highlight}Nettverk {letters}for å prøve igjen med samme verdier.'
+'{letters}Saved. Every plugin uses its own file {warning}after a restart{letters}.': '{letters}Lagret. Hver plugin bruker sin egen fil {warning}etter en omstart{letters}.'
+'{letters}Saved. {highlight}{0} {letters}plugins move to {highlight}{1} {warning}on the next restart{letters}.': '{letters}Lagret. {highlight}{0} {letters}plugins flyttes til {highlight}{1} {warning}ved neste omstart{letters}.'
+'{letters}Setup left for later. Open it any time with {highlight}/exylialib setup{letters}.': '{letters}Oppsettet utsatt. Åpne det når som helst med {highlight}/exylialib setup{letters}.'
+'{letters}Small capitals {error}off{letters}.': '{letters}Små versaler {error}av{letters}.'
+'{letters}Small capitals {success}on{letters}.': '{letters}Små versaler {success}på{letters}.'
+'{letters}Testing the connection to {highlight}{0}{letters}…': '{letters}Tester tilkoblingen til {highlight}{0}{letters}…'
+'{letters}Theme set to {highlight}{0}{letters}.': '{letters}Temaet satt til {highlight}{0}{letters}.'
+'{primary}Database password {muted}(- for none)': '{primary}Databasepassord {muted}(- for ingen)'
+'{primary}Redis': '{primary}Redis'
+'{primary}Redis password {muted}(- for none)': '{primary}Redis-passord {muted}(- for ingen)'
+'{primary}Shared database': '{primary}Delt database'
+'{primary}The address players join with': '{primary}Adressen spillerne kobler til'
+'{success}Setup finished. {letters}Every change is already in place.': '{success}Oppsettet er ferdig. {letters}Alle endringer gjelder allerede.'
+'{success}Setup finished. {warning}Restart the server so every change takes effect.': '{success}Oppsettet er ferdig. {warning}Start serveren på nytt så alle endringer gjelder.'
+'{warning}Kept on their own file: {letters}{0}': '{warning}Beholdt på egen fil: {letters}{0}'
+'{muted}Unknown': '{muted}Ukjent'
+'{success}Online': '{success}På nett'
+'{error}Offline': '{error}Frakoblet'
+Network group: Nettverksgruppe
+Servers in one group share balances and markets, such as survival: Servere i samme gruppe deler saldoer og markeder, f.eks. survival
+Letters, numbers, dashes and underscores: Bokstaver, tall, binde- og understrek
+'{error}A running server already uses the name {highlight}{0}{error}. {letters}Each server needs its own.': '{error}En kjørende server bruker allerede navnet {highlight}{0}{error}. {letters}Hver server trenger sitt eget.'
+'{warning}Two plugins use the same table: {letters}{0}{warning}. Update them before moving, or their rows mix.': '{warning}To plugins bruker samme tabell: {letters}{0}{warning}. Oppdater dem før du flytter, ellers blandes radene.'
+? '{success}Connected. {letters}Move {highlight}{0} {letters}plugins to {highlight}{1}{letters}? Each table is copied there the first time it is used after the restart.'
+: '{success}Tilkoblet. {letters}Flytte {highlight}{0} {letters}plugins til {highlight}{1}{letters}? Hver tabell kopieres dit første gang den brukes etter omstarten.'
+'{primary}Already on the network': '{primary}Allerede på nettverket'
+Add mine, the network's wins on a clash: Legg til mine, nettverkets vinner ved konflikt
+Use the network's, keep mine in my file: Bruk nettverkets, behold mine i filen
+Do not move this plugin: Ikke flytt denne pluginen
+FOV: FOV
+Fit to your window: Tilpass vinduet ditt
+Fit to window: Tilpass vinduet
+Step 1 of 3 · Height: Steg 1 av 3 · Høyde
+Step 2 of 3 · Width: Steg 2 av 3 · Bredde
+Step 3 of 3 · Sprinting: Steg 3 av 3 · Sprinting
+Scroll your mouse wheel until the lines touch the top and bottom of your window.: Rull på musehjulet til linjene berører toppen og bunnen av vinduet.
+Pick your screen's shape, or scroll until the lines touch the left and right of your window.: Velg skjermens form, eller rull til linjene berører venstre og høyre side av vinduet.
+When you sprint, does your view zoom out a little?: Når du sprinter, zoomer synet ditt litt ut?
+Yes, it zooms out: Ja, det zoomer ut
+No, it stays still: Nei, det står stille
+It does unless you lowered FOV Effects in your video settings.: Det gjør det, med mindre du har senket FOV-effekter i videoinnstillingene.
+Later: Senere
+Match screens and the HUD to your FOV and window: Tilpass skjermer og HUD til FOV og vindu
+Screens and the HUD both use this. Changed your FOV or window? Fit again from the screen settings.: Skjermer og HUD bruker dette. Endret FOV eller vindu? Tilpass igjen fra skjerminnstillingene.
+'{letters}Choose an answer': '{letters}Velg et svar'
+'{muted}Sneak or click to continue': '{muted}Snik eller klikk for å fortsette'
+'{muted}Click an answer': '{muted}Klikk et svar'
+'{muted}Scroll to choose · Sneak to answer': '{muted}Rull for å velge · Snik for å svare'
+A click here opens the game.: Et klikk her åpner spillet.
+Admin: Admin
+Click another block or NPC: Klikk en annen blokk eller NPC
+Click to go there: Klikk for å dra dit
+Click to move: Klikk for å flytte
+Click to place one: Klikk for å plassere et
+Click to remove: Klikk for å fjerne
+Entity: Entitet
+Game: Spill
+Games playing now are not stopped.: Spill som pågår stoppes ikke.
+Hologram: Hologram
+Move, change game, hologram, remove.: Flytt, bytt spill, hologram, fjern.
+NPC: NPC
+New table: Nytt bord
+Pick the game, then click the: Velg spillet, og klikk så
+Placed on: Plassert på
+Players click it to open the game.: Spillere klikker det for å åpne spillet.
+Playing now: Spilles nå
+Remove: Fjern
+Table action: Bordhandling
+Table game: Bordspill
+Table setting: Bordinnstilling
+Tables: Bord
+Takes the table out of the world.: Tar bordet ut av verdenen.
+Teleport: Teleporter
+The game's name and who plays,: Spillets navn og hvem som spiller,
+Then click where the table goes.: Klikk så der bordet skal stå.
+Where: Hvor
+World table: Verdensbord
+World table · %spot_id%: Verdensbord · %spot_id%
+and the table goes there.: så settes bordet der.
+block or NPC where it goes.: blokken eller NPC-en det skal til.
+floating over the table.: svevende over bordet.
+'{error}Remove the table {0}?': '{error}Fjerne bordet {0}?'
+'{error}✘ {letters}There is no table {highlight}{0}{letters}.': '{error}✘ {letters}Det finnes ikke noe bord {highlight}{0}{letters}.'
+'{letters_black}Every game of this plugin is here.': '{letters_black}Alle spillene i pluginen er her.'
+'{letters_black}Place one with the button below.': '{letters_black}Plasser et med knappen under.'
+'{letters}Click the {highlight}block {letters}or the {highlight}NPC {letters}where the table goes.': '{letters}Klikk {highlight}blokken {letters}eller {highlight}NPC-en {letters}der bordet skal stå.'
+'{muted}No more games': '{muted}Ingen flere spill'
+'{muted}No more tables': '{muted}Ingen flere bord'
+'{muted}Nobody playing yet': '{muted}Ingen spiller ennå'
+'{primary}&lPLACE TABLE': '{primary}&lPLASSER BORD'
+'{primary}&lTABLE {letters_black}» {highlight}%spot_id%': '{primary}&lBORD {letters_black}» {highlight}%spot_id%'
+'{primary}&lTABLE {letters_black}» {highlight}Pick a game': '{primary}&lBORD {letters_black}» {highlight}Velg et spill'
+'{primary}&lTABLES {letters_black}» {highlight}%spot_owner% {muted}%current_page%/%total_pages%': '{primary}&lBORD {letters_black}» {highlight}%spot_owner% {muted}%current_page%/%total_pages%'
+'{secondary}» {letters}Click to play': '{secondary}» {letters}Klikk for å spille'
+'{success}{0} {letters}playing now': '{success}{0} {letters}spiller nå'
+'{success}✔ {letters}Table {highlight}{0} {letters}placed. Players click it to play.': '{success}✔ {letters}Bord {highlight}{0} {letters}plassert. Spillere klikker det for å spille.'
+'{success}✔ {letters}Table {highlight}{0} {letters}removed.': '{success}✔ {letters}Bord {highlight}{0} {letters}fjernet.'
+'{warning}! {letters}Table {highlight}{0} {letters}is already there.': '{warning}! {letters}Bord {highlight}{0} {letters}står allerede der.'
+'{info}{icon:click} Left-click {letters_black}· {letters}use this amount': '{info}{icon:click} Venstreklikk {letters_black}· {letters}bruk dette beløpet'
+'{info}{icon:right_click} Right-click {letters_black}· {letters}change the amount': '{info}{icon:right_click} Høyreklikk {letters_black}· {letters}endre beløpet'
+Type it: Skriv det
+Max: Maks
+Use K, M or B for thousands, millions, billions.: Bruk K, M eller B for tusen, million, milliard.
+'Click to continue': Klikk for å fortsette
+'not checked: whoever opened this session is offline': 'ikke sjekket: den som åpnet økten er frakoblet'
+"Move the arrow to the top-left corner of your screen and click.": Flytt pilen til øverste venstre hjørne av skjermen og klikk.
+"Click here": Klikk her
+"Fitted to your window": Tilpasset vinduet ditt
+"Screen": Skjerm
+"Measure again": Mål på nytt
+"The green marks should sit on your screen's corners. If they do not, measure again.": De grønne merkene skal ligge i hjørnene på skjermen. Gjør de ikke det, mål på nytt.
+"{letters}Switch to {highlight}first person {letters}with {highlight}F5": '{letters}Bytt til {highlight}førsteperson {letters}med {highlight}F5'
+"{letters_black}Menus are drawn for your own eyes.": '{letters_black}Menyene tegnes for dine egne øyne.'
+'Space': Mellomrom
+'Hold {0} to confirm': Hold {0} for å bekrefte
+"Step {0}": Steg {0}
+"Plugin choice": Pluginvalg
+"Plugins add their own choices.": Plugins legger til egne valg.
+"Applies at once.": Gjelder med en gang.
+"Offered by {0}.": Tilbys av {0}.
+"{letters}{0} set to {highlight}{1}{letters}.": '{letters}{0} satt til {highlight}{1}{letters}.'
+"Plugin choice · in use": Pluginvalg · i bruk
+'{error}You may not import here.': '{error}Du kan ikke importere her.'
+'{error}No source called {highlight}{0}{error}. Sources: {letters}{1}': '{error}Ingen kilde ved navn {highlight}{0}{error}. Kilder: {letters}{1}'
+'{error}Unknown option {highlight}{0}{error}: use {letters}-dry {error}or {letters}-confirm{error}.': '{error}Ukjent valg {highlight}{0}{error}: bruk {letters}-dry {error}eller {letters}-confirm{error}.'
+'{error}Another import is running. Wait for it to finish.': '{error}En annen import kjører. Vent til den er ferdig.'
+'{letters}Reading {highlight}{0}{letters}…': '{letters}Leser {highlight}{0}{letters}…'
+'{warning}Nothing to import from {highlight}{0}{warning}.': '{warning}Ingenting å importere fra {highlight}{0}{warning}.'
+'{letters}Importing from {highlight}{0}{letters}…': '{letters}Importerer fra {highlight}{0}{letters}…'
+'{success}Imported from {highlight}{0}{success}.': '{success}Importert fra {highlight}{0}{success}.'
+'{letters_black}Once you are happy with it, remove {letters}{0} {letters_black}from the server.': '{letters_black}Når du er fornøyd, fjern {letters}{0} {letters_black}fra serveren.'
+'{highlight}{0} {letters_black}» {letters}what an import would bring:': '{highlight}{0} {letters_black}» {letters}hva en import ville hentet:'
+'{warning}Left out{letters_black}: {warning}{0}': '{warning}Utelatt{letters_black}: {warning}{0}'
+'{letters_black}Full list: {letters}{0}': '{letters_black}Full liste: {letters}{0}'
+'{warning}Imported here before; running it again keeps what is already here.': '{warning}Importert her før; å kjøre igjen beholder det som allerede er her.'
+'{letters_black}Import it with {letters}/{0} import {1} -confirm': '{letters_black}Importer med {letters}/{0} import {1} -confirm'
+'{error}{0} was not found here: {letters}plugins/{1}': '{error}{0} ble ikke funnet her: {letters}plugins/{1}'
+'{error}The import from {0} failed: {letters}{1}': '{error}Importen fra {0} mislyktes: {letters}{1}'
+'{letters_black}Imported {info}{0}{letters_black}/{info}{1}': '{letters_black}Importert {info}{0}{letters_black}/{info}{1}'
+'{muted}not found': '{muted}ikke funnet'
+'{success}installed': '{success}installert'
+'{success}files found': '{success}filer funnet'
+'{muted}never': '{muted}aldri'
+'Imported before': Importert før
+'Imported here on {0}.': Importert her {0}.
+'Running it again keeps what is here.': Å kjøre igjen beholder det som er her.
+'Entries left out': Utelatte oppføringer
+'+{0} more in the report': +{0} til i rapporten
+'Everything found is imported.': Alt som finnes blir importert.
+'Import {0} from {1}?': Importere {0} fra {1}?
+'{primary}&lMIGRATION {letters_black}» {highlight}%import_plugin% {muted}%current_page%/%total_pages%': '{primary}&lMIGRERING {letters_black}» {highlight}%import_plugin% {muted}%current_page%/%total_pages%'
+'{muted}No more sources': '{muted}Ingen flere kilder'
+'{letters_black}Only plugins this one can read are listed.': '{letters_black}Bare plugins denne kan lese vises.'
+'Migration': Migrering
+'Import from another plugin': Importer fra en annen plugin
+' {letters}Brings a server''s data over': ' {letters}Henter en servers data over'
+' {letters}from the plugin it used before.': ' {letters}fra pluginen den brukte før.'
+' {letters}You see a {highlight}preview {letters}first.': ' {letters}Du ser en {highlight}forhåndsvisning {letters}først.'
+'Source plugin': Kildeplugin
+'Folder': Mappe
+'Imported': Importert
+'Click to preview': Klikk for å forhåndsvise
+'Nothing is written until you confirm.': Ingenting skrives før du bekrefter.
+'Source plugin · not found': Kildeplugin · ikke funnet
+' {letters}Copy its folder into {highlight}%import_folder%': ' {letters}Kopier mappen til {highlight}%import_folder%'
+' {letters}to import it, no need to run it.': ' {letters}for å importere, uten å kjøre den.'
+'Admin panel': Adminpanel
+'{primary}&lIMPORT {letters_black}» {highlight}%import_name%': '{primary}&lIMPORT {letters_black}» {highlight}%import_name%'
+'Import preview': Forhåndsvisning av import
+'Read from': Leses fra
+'What comes over': Hva som kommer med
+'Found in the source': Funnet i kilden
+'Found': Funnet
+'Worth knowing': Verdt å vite
+'Notes and what stays behind': Merknader og hva som blir igjen
+'Report': Rapport
+'Import now': Importer nå
+' {letters}Writes what this screen lists.': ' {letters}Skriver det denne skjermen viser.'
+' {letters}Files it replaces are {highlight}backed up{letters}.': ' {letters}Filer den erstatter {highlight}sikkerhetskopieres{letters}.'
+'{letters_black}▎ {letters}Mode{letters_black}: {info}{0}': '{letters_black}▎ {letters}Modus{letters_black}: {info}{0}'
+'{letters_black}▎ {warning}Off {letters_black}» {letters}set a mode in pack.yml': '{letters_black}▎ {warning}Av {letters_black}» {letters}sett en modus i pack.yml'
+'{letters_black}▎ {warning}Not built yet': '{letters_black}▎ {warning}Ikke bygget ennå'
+'{letters_black}▎ {letters}Hash{letters_black}: {info}{0} {letters_black}» {letters}Size{letters_black}: {info}{1} KB': '{letters_black}▎ {letters}Hash{letters_black}: {info}{0} {letters_black}» {letters}Størrelse{letters_black}: {info}{1} KB'
+'{letters_black}▎ {letters}Contributors{letters_black}: {info}{0} {letters_black}» {letters}Pictures{letters_black}: {info}{1}': '{letters_black}▎ {letters}Bidragsytere{letters_black}: {info}{0} {letters_black}» {letters}Bilder{letters_black}: {info}{1}'
+'{letters_black}▎ {letters}Players with it{letters_black}: {success}{0}{letters_black}/{info}{1}': '{letters_black}▎ {letters}Spillere med den{letters_black}: {success}{0}{letters_black}/{info}{1}'
+'{letters_black}▎ {success}Building again {letters_black}» {letters}ready in a few seconds': '{letters_black}▎ {success}Bygger på nytt {letters_black}» {letters}klar om noen sekunder'
+'{primary}&lKIT': '{primary}&lKIT'
+'{primary}&lKIT LAYOUT': '{primary}&lKITOPPSETT'
+'Kit': Kit
+'Kit layout': Kitoppsett
+'Kit preview': Forhåndsvisning av kit
+'Your own layout': Ditt eget oppsett
+'Layout': Oppsett
+'Layout action': Oppsettshandling
+' {letters}Closing the window keeps it too.': ' {letters}Å lukke vinduet beholder det også.'
+'Once': Én gang
+'None': Ingen
+'Ready': Klar
+'Claimed': Hentet
+'Claim': Hent
+'Laid out the way you receive it.': Lagt ut slik du får det.
+'Move each stack where you want it.': Flytt hver stabel dit du vil ha den.
+'Every claim follows this layout.': Hver henting følger dette oppsettet.
+'Armour stays in its own slots.': Rustningen blir i egne plasser.
+'{success}✔ {letters}Layout saved: every claim of this kit follows it.': '{success}✔ {letters}Oppsettet lagret: hver henting av dette kitet følger det.'
+'{error}✘ {letters}That layout was not kept: every stack of the kit has to stay whole in the grid.': '{error}✘ {letters}Oppsettet ble ikke beholdt: hver stabel i kitet må være hel i rutenettet.'
+? '{primary}✦ {letters}A plugin update brought {info}%count% {letters}new default text or setting {letters_black}» {letters}%plugins%{letters}. Your current values were kept.'
+: '{primary}✦ {letters}En plugin-oppdatering ga {info}%count% {letters}ny standardtekst eller innstilling {letters_black}» {letters}%plugins%{letters}. Verdiene dine ble beholdt.'
+? '{primary}✦ {letters}Plugin updates brought {info}%count% {letters}new default texts or settings {letters_black}» {letters}%plugins%{letters}. Your current values were kept.'
+: '{primary}✦ {letters}Plugin-oppdateringer ga {info}%count% {letters}nye standardtekster eller innstillinger {letters_black}» {letters}%plugins%{letters}. Verdiene dine ble beholdt.'
+? '{letters}An update changed some of its default values.<newline>{letters}So nothing changes behind your back, they wait<newline>{letters}in a list: apply or keep each one, or all at once.'
+: '{letters}En oppdatering endret noen standardverdier.<newline>{letters}Så ingenting endres bak ryggen din, venter de<newline>{letters}i en liste: bruk eller behold hver, eller alle.'
+? '{warning}[See changes]'
+: '{warning}[Se endringer]'

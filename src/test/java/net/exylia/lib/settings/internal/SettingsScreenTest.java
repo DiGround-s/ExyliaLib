@@ -39,7 +39,7 @@ class SettingsScreenTest {
         List<String> keys = Pattern.compile("\\bt(?:-[a-z]+)?=\"([a-z_.]+)\"").matcher(markup).results()
                 .map(match -> match.group(1)).distinct().toList();
         assertTrue(keys.size() > 15, "found " + keys.size());
-        for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl", "it")) {
+        for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl", "it", "nb")) {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(
                     Path.of("src/main/resources/lang", code, "settings", "settings.yml").toFile());
             for (String key : keys) assertTrue(yaml.isString(key), code + " misses " + key);
@@ -50,7 +50,7 @@ class SettingsScreenTest {
     void aNumberCardHoldsItsButton() throws IOException {
         FakeServer.install();
         Player steve = new FakePlayer("Steve").player();
-        for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl", "it", "de")) {
+        for (String code : List.of("en", "es", "fr", "pt", "ru", "tr", "pl", "it", "de", "nb")) {
             ScreenMarkup markup = ScreenMarkup.loadWithWords(DIR.resolve("settings.html"),
                     Path.of("src/main/resources/lang", code, "settings", "settings.yml"), DIR.resolve("theme.css"));
             markup.rows("main", session -> List.of(UiEntry.of("row").with("icon", "SUGAR").with("entry_name", "FOV effects")

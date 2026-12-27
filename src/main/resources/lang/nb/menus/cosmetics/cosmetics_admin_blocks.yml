@@ -1,0 +1,108 @@
+# IKKE REDIGER — GENERERES PÅ NYTT VED HVER OPPSTART.
+#
+# Alle blokker som åpner pluginens kasse når de klikkes.
+#
+# Verdier: %admin_title%
+# Per rad: %place_number% %place_world% %place_x% %place_y% %place_z% %place_server%
+title: '{primary}&lKASSEBLOKKER {letters_black}» {highlight}%admin_title% {muted}%current_page%/%total_pages%'
+size: 54
+type: PAGINATION
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+  pagination:
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    hide_tooltip: false
+    name: '{muted}Ingen flere kasseblokker'
+    lore:
+      - "{letters_black}Bind en blokk for å se den her."
+  custom:
+    page_first:
+      slots: '48'
+      material: GRAY_DYE
+      name: "{muted}← Første side"
+    page_last:
+      slots: '50'
+      material: GRAY_DYE
+      name: "{muted}Siste side →"
+
+pagination:
+  slots: '0-35'
+  item_template:
+    material: ENDER_CHEST
+    name: "{letters}Kasseblokk {letters_black}▸ <gradient:{primary}:{secondary_light}>#%place_number%</gradient>"
+    lore:
+      - "{letters_black}Bundet blokk"
+      - ""
+      - "{primary}✦ Status"
+      - "  {letters_black}· {info}{icon:map} {letters}Verden{letters_black}: {info}%place_world%"
+      - "  {letters_black}· {info}{icon:compass} {letters}Posisjon{letters_black}: {info}%place_x%{letters_black}, {info}%place_y%{letters_black}, {info}%place_z%"
+      - "  {letters_black}· {info}{icon:ping} {letters}Server{letters_black}: {info}%place_server%"
+      - ""
+      - "{primary}{icon:click} Venstreklikk for å teleportere"
+      - "{error}{icon:right_click} Høyreklikk for å fjerne"
+      - "{letters_black}Du blir bedt om å bekrefte."
+    actions:
+      - 'left,shift_left: exylialib:cosmetics place_tp'
+      - 'right,shift_right: exylialib:cosmetics place_remove'
+  navigation:
+    previous:
+      slot: 48
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGExZDU1YjNmOTg5NDEwYTM0NzUyNjUwZTI0OGM5YjZjMTc4M2E3ZWMyYWEzZmQ3Nzg3YmRjNGQwZTYzN2QzOSJ9fX0='
+      name: "{letters}Side {letters_black}▸ <gradient:{error}:{error_light}>← Forrige</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Side{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+    next:
+      slot: 50
+      sound: "minecraft:item.book.page_turn|1.0|1.0"
+      material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmE4N2UzZDk2ZTFjZmViOWNjZmIzYmE1M2EyMTdmYWY1MjQ5ZTI4NTUzM2IyNzFhMmZiMjg0YzMwZGJkOTgyOSJ9fX0='
+      name: "{letters}Side {letters_black}▸ <gradient:{success}:{success_light}>Neste →</gradient>"
+      lore:
+        - "  {letters_black}· {letters}Side{letters_black}: {info}%current_page%{letters_black}/{info}%total_pages%"
+items:
+  add:
+    slot: 45
+    material: LIME_DYE
+    name: "{letters}Kasseblokker {letters_black}▸ <gradient:{success}:{success_light}>Bind blokk</gradient>"
+    lore:
+      - "{letters_black}Ny kasseblokk"
+      - ""
+      - "{success}✎ Informasjon"
+      - " {letters}Binder blokken du ser på,"
+      - " {letters}innen seks blokker."
+      - ""
+      - "{success}{icon:click} Klikk for å legge til"
+    actions:
+      - 'exylialib:cosmetics place_add'
+  back:
+    slot: 49
+    sound: "minecraft:item.bundle.remove_one|1.0|0.5"
+    material: 'basehead-eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjIzZmI2NzQyOTcxNmIyMWJjNmU4ZTdkNjY5Y2VkZGY2NWIxM2UwNzkwYTVjZTU1YjJlMDc3YjgyZDE5ZTEyNCJ9fX0='
+    name: "{letters}Tilbake {letters_black}▸ <gradient:{error}:{error_light}>Admin-hub</gradient>"
+    lore:
+      - "{error}{icon:click} Klikk for å gå tilbake"
+    actions:
+      - 'exylialib:cosmetics hub'
+  clear:
+    slot: 53
+    material: BARRIER
+    name: "{letters}Kasseblokker {letters_black}▸ <gradient:{error}:{error_light}>Løsne alle</gradient>"
+    lore:
+      - "{letters_black}Faresone"
+      - ""
+      - "{error}✎ Informasjon"
+      - " {letters}Løsner alle blokker som"
+      - " {letters}åpner denne kassen."
+      - ""
+      - "{error}{icon:click} Klikk for å tømme"
+      - "{letters_black}Du blir bedt om å bekrefte."
+    actions:
+      - 'exylialib:cosmetics place_clear'

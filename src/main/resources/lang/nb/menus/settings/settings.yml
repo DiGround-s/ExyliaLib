@@ -1,0 +1,47 @@
+# Innstillingsskjermene for alle plugins, vist av /settings.
+# Endre stilen fritt: biblioteket legger bare til nøkler som mangler i filen.
+# Rotskjermen: Innstillinger og Kunngjøringer.
+menu-version: 1
+
+title: '{primary}&lINNSTILLINGER'
+size: 27
+type: SIMPLE
+open_sounds:
+  - "minecraft:block.ender_chest.open|0.6|1.4"
+click_sounds:
+  - "minecraft:block.note_block.hat|0.7|1.0"
+close_sounds:
+  - "minecraft:block.barrel.close|0.6|0.7"
+filler:
+  global:
+    material: GRAY_STAINED_GLASS_PANE
+    hide_tooltip: true
+items:
+  settings:
+    slot: 12
+    material: COMPARATOR
+    name: "<gradient:{primary}:{secondary_light}>Innstillinger</gradient>"
+    lore:
+      - "{letters_black}Dine innstillinger"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Hvordan andre når deg og"
+      - " {letters}hvordan funksjonene møter deg."
+      - ""
+      - "{primary}{icon:click} Klikk for å åpne"
+    actions:
+      - 'exylialib:settings_open settings'
+  announcements:
+    slot: 14
+    material: BELL
+    name: "<gradient:{primary}:{secondary_light}>Kunngjøringer</gradient>"
+    lore:
+      - "{letters_black}Dine innstillinger"
+      - ""
+      - "{primary}✎ Informasjon"
+      - " {letters}Hvilke meldinger til hele"
+      - " {letters}serveren som når {highlight}chatten{letters} din."
+      - ""
+      - "{primary}{icon:click} Klikk for å åpne"
+    actions:
+      - 'exylialib:settings_open announcements'
