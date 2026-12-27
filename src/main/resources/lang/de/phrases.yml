@@ -8,7 +8,7 @@
 ' {letters_black}▎ {letters}Left-click {letters_black}» {success}first corner': ' {letters_black}▎ {letters}Linksklick {letters_black}» {success}erste Ecke'
 ' {letters_black}▎ {letters}No default change waits for a decision.': ' {letters_black}▎ {letters}Keine Standardänderung wartet auf eine Entscheidung.'
 ' {letters_black}▎ {letters}Right-click {letters_black}» {error}second corner': ' {letters_black}▎ {letters}Rechtsklick {letters_black}» {error}zweite Ecke'
-' {letters_black}▎ {muted}and {0} more': ' {letters_black}▎ {muted}y {0} más'
+' {letters_black}▎ {muted}and {0} more': " {letters_black}▎ {muted}und {0} weitere"
 ' {letters}(every {info}{0}{letters}min)': ' {letters}(alle {info}{0}{letters} Min.)'
 '%player% is the target, %mob% the template id. No leading slash.': '%player% ist das Ziel, %mob% die Vorlagen-ID. Ohne führenden Slash.'
 '%player_name% and colour codes work': '%player_name% und Farbcodes funktionieren'
@@ -144,7 +144,7 @@ Crouches, then lands on you hard.: Duckt sich und stürzt dann mit Wucht auf dic
 Currency: Währung
 Custom Head: Eigener Kopf
 Custom Item: Eigenes Item
-Custom model data: Custom model data
+Custom model data: "Custom Model Data"
 DREAD: SCHRECKEN
 Damage: Schaden
 Damage a second: Schaden pro Sekunde
@@ -547,7 +547,7 @@ command: Befehl
 custom skull: eigener Kopf
 default: Standard
 economy: Wirtschaft
-enrage {letters_black}(auto): enrage {letters_black}(auto)
+enrage {letters_black}(auto): "enrage {letters_black}(auto)"
 every registered table ({0}): alle registrierten Tabellen ({0})
 every {0}: alle {0}
 experience: Erfahrung
@@ -646,8 +646,8 @@ x, y or z: x, y o z
 '{letters_black}▎ {letters}Fetching results…': '{letters_black}▎ {letters}Suche nach Ergebnissen…'
 '{letters_black}▎ {letters}Keep every change made here.': '{letters_black}▎ {letters}Behält die hier gemachten Änderungen.'
 '{letters_black}▎ {letters}Page {info}{0}{letters_black}/{info}{1}': '{letters_black}▎ {letters}Seite {info}{0}{letters_black}/{info}{1}'
-'{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}': '{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}'
-'{letters_black}▎ {letters}Redis {letters_black}» {0}': '{letters_black}▎ {letters}Redis {letters_black}» {0}'
+'{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}': "{letters_black}▎ {letters}Plugins {letters_black}» {info}{0}"
+'{letters_black}▎ {letters}Redis {letters_black}» {0}': "{letters_black}▎ {letters}Redis {letters_black}» {0}"
 '{letters_black}▎ {letters}close this screen.': '{letters_black}▎ {letters}schließt diesen Bildschirm.'
 ? '{letters_black}▎ {letters}{0} still holds these rows in memory; until the restart, writes to its tables are ignored so they cannot come back. Wipe other tables first if you need to.'
 : '{letters_black}▎ {letters}{0} hat diese Zeilen noch im Speicher; bis zum Neustart werden Schreibvorgänge in seine Tabellen ignoriert, damit sie nicht zurückkehren. Lösche vorher andere Tabellen, falls nötig.'
@@ -667,7 +667,7 @@ x, y or z: x, y o z
 '{letters_black}▎ {secondary}Backup {letters_black}» {letters}writing a dump first, into {0}': '{letters_black}▎ {secondary}Backup {letters_black}» {letters}schreibt zuerst einen Dump nach {0}'
 '{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0} {muted}({1} rows)': '{letters_black}▎ {secondary}Backup {letters_black}» {letters}{0} {muted}({1} Zeilen)'
 '{letters_black}▎ {secondary}Checking {letters_black}» {letters}asking GitHub for the newest release...': '{letters_black}▎ {secondary}Prüfen {letters_black}» {letters}fragt bei GitHub nach der neuesten Version...'
-'{letters_black}▎ {secondary}Debug {letters_black}» {0}': '{letters_black}▎ {secondary}Debug {letters_black}» {0}'
+'{letters_black}▎ {secondary}Debug {letters_black}» {0}': "{letters_black}▎ {secondary}Debug {letters_black}» {0}"
 ? '{letters_black}▎ {secondary}Export {letters_black}» {letters}{muted}/exylialib export <plugin>{letters} — writes that plugin''s tables to a dump.'
 : '{letters_black}▎ {secondary}Export {letters_black}» {letters}{muted}/exylialib export <plugin>{letters} — schreibt die Tabellen dieses Plugins in einen Dump.'
 '{letters_black}▎ {secondary}Exporting {letters_black}» {info}{0} {letters}({1} tables)': '{letters_black}▎ {secondary}Exportiere {letters_black}» {info}{0} {letters}({1} Tabellen)'
@@ -696,8 +696,8 @@ x, y or z: x, y o z
 : '{letters_black}▎ {secondary}Löschen {letters_black}» {letters}{muted}/exylialib wipe <plugin> <table|*>{letters} — leert Tabellen, nach schriftlicher Bestätigung und automatischem Dump.'
 '{letters_black}▎ {secondary}Wiping {letters_black}» {info}{0} {letters}({1} tables)': '{letters_black}▎ {secondary}Lösche {letters_black}» {info}{0} {letters}({1} Tabellen)'
 '{letters_black}▎ {secondary}Wiping {letters_black}» {info}{0} {letters}({1})': '{letters_black}▎ {secondary}Lösche {letters_black}» {info}{0} {letters}({1})'
-'{letters_black}▎ {success}Applied {info}{0} {letters}change.': '{letters_black}▎ {success}Se aplicó {info}{0} {letters}cambio.'
-'{letters_black}▎ {success}Applied {info}{0} {letters}changes.': '{letters_black}▎ {success}Se aplicaron {info}{0} {letters}cambios.'
+'{letters_black}▎ {success}Applied {info}{0} {letters}change.': "{letters_black}▎ {success}{info}{0} {letters}Änderung übernommen."
+'{letters_black}▎ {success}Applied {info}{0} {letters}changes.': "{letters_black}▎ {success}{info}{0} {letters}Änderungen übernommen."
 '{letters_black}▎ {success}Nothing to review. {letters}New defaults are added on their own; changed ones wait here.': '{letters_black}▎ {success}Nichts zu prüfen. {letters}Neue Werte werden automatisch hinzugefügt; geänderte warten hier.'
 '{letters_black}▎ {success}Reloaded {letters_black}» {letters}colours, formats, economy and input are live everywhere.': '{letters_black}▎ {success}Neu geladen {letters_black}» {letters}Farben, Formate, Wirtschaft und Eingabe sind überall aktiv.'
 '{letters_black}▎ {success}Staged {letters_black}» {info}{0} {letters}downloaded and verified.': '{letters_black}▎ {success}Bereit {letters_black}» {info}{0} {letters}heruntergeladen und geprüft.'
@@ -737,7 +737,7 @@ x, y or z: x, y o z
 '{primary}&lAN ITEM': '{primary}&lEIN ITEM'
 '{primary}&lAPPEARANCE': '{primary}&lAUSSEHEN'
 '{primary}&lATTRIBUTES': '{primary}&lATTRIBUTE'
-'{primary}&lAUTO &8[{info}{0}&8]': '{primary}&lAUTO &8[{info}{0}&8]'
+'{primary}&lAUTO &8[{info}{0}&8]': "{primary}&lAUTO &8[{info}{0}&8]"
 '{primary}&lBEHAVIOUR': '{primary}&lVERHALTEN'
 '{primary}&lBELOW {0}%': '{primary}&lUNTER {0}%'
 '{primary}&lCONDITIONS': '{primary}&lBEDINGUNGEN'
@@ -756,7 +756,7 @@ x, y or z: x, y o z
 '{primary}&lEFFECTS': '{primary}&lEFFEKTE'
 '{primary}&lFIGHT': '{primary}&lKAMPF'
 '{primary}&lFLAGS': '{primary}&lFLAGS'
-'{primary}&lFLAGS &8[{info}{0}&8/{info}{1}&8]': '{primary}&lFLAGS &8[{info}{0}&8/{info}{1}&8]'
+'{primary}&lFLAGS &8[{info}{0}&8/{info}{1}&8]': "{primary}&lFLAGS &8[{info}{0}&8/{info}{1}&8]"
 '{primary}&lIMPACT LINES': '{primary}&lTREFFERLINIEN'
 '{primary}&lIMPACT LINES &8[{info}{0}&8]': '{primary}&lTREFFERLINIEN &8[{info}{0}&8]'
 '{primary}&lIMPORT FROM A CHEST': '{primary}&lAUS EINER KISTE IMPORTIEREN'
@@ -876,12 +876,12 @@ x, y or z: x, y o z
 '{warning}➥ Shift + left-click to confirm': '{warning}➥ Shift + Linksklick zum Bestätigen'
 '{warning}➥ Start again:': '{warning}➥ Fang von vorn an:'
 '{warning}➥ {letters}Left-click the chest you want to copy.': '{warning}➥ {letters}Klicke mit Links auf die Kiste, die du kopieren willst.'
-… {0} more: … {0} más
+… {0} more: "… {0} weitere"
 ' {letters_black}▎ {letters}No reward is waiting to be delivered.': ' {letters_black}▎ {letters}Es warten keine Belohnungen auf Zustellung.'
 '{error}✘ {letters}{0} is offline. Their rewards wait for their next join.': '{error}✘ {letters}{0} ist offline. Die Belohnungen warten bis zum nächsten Beitritt.'
 '{letters_black}▎ {error}Nobody called {0} has played here.': '{letters_black}▎ {error}Niemand namens {0} hat hier gespielt.'
 ? '{letters_black}▎ {secondary}Pending rewards {letters_black}» {letters}{muted}/exylialib pendingrewards [player]{letters} — rewards waiting to be delivered, to give now or cancel.'
-: '{letters_black}▎ {secondary}Recompensas pendientes {letters_black}» {letters}{muted}/exylialib pendingrewards [jugador]{letters} — recompensas por entregar, para darlas ya o cancelarlas.'
+: "{letters_black}▎ {secondary}Offene Belohnungen {letters_black}» {letters}{muted}/exylialib pendingrewards [spieler]{letters} — ausstehende Belohnungen, sofort geben oder abbrechen."
 ? '{letters_black}▎ {secondary}Logs {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [action]{letters} — the staff audit log every plugin records into.'
 : '{letters_black}▎ {secondary}Protokolle {letters_black}» {letters}{muted}/exylialib logs <player|*> [plugin] [aktion]{letters} — das Staff-Auditprotokoll, in das jedes Plugin schreibt.'
 '{letters_black}▎ {success}No reward is waiting to be delivered.': '{letters_black}▎ {success}Keine Belohnung wartet auf Auslieferung.'
@@ -892,8 +892,8 @@ x, y or z: x, y o z
 '{primary}&lPENDING REWARDS {muted}%current_page%/%total_pages%': '{primary}&lAUSSTEHEND {muted}%current_page%/%total_pages%'
 '{success}&lALL DELIVERED': '{success}&lALLES ZUGESTELLT'
 '{success}online': '{success}online'
-'{success}✔ {letters}Cancelled {info}{0} {letters}reward(s) owed to {highlight}{1}': '{success}✔ {letters}Canceladas {info}{0} {letters}recompensa(s) de {highlight}{1}'
-'{success}✔ {letters}Gave {info}{0} {letters}reward(s) to {highlight}{1}': '{success}✔ {letters}Entregadas {info}{0} {letters}recompensa(s) a {highlight}{1}'
+'{success}✔ {letters}Cancelled {info}{0} {letters}reward(s) owed to {highlight}{1}': "{success}✔ {info}{0} {letters}Belohnung(en) von {highlight}{1} {letters}abgebrochen"
+'{success}✔ {letters}Gave {info}{0} {letters}reward(s) to {highlight}{1}': "{success}✔ {info}{0} {letters}Belohnung(en) an {highlight}{1} {letters}übergeben"
 '{warning}✘ {letters}That batch was already gone.': '{warning}✘ {letters}Dieser Stapel existiert nicht mehr.'
 '{letters_black}▎ {letters}{0} {letters_black}» {error}failed: {1}': '{letters_black}▎ {letters}{0} {letters_black}» {error}fehlgeschlagen: {1}'
 '{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(available)': '{letters_black}▎ {letters}{0} {letters_black}» {info}{1} {letters}→ {success}{2} {muted}(verfügbar)'
@@ -952,14 +952,14 @@ Custom condition {muted}(e.g. %server_tps% >= 18): Eigene Bedingung {muted}(z. B
 '{letters_black}▎ {letters}Network players {letters_black}» {info}{0}': '{letters_black}▎ {letters}Spieler im Netzwerk {letters_black}» {info}{0}'
 '{letters_black}▎ {letters}Proxy bridge {letters_black}» {0}': '{letters_black}▎ {letters}Proxy-Bridge {letters_black}» {0}'
 '{letters_black}▎ {letters}Regions {letters_black}» {info}{0} {letters}plugins': '{letters_black}▎ {letters}Regionen {letters_black}» {info}{0} {letters}Plugins'
-'{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}': '{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}'
+'{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}': "{letters_black}▎ {letters}Scoreboards {letters_black}» {info}{0}"
 '{letters_black}▎ {letters}Server id {letters_black}» {info}{0}': '{letters_black}▎ {letters}Server-ID {letters_black}» {info}{0}'
 ? '{letters_black}▎ {secondary}Status {letters_black}» {letters}{muted}/exylialib status{letters} — settings, proxy bridge, modules, databases and dependents.'
 : '{letters_black}▎ {secondary}Status {letters_black}» {letters}{muted}/exylialib status{letters} — Einstellungen, Proxy-Bridge, Module, Datenbanken und abhängige Plugins.'
 '{muted}off {letters_black}— {letters}no plugin turns Redis on': '{muted}aus {letters_black}— {letters}kein Plugin aktiviert Redis'
 '{secondary}Modules:': '{secondary}Module:'
 '{secondary}Network:': '{secondary}Netzwerk:'
-'{success}{0} {letters_black}({info}{1}ms{letters_black})': '{success}{0} {letters_black}({info}{1}ms{letters_black})'
+'{success}{0} {letters_black}({info}{1}ms{letters_black})': "{success}{0} {letters_black}({info}{1}ms{letters_black})"
 '{warning}answered, but too old to know ping {letters_black}— {letters}update ExyliaProxyUtils': '{warning}hat geantwortet, ist aber zu alt für Ping {letters_black}— {letters}aktualisiere ExyliaProxyUtils'
 ' {letters_black}▎ {letters}Every setting this plugin offers,': ' {letters_black}▎ {letters}Jede Einstellung, die dieses Plugin bietet,'
 ' {letters_black}▎ {letters}How other players reach you': ' {letters_black}▎ {letters}Wie andere Spieler dich kontaktieren'
@@ -1022,7 +1022,7 @@ you lack the permission for it: du hast dafür keine Berechtigung
 '{muted}Set web-editor.enabled to true and run /exylialib reload.': '{muted}Setze web-editor.enabled auf true und führe /exylialib reload aus.'
 '{muted}The browser now shows what the server has; keep editing and apply again.': '{muted}Der Browser zeigt bereits den Stand des Servers; bearbeite weiter und wende erneut an.'
 '{muted}The editor was not reached, or refused. Try again in a moment.': '{muted}Der Editor war nicht erreichbar oder hat die Anfrage abgelehnt. Versuche es gleich noch einmal.'
-'{muted}…and {0} more.': '{muted}…y {0} más.'
+'{muted}…and {0} more.': "{muted}…und {0} weitere."
 '{primary}&lWEB EDITOR&r': '{primary}&lWEB-EDITOR&r'
 '{success}✔ {letters}{0} {letters_black}» {info}{1} {letters}changes written': '{success}✔ {letters}{0} {letters_black}» {info}{1} {letters}Änderungen geschrieben'
 '{success}✔ {letters}{0} {letters_black}» {muted}already up to date': '{success}✔ {letters}{0} {letters_black}» {muted}war schon aktuell'
@@ -1223,7 +1223,7 @@ World: Welt
 ? '{letters_black}▎ {secondary}Kinds {letters_black}» {letters}@progress, @world, @account, @history, @cache, @setup, @unspecified'
 : '{letters_black}▎ {secondary}Typen {letters_black}» {letters}@progress, @world, @account, @history, @cache, @setup, @unspecified'
 '{letters_black}▎ {secondary}Kinds {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Typen {letters_black}» {letters}{0}'
-'{letters_black}▎ {secondary}Presets {letters_black}» {letters}@season, @players': '{letters_black}▎ {secondary}Presets {letters_black}» {letters}@season, @players'
+'{letters_black}▎ {secondary}Presets {letters_black}» {letters}@season, @players': "{letters_black}▎ {secondary}Presets {letters_black}» {letters}@season, @players"
 '{letters_black}▎ {secondary}Scope {letters_black}» {letters}{0}': '{letters_black}▎ {secondary}Umfang {letters_black}» {letters}{0}'
 '{letters_black}▎ {secondary}Vanilla {letters_black}» {letters}player files of the main world too': '{letters_black}▎ {secondary}Vanilla {letters_black}» {letters}auch die Spielerdateien der Hauptwelt'
 '{letters_black}▎ {success}Done {letters_black}» {info}{0} {letters}rows removed': '{letters_black}▎ {success}Fertig {letters_black}» {info}{0} {letters}Zeilen entfernt'
@@ -1333,7 +1333,7 @@ the settings of {0}: die Einstellungen von {0}
 '  {letters_black}· {info}{icon:clock} {letters}Completes in{letters_black}: {info}{0}s': '  {letters_black}· {info}{icon:clock} {letters}Fertig in{letters_black}: {info}{0}s'
 '  {letters_black}· {letters}Conditions{letters_black}: {info}{0}': '  {letters_black}· {letters}Bedingungen{letters_black}: {info}{0}'
 '  {letters_black}· {letters}Condition{letters_black}: {info}{0}': '  {letters_black}· {letters}Bedingung{letters_black}: {info}{0}'
-'  {letters_black}· {info}{icon:clock} {letters}Cooldown{letters_black}: {info}{0}': '  {letters_black}· {info}{icon:clock} {letters}Cooldown{letters_black}: {info}{0}'
+'  {letters_black}· {info}{icon:clock} {letters}Cooldown{letters_black}: {info}{0}': "  {letters_black}· {info}{icon:clock} {letters}Abklingzeit{letters_black}: {info}{0}"
 '  {letters_black}· {letters}Currency{letters_black}: {info}{0}': '  {letters_black}· {letters}Währung{letters_black}: {info}{0}'
 '  {letters_black}· {letters}Days{letters_black}: {info}{0}': '  {letters_black}· {letters}Tage{letters_black}: {info}{0}'
 '  {letters_black}· {letters}Effects{letters_black}: {info}{0}': '  {letters_black}· {letters}Effekte{letters_black}: {info}{0}'
@@ -1479,10 +1479,10 @@ the settings of {0}: die Einstellungen von {0}
 ' {letters}wait here until their {highlight}next join{letters}.': ' {letters}warten hier bis zu ihrem {highlight}nächsten Eintrag{letters}.'
 ' {letters}you removed on purpose.': ' {letters}die du absichtlich entfernt hast.'
 ' {letters}your value may be the one you want.': ' {letters}dein Wert kann beliebig sein.'
-' {muted}/exylialib resetplayer <player>': ' {muted}/exylialib resetplayer <player>'
-' {muted}/exylialib wipe <plugin|all> <@kind|table>': ' {muted}/exylialib wipe <plugin|all> <@kind|table>'
+' {muted}/exylialib resetplayer <player>': " {muted}/exylialib resetplayer <player>"
+' {muted}/exylialib wipe <plugin|all> <@kind|table>': " {muted}/exylialib wipe <plugin|all> <@kind|table>"
 ' {muted}all left at their defaults': ' {muted}alles auf Standardwerten'
-' {muted}and {0} more': ' {muted}y {0} más'
+' {muted}and {0} more': " {muted}und {0} weitere"
 ' {muted}nothing yet': ' {muted}noch nichts'
 Add: Hinzufügen
 Advanced: Erweitert
@@ -1739,7 +1739,7 @@ see its tables: Tabellen ansehen
 '{letters_black}No default change waits for a decision.': '{letters_black}Keine Standardänderung wartet auf eine Entscheidung.'
 '{letters_black}No reward is waiting to be delivered.': '{letters_black}Keine Belohnung wartet auf Zustellung.'
 '{letters_black}Only plugins with tables in scope are listed.': '{letters_black}Nur Plugins mit betroffenen Tabellen werden aufgelistet.'
-'{letters_black}… and {0} more': '{letters_black}… y {0} más'
+'{letters_black}… and {0} more': "{letters_black}… und {0} weitere"
 '{letters}{0}{letters_black}: {1} {letters}rows': '{letters}{0}{letters_black}: {1} {letters}Zeilen'
 '{letters}{0}{letters_black}: {info}{1}': '{letters}{0}{letters_black}: {info}{1}'
 '{muted}Offline: delivered on their next join.': '{muted}Offline: Wird zugestellt, sobald du wieder beitrittst.'
@@ -1980,7 +1980,7 @@ speaks the language chosen here.: sprechen die hier gewählte Sprache.
 '{letters}Menus set to {highlight}{0}{letters}.': '{letters}Menüs auf {highlight}{0} {letters}gesetzt.'
 '{letters}Nothing was saved. Click {highlight}Network {letters}to try again with the same values.': '{letters}Es wurde nichts gespeichert. Klicke auf {highlight}Netzwerk{letters}, um es mit denselben Werten erneut zu versuchen.'
 '{letters}Saved. Every plugin uses its own file {warning}after a restart{letters}.': '{letters}Gespeichert. Jedes Plugin nutzt {warning}nach dem Neustart {letters}seine eigene Datei.'
-'{letters}Saved. {highlight}{0} {letters}plugins move to {highlight}{1} {warning}on the next restart{letters}.': '{letters}Guardado. {highlight}{0} {letters}plugins pasan a {highlight}{1} {warning}en el próximo reinicio{letters}.'
+'{letters}Saved. {highlight}{0} {letters}plugins move to {highlight}{1} {warning}on the next restart{letters}.': "{letters}Gespeichert. {highlight}{0} {letters}Plugins wechseln {warning}beim nächsten Neustart {letters}zu {highlight}{1}{letters}."
 '{letters}Setup left for later. Open it any time with {highlight}/exylialib setup{letters}.': '{letters}Einrichtung verschoben. Öffne sie jederzeit mit {highlight}/exylialib setup{letters}.'
 '{letters}Small capitals {error}off{letters}.': '{letters}Kapitälchen {error}deaktiviert{letters}.'
 '{letters}Small capitals {success}on{letters}.': '{letters}Kapitälchen {success}aktiviert{letters}.'
