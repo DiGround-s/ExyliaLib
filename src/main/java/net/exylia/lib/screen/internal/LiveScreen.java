@@ -3674,17 +3674,30 @@ final class LiveScreen implements ScreenSession {
         List<Layout.Placed> targets = view.targets();
         for (int bit = 0; bit < Compile.KEYS.size(); bit++) {
             if ((pressed & 1 << bit) == 0) continue;
-            String key = Compile.KEYS.get(bit);
-            for (Layout.Placed box : targets) {
-                if (!key.equals(box.node().key()) || box.node().onClick() == null) continue;
-                if (box.node().holdTicks() > 0) {
-                    startHold(box, 1 << bit, false);
-                    break;
-                }
-                strike(box);
-                break;
-            }
+            Layout.Placed box = bound(targets, Compile.KEYS.get(bit));
+            if (box == null) continue;
+            if (box.node().holdTicks() > 0) startHold(box, 1 << bit, false);
+            else strike(box);
         }
+    }
+
+    /** The box a key clicks: the first bound to it, or among pagers the one of the list under the cursor. */
+    private Layout.Placed bound(List<Layout.Placed> targets, String key) {
+        Layout.Placed first = null;
+        Node list = null;
+        for (Layout.Placed box : targets) {
+            if (!key.equals(box.node().key()) || box.node().onClick() == null) continue;
+            if (first == null) {
+                first = box;
+                if (box.node().turns() == null) return box;
+                double[] at = pointer();
+                Layout.Placed under = Layout.under(targets, at[0], at[1], node -> node.onScroll() != null);
+                if (under == null) return box;
+                list = under.node();
+            }
+            if (box.node().turns() == list) return box;
+        }
+        return first;
     }
 
     /** Clicks a box from a key. */

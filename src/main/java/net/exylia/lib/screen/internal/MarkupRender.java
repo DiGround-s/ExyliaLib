@@ -103,7 +103,7 @@ public final class MarkupRender {
     /** The grids drawn in this render, in order, and the pagers waiting for all of them to be known. */
     private final List<DrawnGrid> drawnGrids = new ArrayList<>();
     private final List<Pager> pagers = new ArrayList<>();
-    private record DrawnGrid(El el, List<Css.Target> path, Scope scope) {
+    private record DrawnGrid(El el, List<Css.Target> path, Scope scope, Node node) {
     }
     /** @param before how many grids were drawn before it */
     private record Pager(El el, List<Css.Target> path, Scope scope, Map<String, String> text, Node node, int before) {
@@ -919,7 +919,7 @@ public final class MarkupRender {
         Node node = container(style);
         node.id(el.attr("id") != null ? el.attr("id") : source);
         boolean windowed = gridNodes.contains(el);
-        if (windowed) drawnGrids.add(new DrawnGrid(el, here, scope));
+        if (windowed) drawnGrids.add(new DrawnGrid(el, here, scope, node));
         if (all.size() == 0) {
             for (Object one : expand(empties, scope)) {
                 if (one instanceof Inst empty) for (Node built : build(empty, here, text, 1, 1)) node.add(built.id(source + ".empty"));
@@ -1093,8 +1093,9 @@ public final class MarkupRender {
             previous.onClick(event -> event.session().set(key, Math.max(0, offset - window)));
             next.onClick(event -> event.session().set(key, offset + window < size ? offset + window : offset));
             if (keys.length == 2) {
-                previous.key(keys[0]);
-                next.key(keys[1]);
+                Node list = drawn == null ? null : drawn.node();
+                previous.key(keys[0]).turns(list);
+                next.key(keys[1]).turns(list);
             }
         }
         Node node = pager.node().add(previous).add(label).add(next);

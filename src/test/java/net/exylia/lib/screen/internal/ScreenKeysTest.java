@@ -397,4 +397,29 @@ class ScreenKeysTest {
         tap(A);
         assertEquals(0, live.<Object>state("scroll.many", -1));
     }
+
+    @Test
+    void ofTwoPagersOnTheSameKeysTheListUnderTheCursorTurns() throws Exception {
+        ScreenMarkup markup = ScreenMarkup.parse("keys", """
+                <screen><column>
+                  <grid source="left" columns="1" rows="2"><text id="%id%">%id%</text></grid><pager for="left" keys="a d"/>
+                  <grid id="own" source="right" columns="1" rows="2"><text>%id%</text></grid><pager for="right" keys="a d"/>
+                  <button id="aside" action="keys:run aside">Aside</button>
+                </column></screen>""", "");
+        for (String name : List.of("left", "right")) {
+            markup.source(name, session -> List.of(Map.of("id", "1"), Map.of("id", "2"), Map.of("id", "3")));
+        }
+        open(markup);
+        point("own");
+        tap(8);
+        assertEquals(0, live.<Object>state("scroll.left", 0));
+        assertEquals(2, live.<Object>state("scroll.right", 0));
+        point("left");
+        tap(8);
+        assertEquals(2, live.<Object>state("scroll.left", 0));
+        point("aside");
+        tap(A);
+        assertEquals(0, live.<Object>state("scroll.left", -1), "over neither, the first one");
+        assertEquals(2, live.<Object>state("scroll.right", 0));
+    }
 }

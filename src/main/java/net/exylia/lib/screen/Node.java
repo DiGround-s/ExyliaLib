@@ -118,6 +118,7 @@ public final class Node {
     private Node holdLabel;
     private String holdColour;
     private Object holdAction;
+    private Node turns;
     private Consumer<ScreenEvent> onShiftClick;
 
     private Node(Kind kind, Component text) {
@@ -894,8 +895,8 @@ public final class Node {
 
     /**
      * Makes the click a hold: the box's {@link #key(String) key} (or Space while the cursor is on it) must be held
-     * for {@code ticks} before {@link #onClick} runs. Under the cursor it takes Space before a box bound to it. While held a bar grows along its bottom edge in {@code colour}
-     * and {@code label} stands in for its first text; letting go early does nothing. A mouse click only says to hold
+     * for {@code ticks} before {@link #onClick} runs. Under the cursor it takes Space before a box bound to it.
+     * While held a bar grows along its bottom edge in {@code colour} and {@code label} stands in for its first text; letting go early does nothing. A mouse click only says to hold
      * the key, since a held mouse button never reaches the server. Markup: {@code action-hold="24t"},
      * {@code hold-label="Keep holding…"}. {@code ticks <= 0} turns it off.
      *
@@ -922,6 +923,18 @@ public final class Node {
     @org.jetbrains.annotations.ApiStatus.Internal
     public @Nullable Object holdAction() {
         return holdAction;
+    }
+
+    /** The list a pager's arrow turns, so of two pagers on one key the one under the cursor takes it. Not for plugins. */
+    @org.jetbrains.annotations.ApiStatus.Internal
+    public @NotNull Node turns(@Nullable Node list) {
+        this.turns = list;
+        return this;
+    }
+
+    @org.jetbrains.annotations.ApiStatus.Internal
+    public @Nullable Node turns() {
+        return turns;
     }
 
     /**
