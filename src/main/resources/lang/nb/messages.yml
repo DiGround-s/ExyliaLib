@@ -130,7 +130,7 @@ parties:
   leader: '[sound:ENTITY_EXPERIENCE_ORB_PICKUP|0.6|1.2]%prefix% {highlight}%player% {letters}leder nå gruppen.'
   disbanded: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {highlight}%player% {error}oppløste gruppen.'
   ended: '%prefix% {muted}Gruppen er avsluttet.'
-  no-party: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Du er ikke i en gruppe. {muted}Opprett en med {highlight}%command% invite <jugador>{muted}.'
+  no-party: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {error}Du er ikke i en gruppe. {muted}Opprett en med {highlight}%command% invite <spiller>{muted}.'
   not-member: '[sound:ENTITY_VILLAGER_NO|0.7|1]%prefix% {highlight}%player% {error}er ikke i gruppen din.'
   info-header:
   - '&f'
