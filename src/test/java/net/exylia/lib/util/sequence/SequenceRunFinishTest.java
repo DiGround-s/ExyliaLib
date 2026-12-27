@@ -3,6 +3,7 @@ package net.exylia.lib.util.sequence;
 import net.exylia.lib.task.TaskHandle;
 import net.exylia.lib.task.TaskScheduler;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -59,28 +60,28 @@ class SequenceRunFinishTest {
     }
 
     @Test
+    @Timeout(20)
     void whatIsDrawnWhileAnotherThreadCancelsIsTakenDownToo() throws Exception {
-        for (int round = 0; round < 3000; round++) {
-            SequenceRun run = SequenceFactory.run(scheduler(new ArrayList<>()), () -> { });
-            java.util.concurrent.CyclicBarrier go = new java.util.concurrent.CyclicBarrier(2);
-            Thread closing = Thread.startVirtualThread(() -> {
-                try {
-                    go.await();
-                } catch (Exception interrupted) {
-                    return;
-                }
+        SequenceRun run = SequenceFactory.run(scheduler(new ArrayList<>()), () -> { });
+        Handle piece = new Handle();
+        Thread drawing = new Thread(() -> run.owns(piece));
+        // Asked with the run's list held: the other thread is by then inside owns, and the cancel gets in first.
+        run.owns(new Handle() {
+            @Override
+            public boolean isDone() {
+                drawing.start();
+                while (drawing.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
                 run.cancel();
-            });
-            List<Handle> drawn = new ArrayList<>();
-            go.await();
-            for (int i = 0; i < 40; i++) {
-                Handle piece = new Handle();
-                drawn.add(piece);
-                run.owns(piece);
+                return true;
             }
-            closing.join();
-            assertTrue(drawn.stream().allMatch(piece -> piece.done), "a piece outlived its run");
+        });
+        try {
+            run.finishWhenTrailsEnd();
+        } catch (java.util.ConcurrentModificationException emptiedUnderIt) {
+            // The cancel above emptied the list being walked, which no real handle does.
         }
+        drawing.join();
+        assertTrue(piece.done, "a piece outlived its run");
     }
 
     private static TaskScheduler scheduler(List<Consumer<TaskHandle>> timers) {
@@ -98,7 +99,7 @@ class SequenceRunFinishTest {
                 });
     }
 
-    private static final class Handle implements TaskHandle {
+    private static class Handle implements TaskHandle {
         volatile boolean done;
 
         @Override
