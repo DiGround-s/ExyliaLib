@@ -282,7 +282,7 @@ final class PreviewStage extends PreviewPlayer {
         closed = true;
         poll.cancel();
         remove();
-        net.exylia.lib.display.internal.DisplayRuntime.freeViewer(viewer.getUniqueId());
+        net.exylia.lib.display.internal.DisplayRuntime.freeViewer(viewer.getUniqueId(), room);
         drop(floor);
         for (DisplayHandle piece : new ArrayList<>(pieces)) drop(piece);
         wire.send(List.of(ScreenPackets.destroy(new int[]{wallId})));

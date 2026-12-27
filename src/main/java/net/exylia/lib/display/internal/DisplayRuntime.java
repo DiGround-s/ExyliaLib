@@ -611,6 +611,11 @@ public final class DisplayRuntime {
         ROOM.remove(viewer);
     }
 
+    /** The same, unless a newer stage of this viewer's has set its own {@code room} since. */
+    public static void freeViewer(java.util.UUID viewer, java.util.function.IntSupplier room) {
+        ROOM.computeIfPresent(viewer, (id, limit) -> limit.room() == room ? null : limit);
+    }
+
     /** How many displays are shown to this player alone right now. */
     public static int shownOnlyTo(Player viewer) {
         int shown = 0;

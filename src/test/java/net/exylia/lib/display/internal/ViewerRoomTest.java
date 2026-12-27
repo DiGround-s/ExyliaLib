@@ -82,4 +82,23 @@ class ViewerRoomTest {
         assertNotNull(show(List.of(viewer)), "the real play keeps all of its room");
         assertNull(show(List.of(viewer)));
     }
+
+    @Test
+    void anOldStageClosingLateLeavesTheNewOnesRoomAlone() {
+        AtomicInteger next = new AtomicInteger(1);
+        DisplaySink sink = (DisplaySink) Proxy.newProxyInstance(DisplaySink.class.getClassLoader(),
+                new Class<?>[]{DisplaySink.class}, (proxy, method, args) -> null);
+        DisplayRuntime.testHooks(System::currentTimeMillis, next::getAndIncrement, sink);
+        java.util.function.IntSupplier old = () -> 5;
+        java.util.function.IntSupplier fresh = () -> 1;
+        DisplayRuntime.limitViewer(viewer.getUniqueId(), old, 48);
+        DisplayRuntime.limitViewer(viewer.getUniqueId(), fresh, 48);
+
+        DisplayRuntime.freeViewer(viewer.getUniqueId(), old);
+        assertNotNull(show(List.of(viewer)));
+        assertNull(show(List.of(viewer)), "the new stage still holds its room");
+
+        DisplayRuntime.freeViewer(viewer.getUniqueId(), fresh);
+        assertNotNull(show(List.of(viewer)));
+    }
 }
