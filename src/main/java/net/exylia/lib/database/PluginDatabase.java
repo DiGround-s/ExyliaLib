@@ -274,6 +274,35 @@ public final class PluginDatabase {
         return clean;
     }
 
+    /**
+     * Keeps the old H2 file of a move out of scoped tables this plugin is about to open for the first time.
+     *
+     * <p>For a plugin that starts scoping tables it used to keep plain, and copies the plain rows itself. On a
+     * server the setup moved to a shared database (see {@code docs/database.md}), a table opened for the first
+     * time takes the old file's rows, and those stopped being true the day of the move: players spent and earned
+     * in the plain table since. Each record whose plain table the move already copied gets its scoped table
+     * written down as done, so it starts without them. A record whose plain table was never copied is left
+     * alone: its old file is still the only copy. Call it before asking for the scoped repositories.
+     *
+     * @param scope   the scope the tables are about to be opened under; blank does nothing
+     * @param records the record classes
+     * @throws IllegalArgumentException when the scope is not a valid one
+     * @throws IllegalStateException    when one of the scoped tables is already open here, too late to tell
+     * @since 1.811.0
+     */
+    public void keepMovedRowsOut(@Nullable String scope, @NotNull Class<?> @NotNull ... records) {
+        String clean = scope(scope);
+        if (clean.isEmpty()) return;
+        for (Class<?> record : records) {
+            if (repositories.containsKey(new Scoped(record, clean))) {
+                throw new IllegalStateException(record.getSimpleName() + " is already open under " + clean
+                        + ": call keepMovedRowsOut before its repository is asked for.");
+            }
+            EntityModel<?> model = EntityModel.of(record);
+            net.exylia.lib.database.internal.Moves.keepOut(plugin.getName(), model.table(), model.scoped(clean).table());
+        }
+    }
+
     /** The key of a scoped repository. */
     private record Scoped(Class<?> type, String scope) {
     }

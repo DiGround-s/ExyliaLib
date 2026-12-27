@@ -800,6 +800,13 @@ adds the keys the network lacks and keeps the network's row where both have
 one (logged, with the count); `network` adds nothing. A failed copy is not
 written down as done and is tried again on the next start.
 
+A plugin that starts scoping a table it used to keep plain, and copies the
+plain rows itself, calls `keepMovedRowsOut(scope, Record.class, ...)`
+(1.811.0+) before asking for the scoped repositories. Without it, a server
+moved earlier would fill the new scoped table from the old file, whose rows
+are as old as the move. Only records whose plain table was already copied are
+affected.
+
 ## Renaming a table: `@Table(previous = ...)` (since 1.581.0)
 
 ```java

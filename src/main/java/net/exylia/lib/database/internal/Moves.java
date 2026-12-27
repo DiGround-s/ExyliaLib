@@ -100,6 +100,15 @@ public final class Moves {
         save();
     }
 
+    /**
+     * Writes a scoped table down as done when the plain one already is: the rows live in the plain table since
+     * the move, so the old file is no longer a source for the scoped one.
+     */
+    public static synchronized void keepOut(@NotNull String plugin, @NotNull String plain, @NotNull String scoped) {
+        Move move = of(plugin);
+        if (move != null && move.done().contains(plain.toLowerCase(Locale.ROOT))) done(plugin, scoped);
+    }
+
     /** Forgets a plugin's move: it is back on that file, or the move was undone. */
     public static synchronized void remove(@NotNull String plugin) {
         YamlConfiguration yaml = load();

@@ -135,4 +135,21 @@ class CarryTest {
                 all(Databases.of(ffa).repository(Arena.class, "survival_1", true)));
         assertEquals(List.of(), all(Databases.of(ffa).repository(Arena.class, "boxpvp", false)));
     }
+
+    @Test
+    @DisplayName("a table scoped long after a move can keep the old file's rows out")
+    void movedRowsKeptOut() throws Exception {
+        Moves.add("Late", oldFile("late", new Balance("a", 1)), Moves.Policy.MERGE);
+        PluginDatabase late = Databases.of(FakeServer.newPlugin("Late"));
+
+        late.keepMovedRowsOut("early", Balance.class);
+        assertEquals(1, all(late.repository(Balance.class, "early")).size(), "never copied: the old file is the only copy");
+
+        late.repository(Balance.class).save(new Balance("a", 50)).get(20, TimeUnit.SECONDS);
+        assertEquals(1, all(late.repository(Balance.class, "asked")).size(), "what happens to a plugin that does not ask");
+        late.keepMovedRowsOut("survival", Balance.class);
+        assertEquals(List.of(), all(late.repository(Balance.class, "survival")));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> late.keepMovedRowsOut("survival", Balance.class));
+    }
 }
