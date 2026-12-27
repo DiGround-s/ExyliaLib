@@ -20,8 +20,10 @@ import java.lang.reflect.RecordComponent;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * What the in-game settings screens know about one key of a record config: how it is edited,
@@ -208,11 +210,22 @@ final class ConfigFields {
 
     static <A extends Annotation> @Nullable A annotation(Class<?> owner, String component, Class<A> type) {
         if (!owner.isRecord()) return null;
-        for (RecordComponent part : owner.getRecordComponents()) {
-            if (part.getName().equals(component)) return part.getAnnotation(type);
-        }
-        return null;
+        RecordComponent part = PARTS.get(owner).get(component);
+        return part == null ? null : part.getAnnotation(type);
     }
+
+    /**
+     * A record's components by name, kept: {@code getRecordComponents} hands out new ones on every call, each
+     * parsing its annotations again, and an open settings screen asks for them hundreds of times a second.
+     */
+    private static final ClassValue<Map<String, RecordComponent>> PARTS = new ClassValue<>() {
+        @Override
+        protected Map<String, RecordComponent> computeValue(Class<?> type) {
+            Map<String, RecordComponent> parts = new HashMap<>();
+            for (RecordComponent part : type.getRecordComponents()) parts.put(part.getName(), part);
+            return parts;
+        }
+    };
 
     /** The languages Exylia plugins ship, after {@code default}, which follows ExyliaLib's. */
     static final List<String> LANGUAGES = List.of("default", "en", "es", "fr", "pt", "ru", "tr", "de", "pl", "it", "nb");
