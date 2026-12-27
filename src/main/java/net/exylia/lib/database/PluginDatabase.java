@@ -317,6 +317,11 @@ public final class PluginDatabase {
         return repositories.containsKey(recordType);
     }
 
+    /** Whether this view handed the repository out, scoped tables and those under a storage layer included. */
+    boolean owns(@NotNull Repository<?> repository) {
+        return repositories.containsValue(repository);
+    }
+
     /**
      * How many repositories this plugin registered, for diagnostics.
      *

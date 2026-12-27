@@ -72,6 +72,26 @@ class AtomicTest {
     record Mark(@Id String id, @Column long at) {
     }
 
+    /** Under a storage layer a plugin's plain tables are scoped ones: they are its own all the same. */
+    @Test
+    void aScopedTableIsWrittenTogetherToo() {
+        FakeServer.reset();
+        FakeServer.runAsyncForReal();
+        Plugin plugin = FakeServer.newPlugin("AtomicScoped");
+        TestDatabases.memory(plugin, "atomic-scoped");
+        PluginDatabase database = Databases.of(plugin);
+        Repository<Mark> marks = database.repository(Mark.class, "kitmap");
+        Mark mark = new Mark("one", 1L);
+        assertTrue(database.atomic().insert(marks, mark).commit().join());
+        assertTrue(database.atomic().updateIf(marks, mark, "at", 1L).delete(marks, mark).commit().join());
+        assertFalse(marks.exists("one").join());
+
+        Plugin other = FakeServer.newPlugin("AtomicOther");
+        TestDatabases.memory(other, "atomic-other");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> Databases.of(other).atomic().insert(marks, mark));
+    }
+
     @Test
     void aDeleteTakesARowOnceAndAGeneratedKeyIsHandedOut() {
         FakeServer.reset();

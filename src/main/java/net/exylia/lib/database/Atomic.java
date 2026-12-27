@@ -108,7 +108,7 @@ public final class Atomic {
     }
 
     private Atomic add(Repository<?> repository, AtomicStep step) {
-        if (!database.has(repository.type())) {
+        if (!database.has(repository.type()) && !database.owns(repository)) {
             throw new IllegalArgumentException(repository.table() + " is not a table of "
                     + database.plugin().getName() + "'s database");
         }
