@@ -102,12 +102,12 @@ public final class SequenceRun {
     }
 
     private void stop(long settle) {
-        if (cancelled) {
-            return;
-        }
-        cancelled = true;
         List<TaskHandle> copy;
         synchronized (scheduled) {
+            if (cancelled) {
+                return;
+            }
+            cancelled = true;
             copy = List.copyOf(scheduled);
             scheduled.clear();
         }
@@ -163,13 +163,14 @@ public final class SequenceRun {
      * @param handle the scheduled work
      */
     public void owns(@NotNull TaskHandle handle) {
-        if (cancelled) {
-            handle.cancel();
-            return;
-        }
+        // Asked under the lock: a cancel from another region between the two would miss it for good.
         synchronized (scheduled) {
-            scheduled.add(handle);
+            if (!cancelled) {
+                scheduled.add(handle);
+                return;
+            }
         }
+        handle.cancel();
     }
 
     /**

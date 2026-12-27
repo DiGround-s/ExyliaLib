@@ -58,6 +58,31 @@ class SequenceRunFinishTest {
         assertTrue(timers.isEmpty());
     }
 
+    @Test
+    void whatIsDrawnWhileAnotherThreadCancelsIsTakenDownToo() throws Exception {
+        for (int round = 0; round < 3000; round++) {
+            SequenceRun run = SequenceFactory.run(scheduler(new ArrayList<>()), () -> { });
+            java.util.concurrent.CyclicBarrier go = new java.util.concurrent.CyclicBarrier(2);
+            Thread closing = Thread.startVirtualThread(() -> {
+                try {
+                    go.await();
+                } catch (Exception interrupted) {
+                    return;
+                }
+                run.cancel();
+            });
+            List<Handle> drawn = new ArrayList<>();
+            go.await();
+            for (int i = 0; i < 40; i++) {
+                Handle piece = new Handle();
+                drawn.add(piece);
+                run.owns(piece);
+            }
+            closing.join();
+            assertTrue(drawn.stream().allMatch(piece -> piece.done), "a piece outlived its run");
+        }
+    }
+
     private static TaskScheduler scheduler(List<Consumer<TaskHandle>> timers) {
         return (TaskScheduler) Proxy.newProxyInstance(
                 TaskScheduler.class.getClassLoader(), new Class<?>[] {TaskScheduler.class},
@@ -74,7 +99,7 @@ class SequenceRunFinishTest {
     }
 
     private static final class Handle implements TaskHandle {
-        boolean done;
+        volatile boolean done;
 
         @Override
         public void cancel() {
