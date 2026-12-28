@@ -262,6 +262,19 @@ public final class DisplayRuntime {
     }
 
     /**
+     * As {@link #isSupported()}, for a caller about to skip its own work: warns
+     * once, as {@code show} would have.
+     *
+     * @param owner the name of the plugin asking for a display
+     */
+    public static boolean isSupported(String owner) {
+        if (!available) {
+            warnOnce(owner);
+        }
+        return available;
+    }
+
+    /**
      * What reaches clients, for a module that keeps displays of its own: the
      * model module, whose parts live as long as their carrier rather than as
      * long as a motion.

@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 /**
@@ -86,6 +87,8 @@ public final class Indicators {
 
     private final Shower shower;
     private final LongSupplier clock;
+    /** Asked before looking for viewers: that walks the whole world, for nothing when no display can be sent. */
+    private final BooleanSupplier drawable;
     private volatile double range = 24.0;
 
     /**
@@ -97,9 +100,10 @@ public final class Indicators {
             .maximumSize(10_000)
             .build();
 
-    Indicators(@NotNull Shower shower, @NotNull LongSupplier clock) {
+    Indicators(@NotNull Shower shower, @NotNull LongSupplier clock, @NotNull BooleanSupplier drawable) {
         this.shower = shower;
         this.clock = clock;
+        this.drawable = drawable;
     }
 
     /**
@@ -112,7 +116,7 @@ public final class Indicators {
         return BY_PLUGIN.computeIfAbsent(plugin.getName(), owner -> new Indicators(
                 (text, at, viewers) -> DisplayRuntime.show(owner,
                         DisplayModel.text(text).light(15), FLOAT, at, viewers),
-                System::currentTimeMillis));
+                System::currentTimeMillis, () -> DisplayRuntime.isSupported(owner)));
     }
 
     /**
@@ -177,6 +181,9 @@ public final class Indicators {
      * @since 1.279.0
      */
     public void text(@NotNull Location at, @NotNull Component text) {
+        if (!drawable.getAsBoolean()) {
+            return;
+        }
         List<Player> viewers = SequenceTarget.at(at).within(range).observers();
         if (!viewers.isEmpty()) {
             shower.show(text, at.clone(), viewers);
@@ -185,6 +192,9 @@ public final class Indicators {
 
     private void number(Entity entity, Kind kind, double amount, boolean crit,
                         @Nullable Component label) {
+        if (!drawable.getAsBoolean()) {
+            return;
+        }
         Location base = entity.getLocation();
         List<Player> viewers = SequenceTarget.at(base).within(range).observers();
         if (viewers.isEmpty()) {
