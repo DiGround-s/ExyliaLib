@@ -77,7 +77,7 @@ public final class Appearance {
             if (name != null && entity.isCustomNameVisible()) mask |= NAME_VISIBLE;
             out.writeByte(mask);
             if ((mask & ITEM) != 0) {
-                byte[] bytes = item.serializeAsBytes();
+                byte[] bytes = itemBytes(item);
                 out.writeInt(bytes.length);
                 out.write(bytes);
             }
@@ -92,6 +92,23 @@ public final class Appearance {
             return null;
         }
     }
+
+    /**
+     * An item as {@link #of} writes it. Every pearl, potion and dropped stack is a new actor that writes its item, and
+     * most are one of a few kinds: written out (a codec pass and a deflate) once per kind rather than once per throw.
+     * Equal items write the same bytes, and nobody else sees the array: it is copied into the appearance.
+     */
+    static byte[] itemBytes(ItemStack item) {
+        byte[] known = ITEM_BYTES.getIfPresent(item);
+        if (known != null) return known;
+        byte[] bytes = item.serializeAsBytes();
+        // A copy as the key: a dropped stack hands over the entity's own, which changes as it merges.
+        ITEM_BYTES.put(item.clone(), bytes);
+        return bytes;
+    }
+
+    private static final com.github.benmanes.caffeine.cache.Cache<ItemStack, byte[]> ITEM_BYTES =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(256).build();
 
     /** Reads what {@link #of} wrote; a blank appearance when there is none. */
     static Appearance read(byte @Nullable [] data) {

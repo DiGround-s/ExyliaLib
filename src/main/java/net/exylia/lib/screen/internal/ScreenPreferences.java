@@ -190,8 +190,11 @@ public final class ScreenPreferences {
     }
 
     public static double fovScale(double fov) {
-        return Math.tan(Math.toRadians(fov / 2)) / Math.tan(Math.toRadians(DEFAULT_FOV / 2.0));
+        return Math.tan(Math.toRadians(fov / 2)) / DEFAULT_HALF_TAN;
     }
+
+    /** The tangent {@link #fovScale} divides by, worked out once rather than for every HUD on every tick. */
+    private static final double DEFAULT_HALF_TAN = Math.tan(Math.toRadians(DEFAULT_FOV / 2.0));
 
     /**
      * The player's FOV Effects slider, from 0 to 1: how much of the client's widening while sprinting, with speed or
