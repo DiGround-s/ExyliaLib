@@ -51,6 +51,8 @@ public final class GuideRuntime {
     private static GuidePackets listener;
     private static volatile boolean available;
     private static Plugin library;
+    /** Built once: asked of every player with a HUD on every tick, and a key validates its text when made. */
+    private static org.bukkit.NamespacedKey hudHiddenKey;
 
     static Plugin library() {
         return library;
@@ -68,6 +70,7 @@ public final class GuideRuntime {
      */
     public static void init(Plugin plugin) {
         library = plugin;
+        hudHiddenKey = new org.bukkit.NamespacedKey(plugin, "hud_hidden");
         logger = plugin.getLogger();
         available = net.exylia.lib.internal.PacketEventsPresent.installed() && GuidePackets.ready();
         if (available) {
@@ -142,7 +145,7 @@ public final class GuideRuntime {
     }
 
     private static org.bukkit.NamespacedKey hudHiddenKey() {
-        return new org.bukkit.NamespacedKey(library, "hud_hidden");
+        return hudHiddenKey;
     }
 
     /** Whether the player chose to hide every HUD. */

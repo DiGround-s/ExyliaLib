@@ -176,25 +176,29 @@ public final class LiveHud extends Piece {
             sentPitch = pitch;
             sentSeat = seat;
         }
+        Map<HudAnchor, List<Element>> stacks = stacks(player);
+        // Nothing to draw, so nothing is spawned either: everything below only places what is drawn, and the
+        // first element drawn again is spawned with the widening of that draw. Reading the speed attribute and four
+        // preferences for nothing was most of an empty HUD's tick.
+        if (stacks.isEmpty()) return;
         // Fitted to the player's window: what they set on their first screen or HUD, FOV 70 at 16:9 until then.
         java.util.UUID id = player.getUniqueId();
-        double zoom = net.exylia.lib.screen.internal.ScreenPreferences.fovScale(id);
+        double fov = net.exylia.lib.screen.internal.ScreenPreferences.fov(id);
+        double zoom = net.exylia.lib.screen.internal.ScreenPreferences.fovScale(fov);
         double aspect = net.exylia.lib.screen.internal.ScreenPreferences.aspect(id);
         // Sprinting, speed and flying widen the client's view, which would pull the HUD towards the middle with the
         // world: drawn larger by as much, it stays where it is. The FOV Effects slider is the player's own, told once.
         double wanted = HudGeometry.widen(HudGeometry.fovModifier(speed(player), player.getWalkSpeed(),
-                        player.isFlying(), net.exylia.lib.screen.internal.ScreenPreferences.fovEffects(id)),
-                net.exylia.lib.screen.internal.ScreenPreferences.fov(id));
+                        player.isFlying(), net.exylia.lib.screen.internal.ScreenPreferences.fovEffects(id)), fov);
         if (Math.abs(wanted - widen) > 0.002) {
             widen = wanted;
             reseat = true;
         }
-        Map<HudAnchor, List<Element>> stacks = stacks(player);
-        if (!fitOffered && !stacks.isEmpty()) {
+        if (!fitOffered) {
             fitOffered = net.exylia.lib.screen.internal.ScreenPreferences.fitted(id) || offerFit(player);
         }
-        View view = stacks.isEmpty() ? null : new View(player);
-        boolean trace = view != null && (reseat || now - coverAt >= COVER_TICKS || !View.same(coverEye, view.eye));
+        View view = new View(player);
+        boolean trace = reseat || now - coverAt >= COVER_TICKS || !View.same(coverEye, view.eye);
         if (trace) {
             coverEye = view.eye;
             coverAt = now;
@@ -279,12 +283,16 @@ public final class LiveHud extends Piece {
         });
     }
 
+    private static final Comparator<Widget> BY_ORDER = Comparator.comparingInt(widget -> widget.spec.order());
+
     /** What stands at each anchor, edge first: widgets by order, then notices newest first. */
     private Map<HudAnchor, List<Element>> stacks(Player player) {
+        // Most HUDs show nothing most of the time: no map, list or iterator for them on every tick.
+        if (widgets.isEmpty() && notices.isEmpty()) return Map.of();
         Map<HudAnchor, List<Element>> stacks = new EnumMap<>(HudAnchor.class);
         List<Widget> shown = new ArrayList<>();
         for (Widget widget : widgets.values()) if (widget.has()) shown.add(widget);
-        shown.sort(Comparator.comparingInt(widget -> widget.spec.order()));
+        shown.sort(BY_ORDER);
         for (Widget widget : shown) stacks.computeIfAbsent(widget.spec.anchor(), key -> new ArrayList<>()).add(widget);
         for (int i = notices.size() - 1; i >= 0; i--) {
             Notice notice = notices.get(i);
@@ -502,8 +510,8 @@ public final class LiveHud extends Piece {
      */
     private boolean keptElsewhere(Player player) {
         if (session == null) return false;
-        String owner = session.plugin().getName();
-        return net.exylia.lib.session.Stays.keeper(player.getUniqueId()).filter(keeper -> !keeper.equals(owner)).isPresent();
+        String keeper = net.exylia.lib.session.Stays.keeper(player.getUniqueId()).orElse(null);
+        return keeper != null && !keeper.equals(session.plugin().getName());
     }
 
     private static boolean screenOpen(Player player) {

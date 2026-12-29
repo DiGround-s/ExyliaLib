@@ -118,6 +118,16 @@ final class Sampler {
     /** Whether data components can be compared one by one; false on a server older than them. */
     private static volatile boolean components = net.exylia.lib.platform.Features.dataComponents();
 
+    /** For tests: whether items are compared by data component, as on a server that has them. */
+    static void componentsForTests(boolean on) {
+        components = on;
+    }
+
+    /** For tests: whether items are still compared by data component. */
+    static boolean componentsForTests() {
+        return components;
+    }
+
     /**
      * Whether two items of the same material look the same in somebody's hand.
      *
@@ -127,6 +137,12 @@ final class Sampler {
      * in Paper's compressed byte form on the main thread.
      */
     static boolean looksAlike(ItemStack a, ItemStack b) {
+        // Similar is alike, and it compares the two items' data in place: the
+        // comparison without durability copies both items' data and a set of
+        // types first, on every slot of everybody once a second, while most of
+        // what it is asked about has not changed at all. Only an item that did
+        // change, a hit's durability most often, pays for both.
+        if (a.isSimilar(b)) return true;
         if (components) {
             try {
                 return UnseenData.alike(a, b);
@@ -134,7 +150,6 @@ final class Sampler {
                 components = false;
             }
         }
-        if (a.isSimilar(b)) return true;
         // No data component API (1.21.1): the same question through the meta,
         // asked only when the plain comparison said no, so a still item costs
         // nothing more than it did.
