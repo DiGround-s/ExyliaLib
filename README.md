@@ -1254,28 +1254,17 @@ installers in ExyliaCommons and the Lukittu loader still fetch it, and the
 copies of those already sitting on servers cannot be changed. It keeps being
 published for them; it can be dropped once no deployed jar reads it.
 
-### Modrinth
+### Modrinth and BuiltByBit
 
-Every stable release is mirrored to Modrinth by the last step of the same
-workflow, after the release itself: the GitHub release is what every server's
-updater reads, so a Modrinth outage can never leave a release that no server is
-offered. The step needs two repository settings, and skips itself with
-a log line when either is missing:
+The workflow no longer uploads to any store. Exylia Customer's bot reads each
+new GitHub release within the hour, keeps it (with notes built from the
+`feat`/`fix`/`perf` commits since the previous tag, editable in its
+/admin/products) and publishes it to Modrinth, BuiltByBit, voxel.shop and
+mc-foundry. A Modrinth version copies its loaders, Minecraft versions and
+dependencies from the version before it.
 
-| Setting | Where | What |
-| --- | --- | --- |
-| `MODRINTH_TOKEN` | Repository *secret* | A Modrinth PAT with the `Create versions` scope |
-| `MODRINTH_PROJECT_ID` | Repository *variable* | The project ID or slug on Modrinth |
-
-A slug is resolved to the project ID before anything is uploaded. Sending one
-straight through would not fail as a slug: Modrinth reads it as an ID, matches
-no project, and answers *You don't have permission to upload this version* —
-which reads as a token problem and is not one.
-
-The upload itself lives in `publish-modrinth.sh`, where the declared game
-versions and loaders are; widen them there as new Minecraft versions ship. The
-script is also runnable by hand, which is how a release whose upload failed is
-retried without spending a new version number:
+`publish-modrinth.sh` stays for a manual upload, without spending a new version
+number:
 
 ```bash
 gh release download v1.64.2 -p 'ExyliaLib-*.jar'
