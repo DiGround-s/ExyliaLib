@@ -564,9 +564,20 @@ public final class Text {
         if (values.isEmpty()) {
             return this;
         }
-        List<Substitution> updated = new ArrayList<>(substitutions.size() + values.size());
-        updated.addAll(substitutions);
+        // A menu row carries the whole screen's context, twenty values or so, and
+        // each lore line names one or two of them: building a substitution for
+        // every one, per line, per slot, per redraw, was the largest share of what
+        // a redrawn menu allocated. Only what the line names can be substituted,
+        // unless something other than the line can bring a name in: the owner's
+        // prefix, or a value written into a tag that itself holds one.
+        boolean every = owner != null || anyHoldsPercent(values);
+        List<Substitution> updated = null;
         for (Map.Entry<String, String> entry : values.entrySet()) {
+            if (!every && !names(raw, entry.getKey())) continue;
+            if (updated == null) {
+                updated = new ArrayList<>(substitutions.size() + Math.min(values.size(), 8));
+                updated.addAll(substitutions);
+            }
             boolean parsed = formatted.contains(entry.getKey());
             updated.add(new Substitution('%' + entry.getKey() + '%',
                     entry.getValue() == null ? "" : entry.getValue(),
@@ -585,7 +596,30 @@ public final class Text {
                 colon = open;
             }
         }
+        if (updated == null) {
+            // Nothing named here: the same text, unless a count changed its words.
+            return text.equals(raw) ? this : new Text(text, substitutions, viewer, owner, resolveFormatted, this.verbatim);
+        }
         return new Text(text, updated, viewer, owner, resolveFormatted, this.verbatim);
+    }
+
+    /** Whether {@code text} holds {@code %name%}, without building the token. */
+    private static boolean names(String text, String name) {
+        int length = name.length();
+        for (int at = text.indexOf(name); at >= 0; at = text.indexOf(name, at + 1)) {
+            if (at > 0 && text.charAt(at - 1) == '%' && at + length < text.length()
+                    && text.charAt(at + length) == '%') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean anyHoldsPercent(Map<String, String> values) {
+        for (String value : values.values()) {
+            if (value != null && value.indexOf('%') >= 0) return true;
+        }
+        return false;
     }
 
     private Text substitute(String placeholder, Object value, boolean formatted) {
@@ -1310,18 +1344,59 @@ public final class Text {
         if (substitutions.isEmpty() && owner == null) {
             return Set.of();
         }
-        Set<String> names = new HashSet<>();
-        for (Substitution substitution : substitutions) {
-            String key = substitution.key();
-            if (key.length() > 2 && key.startsWith("%") && key.endsWith("%")) {
-                names.add(key);
+        // A view, not a copy: the resolver only asks it whether it holds a name, a
+        // handful of times per render, and building a hash set of every
+        // substitution for each lore line of each slot was most of what asking cost.
+        return new HandledNames(substitutions, owner != null);
+    }
+
+    /** The {@code %name%} tokens among the substitutions, and the prefix token when there is an owner. */
+    private static final class HandledNames extends java.util.AbstractSet<String> {
+        private final List<Substitution> substitutions;
+        private final boolean prefix;
+        private Set<String> copy;
+
+        HandledNames(List<Substitution> substitutions, boolean prefix) {
+            this.substitutions = substitutions;
+            this.prefix = prefix;
+        }
+
+        private static boolean token(String key) {
+            return key.length() > 2 && key.startsWith("%") && key.endsWith("%");
+        }
+
+        @Override
+        public boolean contains(Object name) {
+            if (!(name instanceof String wanted)) return false;
+            if (prefix && PREFIX_TOKEN.equals(wanted)) return true;
+            for (Substitution substitution : substitutions) {
+                String key = substitution.key();
+                if (key.equals(wanted) && token(key)) return true;
             }
+            return false;
         }
-        if (owner != null) {
-            // The prefix is substituted on the string before parsing.
-            names.add(PREFIX_TOKEN);
+
+        private Set<String> copy() {
+            if (copy == null) {
+                Set<String> names = new HashSet<>();
+                for (Substitution substitution : substitutions) {
+                    if (token(substitution.key())) names.add(substitution.key());
+                }
+                if (prefix) names.add(PREFIX_TOKEN);
+                copy = names;
+            }
+            return copy;
         }
-        return names;
+
+        @Override
+        public java.util.Iterator<String> iterator() {
+            return java.util.Collections.unmodifiableSet(copy()).iterator();
+        }
+
+        @Override
+        public int size() {
+            return copy().size();
+        }
     }
 
     /**
@@ -1364,6 +1439,38 @@ public final class Text {
             }
         }
         receiver.sendMessage(build());
+    }
+
+    /**
+     * Sends this text the way {@link #send(CommandSender)} does, to many receivers, building it once.
+     *
+     * <p>What a text builds to does not depend on who receives it, only on the viewer it was prepared for,
+     * so an announcement to a full server is one build instead of one per player: a burst of crate
+     * openings, each announced to everybody, was rebuilding the same line hundreds of times in a tick.
+     *
+     * @return a sender to hand every receiver to; any thread
+     */
+    @ApiStatus.Internal
+    public @NotNull java.util.function.Consumer<CommandSender> sharedSender() {
+        EffectTag.Parsed parsed = EffectTag.parse(raw);
+        java.util.concurrent.atomic.AtomicReference<Component> built = new java.util.concurrent.atomic.AtomicReference<>();
+        return receiver -> {
+            if (receiver instanceof Player player) {
+                if (parsed.hasEffects()) {
+                    EffectTagPlayer.play(parsed, player);
+                }
+                if (parsed.hud() != null && !parsed.centered() && net.exylia.lib.hud.Huds.visible(player)) {
+                    hud(player, parsed.hud());
+                    return;
+                }
+            }
+            Component component = built.get();
+            if (component == null) {
+                component = build();
+                if (!built.compareAndSet(null, component)) component = built.get();
+            }
+            receiver.sendMessage(component);
+        };
     }
 
     /**

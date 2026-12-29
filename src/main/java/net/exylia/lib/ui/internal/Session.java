@@ -1572,7 +1572,8 @@ final class Session implements UiSession {
      * its own player.
      */
     static Map<String, String> merged(Map<String, ?> context, Map<String, String> values) {
-        Map<String, String> all = new LinkedHashMap<>();
+        // Sized for both up front: a screen's context alone is past the default table.
+        Map<String, String> all = new LinkedHashMap<>((context.size() + values.size()) * 4 / 3 + 1);
         for (Map.Entry<String, ?> value : context.entrySet()) {
             all.put(value.getKey(), text(value.getValue()));
         }

@@ -102,6 +102,21 @@ class RegionIndexTest {
     }
 
     @Test
+    @DisplayName("A region sharing the point's cell but not holding the point does not decide it")
+    void policyResolutionChecksTheShapeInOneCell() {
+        PolicyKey<Boolean> key = PolicyKey.of(RegionId.parse("test:pvp"), Boolean.class, true);
+        RegionSnapshot above = region("test:above", "owner", WORLD_A,
+                new Cuboid(0, 0, 0, 10, 10, 10), 100, PolicySet.of(key, false));
+        RegionSnapshot below = region("test:below", "owner", WORLD_A,
+                new Cuboid(0, 20, 0, 10, 30, 10), 1, PolicySet.empty());
+        RegionIndex index = RegionIndex.build(List.of(above, below), 1);
+
+        assertTrue(index.resolve(WORLD_A_ID, 1, 25, 1, key));
+        assertFalse(index.resolve(WORLD_A_ID, 1, 5, 1, key));
+        assertIds(index.query(WORLD_A_ID, 1, 25, 1), "test:below");
+    }
+
+    @Test
     @DisplayName("Sparse hierarchy covers chunk boundaries, negative cells, and every scale")
     void hierarchyLevelsAndBoundaries() {
         List<RegionSnapshot> regions = new ArrayList<>();

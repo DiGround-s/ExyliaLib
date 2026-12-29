@@ -353,6 +353,11 @@ public final class Registry {
                 return kept[0];
             }
         }
+        return run(entry, name, request, logger);
+    }
+
+    /** Runs the resolver as is: the caller is already on the viewer's thread. */
+    static Object run(Entry entry, String name, Request request, Logger logger) {
         try {
             return entry.resolver().resolve(request);
         } catch (Throwable throwable) {

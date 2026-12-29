@@ -23,6 +23,14 @@ final class Deferred {
 
     /** How old a remembered answer may be: older, and the render resolves it itself. */
     static final long FRESH_NANOS = 1_500_000_000L;
+    /**
+     * How old an answer is before the pass resolves it again. A tab list or a board asks every tick or two, and
+     * answering every one of its placeholders for every viewer twenty times a second was the most expensive thing
+     * the bridge did; a value a few ticks behind is still well inside what such a render shows.
+     */
+    static final long REFILL_NANOS = 250_000_000L;
+    /** The clock answers are stamped with; tests move it. */
+    static java.util.function.LongSupplier clock = System::nanoTime;
     private static final Object NONE = new Object();
 
     private record Asked(Registry.Entry entry, String name, Request request) {
@@ -31,8 +39,12 @@ final class Deferred {
     private record Answer(Object value, long at) {
     }
 
-    private static final Map<UUID, Map<String, Asked>> WANTED = new ConcurrentHashMap<>();
-    private static final Map<UUID, Map<String, Answer>> VALUES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Map<Object, Asked>> WANTED = new ConcurrentHashMap<>();
+    private static final Map<UUID, Map<Object, Answer>> VALUES = new ConcurrentHashMap<>();
+
+    /** A placeholder about another player, without arguments: what a tab list asks for every pair of players. */
+    private record Targeted(String name, UUID target) {
+    }
 
     private Deferred() {
     }
@@ -54,27 +66,37 @@ final class Deferred {
     static Object[] remembered(Registry.Entry entry, String name, Request request) {
         Player viewer = request.viewer();
         UUID id = viewer.getUniqueId();
-        String key = key(name, request);
-        WANTED.computeIfAbsent(id, ignored -> new ConcurrentHashMap<>()).put(key, new Asked(entry, name, request));
-        Map<String, Answer> values = VALUES.get(id);
+        Object key = key(name, request);
+        Map<Object, Answer> values = VALUES.get(id);
         Answer answer = values == null ? null : values.get(key);
-        if (answer == null || System.nanoTime() - answer.at() > FRESH_NANOS) return null;
+        long age = answer == null ? Long.MAX_VALUE : clock.getAsLong() - answer.at();
+        // Young enough that the pass would leave it alone: asking for the next one
+        // now is a map write per placeholder per render for nothing. Once it ages
+        // past that, the next render asks, and the pass answers on the next tick.
+        if (age >= REFILL_NANOS) {
+            WANTED.computeIfAbsent(id, ignored -> new ConcurrentHashMap<>()).put(key, new Asked(entry, name, request));
+        }
+        if (answer == null || age > FRESH_NANOS) return null;
         return new Object[]{answer.value() == NONE ? null : answer.value()};
     }
 
-    private static String key(String name, Request request) {
-        String target = request.target() == null || request.target() == request.viewer() ? ""
-                : request.target().getUniqueId().toString();
-        return request.args().isEmpty() && target.isEmpty() ? name
-                : name + '\u0000' + String.join("\u0001", request.args()) + '\u0000' + target;
+    private static Object key(String name, Request request) {
+        boolean other = request.target() != null && request.target() != request.viewer();
+        if (request.args().isEmpty()) {
+            // No string built per ask: a relational placeholder is asked for every
+            // viewer and every player they see.
+            return other ? new Targeted(name, request.target().getUniqueId()) : name;
+        }
+        String target = other ? request.target().getUniqueId().toString() : "";
+        return name + '\u0000' + String.join("\u0001", request.args()) + '\u0000' + target;
     }
 
     /** Whether an off-thread render asked this viewer for something their thread has not answered yet. */
     static boolean waiting(Player viewer) {
-        Map<String, Asked> asked = WANTED.get(viewer.getUniqueId());
+        Map<Object, Asked> asked = WANTED.get(viewer.getUniqueId());
         if (asked == null || asked.isEmpty()) return false;
-        Map<String, Answer> values = VALUES.get(viewer.getUniqueId());
-        for (String key : asked.keySet()) {
+        Map<Object, Answer> values = VALUES.get(viewer.getUniqueId());
+        for (Object key : asked.keySet()) {
             if (values == null || !values.containsKey(key)) return true;
         }
         return false;
@@ -84,7 +106,7 @@ final class Deferred {
     static void refresh(TaskScheduler tasks, Logger logger) {
         if (WANTED.isEmpty() && VALUES.isEmpty()) return;
         for (UUID id : List.copyOf(WANTED.keySet())) {
-            Map<String, Asked> asked = WANTED.remove(id);
+            Map<Object, Asked> asked = WANTED.remove(id);
             Player player = Bukkit.getPlayer(id);
             if (player == null || asked == null || asked.isEmpty()) continue;
             if (tasks != null && !owns(player)) tasks.runAtEntity(player, () -> fill(id, asked, logger));
@@ -93,11 +115,14 @@ final class Deferred {
         if (!VALUES.isEmpty()) VALUES.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
     }
 
-    private static void fill(UUID id, Map<String, Asked> asked, Logger logger) {
-        Map<String, Answer> values = VALUES.computeIfAbsent(id, ignored -> new ConcurrentHashMap<>());
-        long now = System.nanoTime();
+    private static void fill(UUID id, Map<Object, Asked> asked, Logger logger) {
+        Map<Object, Answer> values = VALUES.computeIfAbsent(id, ignored -> new ConcurrentHashMap<>());
+        long now = clock.getAsLong();
         asked.forEach((key, ask) -> {
-            Object value = Registry.resolve(ask.entry(), ask.name(), ask.request(), logger);
+            Answer last = values.get(key);
+            if (last != null && now - last.at() < REFILL_NANOS) return;
+            // On the viewer's thread already: no second ownership check per key.
+            Object value = Registry.run(ask.entry(), ask.name(), ask.request(), logger);
             values.put(key, new Answer(value == null ? NONE : value, now));
         });
     }

@@ -30,6 +30,7 @@ class DeferredTest {
 
     @AfterEach
     void tearDown() {
+        Deferred.clock = System::nanoTime;
         PapiBridge.resetForTests();
         Registry.clear();
         FakeServer.reset();
@@ -73,5 +74,61 @@ class DeferredTest {
         FakeServer.setPrimaryThread(false);
         Placeholders.apply("%test_live%", player.player());
         assertTrue(Deferred.waiting(player.player()));
+    }
+
+    @Test
+    void aFreshAnswerIsNotResolvedAgainUntilItAges() {
+        long[] now = {0L};
+        Deferred.clock = () -> now[0];
+        AtomicInteger calls = new AtomicInteger();
+        Registry.register("test_board", new Registry.Entry(request -> calls.incrementAndGet(), "Test", false, ""));
+
+        FakeServer.setPrimaryThread(false);
+        assertEquals("1", Placeholders.apply("%test_board%", player.player()));
+        FakeServer.setPrimaryThread(true);
+        PapiBridge.refreshWanted();
+        assertEquals(2, calls.get());
+
+        // Asked again every tick: the answer is younger than the refill age, so the pass leaves it.
+        for (int tick = 1; tick <= 4; tick++) {
+            now[0] = tick * 50_000_000L;
+            FakeServer.setPrimaryThread(false);
+            assertEquals("2", Placeholders.apply("%test_board%", player.player()));
+            FakeServer.setPrimaryThread(true);
+            PapiBridge.refreshWanted();
+        }
+        assertEquals(2, calls.get());
+
+        now[0] = Deferred.REFILL_NANOS + 1;
+        FakeServer.setPrimaryThread(false);
+        Placeholders.apply("%test_board%", player.player());
+        FakeServer.setPrimaryThread(true);
+        PapiBridge.refreshWanted();
+        assertEquals(3, calls.get());
+        FakeServer.setPrimaryThread(false);
+        assertEquals("3", Placeholders.apply("%test_board%", player.player()));
+    }
+
+    @Test
+    void eachOtherPlayerKeepsTheirOwnAnswer() {
+        FakePlayer alex = new FakePlayer("Alex");
+        FakePlayer sam = new FakePlayer("Sam");
+        FakeServer.online(player.player(), alex.player(), sam.player());
+        Registry.Entry entry = new Registry.Entry(request -> request.target().getName(), "Test", false, "");
+        java.util.logging.Logger logger = java.util.logging.Logger.getAnonymousLogger();
+        net.exylia.lib.placeholder.Request aboutAlex = new net.exylia.lib.placeholder.Request(
+                player.player(), alex.player(), java.util.List.of(), java.util.Map.of());
+        net.exylia.lib.placeholder.Request aboutSam = new net.exylia.lib.placeholder.Request(
+                player.player(), sam.player(), java.util.List.of(), java.util.Map.of());
+
+        FakeServer.setPrimaryThread(false);
+        assertEquals("Alex", Registry.resolve(entry, "test_rel", aboutAlex, logger));
+        assertEquals("Sam", Registry.resolve(entry, "test_rel", aboutSam, logger));
+        FakeServer.setPrimaryThread(true);
+        PapiBridge.refreshWanted();
+        FakeServer.setPrimaryThread(false);
+        // Answered from what the viewer's thread resolved, one answer per player it is about.
+        assertEquals("Alex", Registry.resolve(entry, "test_rel", aboutAlex, logger));
+        assertEquals("Sam", Registry.resolve(entry, "test_rel", aboutSam, logger));
     }
 }

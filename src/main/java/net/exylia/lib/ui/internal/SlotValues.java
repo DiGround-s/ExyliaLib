@@ -43,6 +43,7 @@ record SlotValues(Map<String, String> context, Set<String> contextVerbatim, Map<
 
     /** Every value, row over context. */
     Map<String, String> all() {
+        if (row.isEmpty()) return context;
         return context.isEmpty() ? row : Session.merged(context, row);
     }
 

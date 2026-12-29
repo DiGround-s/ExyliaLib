@@ -340,8 +340,21 @@ public final class SettingsRuntime {
         }
 
         private String slot(Setting setting) {
-            return setting.key() + '@' + (setting.perServer() ? serverId.get() : "");
+            String server = setting.perServer() ? serverId.get() : "";
+            // Asked on every read, a few times per player per frame by a live
+            // screen: the same string, built again each time.
+            Slot held = slots.get(setting.key());
+            if (held != null && held.server().equals(server)) return held.slot();
+            String slot = setting.key() + '@' + server;
+            slots.put(setting.key(), new Slot(server, slot));
+            return slot;
         }
+
+        private record Slot(String server, String slot) {
+        }
+
+        /** The slot each setting key last read, with the server it was read for. */
+        private final Map<String, Slot> slots = new java.util.concurrent.ConcurrentHashMap<>();
 
         // -------------------------------------------------------------- test seams
 
