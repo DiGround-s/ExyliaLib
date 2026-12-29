@@ -65,7 +65,7 @@ class IndicatorsTest {
             Handle handle = new Handle();
             handles.add(handle);
             return handle;
-        }, clock::get);
+        }, clock::get, () -> true);
         mob = (Entity) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[]{Entity.class}, (self, method, args) -> switch (method.getName()) {
                     case "getUniqueId" -> id;
@@ -80,6 +80,23 @@ class IndicatorsTest {
     @AfterEach
     void tearDown() {
         FakeServer.reset();
+    }
+
+    @Test
+    @DisplayName("without PacketEvents nobody is looked for and nothing is drawn")
+    void skipsTheSearchWhenNothingCanBeDrawn() {
+        Indicators off = new Indicators((text, at, viewers) -> {
+            throw new AssertionError("drawn");
+        }, clock::get, () -> false);
+        World unread = (World) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{World.class},
+                (self, method, args) -> {
+                    if (method.getName().equals("getPlayers")) throw new AssertionError("looked for viewers");
+                    return FakeServer.defaultValue(method.getReturnType());
+                });
+        off.text(new Location(unread, 0, 64, 0), Component.text("+$5"));
+        where = new Location(unread, 0, 64, 0);
+        off.text(mob, Component.text("+$5"));
+        assertEquals(0, off.live(id));
     }
 
     @Test
