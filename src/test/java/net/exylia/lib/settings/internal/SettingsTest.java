@@ -172,6 +172,24 @@ class SettingsTest {
     }
 
     @Test
+    @DisplayName("a per-server value read again after the server's id changes reads that server's")
+    void perServerSlotFollowsTheServerId() {
+        SettingsRuntime.PluginStore store = store(plugin, "lobby");
+        Settings.register(plugin, Setting.number("view", 8, 2, 16, 1).perServer().build());
+        UUID id = steve.player().getUniqueId();
+        waitLoaded(store, id);
+        Settings.set(steve.player(), plugin, "view", "12");
+        assertEquals(12, Settings.number(steve.player(), plugin, "view"));
+
+        // The id is known late on a network: the slot read before it must not stick.
+        store.serverIdForTests("survival");
+        assertEquals(8, Settings.number(steve.player(), plugin, "view"));
+        store.serverIdForTests("lobby");
+        assertEquals(12, Settings.number(steve.player(), plugin, "view"));
+        settle(store, id);
+    }
+
+    @Test
     @DisplayName("a value set while the read was out is not undone by the read")
     void writeBeforeLoadWins() {
         SettingsRuntime.PluginStore store = store(plugin, "lobby");

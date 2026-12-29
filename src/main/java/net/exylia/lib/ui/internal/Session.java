@@ -978,7 +978,9 @@ final class Session implements UiSession {
     private ItemStack paint(int slot, UiItem item, Map<String, String> values, Set<String> formatted,
                             Set<String> verbatim, @Nullable ItemStack shared) {
         Map<String, String> context = contextText();
-        Map<String, String> all = context.isEmpty() ? values : merged(context, values);
+        // A slot with no values of its own reads the context as it is: the copy
+        // of the whole screen's context per slot per redraw bought nothing.
+        Map<String, String> all = context.isEmpty() ? values : values.isEmpty() ? context : merged(context, values);
         Set<String> parsed = context.isEmpty() ? formatted : parsed(context, values, formatted);
         Set<String> kept = verbatim(verbatim);
         if (drawn.unchanged(slot, item.item(), all, parsed, kept)) {
@@ -1372,7 +1374,8 @@ final class Session implements UiSession {
      * its own player.
      */
     static Map<String, String> merged(Map<String, ?> context, Map<String, String> values) {
-        Map<String, String> all = new LinkedHashMap<>();
+        // Sized for both up front: a screen's context alone is past the default table.
+        Map<String, String> all = new LinkedHashMap<>((context.size() + values.size()) * 4 / 3 + 1);
         for (Map.Entry<String, ?> value : context.entrySet()) {
             all.put(value.getKey(), text(value.getValue()));
         }

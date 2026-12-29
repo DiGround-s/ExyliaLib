@@ -113,7 +113,29 @@ public final class RegionRuntime {
     public static <T> @NotNull PolicyResolution<T> resolve(@NotNull UUID worldId,
                                                             double x, double y, double z,
                                                             @NotNull PolicyKey<T> key) {
-        return resolveFrom(INDEX.get().query(Objects.requireNonNull(worldId, "worldId"), x, y, z), key);
+        // Straight to the region that decides, without the list of every region
+        // here a query builds: a scan asks this for every block around a player.
+        Objects.requireNonNull(key, "key");
+        RegionSnapshot source = INDEX.get().firstExplicit(Objects.requireNonNull(worldId, "worldId"), x, y, z, key);
+        return source == null ? fallback(key)
+                : new PolicyResolution<>(key, source.policySet().explicit(key).orElseThrow(), source);
+    }
+
+    // ponytail: one entry per policy key ever asked about; keys are constants, so this stays small.
+    private static final java.util.Map<PolicyKey<?>, PolicyResolution<?>> FALLBACKS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The answer where no region sets the key: the same for every point, so built once per key. */
+    @SuppressWarnings("unchecked")
+    private static <T> PolicyResolution<T> fallback(PolicyKey<T> key) {
+        PolicyResolution<?> held = FALLBACKS.get(key);
+        // Keys compare by id; a different key under the same id gets its own answer.
+        if (held != null && held.key() == key) {
+            return (PolicyResolution<T>) held;
+        }
+        PolicyResolution<T> made = new PolicyResolution<>(key, key.defaultValue(), null);
+        FALLBACKS.put(key, made);
+        return made;
     }
 
     public static <T> @NotNull PolicyResolution<T> resolveOwner(@NotNull String owner,

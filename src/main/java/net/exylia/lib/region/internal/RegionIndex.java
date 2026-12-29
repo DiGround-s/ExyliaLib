@@ -285,30 +285,50 @@ final class RegionIndex {
      * @return the first explicit value, or the key default
      */
     <T> T resolve(UUID worldId, double x, double y, double z, PolicyKey<T> key) {
+        RegionSnapshot source = firstExplicit(worldId, x, y, z, key);
+        return source == null ? key.defaultValue() : source.policySet().explicit(key).orElseThrow();
+    }
+
+    /**
+     * The region whose explicit value for {@code key} wins at this point: the
+     * first containing one in priority order that sets it.
+     *
+     * @return that region, or {@code null} when none sets it and the default applies
+     */
+    RegionSnapshot firstExplicit(UUID worldId, double x, double y, double z, PolicyKey<?> key) {
         Objects.requireNonNull(key, "key");
         WorldIndex world = queryableWorld(worldId, x, y, z);
         if (world == null) {
-            return key.defaultValue();
+            return null;
         }
 
         RegionSnapshot[][] buckets = bucketsAt(world, x, z);
         if (buckets == null) {
-            return key.defaultValue();
+            return null;
+        }
+
+        if (buckets.length == 1) {
+            // The common case: a world's regions are about one size, so a point
+            // sits in one level, whose bucket is already in order. Walking it by
+            // index skips the binary search a merge needs, which was most of what
+            // a policy lookup on every block of a scan cost.
+            for (RegionSnapshot candidate : buckets[0]) {
+                if (candidate.shape().contains(x, y, z) && candidate.policySet().explicit(key).isPresent()) {
+                    return candidate;
+                }
+            }
+            return null;
         }
 
         RegionSnapshot previous = null;
         RegionSnapshot candidate;
         while ((candidate = nextCandidate(buckets, previous)) != null) {
             previous = candidate;
-            if (!candidate.shape().contains(x, y, z)) {
-                continue;
-            }
-            java.util.Optional<T> explicit = candidate.policySet().explicit(key);
-            if (explicit.isPresent()) {
-                return explicit.get();
+            if (candidate.shape().contains(x, y, z) && candidate.policySet().explicit(key).isPresent()) {
+                return candidate;
             }
         }
-        return key.defaultValue();
+        return null;
     }
 
     /**
@@ -333,6 +353,10 @@ final class RegionIndex {
         RegionSnapshot[][] buckets = bucketsAt(world, x, z);
         if (buckets == null) {
             return List.of();
+        }
+
+        if (buckets.length == 1) {
+            return matchesInOne(buckets[0], owner, x, y, z);
         }
 
         RegionSnapshot first = nextMatch(buckets, owner, x, y, z, null);
@@ -383,6 +407,30 @@ final class RegionIndex {
             return null;
         }
         return count == found.length ? found : java.util.Arrays.copyOf(found, count);
+    }
+
+    /** Same answer as the merge, for a point in a single, already ordered bucket. */
+    private static List<RegionSnapshot> matchesInOne(RegionSnapshot[] bucket, String owner,
+                                                     double x, double y, double z) {
+        RegionSnapshot first = null;
+        ResultBuilder matches = null;
+        for (RegionSnapshot candidate : bucket) {
+            if ((owner != null && !owner.equals(candidate.owner()))
+                || !candidate.shape().contains(x, y, z)) {
+                continue;
+            }
+            if (first == null) {
+                first = candidate;
+            } else if (matches == null) {
+                matches = new ResultBuilder(first, candidate);
+            } else {
+                matches.add(candidate);
+            }
+        }
+        if (matches != null) {
+            return matches.freeze();
+        }
+        return first == null ? List.of() : List.of(first);
     }
 
     private static RegionSnapshot nextMatch(RegionSnapshot[][] buckets, String owner,

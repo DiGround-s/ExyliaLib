@@ -141,10 +141,12 @@ public final class Broadcasts {
      */
     public static void send(@NotNull Channel channel, @NotNull Text text, @NotNull Predicate<Player> audience) {
         TaskScheduler tasks = Tasks.of(channel.plugin());
+        // Built once for everybody, not once per player.
+        java.util.function.Consumer<org.bukkit.command.CommandSender> sender = text.sharedSender();
         for (Player online : Bukkit.getOnlinePlayers()) {
             if (!enabled(online, channel)) continue;
             Runnable deliver = () -> {
-                if (audience.test(online)) text.send(online);
+                if (audience.test(online)) sender.accept(online);
             };
             if (tasks.isOwnedBy(online)) {
                 deliver.run();
@@ -152,6 +154,6 @@ public final class Broadcasts {
                 tasks.runAtEntity(online, deliver);
             }
         }
-        text.send(Bukkit.getConsoleSender());
+        sender.accept(Bukkit.getConsoleSender());
     }
 }

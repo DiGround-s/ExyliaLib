@@ -705,10 +705,13 @@ public final class ItemRenderer {
                                 Set<String> verbatim) {
         List<Component> lines = new ArrayList<>(Math.min(written.size(), MAX_LORE));
         Map<String, String> normalized = normalized(values);
+        // Only an omitted or a multi-line value changes how many lines a line
+        // becomes; looked for once per item, not in every value for every line.
+        Map<String, String> shaping = shaping(normalized);
         for (String line : written) {
             // A client disconnects on a lore past 256 lines, and a row value
             // a player wrote can hold as many line breaks as it likes.
-            int spans = Math.min(spans(line, normalized), MAX_VALUE_LINES);
+            int spans = shaping.isEmpty() ? 1 : Math.min(spans(line, shaping), MAX_VALUE_LINES);
             for (int index = 0; index < spans && lines.size() < MAX_LORE; index++) {
                 lines.add(loreLine(text(line, viewer, spans == 1 ? normalized : segment(normalized, index),
                         formatted, verbatim)));
@@ -735,6 +738,10 @@ public final class ItemRenderer {
         boolean folded = false;
         Map<String, String> out = values;
         for (Map.Entry<String, String> entry : values.entrySet()) {
+            // Only a raw or literal line break folds to anything else; the rest
+            // came back as written, after a split and a join of every value of
+            // the screen's context, for every item drawn.
+            if (!foldable(entry.getValue())) continue;
             String foldedValue = Lines.join(Lines.split(entry.getValue()));
             if (!foldedValue.equals(entry.getValue())) {
                 if (!folded) {
@@ -745,6 +752,23 @@ public final class ItemRenderer {
             }
         }
         return out;
+    }
+
+    /** The values that are omitted or span several lines: the only ones {@link #spans} counts. */
+    private static Map<String, String> shaping(Map<String, String> values) {
+        Map<String, String> shaping = Map.of();
+        for (Map.Entry<String, String> entry : values.entrySet()) {
+            String value = entry.getValue();
+            if (!value.equals(Lines.OMIT) && !value.contains(NEWLINE)) continue;
+            if (shaping.isEmpty()) shaping = new LinkedHashMap<>();
+            shaping.put(entry.getKey(), value);
+        }
+        return shaping;
+    }
+
+    /** Whether {@link Lines#split} would read a break other than {@code <nl>} in this value. */
+    static boolean foldable(String value) {
+        return value == null || (value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0 || value.contains("\\n"));
     }
 
     /**

@@ -24,7 +24,16 @@ import java.util.List;
  * <p>They are identical because a server writes a packet in its own format. What
  * a client on an older version receives is translated for it further down its
  * own pipeline, by ViaVersion, from exactly these bytes. So the packet is
- * written once and every player is handed their own reader over it.
+ * written once and every player is handed their own copy of the bytes.
+ *
+ * <p>A copy, not a second reader over the same memory: further down, each
+ * connection writes into the buffer it was given. PacketEvents rewrites it in
+ * place whenever a listener read the packet (and a listener may change it for
+ * that one player), and ViaVersion writes its translation back over it. With
+ * shared memory one player's rewrite lands in everyone else's packet, on
+ * another thread, and a {@code SET_PASSENGERS} grown for one viewer reached
+ * the others with more riders counted than written: a malformed packet that
+ * disconnected them.
  *
  * <p>A proxy is the exception: there a packet is written per client version, and
  * one buffer would be wrong for everyone it was not written for. There, and
@@ -101,7 +110,7 @@ public final class Broadcast {
                         continue;
                     }
                     for (Object buffer : written) {
-                        Object copy = ByteBufHelper.retainedDuplicate(buffer);
+                        Object copy = ByteBufHelper.copy(buffer);
                         if (silent) {
                             PacketEvents.getAPI().getProtocolManager().sendPacketSilently(channel, copy);
                         } else {
