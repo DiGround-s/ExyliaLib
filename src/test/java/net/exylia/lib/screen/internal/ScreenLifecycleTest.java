@@ -141,7 +141,7 @@ class ScreenLifecycleTest {
     @Test
     void noBoardFollowsAClientThatCannotDrawIt() throws Exception {
         sink(Object.class);
-        assertNull(WorldBoard.follow(plugin, bedrock(viewer.player()), plain()));
+        assertNull(ScreenRuntime.open(plugin, bedrock(viewer.player()), plain(), true, true));
         assertEquals(0, FakeServer.liveRepeatingTasks());
     }
 

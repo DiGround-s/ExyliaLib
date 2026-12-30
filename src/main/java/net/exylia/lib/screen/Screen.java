@@ -45,6 +45,7 @@ public final class Screen {
     private String backdrop = BACKDROP;
     private boolean wheel;
     private boolean fit = true;
+    private boolean flat;
     private Consumer<ScreenSession> onClose;
     private Map<String, Object> state = Map.of();
     private boolean navigate;
@@ -201,6 +202,24 @@ public final class Screen {
 
     public boolean fit() {
         return fit;
+    }
+
+    /**
+     * Whether this screen is always shown at the eyes, for players whose menu style shows screens in the world
+     * ({@link net.exylia.lib.ui.MenuStyle#BOARD}) too: a game that needs a quick cursor rather than a crosshair
+     * ({@code <screen flat>}). Off by default. One that reads {@link ScreenSession#pointer}, is timed ({@link #fit} off) or
+     * has a preview window is shown there without saying so.
+     *
+     * @since 1.813.0
+     */
+    public @NotNull Screen flat(boolean flat) {
+        this.flat = flat;
+        return this;
+    }
+
+    /** @since 1.813.0 */
+    public boolean flat() {
+        return flat;
     }
 
     /**

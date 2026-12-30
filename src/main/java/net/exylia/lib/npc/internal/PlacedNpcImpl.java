@@ -609,7 +609,7 @@ final class PlacedNpcImpl implements PlacedNpc {
             return false;
         }
         // An open screen covers the view; a statue's glow outline would still draw through it.
-        if (net.exylia.lib.screen.internal.ScreenRuntime.isOpen(player.getUniqueId())) {
+        if (net.exylia.lib.screen.internal.ScreenRuntime.atEyes(player.getUniqueId())) {
             return false;
         }
         double range = spec.viewDistance();

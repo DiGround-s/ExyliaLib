@@ -22,10 +22,10 @@ public enum MenuStyle {
     SCREEN,
 
     /**
-     * A board: the screen floats as a flat panel in the world in front of the player, who is not frozen, keeps
-     * walking and aims with the crosshair ({@link net.exylia.lib.screen.Screens#openBoard}). Only a plugin that says
-     * it handles boards ({@link MenuStyles#boards(boolean)}) is ever handed it; every other plugin gets
-     * {@link #SCREEN} where BOARD was chosen.
+     * 3D screens: the same screens on a panel in the world in front of the player, who keeps walking and aims with the
+     * crosshair ({@link net.exylia.lib.screen.Screens#openBoard}). Since 1.813.0 the library shows every plugin's screens
+     * so; {@link MenuStyles#resolve} still answers {@link #SCREEN} to a plugin that did not say it knows this value
+     * ({@link MenuStyles#boards(boolean)}).
      *
      * @since 1.617.0
      */

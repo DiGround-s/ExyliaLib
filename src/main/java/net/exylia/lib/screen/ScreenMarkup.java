@@ -488,6 +488,7 @@ public final class ScreenMarkup {
         }
         if (root.attr("backdrop") != null) screen.backdrop(root.attr("backdrop"));
         if ("true".equalsIgnoreCase(root.attr("wheel")) || "".equals(root.attr("wheel"))) screen.wheel(true);
+        if ("true".equalsIgnoreCase(root.attr("flat")) || "".equals(root.attr("flat"))) screen.flat(true);
         String keys = root.attr("keys");
         if (keys != null && keys.trim().equalsIgnoreCase("navigate")) screen.navigate(true);
         String scene = root.attr("scene");

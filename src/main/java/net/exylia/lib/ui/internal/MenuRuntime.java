@@ -373,6 +373,11 @@ public final class MenuRuntime {
             forgetStep(viewer, left);
             return session;
         }
+        if (onScreen) {
+            // A chest still open (the click that changed the menu style) would stay in front of the screen.
+            if (previous != null) previous.silenceClose(true);
+            closeWindow(viewer);
+        }
         if (onScreen && MenuScreens.show(session)) {
             OPEN.put(viewer.getUniqueId(), session);
             if (previous == null) {
@@ -813,5 +818,15 @@ public final class MenuRuntime {
             mine.add(session);
         }
         return mine == null ? List.of() : mine;
+    }
+
+    /** Closes whatever window the viewer has open over their own inventory, if any. On their thread. */
+    private static void closeWindow(Player viewer) {
+        var open = viewer.getOpenInventory();
+        if (open == null) return;
+        var type = open.getTopInventory().getType();
+        // CREATIVE too: a creative player with no window open reads as that one.
+        if (type != org.bukkit.event.inventory.InventoryType.CRAFTING
+                && type != org.bukkit.event.inventory.InventoryType.CREATIVE) viewer.closeInventory();
     }
 }

@@ -28,9 +28,13 @@ so the page redraws in the new language or colours.
 | Step | Writes | Applied |
 | --- | --- | --- |
 | Language: de, en, es, fr, it, nb, pl, pt, ru, tr | `config.yml` `language` | at once for the library; running plugins on `default` switch on their next restart |
-| Menus: chest windows, screens, players choose | `screens.yml` `default-style`, `player-choice`; *players choose* also turns `settings.command.enabled` on | at once; the `/settings` command after a restart |
+| Menus: chest windows, screens, 3D screens, players choose | `screens.yml` `default-style` (`CLASSIC`, `SCREEN`, `BOARD`), `player-choice`; *players choose* keeps `default-style` for whoever never picks and turns `settings.command.enabled` on | at once; the `/settings` command after a restart |
 | Look: five colour themes, small capitals, server address | `colors.yml` (`primary`, `secondary`, `secondary-light`, `letters`, `letters-black`, `server-ip`), `config.yml` `small-text` | at once, every plugin repaints |
 | Database: this server only, or a network | every Exylia plugin's `database.yml`, `config.yml` `share-database` | on the next restart |
+
+The menus page marks the style in use and applies a click at once: the next menu, the page itself included, opens in the
+new one. *3D screens* (since 1.813.0) are the same screens on a panel in the world, aimed at with the crosshair, in every
+plugin ([screens.md](screens.md#boards-in-front-of-the-player-1617-0)).
 
 A theme changes the five identity colours only; `error`, `success`, `warning`,
 `info` and the rest keep their meaning. A palette that matches no theme shows as

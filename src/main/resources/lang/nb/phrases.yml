@@ -1807,7 +1807,7 @@ Done: Ferdig
 Server's choice: Serverens valg
 Chest windows: Kistevinduer
 Screens: Skjermer
-Floating board: Svevende brett
+'3D screens': '3D-skjermer'
 Ctrl + Space opens this from anywhere: Ctrl + mellomrom åpner dette overalt
 'First screen: set its size and cursor speed': 'Første skjerm: velg størrelse og pekerfart'
 Type to narrow it down: Skriv for å snevre inn
@@ -1867,8 +1867,10 @@ A client that cannot draw screens: En klient som ikke kan tegne skjermer
 A port is 1 to 65535: En port er 1 til 65535
 Address: Adresse
 Admins stop being invited.: Adminer slutter å bli invitert.
-Chest windows or full screens.: Kistevinduer eller fullskjermer.
-Chest windows until they do.: Kistevinduer til de kan.
+'Chest windows or screens.': 'Kistevinduer eller skjermer.'
+'The same screens in the world,': 'De samme skjermene i verden,'
+'aimed at with the crosshair.': 'siktet på med trådkorset.'
+'{0} until they do.': '{0} til de velger.'
 Choose the language, menus, colours: Velg språk, menyer, farger
 Classic inventory menus.: Klassiske inventarmenyer.
 Click to apply: Klikk for å bruke
@@ -1952,7 +1954,7 @@ Theme: Tema
 This server: Denne serveren
 This server only: Bare denne serveren
 This server's name: Navnet på denne serveren
-Three ways, applied at once.: Tre måter, gjelder med en gang.
+'Four ways, applied at once.': 'Fire måter, tas i bruk med en gang.'
 Through the database: Gjennom databasen
 Turns /settings on after a restart.: Slår på /settings etter en omstart.
 User: Bruker

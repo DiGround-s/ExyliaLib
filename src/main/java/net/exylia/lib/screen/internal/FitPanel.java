@@ -56,6 +56,8 @@ public final class FitPanel {
      */
     public static boolean offer(Plugin lib, Player player) {
         if (lib == null) return true;
+        // In the world nothing depends on the window: whoever chose that is never asked.
+        if (net.exylia.lib.ui.MenuStyles.of(lib).drawn(player) == net.exylia.lib.ui.MenuStyle.BOARD) return true;
         if (ScreenRuntime.isOpen(player.getUniqueId()) || player.isInsideVehicle() || !player.isOnGround()
                 || player.getNoDamageTicks() > 0 || player.getFallDistance() > 0) return false;
         if (ScreenPreferences.askFit(player)) ScreenRuntime.open(lib, player, Screen.of(session -> Node.column()).name(SCREEN));

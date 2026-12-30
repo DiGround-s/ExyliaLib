@@ -1800,7 +1800,7 @@ Done: Tamam
 Server's choice: Sunucunun seçimi
 Chest windows: Sandık pencereleri
 Screens: Ekranlar
-Floating board: Yüzen pano
+'3D screens': '3D ekranlar'
 Ctrl + Space opens this from anywhere: Ctrl + Boşluk bunu her yerden açar
 'First screen: set its size and cursor speed': 'İlk ekran: boyutunu ve imleç hızını ayarla'
 Type to narrow it down: 'Daraltmak için yazın'
@@ -1860,8 +1860,10 @@ A client that cannot draw screens: Ekranları çizemeyen bir istemci
 A port is 1 to 65535: Port 1 ile 65535 arasındadır
 Address: Adres
 Admins stop being invited.: Yöneticiler artık davet edilmez.
-Chest windows or full screens.: Sandık pencereleri veya tam ekranlar.
-Chest windows until they do.: Seçene kadar sandık pencereleri.
+'Chest windows or screens.': 'Sandık pencereleri veya ekranlar.'
+'The same screens in the world,': 'Aynı ekranlar dünyanın içinde,'
+'aimed at with the crosshair.': 'nişangâhla hedef alınır.'
+'{0} until they do.': 'Seçene kadar: {0}.'
 Choose the language, menus, colours: Her Exylia eklentisinin dilini, menülerini, renklerini
 Classic inventory menus.: Klasik envanter menüleri.
 Click to apply: Uygulamak için tıkla
@@ -1945,7 +1947,7 @@ Theme: Tema
 This server: Bu sunucu
 This server only: Yalnızca bu sunucu
 This server's name: Bu sunucunun adı
-Three ways, applied at once.: Üç yol, anında uygulanır.
+'Four ways, applied at once.': 'Dört seçenek, anında uygulanır.'
 Through the database: Veritabanı üzerinden
 Turns /settings on after a restart.: Yeniden başlatınca /settings'i açar.
 User: Kullanıcı

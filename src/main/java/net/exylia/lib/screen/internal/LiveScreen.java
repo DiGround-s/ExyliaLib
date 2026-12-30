@@ -415,6 +415,255 @@ final class LiveScreen implements ScreenSession {
     /** Players this screen hid from the viewer, shown again when it closes. */
     private final Set<java.util.UUID> hidden = ConcurrentHashMap.newKeySet();
 
+    // ------------------------------------------------------------------
+    // In the world (see BoardSeat): the same screen on a panel in front of the player, the crosshair its cursor
+    // ------------------------------------------------------------------
+
+    /** Blocks between two layers of a board, and between its panel and a slab behind it. */
+    static final double BOARD_LAYER = 0.001;
+    /** How many layers a button under the crosshair stands out by, and how many while it is pressed. */
+    static final int LIFT = 60, PRESSED = 20;
+    /** Slices drawn between the panel and a raised button: seen from the side, its thickness. */
+    private static final int SLICES = 3;
+    private static final String SLICE = "#sl";
+    /** How a button comes out and goes back: every piece of it at the same pace, so none passes through another. */
+    private static final Motion.Transition RISE = new Motion.Transition(2, Motion.Ease.LINEAR, false);
+    /** Layout pixels off a button the crosshair may be and still be on it: a crosshair has no assist to pull it there. */
+    static final double SNAP = 4;
+    /** The side of the close and settings buttons beside a board: at its edge, seen at a slant. */
+    private static final double BOARD_GEAR = 24;
+    /** How far the panel reaches past the layout, in layout pixels. */
+    private static final double BOARD_MARGIN = 4;
+    /** Whether the screen stands in the world rather than at the eyes. Changed only while nothing of it is shown. */
+    private volatile boolean board;
+    /** Whether its plugin asked for a board itself, and so expects any closeInventory() of a click to close it. */
+    volatile boolean asked;
+    /** Where it stands; {@code null} at the eyes. Written under {@link #input}. */
+    private volatile @Nullable BoardSeat seat;
+    /** Where the eyes were, and their yaw, when it last sat down. On the viewer's thread. */
+    private Location seatFrom;
+    /** The eyes as the client last said, feet up. Guarded by {@link #input}. */
+    private double eyeX, eyeY, eyeZ;
+    private volatile double eyeHeight = 1.62;
+    /** Where the click catcher was last put. Guarded by {@link #input}. */
+    private Vector3d catcherAt;
+    private TaskHandle follower;
+    /** Held still for the keys it binds, and the entity the client rides meanwhile. On the viewer's thread. */
+    private boolean pinned;
+    private int pinId;
+    /** A click came while Shift was down: letting go of it does not close the board. Guarded by {@link #input}. */
+    private boolean sneakClicked;
+    /** The style the viewer had when the settings opened: closing them shows the screen in the one they picked. */
+    private net.exylia.lib.ui.MenuStyle styleBefore;
+    /** It is about to be shown again somewhere else than it was. */
+    private boolean moving;
+
+    /** Whether it stands in the world rather than at the eyes. Any thread. */
+    boolean board() {
+        return board;
+    }
+
+    private static net.exylia.lib.screen.ScreenSettings.Board boardSettings() {
+        return ScreenSettings.get().boardOrDefault();
+    }
+
+    /** A layout pixel in blocks on a board at the distance asked for. */
+    private double boardUnit() {
+        return Math.max(0.5, Math.min(12, boardSettings().width())) / screen.width();
+    }
+
+    /** On the viewer's thread: sits the board down in front of their eyes, on what stands clear there. */
+    private void sit(Location eyes) {
+        double pixel = boardUnit();
+        BoardSeat next = BoardSeat.clear(eyes, Math.max(1, Math.min(8, boardSettings().distance())),
+                (screen.width() + 2 * (BOARD_GEAR + BOARD_MARGIN + 4)) * pixel, (screen.height() + 2 * BOARD_MARGIN) * pixel);
+        seatFrom = eyes;
+        synchronized (input) {
+            seat = next;
+            eyeHeight = player.getEyeHeight();
+            eyeX = eyes.getX();
+            eyeY = eyes.getY();
+            eyeZ = eyes.getZ();
+        }
+    }
+
+    /** On the viewer's thread, every two ticks: the board comes back in front of a player who walked or turned away. */
+    private void follow() {
+        if (!open || !board || away) return;
+        if (ScreenRuntime.cameraHeld(player) || player.getWorld() != world) {
+            close();
+            return;
+        }
+        if (!shifting) eyeHeight = player.getEyeHeight();
+        Location eyes = player.getEyeLocation();
+        double moved = eyes.distanceSquared(seatFrom);
+        if (!BoardSeat.strayed(moved, eyes.getYaw() - seatFrom.getYaw())) return;
+        if (moved > BoardSeat.JUMP * BoardSeat.JUMP) {
+            stand(true);
+            return;
+        }
+        sit(eyes);
+        revealFar();
+        wire.move(seat);
+        rescale();
+        reaim();
+    }
+
+    /**
+     * On the viewer's thread: shows the open screen in the world ({@code true}) or at the eyes, with its state and page,
+     * or once more in the world where the player is now.
+     */
+    void stand(boolean inWorld) {
+        synchronized (this) {
+            if (!open || away || !standing || !inWorld && !board) return;
+            moving = true;
+        }
+        aside(() -> {
+            letGo();
+            board = inWorld;
+            gearNode = closeNode = null;
+            return java.util.concurrent.CompletableFuture.completedFuture(null);
+        });
+    }
+
+    /** It turned out to need what only a screen at the eyes has: from its next frame it is one. Any thread. */
+    private void toEyes() {
+        if (board && open) tasks.runAtEntityLater(player, 1, () -> {
+            if (board) stand(false);
+        });
+    }
+
+    /** On the netty thread: the viewer's feet are at {@code x, y, z}. */
+    void walked(double x, double y, double z) {
+        synchronized (input) {
+            eyeX = x;
+            eyeY = y + eyeHeight;
+            eyeZ = z;
+            if (!away && standing && (catcherAt == null || Math.abs(catcherAt.getX() - x) + Math.abs(catcherAt.getY() - eyeY)
+                    + Math.abs(catcherAt.getZ() - z) > 0.4)) {
+                catcherAt = new Vector3d(x, eyeY, z);
+                wire.raw(List.of(ScreenPackets.moveHitbox(hitboxId, catcherAt)));
+            }
+        }
+        reaim();
+    }
+
+    /** Puts the pointer where the crosshair meets the board. */
+    private void reaim() {
+        boolean moved;
+        synchronized (input) {
+            moved = !away && crosshair();
+        }
+        if (moved && hoverQueued.compareAndSet(false, true)) tasks.runAtEntity(player, this::hoverMoved);
+    }
+
+    /** Whether the box under the crosshair changed. Holds {@link #input}. */
+    private boolean crosshair() {
+        BoardSeat at = seat;
+        if (at == null) return false;
+        // What is pointed at stands a little in front of the panel, a dialog more: met there, not behind it.
+        double near = (view.overlayFrom() < 0 ? 12 : 3 * Layout.OVERLAY) * BOARD_LAYER * at.scale();
+        double[] hit = at.aim(eyeX, eyeY, eyeZ, lastYaw, lastPitch, near);
+        cursorX = hit == null ? 1e6 : hit[0];
+        cursorY = hit == null ? 1e6 : hit[1];
+        return pointerMoved();
+    }
+
+    /** A use of what is in the hand: a right-click, when no click on the catcher said so just before. */
+    void used() {
+        if (System.nanoTime() - entityClickAt >= SWING_PAIR_NANOS) {
+            entityClickAt = System.nanoTime();
+            click(true);
+        }
+    }
+
+    /** As {@link #pick}; on a board, a crosshair on nothing takes the button just beside it. */
+    private Layout.Placed aimed(List<Layout.Placed> targets, double x, double y, Layout.Placed current) {
+        Layout.Placed under = pick(targets, x, y, current);
+        // Around a dialog's buttons there is always its dimmer: that is nothing to be on.
+        if (!board || under != null && !under.key().equals("~dim")) return under;
+        View now = view;
+        double best = SNAP;
+        for (Layout.Placed box : targets) {
+            double dx = Math.max(0, Math.max(box.x() - x, x - box.x() - box.w()));
+            double dy = Math.max(0, Math.max(box.y() - y, y - box.y() - box.h()));
+            double off = Math.hypot(dx, dy);
+            if (off < best && helped(now, box)) {
+                best = off;
+                under = box;
+            }
+        }
+        return under;
+    }
+
+    /** Whether a layout binds a key or a hold: walking would press them, so the player is held still meanwhile. */
+    private boolean wantsKeys(List<Layout.Placed> laid) {
+        if (screen.navigate()) return true;
+        for (Layout.Placed box : laid) {
+            if (box.node().onClick() != null && (box.node().key() != null || box.node().holdTicks() > 0)) return true;
+        }
+        return false;
+    }
+
+    /** On the viewer's thread: holds them still while the board has keys, and lets them walk when it has none. */
+    private void pin(boolean hold) {
+        if (hold == pinned || hold && (player.isInsideVehicle() || !ScreenPackets.canHoldCamera(player))) return;
+        pinned = hold;
+        if (!hold) {
+            Packets.of(plugin).movement().unfreeze(player);
+            int id = pinId;
+            pinId = 0;
+            if (id != 0 && player.isOnline()) {
+                wire.raw(List.of(ScreenPackets.riders(id), ScreenPackets.destroy(new int[]{id})));
+            }
+            return;
+        }
+        // In the air they would hang there: brought down first, as for a screen at the eyes.
+        net.exylia.lib.stage.Footing.ground(plugin, player).thenRun(() -> {
+            if (!pinned || pinId != 0 || !open || away) return;
+            Packets.of(plugin).movement().freeze(player);
+            Location feet = player.getLocation();
+            pinId = ids.getAsInt();
+            // Riding something still, the client sends its keys and does not walk against the freeze.
+            wire.raw(List.of(ScreenPackets.spawnStill(pinId, new Vector3d(feet.getX(), feet.getY() + RIDE_HEIGHT, feet.getZ()), 0f, 0f),
+                    ScreenPackets.riders(pinId, player.getEntityId()), ScreenPackets.blankBar()));
+        });
+    }
+
+    /** What one box has under it to stand on: slices of its edge between the panel and it, darker than it. */
+    private void slices(Map<String, Object> wanted, List<String> mine, String key, RectLook face, int from) {
+        int edge = ScreenMath.over(0x8C000000, face.argb());
+        for (int i = 0; i < SLICES; i++) {
+            String slice = key + SLICE + i;
+            wanted.put(slice, new RectLook(face.x(), face.y(), face.w(), face.h(),
+                    from + (face.layer() - from) * i / SLICES, edge));
+            mine.add(slice);
+        }
+    }
+
+    private static Object raised(Object look, int by) {
+        return switch (look) {
+            case RectLook r -> new RectLook(r.x(), r.y(), r.w(), r.h(), r.layer() + by, r.argb());
+            case ItemLook it when it.solid() -> it;
+            case ItemLook it -> new ItemLook(it.x(), it.y(), it.size(), it.layer() + by, it.item(), it.solid(), it.angle(),
+                    it.leans(), it.squeeze());
+            case ImageLook im -> new ImageLook(im.x(), im.y(), im.cell(), im.layer() + by, im.text(), im.rows(), im.dx(),
+                    im.dy(), im.squeeze(), im.packed());
+            case TurnLook t -> t;
+            default -> {
+                TextLook t = (TextLook) look;
+                yield new TextLook(t.x(), t.y(), t.scale(), t.layer() + by, t.text(), t.lines(), t.flags(), t.squeeze());
+            }
+        };
+    }
+
+    /** The button that stands out under the crosshair, {@code null} for none: never a background that takes clicks. */
+    private Layout.Placed raisedBox() {
+        Layout.Placed box = hoveredBox;
+        return board && box != null && box.node().onClick() != null && !box.key().equals("~dim")
+                && box.w() * box.h() <= screen.width() * screen.height() * CursorAssist.LARGEST_SHARE ? box : null;
+    }
+
     /** One display on the client: its entity and the last thing sent to it. */
     private record Drawn(int id, Object look, String box) {
     }
@@ -453,7 +702,9 @@ final class LiveScreen implements ScreenSession {
      * layout units at most and flattened by {@link ScreenPackets#TURN_DEPTH}, never goes behind the box holding it.
      * On a nearer layer {@link #drawn} keeps its place and size on screen.
      */
-    private static int turnLayer(int layer, double radius) {
+    private int turnLayer(int layer, double radius) {
+        // Always as far out as a raised button: a model glides for as long as its turns take, so it could not rise with one.
+        if (board) return layer + LIFT + 1 + (int) Math.ceil(radius * ScreenPackets.TURN_DEPTH / BOARD_LAYER);
         return layer + 1 + (int) Math.ceil(radius * K * ScreenPackets.TURN_DEPTH / LAYER);
     }
 
@@ -494,12 +745,19 @@ final class LiveScreen implements ScreenSession {
         }
     }
 
-    LiveScreen(Plugin plugin, Player player, Screen screen) {
-        this(plugin, player, screen, ScreenPackets.Wire.to(player), ScreenPackets::newId);
+    LiveScreen(Plugin plugin, Player player, Screen screen, boolean board) {
+        this(plugin, player, screen, ScreenPackets.Wire.to(player), ScreenPackets::newId, board);
     }
 
     /** With the wire and entity ids given, so a test can count what is sent without a server. */
     LiveScreen(Plugin plugin, Player player, Screen screen, ScreenPackets.Wire wire, java.util.function.IntSupplier ids) {
+        this(plugin, player, screen, wire, ids, false);
+    }
+
+    /** @param board whether it stands in the world, in front of the player, rather than at their eyes */
+    LiveScreen(Plugin plugin, Player player, Screen screen, ScreenPackets.Wire wire, java.util.function.IntSupplier ids,
+               boolean board) {
+        this.board = board;
         this.plugin = plugin;
         this.player = player;
         this.screen = screen;
@@ -507,7 +765,8 @@ final class LiveScreen implements ScreenSession {
         this.wire = wire;
         this.ids = ids;
         this.fullUnit = (screen.wheel() ? SPAN : SPAN * CAMERA_VIEW_SCALE) / Screen.WIDTH;
-        this.fitStep = !screen.wheel() && screen.fit() && (FitPanel.SCREEN.equals(screen.name()) || ScreenPreferences.askFit(player)) ? 1 : 0;
+        // A board is as large as the server says, whatever the window: nobody is asked to fit one.
+        this.fitStep = !board && !screen.wheel() && screen.fit() && (FitPanel.SCREEN.equals(screen.name()) || ScreenPreferences.askFit(player)) ? 1 : 0;
         this.unit = targetUnit();
         this.viewUnit = Math.max(unit, fullUnit);
         this.serverSlot = player.getInventory().getHeldItemSlot();
@@ -570,7 +829,7 @@ final class LiveScreen implements ScreenSession {
      * swings at blocks, so only the fake spectator view reads it.
      */
     void swung() {
-        if (screen.wheel() || System.nanoTime() - entityClickAt < SWING_PAIR_NANOS) return;
+        if (screen.wheel() && !board || System.nanoTime() - entityClickAt < SWING_PAIR_NANOS) return;
         click(false);
     }
 
@@ -581,6 +840,17 @@ final class LiveScreen implements ScreenSession {
     /** Stands the screen at the viewer's eyes as they are now: again when they were brought down before it shows. */
     void aim() {
         Location eyes = player.getEyeLocation();
+        if (board) {
+            sit(eyes);
+            BoardSeat at = seat;
+            origin = new Vector3d(at.x(), at.y(), at.z());
+            world = eyes.getWorld();
+            lastYaw = homeYaw = eyes.getYaw();
+            lastPitch = openPitch = eyes.getPitch();
+            unit = targetUnit();
+            wire.seat(at);
+            return;
+        }
         // A camera-view client stands up as it turns spectator, so a sneaking or swimming viewer's eyes rise.
         double eyeY = screen.wheel() ? eyes.getY() : eyes.getY() - player.getEyeHeight() + player.getEyeHeight(true);
         this.origin = new Vector3d(eyes.getX(), eyeY, eyes.getZ());
@@ -608,6 +878,13 @@ final class LiveScreen implements ScreenSession {
     }
 
     private void raise() {
+        if (board) {
+            shutInventory();
+            // The world stays: only who stands where the board does steps out of sight, for this viewer.
+            for (Player other : player.getWorld().getNearbyPlayers(player.getEyeLocation(), HIDE_RADIUS)) hide(other);
+            start();
+            return;
+        }
         ScreenRuntime.quietBegin(player);
         if (!screen.wheel()) {
             Packets.of(plugin).fakeGameMode().cameraView(player, true);
@@ -625,12 +902,60 @@ final class LiveScreen implements ScreenSession {
         start();
     }
 
+    /** The pings that say when a client has put its inventory away: a base of our own, as {@code ClientView}'s. */
+    private static final int SHUT_PING = 0x45590000;
+    private static final java.util.concurrent.atomic.AtomicInteger SHUTS = new java.util.concurrent.atomic.AtomicInteger();
+    /** After this long with no answer (something on the way ate it) the inventory counts as put away. */
+    private static final long SHUT_NANOS = 5_000_000_000L;
+    /** The ping whose answer says the inventory is put away; 0 for none on its way. */
+    private volatile int shutPing;
+    private volatile long shutAt;
+
+    /**
+     * On the viewer's thread, as a board goes up: their own inventory, which may be open (this board can come from a click
+     * in it), is put away on their client, or they would not see the board and closing it would read as leaving.
+     */
+    private void shutInventory() {
+        if (!ownInventory()) return;
+        shutAt = System.nanoTime();
+        shutPing = SHUT_PING | SHUTS.incrementAndGet() & 0xFFFF;
+        ScreenPackets.shutInventory(player, shutPing);
+        // What was on their cursor or in the crafting grid goes back to them, as when they close it themselves. A tick
+        // later: a click that is opening this board has yet to finish, and may put something there.
+        tasks.runAtEntityLater(player, 1L, () -> {
+            if (!open() || away() || !ownInventory()) return;
+            boolean left = !player.getItemOnCursor().isEmpty();
+            for (org.bukkit.inventory.ItemStack item : player.getOpenInventory().getTopInventory().getContents()) {
+                left |= item != null && !item.isEmpty();
+            }
+            // Not PLUGIN, which a chest click reads as a wish to close the screen.
+            if (left) player.closeInventory(org.bukkit.event.inventory.InventoryCloseEvent.Reason.OPEN_NEW);
+        });
+    }
+
+    /** Whether the server has no window open for them: only their own inventory can be on their client. */
+    private boolean ownInventory() {
+        org.bukkit.event.inventory.InventoryType type = player.getOpenInventory().getTopInventory().getType();
+        return type == org.bukkit.event.inventory.InventoryType.CRAFTING
+                || type == org.bukkit.event.inventory.InventoryType.CREATIVE;
+    }
+
+    /** On the netty thread: the client answered a ping, after everything sent before it. */
+    void answered(int ping) {
+        if (ping == shutPing) shutPing = 0;
+    }
+
     /** On the viewer's thread, once the world is sealed: the screen's own entities, then its first render. */
     void start() {
         standing = true;
         hitboxId = ids.getAsInt();
-        for (int i = 0; i < cursorIds.length; i++) cursorIds[i] = ids.getAsInt();
-        List<PacketWrapper<?>> out = new ArrayList<>(ScreenPackets.spawnHitbox(hitboxId, origin));
+        // A board has no arrow: the client's own crosshair points at it.
+        for (int i = 0; i < cursorIds.length; i++) cursorIds[i] = board ? 0 : ids.getAsInt();
+        Vector3d eyes = origin;
+        if (board) synchronized (input) {
+            eyes = catcherAt = new Vector3d(eyeX, eyeY, eyeZ);
+        }
+        List<PacketWrapper<?>> out = new ArrayList<>(ScreenPackets.spawnHitbox(hitboxId, eyes));
         List<RectLook> back = backdropLooks();
         int[] backIds = new int[back.size()];
         for (int i = 0; i < backIds.length; i++) {
@@ -646,8 +971,8 @@ final class LiveScreen implements ScreenSession {
                 out.add(ScreenPackets.spawnDisplay(sceneIds[i], origin));
             }
         }
-        for (int id : cursorIds) out.add(ScreenPackets.spawnDisplay(id, origin));
-        boolean holds = !player.isInsideVehicle() && ScreenPackets.canHoldCamera(player);
+        if (!board) for (int id : cursorIds) out.add(ScreenPackets.spawnDisplay(id, origin));
+        boolean holds = !board && !player.isInsideVehicle() && ScreenPackets.canHoldCamera(player);
         if (holds) {
             cameraYaw = Math.round(homeYaw * 256 / 360) * 360f / 256;
             vehicleId = ids.getAsInt();
@@ -685,7 +1010,7 @@ final class LiveScreen implements ScreenSession {
                 }
                 if (scene != null) sceneSetup(scene);
                 cursor(out, 0);
-                if (scene != null && screen.parallax() <= 0) scene(out, 0);
+                if (scene != null && (board || screen.parallax() <= 0)) scene(out, 0);
             }
         }
         wire.send(out);
@@ -693,6 +1018,38 @@ final class LiveScreen implements ScreenSession {
         if (loop != null) startPolling(loop);
         redraw();
         ticker = tasks.runAtEntityTimer(player, 20L, 20L, this::tick);
+        if (board) {
+            ScreenPackets.bareHands(player, true);
+            follower = tasks.runAtEntityTimer(player, 2L, 2L, this::follow);
+            reaim();
+        }
+    }
+
+    /** The player's hand and what it holds, as the server has them. Any thread. */
+    private void handsBack() {
+        if (!player.isOnline()) return;
+        ScreenPackets.bareHands(player, false);
+        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) player.updateInventory();
+        else if (plugin.isEnabled()) tasks.runAtEntity(player, player::updateInventory);
+    }
+
+    /** Gives back what showing it took: the player's steps, the world, who was hidden, their view. */
+    private void letGo() {
+        if (follower != null) follower.cancel();
+        follower = null;
+        if (board) handsBack();
+        Packets.of(plugin).movement().unfreeze(player);
+        if (!board) Packets.of(plugin).visibility().seal(player, null);
+        if (!hidden.isEmpty() && player.isOnline()) {
+            // Now when we can, so a screen opened right after this one finds everyone visible to hide again.
+            if (org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) reveal();
+            else if (plugin.isEnabled()) tasks.runAtEntity(player, this::reveal);
+        }
+        if (!screen.wheel() && !board) {
+            net.exylia.lib.packet.internal.PacketRuntime.sliderFov(player, false);
+            Packets.of(plugin).fakeGameMode().cameraView(player, false);
+        }
+        wire.seat(null);
     }
 
     @Override
@@ -722,7 +1079,8 @@ final class LiveScreen implements ScreenSession {
         ids.add(hitboxId);
         for (int id : backdropIds) ids.add(id);
         if (screen.scene() != null) for (int id : sceneIds) ids.add(id);
-        for (int id : cursorIds) ids.add(id);
+        for (int id : cursorIds) if (id != 0) ids.add(id);
+        pin(false);
         if (player.isOnline()) {
             giveBackView(ids);
             wire.send(List.of(
@@ -730,17 +1088,7 @@ final class LiveScreen implements ScreenSession {
                     ScreenPackets.heldSlot(player.getInventory().getHeldItemSlot())));
             giveBackPitch();
         }
-        Packets.of(plugin).movement().unfreeze(player);
-        Packets.of(plugin).visibility().seal(player, null);
-        if (!hidden.isEmpty() && player.isOnline()) {
-            // Now when we can, so a screen opened right after this one finds everyone visible to hide again.
-            if (org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) reveal();
-            else if (plugin.isEnabled()) tasks.runAtEntity(player, this::reveal);
-        }
-        if (!screen.wheel()) {
-            net.exylia.lib.packet.internal.PacketRuntime.sliderFov(player, false);
-            Packets.of(plugin).fakeGameMode().cameraView(player, false);
-        }
+        letGo();
         if (player.isOnline()) ScreenRuntime.quietEndSoon(player);
         runOnClose();
     }
@@ -775,12 +1123,17 @@ final class LiveScreen implements ScreenSession {
         ids.add(hitboxId);
         for (int id : backdropIds) ids.add(id);
         if (screen.scene() != null) for (int id : sceneIds) ids.add(id);
-        for (int id : cursorIds) ids.add(id);
+        for (int id : cursorIds) if (id != 0) ids.add(id);
+        pin(false);
         giveBackView(ids);
         wire.send(List.of(ScreenPackets.destroy(ids.stream().mapToInt(Integer::intValue).toArray())));
         giveBackPitch();
-        Packets.of(plugin).visibility().seal(player, null);
-        ScreenRuntime.quietEnd(player);
+        if (board) {
+            handsBack();
+        } else {
+            Packets.of(plugin).visibility().seal(player, null);
+            ScreenRuntime.quietEnd(player);
+        }
         java.util.concurrent.CompletionStage<T> future;
         try {
             future = input.get();
@@ -800,12 +1153,36 @@ final class LiveScreen implements ScreenSession {
             if (!open || !away) return;
             away = false;
         }
+        boolean elsewhere = moving;
+        moving = false;
         // What the input led to may be a window (a chest menu opened from its answer): that covers the screen.
-        if (left() || player.getOpenInventory().getTopInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) {
+        if (!elsewhere && !board && left() || player.getOpenInventory().getTopInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) {
             close();
             return;
         }
-        show();
+        if (!elsewhere || board) {
+            // A board sits down where the player is by now: they may have walked while it was away.
+            if (board) {
+                if (follower != null) follower.cancel();
+                aim();
+            }
+            show();
+            return;
+        }
+        // From the world to the eyes: standing on the floor, as any screen opens.
+        synchronized (this) {
+            standing = false;
+        }
+        net.exylia.lib.stage.Footing.ground(plugin, player).thenRun(() -> {
+            if (!open || standing) return;
+            aim();
+            synchronized (input) {
+                unit = targetUnit();
+                viewUnit = Math.max(unit, fullUnit);
+                cursorX = cursorY = 0;
+            }
+            show();
+        });
     }
 
     /**
@@ -855,6 +1232,18 @@ final class LiveScreen implements ScreenSession {
             else ScreenRuntime.revealOnJoin(player, id, plugin);
         }
         hidden.clear();
+    }
+
+    /** On the viewer's thread: a board walked away from the players it hid, who show again. */
+    private void revealFar() {
+        for (java.util.UUID id : hidden) {
+            Player other = org.bukkit.Bukkit.getPlayer(id);
+            // Anyone this near is in the same region: one who is not is far.
+            if (other == null || org.bukkit.Bukkit.isOwnedByCurrentRegion(other) && other.getWorld() == player.getWorld()
+                    && other.getLocation().distanceSquared(player.getEyeLocation()) <= HIDE_RADIUS * HIDE_RADIUS) continue;
+            player.showPlayer(plugin, other);
+            hidden.remove(id);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -966,9 +1355,19 @@ final class LiveScreen implements ScreenSession {
             boolean same = core != null;
             // The handlers are this render's either way: a click acts on what it shows now.
             if (core == null) core = Layout.lay(root, screen.width(), screen.height());
+            if (board) {
+                // A window looks at a stage through the eyes' own camera: only a screen there can show one.
+                for (Layout.Placed box : core) {
+                    if (box.node().preview() != null) {
+                        toEyes();
+                        return;
+                    }
+                }
+                pin(wantsKeys(core));
+            }
             lastLaid = core;
             changes(core);
-            stage(core);
+            if (!board) stage(core);
             lastPrint = print;
             lastToastVersion = toastVersion;
             List<Layout.Placed> laid = new ArrayList<>(core);
@@ -990,8 +1389,10 @@ final class LiveScreen implements ScreenSession {
             overlayFrom = Layout.overlayStart(laid);
             // Outside the layout, and gone under a dialog: a dialog takes every click.
             if (overlayFrom < 0) {
-                laid.add(new Layout.Placed(closer(), "~close", screen.width() + 3, 0, GEAR, GEAR, 0));
-                laid.add(new Layout.Placed(gear(), "~gear", screen.width() + 3, screen.height() - GEAR, GEAR, GEAR, 0));
+                double side = board ? BOARD_GEAR : GEAR;
+                double beside = screen.width() + (board ? BOARD_MARGIN + 4 : 3);
+                laid.add(new Layout.Placed(closer(), "~close", beside, 0, side, side, 0));
+                laid.add(new Layout.Placed(gear(), "~gear", beside, screen.height() - side, side, side, 0));
             }
             if (closingHeld()) {
                 Node bar = Node.box().background("{error}").enter(Motion.Tween.NONE)
@@ -1054,7 +1455,18 @@ final class LiveScreen implements ScreenSession {
 
     /** On the viewer's thread: opens or closes the settings panel. */
     void settings(boolean open) {
+        net.exylia.lib.ui.MenuStyle style = net.exylia.lib.ui.MenuStyles.of(plugin).drawn(player);
+        if (open) styleBefore = style;
         settingsOpen = open;
+        if (!open && styleBefore != null && style != styleBefore) {
+            // Another look picked in the settings: this screen changes to it, rather than only the next one.
+            boolean inWorld = style == net.exylia.lib.ui.MenuStyle.BOARD && !ScreenRuntime.eyesOnly(plugin, screen);
+            styleBefore = null;
+            if (style != net.exylia.lib.ui.MenuStyle.CLASSIC && inWorld != board) {
+                stand(inWorld);
+                return;
+            }
+        }
         renderNow();
     }
 
@@ -1092,7 +1504,7 @@ final class LiveScreen implements ScreenSession {
      * and 2 the result, or ends it with 0, closing a screen opened only to fit.
      */
     void fit(int step) {
-        if (step > 0 && screen.wheel()) return;
+        if (step > 0 && !canFit()) return;
         if (step == 0) unfit();
         fitStep = step;
         if (step == 0 && FitPanel.SCREEN.equals(screen.name())) {
@@ -1126,7 +1538,7 @@ final class LiveScreen implements ScreenSession {
 
     /** Whether this screen can show the fitting: a camera view only, as a wheel screen keeps the FOV effects. */
     boolean canFit() {
-        return !screen.wheel();
+        return !screen.wheel() && !board;
     }
 
     double layoutWidth() {
@@ -1147,9 +1559,11 @@ final class LiveScreen implements ScreenSession {
      * the same share of any window, and narrowed for a window narrower than 16:9. While fitting, the FOV alone.
      */
     private double targetUnit() {
+        windowHalfW = windowHalfH = 0;
+        BoardSeat at = seat;
+        if (board) return boardUnit() * (at == null ? 1 : at.scale());
         UUID id = player.getUniqueId();
         double fov = ScreenPreferences.fovScale(id);
-        windowHalfW = windowHalfH = 0;
         if (fitStep > 0) return fullUnit * fov;
         double aspect = ScreenPreferences.aspect(id);
         double narrow = Math.min(1, aspect / (16.0 / 9));
@@ -1185,7 +1599,7 @@ final class LiveScreen implements ScreenSession {
                 if (scene != null) sceneSetup(scene);
                 if (!away) {
                     cursor(out, 0);
-                    if (scene != null && screen.parallax() <= 0) scene(out, 0);
+                    if (scene != null && (board || screen.parallax() <= 0)) scene(out, 0);
                 }
             }
             if (!away) {
@@ -1272,7 +1686,7 @@ final class LiveScreen implements ScreenSession {
             x = px();
             y = py();
         }
-        return pick(targets(), x, y, hoveredBox);
+        return aimed(targets(), x, y, hoveredBox);
     }
 
     /**
@@ -1367,6 +1781,11 @@ final class LiveScreen implements ScreenSession {
 
     @Override
     public double @Nullable [] pointer(@NotNull String id) {
+        if (board) {
+            // It reads the cursor as it moves: a crosshair on a far panel is no cursor, so it is played at the eyes.
+            ScreenRuntime.needsEyes(plugin, screen);
+            toEyes();
+        }
         for (Layout.Placed box : placed) {
             if (id.equals(box.node().id())) return new double[]{px() - box.x(), py() - box.y(), box.w(), box.h()};
         }
@@ -1685,6 +2104,7 @@ final class LiveScreen implements ScreenSession {
      * world change and not every teleport, so it is looked at there.
      */
     private boolean left() {
+        if (board) return player.getWorld() != world;
         if (!net.exylia.lib.platform.Platform.isFolia() || player.isInsideVehicle()) return false;
         Location at = player.getLocation();
         return at.getWorld() != world || Math.hypot(at.getX() - origin.x, at.getZ() - origin.z) > 1;
@@ -1862,8 +2282,12 @@ final class LiveScreen implements ScreenSession {
             drawing = new ArrayList<>(drawing);
             drawing.addAll(tip);
         }
+        Layout.Placed up = raisedBox();
+        boolean past = false;
         for (Layout.Placed box : drawing) {
             Node node = box.node();
+            boolean lifts = up != null && box.key().equals(up.key());
+            past |= lifts;
             Cx here = cx.get(box);
             if (lod >= 1 && here != null && here.low()) continue;
             animates |= node.animation() != null || played.containsKey(box.key());
@@ -1888,7 +2312,8 @@ final class LiveScreen implements ScreenSession {
                 int dim = ScreenMath.argb(Layout.DIMMER, 0);
                 beneath[box.depth()] = ScreenMath.over(dim, backdrop);
                 String key = box.key() + "#bg";
-                wanted.put(key, new RectLook(0, 0, BACKDROP_WIDE, BACKDROP_TALL, 2 + box.depth() * 3, dim));
+                wanted.put(key, board ? new RectLook(0, 0, panelWide(), panelTall(), 2 + box.depth() * 3, dim)
+                        : new RectLook(0, 0, BACKDROP_WIDE, BACKDROP_TALL, 2 + box.depth() * 3, dim));
                 mine.add(key);
             } else {
                 String colour = pressed && node.activeBackground() != null ? node.activeBackground()
@@ -1905,14 +2330,21 @@ final class LiveScreen implements ScreenSession {
                 // Outline, fill, text: three layers a box, deeper boxes nearer the eye.
                 int layer = 2 + box.depth() * 3;
                 int line = ScreenMath.argb(over && node.hoverOutline() != null ? node.hoverOutline() : node.outline(), 0);
+                double lineWidth = node.outlineWidth();
+                if (lifts && node.hoverOutline() == null) {
+                    // Raised, its rim is lit as well: what the crosshair is on is told from anywhere on the board.
+                    line = ScreenMath.argb("{highlight}", 0);
+                    lineWidth = Math.max(1, lineWidth);
+                }
                 line = line == 0 ? 0 : ScreenMath.over(line, base);
-                if (line != 0 && node.outlineWidth() > 0) {
-                    double grow = node.outlineWidth() * 2 + (rises ? 2 : 0);
+                if (line != 0 && lineWidth > 0) {
+                    double grow = lineWidth * 2 + (rises ? 2 : 0);
                     String key = box.key() + "#ol";
                     double wide = (box.w() + grow) * unit, tall = (box.h() + grow) * unit;
-                    if (argb == 0 && node.preview() == null && node.backgroundImage() == null) {
+                    // Four edges for a raised button too: a rect at its height would cover the fill until that has risen.
+                    if (lifts || argb == 0 && node.preview() == null && node.backgroundImage() == null) {
                         // The outline is a rect behind the fill: with no fill to cover its middle, four edges instead.
-                        double[][] edges = edges(cxu, cyu, wide, tall, node.outlineWidth() * unit);
+                        double[][] edges = edges(cxu, cyu, wide, tall, lineWidth * unit);
                         for (int i = 0; i < edges.length; i++) {
                             double[] e = edges[i];
                             wanted.put(key + i, xf(new RectLook(e[0], e[1], e[2], e[3], layer - 1, line), xf));
@@ -2124,6 +2556,16 @@ final class LiveScreen implements ScreenSession {
                     wanted.put(key, xf(new TextLook(tx, ty, node.scale() * fit, top, words, lines, flags), xf));
                     if (typing) animatedLooks.add(key);
                     mine.add(key);
+                }
+            }
+            // What is drawn over a raised button (its own words and icon, a badge on its corner) comes up with it.
+            if (past && !mine.isEmpty() && (lifts || box.depth() >= up.depth() && box.depth() < TIP_DEPTH
+                    && up.holds(box.x() + box.w() / 2, box.y() + box.h() / 2))) {
+                int by = up.key().equals(activeKey) ? PRESSED : LIFT;
+                for (String key : mine) wanted.computeIfPresent(key, (k, look) -> raised(look, by));
+                if (lifts && lod < 3 && ScreenMath.gradient(node.hover() != null ? node.hover() : node.background()) == null
+                        && wanted.get(box.key() + "#bg") instanceof RectLook face) {
+                    slices(wanted, mine, box.key(), face, face.layer() - by);
                 }
             }
             for (String key : mine) {
@@ -2449,7 +2891,11 @@ final class LiveScreen implements ScreenSession {
                 if (key.contains(ScreenScene.SHARD)) motionPackets += 3;
                 Arrival in = key.startsWith("~dim") || reduced || box == null ? null
                         : arrivals.computeIfAbsent(box, b -> arrivalOf(b, frame.boxes()));
-                if (in != null && in.delay() > 0) {
+                if (board && key.contains(SLICE)) {
+                    // Under the panel until the fill is all the way out, then behind it: never seen ahead of it.
+                    out.add(look(id, raised(look, -LIFT), 0));
+                    later.computeIfAbsent(RISE.ticks() + 1, k -> new ArrayList<>()).add(new Seg(id, bump(id), look, 0));
+                } else if (in != null && in.delay() > 0) {
                     // Waiting for its turn in a stagger: drawn shrunk to nothing, then arriving as any new box.
                     out.add(look(id, xf(look, in.hidden()), 0));
                     if (in.tween() != null && in.tween().ticks() > 0) {
@@ -2478,7 +2924,9 @@ final class LiveScreen implements ScreenSession {
                 motionPackets++;
             } else {
                 Motion.Transition transition = frame.transitions().get(key);
-                if (transition == null || reduced) {
+                if (board && Math.abs(layerOf(look) - layerOf(current.look())) >= PRESSED) {
+                    transition = RISE;
+                } else if (transition == null || reduced) {
                     transition = new Motion.Transition(Math.min(BOX_GLIDE, transition == null ? BOX_GLIDE : transition.ticks()),
                             Motion.Ease.LINEAR, false);
                 } else if (!eased) {
@@ -2769,6 +3217,17 @@ final class LiveScreen implements ScreenSession {
         return K * (DEPTH - layer * LAYER) / DEPTH;
     }
 
+    /** As {@link #drawn(int)}, or 1 on a board, whose layout units are blocks already and whose layers do stand out. */
+    private double k(int layer) {
+        return board ? 1 : drawn(layer);
+    }
+
+    /** How far towards the viewer a layer stands. */
+    private double z(int layer) {
+        BoardSeat at = seat;
+        return board ? layer * BOARD_LAYER * (at == null ? 1 : at.scale()) : -DEPTH + layer * LAYER;
+    }
+
     private PacketWrapper<?> look(int id, Object look, int glide) {
         return switch (look) {
             case RectLook r -> rect(id, r, glide);
@@ -2790,36 +3249,36 @@ final class LiveScreen implements ScreenSession {
     }
 
     private PacketWrapper<?> rect(int id, RectLook r, int glide) {
-        double k = drawn(r.layer());
-        return ScreenPackets.rect(id, r.x() * k, r.y() * k, -DEPTH + r.layer() * LAYER, r.w() * k, r.h() * k,
+        double k = k(r.layer());
+        return ScreenPackets.rect(id, r.x() * k, r.y() * k, z(r.layer()), r.w() * k, r.h() * k,
                 r.argb(), glide);
     }
 
     private PacketWrapper<?> item(int id, ItemLook look, int glide) {
-        double k = drawn(look.layer());
+        double k = k(look.layer());
         if (look.solid()) {
-            return ScreenPackets.item3d(id, look.x() * k, look.y() * k, -DEPTH + look.layer() * LAYER, look.size() * k,
+            return ScreenPackets.item3d(id, look.x() * k, look.y() * k, z(look.layer()), look.size() * k,
                     look.item(), glide == 0 ? 0 : TURN_TICKS, look.angle(), look.leans());
         }
-        return ScreenPackets.item(id, look.x() * k, look.y() * k, -DEPTH + look.layer() * LAYER, look.size() * k,
+        return ScreenPackets.item(id, look.x() * k, look.y() * k, z(look.layer()), look.size() * k,
                 look.squeeze(), look.item(), glide);
     }
 
     private PacketWrapper<?> image(int id, ImageLook im, int glide) {
-        double k = drawn(im.layer());
+        double k = k(im.layer());
         if (im.packed() > 0) {
-            return ScreenPackets.glyph(id, im.x() * k, im.y() * k, -DEPTH + im.layer() * LAYER, im.cell() * im.squeeze() * k,
+            return ScreenPackets.glyph(id, im.x() * k, im.y() * k, z(im.layer()), im.cell() * im.squeeze() * k,
                     im.cell() * k, im.packed(), im.text(), glide);
         }
         double fx = im.cell() * im.squeeze() * k / ScreenPackets.IMAGE_ADVANCE;
         double fy = im.cell() * k / ScreenPackets.IMAGE_LINE;
         return ScreenPackets.image(id, im.x() * k + im.dx() * fx, im.y() * k - im.dy() * fy,
-                -DEPTH + im.layer() * LAYER, fx, fy, im.rows(), im.text(), glide);
+                z(im.layer()), fx, fy, im.rows(), im.text(), glide);
     }
 
     /** A side of a turning body: once there, it glides a whole turn step to the next angle. */
     private PacketWrapper<?> turn(int id, TurnLook t, int glide) {
-        double k = drawn(t.layer());
+        double k = k(t.layer());
         double a = Math.toRadians(t.turn());
         double fx = t.cell() * t.size() * k / ScreenPackets.IMAGE_ADVANCE;
         double fy = t.cell() * t.size() * k / ScreenPackets.IMAGE_LINE;
@@ -2827,7 +3286,7 @@ final class LiveScreen implements ScreenSession {
         double rx = t.lx() * Math.cos(a) + t.lz() * Math.sin(a);
         double rz = -t.lx() * Math.sin(a) + t.lz() * Math.cos(a);
         return ScreenPackets.image(id, (t.x() + rx * t.cell()) * k, (t.y() + t.ly() * t.cell()) * k - t.dy() * fy,
-                -DEPTH + t.layer() * LAYER + rz * ScreenPackets.TURN_DEPTH * t.cell() * k, fx, fy, t.rows(), t.text(),
+                z(t.layer()) + rz * ScreenPackets.TURN_DEPTH * t.cell() * k, fx, fy, t.rows(), t.text(),
                 glide == 0 ? 0 : TURN_TICKS, t.yaw() + t.turn(), t.dx());
     }
 
@@ -2850,9 +3309,9 @@ final class LiveScreen implements ScreenSession {
     }
 
     private PacketWrapper<?> text(int id, TextLook t, int glide) {
-        double k = drawn(t.layer());
+        double k = k(t.layer());
         double scale = t.scale() * unit * k / ScreenPackets.fontPixel();
-        return ScreenPackets.text(id, t.x() * k, t.y() * k, -DEPTH + t.layer() * LAYER, scale, t.squeeze(),
+        return ScreenPackets.text(id, t.x() * k, t.y() * k, z(t.layer()), scale, t.squeeze(),
                 iconLimits == null ? t.text() : net.exylia.lib.packet.internal.IconDowngrade.swap(t.text(), iconLimits), glide,
                 t.lines(), (byte) t.flags());
     }
@@ -2867,10 +3326,20 @@ final class LiveScreen implements ScreenSession {
      * shows around the default layout.
      */
     private double viewWide() {
+        if (board) return panelWide();
         return windowHalfW > 0 ? 2 * windowHalfW / CURSOR_REACH * VIEW_OVERSCAN : Screen.WIDTH * VIEW * viewUnit;
     }
 
+    private double panelWide() {
+        return (screen.width() + 2 * BOARD_MARGIN) * unit;
+    }
+
+    private double panelTall() {
+        return (screen.height() + 2 * BOARD_MARGIN) * unit;
+    }
+
     private double viewTall() {
+        if (board) return panelTall();
         return windowHalfH > 0 ? 2 * windowHalfH / CURSOR_REACH * VIEW_OVERSCAN : Screen.HEIGHT * VIEW * viewUnit;
     }
 
@@ -2889,6 +3358,17 @@ final class LiveScreen implements ScreenSession {
         ScreenMath.Gradient gradient = ScreenMath.gradient(screen.backdrop());
         // A clear backdrop (a dialogue over the world) draws nothing: mixed over black it would hide the world.
         if (gradient == null && (ScreenMath.argb(screen.backdrop(), 0xFF0B0912) >>> 24) == 0) return List.of();
+        if (board) {
+            // A slab: the backdrop as its face, a lit rim behind it and a darker plate further back for its thickness.
+            double pw = panelWide(), ph = panelTall(), rim = 2 * unit;
+            int base = backdropBase();
+            List<RectLook> slab = new ArrayList<>();
+            slab.add(new RectLook(0, 0, pw + rim, ph + rim, BACK_LAYER - 24, ScreenMath.over(0x99000000, base)));
+            slab.add(new RectLook(0, 0, pw + rim, ph + rim, BACK_LAYER - 2, ScreenMath.over(ScreenMath.argb("{primary}70", 0), base)));
+            if (gradient == null) slab.add(new RectLook(0, 0, pw, ph, BACK_LAYER, base));
+            else slab.addAll(bands(gradient, 0xFF000000, 0, 0, pw, ph, BACK_LAYER, gradient.vertical() ? screen.height() : screen.width()));
+            return slab;
+        }
         if (gradient == null) return List.of(new RectLook(0, 0, BACKDROP_WIDE, BACKDROP_TALL, BACK_LAYER, backdropBase()));
         double vw = viewWide(), vh = viewTall();
         List<RectLook> bands = new ArrayList<>(bands(gradient, 0xFF000000, 0, 0, vw, vh, BACK_LAYER,
@@ -2911,15 +3391,20 @@ final class LiveScreen implements ScreenSession {
     /** The scene cut to cover the view (and its parallax drift) with square pixels, centred. Holds {@link #input}. */
     private void sceneSetup(Node scene) {
         int pw = scene.pixelWidth(), ph = scene.pixelHeight();
-        double drift = 2 * screen.parallax() * unit;
+        double drift = board ? 0 : 2 * screen.parallax() * unit;
         double vw = viewWide() + drift, vh = viewTall() + drift;
         double cell = Math.max(vw / pw, vh / ph);
         int cols = Math.min(pw, (int) Math.ceil(vw / cell)), rows = Math.min(ph, (int) Math.ceil(vh / cell));
+        if (board) {
+            // No view's edge hides what reaches past a board: only whole pixels inside it.
+            cols = Math.max(1, Math.min(pw, (int) Math.floor(vw / cell + 1e-6)));
+            rows = Math.max(1, Math.min(ph, (int) Math.floor(vh / cell + 1e-6)));
+        }
         int x0 = (pw - cols) / 2, y0 = (ph - rows) / 2;
         int[] all = scene.pixels(), cut = new int[cols * rows];
         for (int y = 0; y < rows; y++) System.arraycopy(all, (y0 + y) * pw + x0, cut, y * cols, cols);
         RectLook hole = lastHole;
-        if (hole != null) clearHole(cut, cols, rows, cell, hole.x(), hole.y(), hole.w(), hole.h(), screen.parallax() * unit);
+        if (hole != null) clearHole(cut, cols, rows, cell, hole.x(), hole.y(), hole.w(), hole.h(), drift / 2);
         sceneText = Pictures.glyphs(cut, cols, rows, backdropBase());
         sceneRows = rows;
         sceneCell = cell;
@@ -2946,7 +3431,7 @@ final class LiveScreen implements ScreenSession {
     private void scene(List<PacketWrapper<?>> out, int glide) {
         if (sceneText == null) return;
         double halfW = screen.width() / 2 * unit, halfH = screen.height() / 2 * unit;
-        double drift = screen.parallax() * unit;
+        double drift = board ? 0 : screen.parallax() * unit;
         double x = halfW == 0 ? 0 : -cursorX / halfW * drift;
         double y = halfH == 0 ? 0 : -cursorY / halfH * drift;
         int gapX = ScreenPackets.IMAGE_ADVANCE - ScreenPackets.IMAGE_GLYPH;
@@ -2962,6 +3447,7 @@ final class LiveScreen implements ScreenSession {
      * picture every time, so the wire sends only its move. Holds {@link #input}.
      */
     private void cursor(List<PacketWrapper<?>> out, int glide) {
+        if (board) return;
         arrow(out, cursorX, cursorY, glide);
         if (screen.parallax() > 0) scene(out, glide);
     }
@@ -3043,6 +3529,16 @@ final class LiveScreen implements ScreenSession {
 
     void turned(float yaw, float pitch) {
         if (!open) return;
+        if (board) {
+            synchronized (input) {
+                // A client that rides repeats its rotation every tick: only a turn moves what the keys focused.
+                if (yaw == lastYaw && pitch == lastPitch) return;
+                lastYaw = yaw;
+                lastPitch = pitch;
+            }
+            reaim();
+            return;
+        }
         boolean moved = false;
         synchronized (input) {
             if (away) {
@@ -3506,7 +4002,7 @@ final class LiveScreen implements ScreenSession {
 
     /** Whether the box under the cursor changed; plays the hover tick. Holds {@link #input}. */
     private boolean pointerMoved() {
-        Layout.Placed under = pick(view.targets(), px(), py(), pointedBox);
+        Layout.Placed under = aimed(view.targets(), px(), py(), pointedBox);
         String now = under == null ? null : under.key();
         if (Objects.equals(now, pointed)) return false;
         if (under != null && under.node().onClick() != null && !now.equals("~dim")) {
@@ -3529,6 +4025,12 @@ final class LiveScreen implements ScreenSession {
             recentreId = 0;
             return true;
         }
+    }
+
+    /** The box with this node id as last laid out, for tests. */
+    Layout.@Nullable Placed placedBox(String id) {
+        for (Layout.Placed box : view.placed()) if (id.equals(box.node().id())) return box;
+        return null;
     }
 
     /** The cursor in layout pixels, read once. */
@@ -3554,13 +4056,14 @@ final class LiveScreen implements ScreenSession {
         synchronized (input) {
             // With Shift held to close, a click while it is down is a shift-click, and the screen stays.
             stayed = closing != 0;
-            shift = sprinting || shifting && stayed;
+            shift = board ? shifting : sprinting || shifting && stayed;
+            sneakClicked = true;
             closing = 0;
             lit = pointedBox;
         }
         if (stayed) closingChanged();
         // What is lit is what gets clicked, near the edge it stays lit past as well.
-        Layout.Placed shown = pick(targets, at[0], at[1], lit);
+        Layout.Placed shown = aimed(targets, at[0], at[1], lit);
         Layout.Placed box = shown != null && (shown.node().onClick() != null || shift && shown.node().onShiftClick() != null)
                 ? shown : Layout.under(targets, at[0], at[1],
                 node -> node.onClick() != null || shift && node.onShiftClick() != null);
@@ -3654,7 +4157,8 @@ final class LiveScreen implements ScreenSession {
         synchronized (input) {
             sprint = sprinting;
         }
-        if ((pressed & 16) != 0 && sprint) {
+        // On a board a sprinting jump is only that.
+        if ((pressed & 16) != 0 && sprint && !board) {
             sound("ui.button.click", 0.35f, 1.4f);
             tasks.runAtEntity(player, () -> {
                 if (open() && confirm == null) settings(!settingsOpen);
@@ -3736,7 +4240,7 @@ final class LiveScreen implements ScreenSession {
             lit = pointedBox;
         }
         List<Layout.Placed> targets = view.targets();
-        Layout.Placed box = pick(targets, x, y, lit);
+        Layout.Placed box = aimed(targets, x, y, lit);
         // A part of the button that only has a tooltip is still the button.
         if (box == null || box.node().onClick() == null) box = Layout.under(targets, x, y, node -> node.onClick() != null);
         if (box == null) return false;
@@ -3767,7 +4271,7 @@ final class LiveScreen implements ScreenSession {
         Layout.Placed before = underPointer();
         if (before == null || !before.key().equals(held.key())) return false;
         double[] at = pointer();
-        Layout.Placed now = pick(targets, at[0], at[1], hoveredBox);
+        Layout.Placed now = aimed(targets, at[0], at[1], hoveredBox);
         return now != null && now.node().onClick() != null && !now.key().equals(held.key());
     }
 
@@ -3925,7 +4429,43 @@ final class LiveScreen implements ScreenSession {
         }
     }
 
+    /**
+     * The viewer clicked in or closed their own inventory over a board: it closes, giving back what it hid there. Not for
+     * an inventory that was already open when the board went up, until their client has put it away. Any thread.
+     */
+    void inventoryUsed() {
+        if (shutPing != 0 && System.nanoTime() - shutAt < SHUT_NANOS) return;
+        tasks.runAtEntity(player, () -> {
+            if (board && open() && !away) close();
+        });
+    }
+
     void shift(boolean down) {
+        if (board) {
+            boolean closes;
+            BoardSeat moved = null;
+            synchronized (input) {
+                if (down == shifting) return;
+                shifting = down;
+                closes = !down && !sneakClicked;
+                sneakClicked = false;
+                // The eyes drop with the sneak on the client at once; the server says so a tick later.
+                double before = eyeHeight;
+                eyeHeight = down ? before * 1.27 / 1.62 : before * 1.62 / 1.27;
+                eyeY += eyeHeight - before;
+                if (seat != null && !away) {
+                    // The board sinks and rises with the eyes: a sneak-click lands on what was aimed at before the sneak.
+                    seat = moved = seat.higher(eyeHeight - before);
+                }
+            }
+            if (moved != null && standing) wire.move(moved);
+            reaim();
+            // A sneak with no click closes it, as it leaves a chest: with one, it was a shift-click.
+            if (closes && open && !away && boardSettings().closeWithSneak()) tasks.runAtEntity(player, () -> {
+                if (open() && !away) close();
+            });
+            return;
+        }
         boolean pressed;
         boolean tap = ScreenSettings.get().closeWithShift();
         long gen = 0;
@@ -4051,7 +4591,11 @@ final class LiveScreen implements ScreenSession {
             if (!open()) return;
             Consumer<ScreenSession> input = screen.onInput();
             if (input != null) guarded(() -> input.accept(this));
-            guarded(() -> handler.accept(event));
+            // Where the plugin asked for the board, closeInventory() in any click closes it, as it always has; anywhere else
+            // only one written for a chest does, so a plugin that knows nothing of boards behaves as at the eyes.
+            if (board && asked) ScreenRuntime.asChest(player.getUniqueId(), () -> guarded(() -> handler.accept(event)));
+            else guarded(() -> handler.accept(event));
+            if (!open()) return;
             // One render a tick at most: a burst of handlers in the same tick shares the coalesced redraw.
             if (System.nanoTime() - renderedAt < 50_000_000L) redraw();
             else renderNow();

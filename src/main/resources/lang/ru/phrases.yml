@@ -1792,7 +1792,7 @@ Done: Готово
 Server's choice: Выбор сервера
 Chest windows: Окна сундука
 Screens: Экраны
-Floating board: Парящая панель
+'3D screens': '3D-экраны'
 Ctrl + Space opens this from anywhere: Ctrl + Пробел открывает это откуда угодно
 'First screen: set its size and cursor speed': 'Первый экран: настройте размер и скорость курсора'
 Type to narrow it down: 'Вводите, чтобы сузить поиск'
@@ -1852,8 +1852,10 @@ A client that cannot draw screens: Клиент, который не умеет 
 A port is 1 to 65535: Порт — от 1 до 65535
 Address: Адрес
 Admins stop being invited.: Админов больше не приглашают.
-Chest windows or full screens.: Окна сундуков или полные экраны.
-Chest windows until they do.: Окна сундуков, пока не выберут.
+'Chest windows or screens.': 'Окна сундуков или экраны.'
+'The same screens in the world,': 'Те же экраны прямо в мире,'
+'aimed at with the crosshair.': 'наводите на них прицел.'
+'{0} until they do.': '{0}, пока не выберут.'
 Choose the language, menus, colours: Выберите язык, меню, цвета
 Classic inventory menus.: Классические меню инвентаря.
 Click to apply: Нажмите, чтобы применить
@@ -1937,7 +1939,7 @@ Theme: Тема
 This server: Этот сервер
 This server only: Только этот сервер
 This server's name: Имя этого сервера
-Three ways, applied at once.: Три варианта, применяются сразу.
+'Four ways, applied at once.': 'Четыре варианта, применяются сразу.'
 Through the database: Через базу данных
 Turns /settings on after a restart.: Включает /settings после перезапуска.
 User: Пользователь

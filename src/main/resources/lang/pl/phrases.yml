@@ -1807,7 +1807,7 @@ Done: Gotowe
 Server's choice: Wybór serwera
 Chest windows: Okna skrzyni
 Screens: Ekrany
-Floating board: Unosząca się plansza
+'3D screens': 'Ekrany 3D'
 Ctrl + Space opens this from anywhere: Ctrl + Spacja otwiera to z każdego miejsca
 'First screen: set its size and cursor speed': 'Pierwszy ekran: ustaw jego rozmiar i prędkość kursora'
 Type to narrow it down: Wpisz, aby zawęzić
@@ -1867,8 +1867,10 @@ A client that cannot draw screens: Klient, który nie potrafi wyświetlać ekran
 A port is 1 to 65535: Port to liczba od 1 do 65535
 Address: Adres
 Admins stop being invited.: Admini przestaną być zapraszani.
-Chest windows or full screens.: Okna skrzyni lub ekrany pełnoekranowe.
-Chest windows until they do.: Okna skrzyni, dopóki nie będą mogli.
+'Chest windows or screens.': 'Okna skrzyń albo ekrany.'
+'The same screens in the world,': 'Te same ekrany w świecie gry,'
+'aimed at with the crosshair.': 'wskazywane celownikiem.'
+'{0} until they do.': '{0}, dopóki nie wybiorą.'
 Choose the language, menus, colours: Wybierz język, menu i kolory
 Classic inventory menus.: Klasyczne menu ekwipunku.
 Click to apply: Kliknij, aby zastosować
@@ -1952,7 +1954,7 @@ Theme: Motyw
 This server: Ten serwer
 This server only: Tylko ten serwer
 This server's name: Nazwa tego serwera
-Three ways, applied at once.: Trzy sposoby, stosowane od razu.
+'Four ways, applied at once.': 'Cztery sposoby, od razu.'
 Through the database: Przez bazę danych
 Turns /settings on after a restart.: Włącza /settings po restarcie.
 User: Użytkownik

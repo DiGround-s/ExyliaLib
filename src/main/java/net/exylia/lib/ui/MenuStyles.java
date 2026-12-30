@@ -84,9 +84,9 @@ public final class MenuStyles {
     }
 
     /**
-     * Says this plugin handles {@link MenuStyle#BOARD}: {@link #resolve} may answer it, and the plugin opens its own
-     * screens with {@link net.exylia.lib.screen.Screens#openBoard} when it does. Its chest menus and routed screens
-     * become boards on their own. Off by default, so a plugin written before boards, which only knows CLASSIC and
+     * Says this plugin knows {@link MenuStyle#BOARD}, so {@link #resolve} may answer it. Only for a plugin that does
+     * something of its own with it: since 1.813.0 the library shows every plugin's menus and screens in the world for a
+     * player who chose it, this said or not. Off by default, so a plugin written before boards, which only knows CLASSIC and
      * SCREEN, is never handed BOARD: it gets SCREEN where a player or the server chose BOARD.
      *
      * @since 1.617.0
@@ -106,6 +106,17 @@ public final class MenuStyles {
      * a plugin that {@linkplain #boards(boolean) handles boards}; SCREEN in its place for every other.
      */
     public @NotNull MenuStyle resolve(@NotNull Player player) {
+        return own(drawn(player));
+    }
+
+    /**
+     * As {@link #resolve}, with {@link MenuStyle#BOARD} told as it is, whatever this plugin handles: how the library shows
+     * the screens the plugin opens.
+     *
+     * @since 1.813.0
+     */
+    @ApiStatus.Internal
+    public @NotNull MenuStyle drawn(@NotNull Player player) {
         ScreenSettings settings = ScreenSettings.get();
         Object own;
         try {
@@ -114,9 +125,9 @@ public final class MenuStyles {
             own = null;
         }
         Map<String, String> plugins = settings.plugins();
-        return own(decide(canShowScreens(player), staffOverride(player), settings.playerChoice() ? choice(player) : null,
+        return decide(canShowScreens(player), staffOverride(player), settings.playerChoice() ? choice(player) : null,
                 MenuStyle.parse(own), plugins == null ? null : MenuStyle.parse(plugins.get(plugin.getName())),
-                MenuStyle.parse(settings.defaultStyle())));
+                MenuStyle.parse(settings.defaultStyle()));
     }
 
     /** BOARD as this plugin can take it: SCREEN for one that does not handle boards. */
@@ -300,8 +311,8 @@ public final class MenuStyles {
                 .category("interface")
                 .icon("ITEM_FRAME")
                 .name("Menu style")
-                .label("default", "Server's choice").label("classic", "Chest windows").label("screen", "Screens").label("board", "Floating board")
-                .description("Chest windows, or full-screen", "menus with a {highlight}mouse cursor{letters}.")
+                .label("default", "Server's choice").label("classic", "Chest windows").label("screen", "Screens").label("board", "3D screens")
+                .description("Chest windows, screens with a", "{highlight}cursor{letters}, or 3D ones you aim at.")
                 .available(MenuStyles::choosable, "Chosen by the server")
                 .build());
     }

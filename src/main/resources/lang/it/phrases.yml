@@ -1807,7 +1807,7 @@ Done: Fatto
 Server's choice: Scelta del server
 Chest windows: Finestre a forziere
 Screens: Schermate
-Floating board: Tabellone fluttuante
+'3D screens': 'Schermi 3D'
 Ctrl + Space opens this from anywhere: Ctrl + Spazio lo apre da ovunque
 'First screen: set its size and cursor speed': 'Prima schermata: imposta dimensione e velocità del cursore'
 Type to narrow it down: Scrivi per restringere
@@ -1867,8 +1867,10 @@ A client that cannot draw screens: Un client che non può mostrare le schermate
 A port is 1 to 65535: Una porta va da 1 a 65535
 Address: Indirizzo
 Admins stop being invited.: Gli admin non vengono più invitati.
-Chest windows or full screens.: Finestre a forziere o schermate intere.
-Chest windows until they do.: Finestre a forziere finché non possono.
+'Chest windows or screens.': 'Finestre a baule o schermi.'
+'The same screens in the world,': 'Gli stessi schermi nel mondo,'
+'aimed at with the crosshair.': 'puntati con il mirino.'
+'{0} until they do.': '{0} finché non scelgono.'
 Choose the language, menus, colours: Scegli lingua, menu e colori
 Classic inventory menus.: Menu d'inventario classici.
 Click to apply: Clicca per applicare
@@ -1952,7 +1954,7 @@ Theme: Tema
 This server: Questo server
 This server only: Solo questo server
 This server's name: Nome di questo server
-Three ways, applied at once.: Tre modi, applicati subito.
+'Four ways, applied at once.': 'Quattro modi, applicati subito.'
 Through the database: Tramite il database
 Turns /settings on after a restart.: Attiva /settings dopo un riavvio.
 User: Utente

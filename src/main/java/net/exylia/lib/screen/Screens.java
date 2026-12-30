@@ -3,7 +3,6 @@ package net.exylia.lib.screen;
 import net.exylia.lib.internal.PerPlugin;
 import net.exylia.lib.screen.internal.ScreenPreferences;
 import net.exylia.lib.screen.internal.ScreenRuntime;
-import net.exylia.lib.screen.internal.WorldBoard;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +63,10 @@ public final class Screens {
     /**
      * Shows {@code screen} to {@code player}, closing whatever screen they had open. On the player's thread.
      *
+     * <p>A player whose menu style is {@link net.exylia.lib.ui.MenuStyle#BOARD} gets it in the world in front of them, as
+     * {@link #openBoard} shows it, whether this plugin knows about boards or not (since 1.813.0). One that has to be at the
+     * eyes says so with {@link Screen#flat(boolean)}.
+     *
      * <p>A camera holding the player (a cinematic, a replay, a spectator's target: anything that moved their view to
      * another entity) refuses the open, and a player gets a line saying why, since 1.518.4: a screen stands at their
      * eyes and could be neither seen nor clicked from there. A camera that starts closes an open screen.
@@ -73,21 +76,20 @@ public final class Screens {
      *         PacketEvents), or a camera holds them. Say why or play it another way, and never charge first
      */
     public @Nullable ScreenSession open(@NotNull Player player, @NotNull Screen screen) {
-        WorldBoard.close(player.getUniqueId());
         return ScreenRuntime.open(plugin, player, screen);
     }
 
     /**
-     * Shows {@code screen} to {@code player} as a board floating in front of them instead of at their eyes: they keep
-     * walking and looking around, aim at it with the crosshair and click (a sneak-click is a shift-click). It glides
-     * back in front of them when they walk or turn away from it, and closes on a sneak with no click (when
-     * {@code screens.yml}'s {@code board.close-with-sneak} says so), damage, death, a world change, another window
-     * opening or {@link ScreenSession#close()}. Its size and distance are {@code screens.yml}'s {@code board}.
-     * Closes the screen or board the player had open. On the player's thread.
+     * Shows {@code screen} to {@code player} in the world in front of them instead of at their eyes, whatever their menu
+     * style: the same screen, drawn whole, with their own crosshair as its cursor. They keep walking and looking around (held
+     * still only while the screen has keys or a hold), click (a sneak-click is a shift-click) and scroll. It glides back in
+     * front of them when they walk or turn away from it, and closes on a sneak with no click (when {@code screens.yml}'s
+     * {@code board.close-with-sneak} says so), damage, death, a world change, another window opening or
+     * {@link ScreenSession#close()}. Its size and distance are {@code screens.yml}'s {@code board}; in front of a wall it
+     * stands nearer, looking as large. Closes the screen the player had open. On the player's thread.
      *
-     * <p>Boxes, text and items are drawn; pictures and motion are not. A plugin whose menus follow the player's style
-     * says so with {@link net.exylia.lib.ui.MenuStyles#boards(boolean)} and opens one when the style is
-     * {@link net.exylia.lib.ui.MenuStyle#BOARD}.
+     * <p>A screen that needs the eyes ({@link Screen#flat(boolean)}, a timed one, one that reads
+     * {@link ScreenSession#pointer}, one with a preview window) is shown there instead.
      *
      * @return the open session, or {@code null} when nothing could be shown: the player left, their client cannot
      *         draw one ({@link net.exylia.lib.ui.MenuStyles#canShowScreens}: Bedrock, Java before 1.20.2, no
@@ -95,7 +97,7 @@ public final class Screens {
      * @since 1.617.0
      */
     public @Nullable ScreenSession openBoard(@NotNull Player player, @NotNull Screen screen) {
-        return WorldBoard.follow(plugin, player, screen);
+        return ScreenRuntime.open(plugin, player, screen, true, true);
     }
 
     /** Closes the player's screen or board when this plugin opened it. */
@@ -106,8 +108,7 @@ public final class Screens {
 
     /** The screen or board ({@link #openBoard}, since 1.617.0) this plugin has open for the player, if any. */
     public @Nullable ScreenSession session(@NotNull Player player) {
-        ScreenSession board = WorldBoard.following(plugin, player);
-        return board != null ? board : ScreenRuntime.session(plugin, player);
+        return ScreenRuntime.session(plugin, player);
     }
 
     /**
@@ -137,14 +138,15 @@ public final class Screens {
     }
 
     /**
-     * Whether a screen is open for this player now, from any plugin. While it is, their client is frozen in place,
+     * Whether a screen is open at this player's eyes now, from any plugin; not one in the world ({@link #openBoard}), which
+     * leaves them their view and their steps. While it is, their client is frozen in place,
      * looks out of a still camera, and its rotation moves a cursor rather than their view: an anticheat should not
      * read their movement or aim as play. Any thread.
      *
      * @since 1.664.0
      */
     public static boolean viewing(@NotNull Player player) {
-        return ScreenRuntime.isOpen(player.getUniqueId());
+        return ScreenRuntime.atEyes(player.getUniqueId());
     }
 
     /**
@@ -200,7 +202,6 @@ public final class Screens {
      */
     public void redrawAll(@NotNull java.util.function.Predicate<ScreenSession> which) {
         ScreenRuntime.redrawAll(plugin, which);
-        WorldBoard.redrawAll(plugin, which);
     }
 
     /** Redraws every screen this plugin has open. @since 1.496.0 */

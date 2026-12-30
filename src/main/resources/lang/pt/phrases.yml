@@ -1800,7 +1800,7 @@ Done: Pronto
 Server's choice: Escolha do servidor
 Chest windows: Janelas de baú
 Screens: Telas
-Floating board: Painel flutuante
+'3D screens': 'Telas 3D'
 Ctrl + Space opens this from anywhere: Ctrl + Espaço abre isto de qualquer lugar
 'First screen: set its size and cursor speed': 'Primeira tela: ajuste o tamanho e a velocidade do cursor'
 Type to narrow it down: 'Digite para filtrar'
@@ -1860,8 +1860,10 @@ A client that cannot draw screens: Um cliente que não consegue desenhar telas
 A port is 1 to 65535: Uma porta vai de 1 a 65535
 Address: Endereço
 Admins stop being invited.: Os admins deixam de ser convidados.
-Chest windows or full screens.: Janelas de baú ou telas inteiras.
-Chest windows until they do.: Janelas de baú até que escolham.
+'Chest windows or screens.': 'Janelas de baú ou telas.'
+'The same screens in the world,': 'As mesmas telas no mundo,'
+'aimed at with the crosshair.': 'apontadas com a mira.'
+'{0} until they do.': '{0} até que escolham.'
 Choose the language, menus, colours: Escolha o idioma, os menus, as cores
 Classic inventory menus.: Menus de inventário clássicos.
 Click to apply: Clique para aplicar
@@ -1945,7 +1947,7 @@ Theme: Tema
 This server: Este servidor
 This server only: Somente este servidor
 This server's name: Nome deste servidor
-Three ways, applied at once.: Três formas, aplicadas na hora.
+'Four ways, applied at once.': 'Quatro formas, aplicadas na hora.'
 Through the database: Pela base de dados
 Turns /settings on after a restart.: Ativa /settings após reiniciar.
 User: Usuário

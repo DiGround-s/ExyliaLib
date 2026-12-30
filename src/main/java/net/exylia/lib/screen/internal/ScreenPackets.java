@@ -10,25 +10,35 @@ import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientClickWindow;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCloseWindow;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPong;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientHeldItemChange;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerInput;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientTeleportConfirm;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerActionBar;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBundle;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCamera;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerHeldItemChange;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPing;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerPositionAndLook;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDisguisedChat;
 import com.github.retrooper.packetevents.protocol.chat.ChatType;
 import net.exylia.lib.packet.internal.EntityClicks;
@@ -85,6 +95,7 @@ final class ScreenPackets extends PacketListenerAbstract {
     private static final int INTERACTION_WIDTH = 8;
     private static final int INTERACTION_HEIGHT = 9;
     private static final byte BILLBOARD_CENTER = 3;
+    private static final byte BILLBOARD_FIXED = 0;
     private static final int FULL_BRIGHT = (15 << 4) | (15 << 20);
     private static final double FONT_PIXEL = 0.025;
     /**
@@ -173,8 +184,37 @@ final class ScreenPackets extends PacketListenerAbstract {
         private final java.util.function.Consumer<List<PacketWrapper<?>>> out;
         private final java.util.Map<Integer, Object[]> sent = new java.util.HashMap<>();
 
+        /** The displays standing on a board: what {@link #move} takes along. */
+        private final java.util.Set<Integer> boarded = new java.util.LinkedHashSet<>();
+        /** Where a screen in the world stands, {@code null} for one at the eyes. */
+        private BoardSeat seat;
+
         Wire(java.util.function.Consumer<List<PacketWrapper<?>>> out) {
             this.out = out;
+        }
+
+        /**
+         * From now on every display goes to a board at {@code seat}: spawned there, facing its way and fixed instead of
+         * turned with the view. A screen is drawn the same either way, so nothing that draws has to know. {@code null}
+         * goes back to the eyes. Nothing is sent.
+         */
+        synchronized void seat(BoardSeat seat) {
+            this.seat = seat;
+            boarded.clear();
+        }
+
+        /** Glides everything on the board to {@code next}. Safe from any thread. */
+        synchronized void move(BoardSeat next) {
+            seat = next;
+            List<PacketWrapper<?>> frame = new java.util.ArrayList<>(boarded.size());
+            Vector3d at = new Vector3d(next.x(), next.y(), next.z());
+            for (int id : boarded) frame.add(moveTo(id, at, next.yaw()));
+            if (!frame.isEmpty()) out.accept(frame);
+        }
+
+        /** Sends {@code packets} as they are, wherever the screen stands: what is not drawn on it. */
+        synchronized void raw(List<PacketWrapper<?>> packets) {
+            out.accept(packets);
         }
 
         static Wire to(Player player) {
@@ -186,9 +226,20 @@ final class ScreenPackets extends PacketListenerAbstract {
             List<PacketWrapper<?>> frame = new java.util.ArrayList<>(packets.size());
             for (PacketWrapper<?> packet : packets) {
                 if (packet instanceof WrapperPlayServerSpawnEntity spawn) {
-                    sent.remove(spawn.getEntityId());
+                    int id = spawn.getEntityId();
+                    sent.remove(id);
+                    if (seat != null && spawn.getEntityType() != EntityTypes.INTERACTION) {
+                        Vector3d at = new Vector3d(seat.x(), seat.y(), seat.z());
+                        frame.add(spawn.getEntityType() == EntityTypes.ITEM_DISPLAY ? spawnItem(id, at, seat.yaw())
+                                : spawnDisplay(id, at, seat.yaw()));
+                        packet = moveTicks(id, BoardSeat.GLIDE);
+                        boarded.add(id);
+                    }
                 } else if (packet instanceof WrapperPlayServerDestroyEntities destroy) {
-                    for (int id : destroy.getEntityIds()) sent.remove(id);
+                    for (int id : destroy.getEntityIds()) {
+                        sent.remove(id);
+                        boarded.remove(id);
+                    }
                 } else if (packet instanceof WrapperPlayServerEntityMetadata data) {
                     packet = changed(data);
                     if (packet == null) continue;
@@ -205,6 +256,11 @@ final class ScreenPackets extends PacketListenerAbstract {
             boolean[] keep = new boolean[fields.size()];
             boolean moved = false;
             boolean any = false;
+            if (seat != null) {
+                fields = new java.util.ArrayList<>(fields);
+                fields.replaceAll(field -> field.getIndex() == BILLBOARD
+                        ? new EntityData<>(BILLBOARD, EntityDataTypes.BYTE, BILLBOARD_FIXED) : field);
+            }
             for (int i = 0; i < fields.size(); i++) {
                 EntityData<?> field = fields.get(i);
                 int index = field.getIndex();
@@ -225,7 +281,7 @@ final class ScreenPackets extends PacketListenerAbstract {
                     if (index < last.length) last[index] = field.getValue();
                 }
             }
-            return diff.size() == fields.size() ? data : new WrapperPlayServerEntityMetadata(data.getEntityId(), diff);
+            return diff.size() == fields.size() && seat == null ? data : new WrapperPlayServerEntityMetadata(data.getEntityId(), diff);
         }
     }
 
@@ -535,6 +591,80 @@ final class ScreenPackets extends PacketListenerAbstract {
         return known;
     }
 
+    private static final int OWN_FLAGS = 0;
+    private static final int INVISIBLE = 0x20;
+
+    /**
+     * Empties the player's hands on their own client, arm included, so nothing of theirs covers a board: the arm of an
+     * invisible player is not drawn, and the hotbar is shown empty. The inventory itself is untouched; {@code false} gives
+     * the arm back, and an inventory update the items.
+     */
+    static void bareHands(Player player, boolean bare) {
+        var players = PacketEvents.getAPI() == null ? null : PacketEvents.getAPI().getPlayerManager();
+        if (players == null || players.getChannel(player) == null) return;
+        int flags = (player.getFireTicks() > 0 ? 1 : 0) | (player.isSneaking() ? 2 : 0) | (player.isSprinting() ? 8 : 0)
+                | (player.isSwimming() ? 0x10 : 0) | (bare || player.isInvisible() ? INVISIBLE : 0)
+                | (player.isGlowing() ? 0x40 : 0) | (player.isGliding() ? 0x80 : 0);
+        silently(player, new WrapperPlayServerEntityMetadata(player.getEntityId(),
+                List.of(new EntityData<>(OWN_FLAGS, EntityDataTypes.BYTE, (byte) flags))));
+        if (!bare) return;
+        // Hotbar and off hand, in the inventory window's own numbering.
+        for (int slot = 36; slot <= 45; slot++) {
+            silently(player, new WrapperPlayServerSetSlot(0, 0, slot,
+                    com.github.retrooper.packetevents.protocol.item.ItemStack.EMPTY));
+        }
+    }
+
+    /** Puts the player's own inventory away on their client, which answers {@code ping} once it has. */
+    static void shutInventory(Player player, int ping) {
+        if (PacketEvents.getAPI() == null || PacketEvents.getAPI().getPlayerManager() == null) return;
+        silently(player, new WrapperPlayServerCloseWindow(0));
+        silently(player, new WrapperPlayServerPing(ping));
+    }
+
+    /** Whether a slot of the inventory window (hotbar and off hand) is one {@link #bareHands} empties. */
+    static boolean bared(int window, int slot) {
+        // Window -2 is the player's inventory in its own numbering, as SET_PLAYER_INVENTORY's.
+        return window == 0 ? slot >= 36 && slot <= 45 : window == -2 && (slot >= 0 && slot <= 8 || slot == 40);
+    }
+
+    /**
+     * Whether what the player's hands ask for stops at a board: it hides what they hold, so a drop or a swap would move a
+     * real item nobody sees. Letting go of an item already in use goes through, or the server would think it still is.
+     */
+    static boolean stopped(DiggingAction action) {
+        return switch (action) {
+            case START_DIGGING, DROP_ITEM, DROP_ITEM_STACK, SWAP_ITEM_WITH_OFFHAND, STAB -> true;
+            default -> false;
+        };
+    }
+
+    /** Keeps the hotbar and the off hand empty on a board's client when the server sends one of their items. */
+    private static void keepBare(PacketSendEvent event) {
+        var none = com.github.retrooper.packetevents.protocol.item.ItemStack.EMPTY;
+        if (event.getPacketType() == PacketType.Play.Server.SET_SLOT) {
+            WrapperPlayServerSetSlot slot = new WrapperPlayServerSetSlot(event);
+            if (!bared(slot.getWindowId(), slot.getSlot())) return;
+            slot.setItem(none);
+        } else if (event.getPacketType() == PacketType.Play.Server.SET_PLAYER_INVENTORY) {
+            WrapperPlayServerSetPlayerInventory slot = new WrapperPlayServerSetPlayerInventory(event);
+            if (!bared(-2, slot.getSlot())) return;
+            slot.setStack(none);
+        } else {
+            WrapperPlayServerWindowItems window = new WrapperPlayServerWindowItems(event);
+            if (window.getWindowId() != 0) return;
+            List<com.github.retrooper.packetevents.protocol.item.ItemStack> items = new ArrayList<>(window.getItems());
+            for (int i = 0; i < items.size(); i++) if (bared(0, i)) items.set(i, none);
+            window.setItems(items);
+        }
+        event.markForReEncode(true);
+    }
+
+    /** Takes the click catcher along with the eyes of a viewer who walks. */
+    static PacketWrapper<?> moveHitbox(int id, Vector3d eyes) {
+        return moveTo(id, new Vector3d(eyes.getX(), eyes.getY() - 1.5, eyes.getZ()), 0f);
+    }
+
     /** The click catcher around the eyes: a click that lands on an entity has no half-second miss cooldown. */
     static List<PacketWrapper<?>> spawnHitbox(int id, Vector3d eyes) {
         return List.of(
@@ -759,11 +889,30 @@ final class ScreenPackets extends PacketListenerAbstract {
      */
     @Override
     public void onPacketSend(PacketSendEvent event) {
-        if (event.getPacketType() != PacketType.Play.Server.ENTITY_METADATA || event.getUser() == null
+        PacketTypeCommon type = event.getPacketType();
+        boolean items = type == PacketType.Play.Server.SET_SLOT || type == PacketType.Play.Server.WINDOW_ITEMS
+                || type == PacketType.Play.Server.SET_PLAYER_INVENTORY;
+        if (!items && type != PacketType.Play.Server.ENTITY_METADATA || event.getUser() == null
                 || event.getUser().getUUID() == null) return;
         LiveScreen screen = ScreenRuntime.live(event.getUser().getUUID());
-        if (screen == null || !screen.windowed()) return;
+        if (screen == null || !screen.windowed() && !screen.board()) return;
+        if (items) {
+            if (screen.board() && !screen.away()) keepBare(event);
+            return;
+        }
         WrapperPlayServerEntityMetadata data = new WrapperPlayServerEntityMetadata(event);
+        if (screen.board()) {
+            // The server says the player's flags again on every sneak or sprint: their arm stays away meanwhile.
+            if (screen.away() || data.getEntityId() != screen.viewer().getEntityId()) return;
+            for (EntityData<?> field : data.getEntityMetadata()) {
+                if (field.getIndex() == OWN_FLAGS && field.getValue() instanceof Byte flags && (flags & INVISIBLE) == 0) {
+                    @SuppressWarnings("unchecked") EntityData<Byte> own = (EntityData<Byte>) field;
+                    own.setValue((byte) (flags | INVISIBLE));
+                    event.markForReEncode(true);
+                }
+            }
+            return;
+        }
         for (EntityData<?> field : data.getEntityMetadata()) {
             if (field.getIndex() == 0 && field.getValue() instanceof Byte flags && (flags & 0x40) != 0) {
                 @SuppressWarnings("unchecked") EntityData<Byte> own = (EntityData<Byte>) field;
@@ -780,14 +929,49 @@ final class ScreenPackets extends PacketListenerAbstract {
         if (type == PacketType.Play.Client.PLAYER_ROTATION && !DRAINS.isEmpty() && drained(event)) return;
         LiveScreen screen = ScreenRuntime.live(event.getUser().getUUID());
         if (screen == null) return;
+        if (type == PacketType.Play.Client.PONG) {
+            screen.answered(new WrapperPlayClientPong(event).getId());
+            return;
+        }
         if (type == PacketType.Play.Client.PLAYER_ROTATION || type == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION) {
             WrapperPlayClientPlayerFlying packet = new WrapperPlayClientPlayerFlying(event);
+            if (screen.board() && type == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION) {
+                screen.walked(packet.getLocation().getX(), packet.getLocation().getY(), packet.getLocation().getZ());
+            }
             if (packet.hasRotationChanged()) screen.turned(packet.getLocation().getYaw(), packet.getLocation().getPitch());
             // A polled client answers a frame's worth of asks: none of it is the server's, which keeps the look it had
             // at the open, and that is what the close gives back. Dropped here, before any packet limit counts it.
             if (type == PacketType.Play.Client.PLAYER_ROTATION && screen.polled()) event.setCancelled(true);
+        } else if (type == PacketType.Play.Client.PLAYER_POSITION) {
+            if (!screen.board()) return;
+            WrapperPlayClientPlayerFlying packet = new WrapperPlayClientPlayerFlying(event);
+            screen.walked(packet.getLocation().getX(), packet.getLocation().getY(), packet.getLocation().getZ());
+        } else if (screen.board() && !screen.away() && (type == PacketType.Play.Client.USE_ITEM
+                || type == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT)) {
+            // The hand holds real items in front of a board: a right-click is the board's, never the item's.
+            event.setCancelled(true);
+            screen.used();
+        } else if (screen.board() && !screen.away() && type == PacketType.Play.Client.PLAYER_DIGGING) {
+            if (stopped(new WrapperPlayClientPlayerDigging(event).getAction())) event.setCancelled(true);
+        } else if (screen.board() && !screen.away() && (type == PacketType.Play.Client.PICK_ITEM
+                || type == PacketType.Play.Client.PICK_ITEM_FROM_BLOCK || type == PacketType.Play.Client.PICK_ITEM_FROM_ENTITY)) {
+            event.setCancelled(true);
+        } else if (screen.board() && !screen.away() && (type == PacketType.Play.Client.CLICK_WINDOW
+                || type == PacketType.Play.Client.CREATIVE_INVENTORY_ACTION)) {
+            // Their inventory (E) over the board, its hotbar shown empty: a click there would move items they cannot see,
+            // and a creative client would write the empty slots over the real ones. It closes, and the items show again.
+            // A late second click on the chest that opened this screen names that chest's window: the server drops it.
+            if (type == PacketType.Play.Client.CLICK_WINDOW && new WrapperPlayClientClickWindow(event).getWindowId() != 0) return;
+            event.setCancelled(true);
+            screen.inventoryUsed();
+        } else if (screen.board() && !screen.away() && type == PacketType.Play.Client.CLOSE_WINDOW) {
+            // The client never says it opened its inventory, only that it closed it: E then E leaves, as with a chest.
+            if (new WrapperPlayClientCloseWindow(event).getWindowId() == 0) screen.inventoryUsed();
         } else if (type == PacketType.Play.Client.TELEPORT_CONFIRM) {
             if (screen.confirmed(new WrapperPlayClientTeleportConfirm(event).getTeleportId())) event.setCancelled(true);
+        } else if (screen.board() && screen.away()) {
+            // Stepped aside for a question: the player's hands and wheel are theirs again.
+            if (type == PacketType.Play.Client.PLAYER_INPUT) screen.shift(new WrapperPlayClientPlayerInput(event).isShift());
         } else if (type == PacketType.Play.Client.ANIMATION) {
             // The swing that comes with every left-click. After the interaction it is that click's; alone, the
             // client's ray picked nothing, and it is the click.

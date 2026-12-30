@@ -65,8 +65,40 @@ public final class ScreenRuntime {
         }
     }
 
-    /** {@code null} for a viewer who left, whose client cannot draw a screen, or whose view a camera holds. */
+    /** Screens found to read the cursor as it moves ({@link ScreenSession#pointer}), by plugin and name: at the eyes from then on. */
+    private static final java.util.Set<String> EYES_ONLY = ConcurrentHashMap.newKeySet();
+
+    static void needsEyes(Plugin plugin, Screen screen) {
+        if (screen.name() != null) EYES_ONLY.add(plugin.getName() + ":" + screen.name());
+    }
+
+    /**
+     * Whether a screen is shown at the eyes whatever style its player has: it says so ({@link Screen#flat}), it is a timed
+     * game ({@link Screen#fit} off), it was seen reading the cursor as it moves, or it is the one that measures a window.
+     */
+    static boolean eyesOnly(Plugin plugin, Screen screen) {
+        return screen.flat() || !screen.fit() || FitPanel.SCREEN.equals(screen.name())
+                || screen.name() != null && EYES_ONLY.contains(plugin.getName() + ":" + screen.name());
+    }
+
+    /**
+     * Shows a screen the way its player sees them: in the world for the BOARD style, at the eyes for any other, whether the
+     * plugin knows about boards or not. One opened from a screen that has to be at the eyes stays there with it.
+     */
     public static ScreenSession open(Plugin plugin, Player player, Screen screen) {
+        LiveScreen before = OPEN.get(player.getUniqueId());
+        boolean stays = before != null && before.open() && !before.board() && eyesOnly(before.plugin(), before.screen());
+        return open(plugin, player, screen,
+                !stays && net.exylia.lib.ui.MenuStyles.of(plugin).drawn(player) == net.exylia.lib.ui.MenuStyle.BOARD, false);
+    }
+
+    /**
+     * {@code null} for a viewer who left, whose client cannot draw a screen, or whose view a camera holds.
+     *
+     * @param board in the world in front of them, unless the screen has to be at the eyes
+     * @param asked whether the plugin knows it is a board: a closeInventory() in any of its clicks closes it then
+     */
+    public static ScreenSession open(Plugin plugin, Player player, Screen screen, boolean board, boolean asked) {
         if (!net.exylia.lib.packet.Packets.isAvailable()) {
             if (!warned) {
                 warned = true;
@@ -78,12 +110,21 @@ public final class ScreenRuntime {
         if (!canSee(player) || refused(player)) return null;
         ScreenPackets.install();
         close(player.getUniqueId());
-        LiveScreen live = new LiveScreen(plugin, player, screen);
+        LiveScreen live = new LiveScreen(plugin, player, screen, board && !eyesOnly(plugin, screen));
+        live.asked = asked;
         OPEN.put(player.getUniqueId(), live);
         try {
             plugin.getServer().getPluginManager().callEvent(new net.exylia.lib.screen.ScreenOpenEvent(player, live));
         } catch (RuntimeException failure) {
             plugin.getLogger().log(Level.WARNING, "A ScreenOpenEvent listener failed for " + player.getName(), failure);
+        }
+        if (live.board()) {
+            // Nobody is held still: it shows where they are, on the ground or not.
+            if (live.open() && OPEN.get(player.getUniqueId()) == live) {
+                live.aim();
+                live.show();
+            }
+            return live.open() ? live : null;
         }
         // Held in mid-air the viewer would float for everyone to see and count as flying: brought down to the
         // floor first, and the screen shows there. At once (in this call) when they already stand.
@@ -136,6 +177,12 @@ public final class ScreenRuntime {
         return OPEN.containsKey(player);
     }
 
+    /** Whether a screen is open at this player's eyes: one in the world leaves them their view and their steps. Any thread. */
+    public static boolean atEyes(UUID player) {
+        LiveScreen live = OPEN.get(player);
+        return live != null && !live.board();
+    }
+
     /** Whether this player's open screen polls their client's rotation now (see {@code Screens#cursorPolled}). Any thread. */
     public static boolean polled(UUID player) {
         LiveScreen live = OPEN.get(player);
@@ -148,7 +195,7 @@ public final class ScreenRuntime {
 
     /** Called by a session as it closes, so a newer one is never removed. */
     static void closed(LiveScreen live) {
-        if (OPEN.remove(live.viewer().getUniqueId(), live)) {
+        if (OPEN.remove(live.viewer().getUniqueId(), live) && !live.board()) {
             CLOSED_AT.put(live.viewer().getUniqueId(), System.currentTimeMillis());
         }
     }
@@ -166,7 +213,7 @@ public final class ScreenRuntime {
      * Any thread.
      */
     public static boolean shielded(UUID player) {
-        if (OPEN.containsKey(player) || net.exylia.lib.packet.internal.PacketRuntime.cameraHeld(player)) return true;
+        if (atEyes(player) || net.exylia.lib.packet.internal.PacketRuntime.cameraHeld(player)) return true;
         Long closed = CLOSED_AT.get(player);
         if (closed == null) return false;
         if (System.currentTimeMillis() - closed < SHIELD_GRACE_MS) return true;
@@ -228,7 +275,7 @@ public final class ScreenRuntime {
         }
         net.exylia.lib.task.Tasks.of(owner).runAtEntityLater(player, 2L, () -> {
             LiveScreen open = OPEN.get(player.getUniqueId());
-            if (open == null || open.away()) quietEnd(player);
+            if (open == null || open.away() || open.board()) quietEnd(player);
         });
     }
 
@@ -262,6 +309,7 @@ public final class ScreenRuntime {
     /** Closes the screens a disabled plugin opened. Called by the library. */
     public static void release(Plugin plugin) {
         ScreenRoutes.release(plugin);
+        EYES_ONLY.removeIf(key -> key.startsWith(plugin.getName() + ":"));
         for (LiveScreen live : List.copyOf(OPEN.values())) {
             if (live.plugin() == plugin) end(live);
         }
@@ -417,7 +465,6 @@ public final class ScreenRuntime {
                 UUID id = gone.getUniqueId();
                 LiveScreen late = OPEN.get(id);
                 if (late != null && late.viewer() == gone) end(late);
-                WorldBoard.closeOf(gone);
                 net.exylia.lib.stage.Stage.left(gone);
                 if (org.bukkit.Bukkit.getPlayer(id) == null) {
                     CLOSED_AT.remove(id);
@@ -455,6 +502,8 @@ public final class ScreenRuntime {
             LiveScreen live = OPEN.get(event.getPlayer().getUniqueId());
             // Not shown yet (the viewer brought down to the floor first): it shows wherever they arrive.
             if (live != null && !live.standing()) return;
+            // A board follows its player, and a world change closes it.
+            if (live != null && live.board()) return;
             if (event.getTo() == null || event.getFrom().getWorld() != event.getTo().getWorld()
                     || event.getFrom().distanceSquared(event.getTo()) > 1) {
                 close(event.getPlayer().getUniqueId());

@@ -95,7 +95,7 @@ in-screen panel:
 - **Cursor**, how the arrow follows the mouse (1.546.0): Normal, Raw or Prediction. See "The cursor modes".
 - **Cursor assist**, Off or On (1.547.0): makes buttons easier to hit. See "Cursor assist".
 - **Reduced motion**, as `Screens.reducedMotion`.
-- **Menu style**, while `player-choice` is on: the server's choice, chest windows, screens or a floating board (1.617.0), for menus opened after.
+- **Menu style**, while `player-choice` is on: the server's choice, chest windows, screens or 3D screens (1.617.0), for menus opened after; between screens and 3D ones the open screen changes too, when the panel closes (1.813.0).
 - **Reset** forgets all of them.
 
 Sprint and jump together (Ctrl + Space) open and close it from anywhere, for a size so large the button is out of view.
@@ -398,27 +398,71 @@ board.remove(); // on disable: it is sent as packets, nothing is saved in the wo
 - It redraws every second (placeholders), on hover, on click and on `set`; each look keeps its display, so only
   what changed is sent and a box that goes is destroyed.
 - Drawn: boxes, outlines, text (a gradient takes its middle colour) and, since 1.617.0, items. Not drawn: images,
-  motion, tooltips.
+  motion, tooltips. Each player near sees one, so it keeps to what is cheap; a player's own menu in 3D is a board (below),
+  which draws all of it.
 
 ## Boards in front of the player (1.617.0)
 
-`Screens.of(plugin).openBoard(player, screen)` opens any screen as a board floating in front of one player, the
-way `open` puts it at their eyes. It returns a `ScreenSession` like `open` (`null` for a player whose client cannot draw it or while a
-camera holds the player), and `session(player)`, `close(player)` and `redrawAll` cover it too. One player has a
-screen or a board, never both: each open closes the other.
+**3D screens** (menu style `BOARD`): the same screen, HTML and CSS untouched, on a panel in the world in front of its
+player, whose own crosshair is the cursor. Made for laggy servers (the crosshair never waits for the server) and for
+players who do not get on with a drawn cursor or the window fit. Since 1.813.0 it is drawn by the same code as a screen at the eyes, so
+it shows pictures, items, gradients, tooltips, transitions, animations, toasts, dialogs and tours, and takes both buttons,
+shift-clicks, the wheel, keys and holds.
+
+**Every plugin gets it with no change**: `Screens.open`, routed menus and chest menus drawn as cards all open in 3D for a
+player whose style is `BOARD`, whether the plugin called `MenuStyles.boards(true)` or not (`MenuStyles.resolve` still
+answers `SCREEN` to one that did not). `Screens.of(plugin).openBoard(player, screen)` opens one in 3D whatever the style.
+A player has one screen at a time, of either kind; `session`, `close` and `redrawAll` cover both.
 
 - It stands `board.distance` blocks ahead of the eyes, at eye height, `board.width` blocks wide, upright whatever
-  the pitch. Nobody is frozen: the player walks, looks around, aims with the crosshair and clicks; a sneak-click is
-  a shift-click (`ScreenEvent.shift()`).
-- It follows lazily: when the eyes are more than 1.5 blocks from where it sat down, or the view turns more than 55°
+  the pitch. In front of a wall it stands nearer and is drawn as much smaller, so it looks the same size.
+- The button under the crosshair comes out of the panel with a dark edge and a lit rim (its own `hover-outline` when it
+  has one). A crosshair up to 4 pixels off a button is on it.
+- The player walks and looks around, and is held still only while the screen binds keys, a hold or
+  `keys="navigate"`: walking would press them. It takes a 1.21.2+ client, as keys do anywhere.
+- It follows lazily: when the eyes are more than 0.9 blocks from where it sat down, or the view turns more than 55°
   from it, its displays glide back in front (an entity teleport with a 6-tick client glide, nothing respawned). A
   move past 8 blocks (a teleport) draws it again there.
+- Every click and wheel step while it is open is the screen's, never the world's. The hotbar and the arm are hidden on
+  that client meanwhile and come back when it closes. The inventory is untouched: dropping (Q), swapping hands (F) and
+  picking a block do nothing until then, and an item given meanwhile stays out of sight with the rest.
+- Opening the inventory (E) over it shows the hotbar empty: a client does not say it opened it, so nothing can be given back
+  in time. The first click in it, or closing it, closes the screen and shows every item again; that click moves nothing.
+- An inventory already open when it goes up (its item was clicked there) is put away on that client, so the board shows at
+  once. An open chat goes with it, as when a chest opens. Another plugin's window stays over the board until it is closed.
 - It closes on a sneak with no click (`board.close-with-sneak`), damage, death, quit, a world change, a camera
-  taking the player, another window opening, `session.close()`, and a click whose handler calls
-  `closeInventory()` (chest code going to a game or a prompt), unless that click went on to ask something.
-- Drawn as a world screen (boxes, outlines, text, items); no pictures, motion or tooltips. A board is its player's:
-  no wall hides its buttons.
-- Questions (`inputs()`) asked from a board go to a dialog or chat, never a screen at the eyes.
+  taking the player, another window opening and `session.close()`. A click whose handler calls `closeInventory()` closes it as
+  [at the eyes](#windows-and-inputs-over-a-screen): only one written for a chest. Where the plugin knows boards (`openBoard`, or
+  a menu of one that called `MenuStyles.boards(true)`) any click's does, unless that click went on to ask something.
+- It never asks to fit the window, and its settings panel leaves out what only a drawn cursor has. Picking another menu
+  style there changes the open screen once the panel closes.
+
+### What is shown at the eyes instead
+
+Some screens need a quick cursor, so they open at the eyes for a `BOARD` player too:
+
+| Screen | How it is told |
+|---|---|
+| one that says so | `<screen flat>` or `Screen#flat(true)` (1.813.0) |
+| a timed game | `Screen#fit(false)` |
+| one that reads the cursor as it moves | its first `session.pointer(id)`: the open session moves to the eyes with its state, and the next opens there (told by its `name`; an unnamed one is moved each time) |
+| one with a preview `<window>` on screen | the open session moves to the eyes when the window shows: its stage is filmed from the eyes' own camera |
+
+### What differs in 3D, and why
+
+- **No `parallax`**: it follows the cursor, and a real panel already has depth.
+- **The backdrop and the scene end at the panel** instead of filling the view: the world is behind it.
+- **Chat, sidebar and the world stay**, so `quiet-chat` and `hide-sidebar` do nothing, and a chat answer to a click is
+  read in the chat rather than on a toast.
+- **Ctrl + Space does not open the settings**: it is a sprinting jump. Use the button beside the panel.
+- **Shift-click is a sneak-click**, not a sprint-click, since sprinting is walking here.
+- **`keys="navigate"` moves the highlight, not the crosshair**: the server cannot turn the player's view without a jolt.
+  The next turn of the mouse takes the highlight back.
+- **Speed, mode and cursor assist do nothing**: the crosshair is the client's. The 4 pixels above stand for them.
+- **Items lie almost flat** on the panel, as on a screen, so they never reach through what is over them; an `<item3d>` stands out
+  from it.
+- **Cost**: the displays of the same screen at the eyes, 2 for the panel's edge and up to 7 for the raised button; one entity
+  task every 2 ticks per open board (a distance and an angle), and one teleport per display when it follows.
 
 ```yaml
 # screens.yml
@@ -426,12 +470,6 @@ board:
   distance: 2.6          # blocks in front of the eyes
   width: 4.2             # blocks across
   close-with-sneak: true # a sneak with no click closes it
-```
-
-Plugin menus open as boards when the viewer's style is `BOARD` and the plugin said it handles them, on enable:
-
-```java
-MenuStyles.of(this).boards(true);
 ```
 
 ## Markup (since 1.485.0)
@@ -488,7 +526,7 @@ that is not well-formed throws, when it is read.
 
 | Tag | Does |
 | --- | --- |
-| `screen` | The root. `size="WxH"`, `backdrop="{token}"` (or a `linear-gradient(...)`, 1.497.0), `wheel="true"`, `scene="img/x.png"` and `parallax="3"` (1.497.0, see [Backgrounds](#backgrounds-14970)) |
+| `screen` | The root. `size="WxH"`, `backdrop="{token}"` (or a `linear-gradient(...)`, 1.497.0), `wheel="true"`, `scene="img/x.png"` and `parallax="3"` (1.497.0, see [Backgrounds](#backgrounds-14970)). `flat` (1.813.0) keeps it at the eyes for players on 3D screens |
 | `panel`, `column`, `row`, `box` | Boxes; `panel` is a themed column, `row` runs across |
 | `text`, `h1`, `h2`, `b`, `small`, `p`, `span`, `label` | Text; an element with only text is one text box |
 | `button` | A themed box with an `action` |
@@ -1393,7 +1431,7 @@ Every plugin's chest menus can open as screens with no code of its own. Which on
 |---|---|---|
 | `CLASSIC` | chest windows, the default | `CLASSIC` |
 | `SCREEN` | a screen at the eyes; the player stands still | `SCREEN` |
-| `BOARD` (1.617.0) | a board floating in front of the player, who keeps walking ([Boards in front of the player](#boards-in-front-of-the-player-1617-0)) | `BOARD`, `BOARDS` |
+| `BOARD` (1.617.0) | the same screen in 3D, on a panel in front of the player, who keeps walking and aims with the crosshair ([Boards in front of the player](#boards-in-front-of-the-player-1617-0)) | `BOARD`, `BOARDS` |
 
  `Menus.of(plugin).open*`
 asks `MenuStyles` on every open; in `SCREEN` the chest menu still runs as always (rows, context, actions, pages,
@@ -1440,10 +1478,11 @@ The first rule that answers wins:
 | 5 | The server's choice for that plugin | `plugins/ExyliaLib/screens.yml` `plugins: {ExyliaJobs: SCREEN}` |
 | 6 | The server's default, `CLASSIC` as shipped | `screens.yml` `default-style` |
 
-Whatever rule answers `BOARD`, a plugin that has not called `MenuStyles.of(plugin).boards(true)` gets `SCREEN`
-instead, so a server can choose boards everywhere and plugins that do not handle them keep screens. Rule 1 still
-gives `CLASSIC`. `screens(player)` is true for `SCREEN` and `BOARD` (both are drawn as screens); ask `resolve` to
-tell them apart. A game's form follows `SCREEN` only: a `BOARD` player plays games in the world.
+Whatever rule answers `BOARD`, the library shows that plugin's screens in 3D when they open (1.813.0). `resolve` answers
+`SCREEN` in its place to a plugin that has not called `MenuStyles.of(plugin).boards(true)`, so code written before `BOARD`
+never meets a value it does not know. Rule 1 still
+gives `CLASSIC`. `screens(player)` is true for `SCREEN` and `BOARD`. A game's form follows what `resolve` answers: `SCREEN` plays on a
+screen, `CLASSIC` and `BOARD` in the world.
 
 ### Trying a style: `/exylialib style`
 
@@ -1480,7 +1519,7 @@ MenuStyles.of(this).defaultStyle(() -> settings.get().ui().menuStyle());   // "C
 | Call | Answers |
 |---|---|
 | `MenuStyles.of(plugin).resolve(player)` / `.screens(player)` | the style that player gets for that plugin now |
-| `MenuStyles.of(plugin).boards(true)` | this plugin opens `BOARD` menus as boards; without it they are `SCREEN` |
+| `MenuStyles.of(plugin).boards(true)` | this plugin knows `BOARD`, so `resolve` may answer it; its screens open in 3D either way |
 | `MenuStyles.canShowScreens(player)` | rule 1 |
 | `MenuStyles.choice(player)` / `MenuStyles.choose(player, style)` | the player's own pick (`null` = the server's); kept across restarts, any thread |
 | `MenuStyles.choosable()` | whether `player-choice` is on |

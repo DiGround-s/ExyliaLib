@@ -70,7 +70,8 @@ final class MenuScreens {
     }
 
     static Opener opener = (plugin, viewer, screen, board) -> board
-            ? Screens.of(plugin).openBoard(viewer, screen) : Screens.of(plugin).open(viewer, screen);
+            ? net.exylia.lib.screen.internal.ScreenRuntime.open(plugin, viewer, screen, true, MenuStyles.of(plugin).boards())
+            : Screens.of(plugin).open(viewer, screen);
 
     private MenuScreens() {
     }

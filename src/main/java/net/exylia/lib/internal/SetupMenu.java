@@ -14,6 +14,7 @@ import net.exylia.lib.text.Lore;
 import net.exylia.lib.text.Palette;
 import net.exylia.lib.text.Phrases;
 import net.exylia.lib.text.Text;
+import net.exylia.lib.ui.MenuStyle;
 import net.exylia.lib.ui.PluginMenus;
 import net.exylia.lib.ui.UiEntry;
 import net.exylia.lib.ui.UiKeys;
@@ -129,7 +130,7 @@ public final class SetupMenu {
                 Phrases.tr("Language"), Phrases.tr("Setup · step 1"),
                 List.of(Phrases.tr("Every plugin set to {highlight}default"),
                         Phrases.tr("speaks the language chosen here."))));
-        target.load(MENUS, page(27, "12,13,14", 22, "CHEST", Lore.Tone.INFO,
+        target.load(MENUS, page(27, slots(4, 1), 22, "CHEST", Lore.Tone.INFO,
                 Phrases.tr("Menus"), Phrases.tr("Setup · step 2"),
                 List.of(Phrases.tr("How the menus of every plugin open."),
                         Phrases.tr("A client that cannot draw screens"),
@@ -195,9 +196,9 @@ public final class SetupMenu {
                 player -> open(player, LANGUAGE)));
         cards.add(card("menus", "CHEST", Lore.name(tone, Phrases.tr("Setup"), Phrases.tr("Menus")), false,
                 Lore.of(tone).subtitle(Phrases.tr("Step 2"))
-                        .section(Phrases.tr("Information")).text(Phrases.tr("Chest windows or full screens."))
+                        .section(Phrases.tr("Information")).text(Phrases.tr("Chest windows or screens."))
                         .section("✦", Phrases.tr("Status")).stat("eye", "info", Phrases.tr("Style"), styleName())
-                        .action(Phrases.tr("Click to choose")).note(Phrases.tr("Three ways, applied at once.")),
+                        .action(Phrases.tr("Click to choose")).note(Phrases.tr("Four ways, applied at once.")),
                 player -> open(player, MENUS)));
         Palette palette = palette();
         cards.add(card("look", themeIcon(palette), Lore.name(tone, Phrases.tr("Setup"), Phrases.tr("Look")), false,
@@ -386,6 +387,7 @@ public final class SetupMenu {
 
     private static final String CLASSIC = "CLASSIC";
     private static final String SCREEN = "SCREEN";
+    private static final String BOARD = "BOARD";
     private static final String CHOICE = "CHOICE";
 
     private static List<UiEntry> menuCards() {
@@ -395,9 +397,11 @@ public final class SetupMenu {
                         Phrases.tr("Classic inventory menus."), Phrases.tr("Every client draws them.")),
                 styleCard(SCREEN, "ITEM_FRAME", Phrases.tr("Screens"), current,
                         Phrases.tr("Full-screen menus with a"), Phrases.tr("cursor, drawn on 1.21.4+.")),
+                styleCard(BOARD, "ENDER_EYE", Phrases.tr("3D screens"), current,
+                        Phrases.tr("The same screens in the world,"), Phrases.tr("aimed at with the crosshair.")),
                 styleCard(CHOICE, "PLAYER_HEAD", Phrases.tr("Players choose"), current,
                         Phrases.tr("Each player picks in {highlight}/settings{letters}."),
-                        Phrases.tr("Chest windows until they do.")));
+                        Phrases.tr("{0} until they do.", defaultName())));
     }
 
     private static UiEntry styleCard(String key, String icon, String name, String current, String first, String second) {
@@ -444,12 +448,29 @@ public final class SetupMenu {
         if (library == null) return CLASSIC;
         ScreenSettings settings = library.screensFile().get();
         if (settings.playerChoice()) return CHOICE;
-        return SCREEN.equalsIgnoreCase(settings.defaultStyle()) ? SCREEN : CLASSIC;
+        return defaultKey(settings);
+    }
+
+    /** The default style as its card's key, however the file spells it. */
+    private static String defaultKey(ScreenSettings settings) {
+        MenuStyle style = MenuStyle.parse(settings.defaultStyle());
+        return style == MenuStyle.SCREEN ? SCREEN : style == MenuStyle.BOARD ? BOARD : CLASSIC;
     }
 
     private static String styleName() {
-        return switch (styleKey()) {
+        return styleName(styleKey());
+    }
+
+    /** What players who never chose get, for the card that lets them. */
+    private static String defaultName() {
+        ExyliaLib library = SetupWizard.library();
+        return styleName(library == null ? CLASSIC : defaultKey(library.screensFile().get()));
+    }
+
+    private static String styleName(String key) {
+        return switch (key) {
             case SCREEN -> Phrases.tr("Screens");
+            case BOARD -> Phrases.tr("3D screens");
             case CHOICE -> Phrases.tr("Players choose");
             default -> Phrases.tr("Chest windows");
         };

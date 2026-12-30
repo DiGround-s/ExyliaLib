@@ -1800,7 +1800,7 @@ Done: Listo
 Server's choice: Lo que elija el servidor
 Chest windows: Ventanas de cofre
 Screens: Pantallas
-Floating board: Tablero flotante
+'3D screens': 'Pantallas 3D'
 Ctrl + Space opens this from anywhere: Ctrl + Espacio lo abre desde cualquier lado
 'First screen: set its size and cursor speed': 'Primera pantalla: ajusta su tamaño y la velocidad del cursor'
 Type to narrow it down: 'Escribe para acotar'
@@ -1860,8 +1860,10 @@ A client that cannot draw screens: Un cliente que no puede dibujar pantallas
 A port is 1 to 65535: Un puerto va de 1 a 65535
 Address: Dirección
 Admins stop being invited.: Se deja de invitar a los admins.
-Chest windows or full screens.: Ventanas de cofre o pantallas completas.
-Chest windows until they do.: Ventanas de cofre hasta que lo hagan.
+'Chest windows or screens.': 'Ventanas de cofre o pantallas.'
+'The same screens in the world,': 'Las mismas pantallas en el mundo,'
+'aimed at with the crosshair.': 'apuntadas con la mira.'
+'{0} until they do.': '{0} hasta que lo hagan.'
 Choose the language, menus, colours: Elige el idioma, los menús, los colores
 Classic inventory menus.: Menús de inventario clásicos.
 Click to apply: Clic para aplicar
@@ -1945,7 +1947,7 @@ Theme: Tema
 This server: Este servidor
 This server only: Solo este servidor
 This server's name: Nombre de este servidor
-Three ways, applied at once.: Tres formas, aplicadas al instante.
+'Four ways, applied at once.': 'Cuatro formas, aplicadas al instante.'
 Through the database: A través de la base de datos
 Turns /settings on after a restart.: Activa /settings tras reiniciar.
 User: Usuario

@@ -46,21 +46,22 @@ import java.util.Map;
 @Comment("")
 @Comment("CLASSIC opens chest windows. SCREEN opens full-screen menus drawn")
 @Comment("in front of the player, with a mouse cursor and no resource pack.")
-@Comment("BOARD floats the menu as a panel in the world in front of the")
-@Comment("player, who keeps walking and aims with the crosshair; a plugin")
-@Comment("that has no boards shows SCREEN instead.")
+@Comment("BOARD opens the same screens in 3D: a panel in the world in front")
+@Comment("of the player, who keeps walking and aims with the crosshair, so")
+@Comment("lag never moves the cursor and nobody fits a window. Timed games")
+@Comment("open as SCREEN.")
 @Comment("A client that cannot draw screens (Bedrock, or older than 1.20.2)")
 @Comment("always gets chest windows.")
 @Comment("")
 @Comment("Run /exylialib reload after editing. No restart is needed.")
-@Menu.About({"How menus open on this server:", "chest windows or screens."})
+@Menu.About({"How menus open on this server:", "chest windows, screens or 3D ones."})
 public record ScreenSettings(
 
         @Comment("The style of every plugin that does not set its own")
         @Comment("menu-style (or sets it to DEFAULT). CLASSIC, SCREEN or BOARD.")
         @Menu.Label("Default style") @Menu.Icon("CHEST")
         @Menu.About({"How menus open unless a plugin", "or the player says otherwise."})
-        @Menu.Choices(value = {"CLASSIC", "SCREEN", "BOARD"}, labels = {"Chest windows", "Screens", "Floating board"})
+        @Menu.Choices(value = {"CLASSIC", "SCREEN", "BOARD"}, labels = {"Chest windows", "Screens", "3D screens"})
         String defaultStyle,
 
         @Comment("Whether players may choose chest windows or screens for")

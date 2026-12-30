@@ -1807,7 +1807,7 @@ Done: Fertig
 Server's choice: Was der Server vorgibt
 Chest windows: Truhenfenster
 Screens: Bildschirme
-Floating board: Schwebendes Brett
+'3D screens': '3D-Bildschirme'
 Ctrl + Space opens this from anywhere: Strg + Leertaste öffnet es von überall
 'First screen: set its size and cursor speed': 'Erster Bildschirm: Passe Größe und Cursorgeschwindigkeit an'
 Type to narrow it down: Tippe, um einzugrenzen
@@ -1867,8 +1867,10 @@ A client that cannot draw screens: Ein Client, der keine Bildschirme darstellen 
 A port is 1 to 65535: Ein Port reicht von 1 bis 65535
 Address: Adresse
 Admins stop being invited.: Admins werden nicht mehr eingeladen.
-Chest windows or full screens.: Truhenfenster oder Vollbild-Bildschirme.
-Chest windows until they do.: Truhenfenster, bis sie es können.
+'Chest windows or screens.': 'Truhenfenster oder Bildschirme.'
+'The same screens in the world,': 'Dieselben Bildschirme in der Welt,'
+'aimed at with the crosshair.': 'mit dem Fadenkreuz bedient.'
+'{0} until they do.': '{0}, bis sie wählen.'
 Choose the language, menus, colours: Wähle Sprache, Menüs und Farben
 Classic inventory menus.: Klassische Inventarmenüs.
 Click to apply: Klicke zum Anwenden
@@ -1952,7 +1954,7 @@ Theme: Design
 This server: Dieser Server
 This server only: Nur dieser Server
 This server's name: Name dieses Servers
-Three ways, applied at once.: Drei Varianten, sofort angewendet.
+'Four ways, applied at once.': 'Vier Arten, sofort angewendet.'
 Through the database: Über die Datenbank
 Turns /settings on after a restart.: Aktiviert /settings nach einem Neustart.
 User: Benutzer

@@ -54,7 +54,7 @@
           </row>
           <grid source="items" columns="6" rows="2" track="%item_id%">
             <card action="toast info Picked %item_name%" action-shift="toast warning Shift-clicked %item_name%"
-                  tooltip="%item_name%<nl>{letters_black}Click or Ctrl-click">
+                  tooltip="%item_name%<nl>{letters_black}Click or Ctrl-click (Shift in 3D)">
               <item material="%item_id%"/>
               <small>%item_name%</small>
             </card>
@@ -100,7 +100,7 @@
             <h2>Keys</h2>
             <key-hint key="W A S D">Move between boxes</key-hint>
             <key-hint key="Space">Click the focused box</key-hint>
-            <key-hint key="Ctrl">Hold for a shift-click</key-hint>
+            <key-hint key="Ctrl">Shift-click (3D: Shift)</key-hint>
             <key-hint key="Shift">Close</key-hint>
           </column>
         </row>

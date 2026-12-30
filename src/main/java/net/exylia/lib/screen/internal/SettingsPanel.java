@@ -46,21 +46,8 @@ final class SettingsPanel {
                     .tooltip("{letters}" + Phrases.tr("Match screens and the HUD to your FOV and window"))));
         }
 
-        double speed = ScreenPreferences.sensitivity(id);
-        panel.add(row("Cursor speed",
-                stepper("speed", String.format(Locale.ROOT, "%.1f", speed),
-                        event -> ScreenPreferences.sensitivity(player, Math.round((speed - 0.1) * 10) / 10.0),
-                        event -> ScreenPreferences.sensitivity(player, Math.round((speed + 0.1) * 10) / 10.0))));
-
-        CursorLead.Mode cursor = ScreenPreferences.cursorMode(id);
-        panel.add(row("Cursor", button("cursor", "{info}" + Phrases.tr(cursor.label),
-                event -> ScreenPreferences.cursorMode(player, cursor.next())).width(70)
-                .tooltip("{letters}" + Phrases.tr(cursor.about))));
-
-        boolean assist = ScreenPreferences.cursorAssist(id);
-        panel.add(row("Cursor assist", button("assist", (assist ? "{success}" : "{letters_black}")
-                        + Phrases.tr(assist ? "On" : "Off"), event -> ScreenPreferences.cursorAssist(player, !assist)).width(70)
-                .tooltip("{letters}" + Phrases.tr("Makes buttons easier to hit, never on a game board"))));
+        // A board's cursor is the player's own crosshair: nothing here moves it.
+        if (!live.board()) cursor(panel, player, id);
 
         boolean reduced = ScreenPreferences.reducedMotionChosen(id);
         panel.add(row("Reduced motion", button("motion", (reduced ? "{success}" : "{letters_black}")
@@ -86,9 +73,28 @@ final class SettingsPanel {
                 button("reset", "{error}" + Phrases.tr("Reset"), event -> ScreenPreferences.reset(player)).grow(1).assist(false),
                 button("done", "{letters}" + Phrases.tr("Done"), event -> live.settings(false)).background("{primary}").grow(1))
                 .gap(4));
-        panel.add(words("{letters_black}" + Phrases.tr("Ctrl + Space opens this from anywhere")).scale(0.7)
+        if (!live.board()) panel.add(words("{letters_black}" + Phrases.tr("Ctrl + Space opens this from anywhere")).scale(0.7)
                 .textAlign(Node.Align.CENTER));
         return panel;
+    }
+
+    /** How the cursor moves, for a screen that draws one. */
+    private static void cursor(Node panel, Player player, UUID id) {
+        double speed = ScreenPreferences.sensitivity(id);
+        panel.add(row("Cursor speed",
+                stepper("speed", String.format(Locale.ROOT, "%.1f", speed),
+                        event -> ScreenPreferences.sensitivity(player, Math.round((speed - 0.1) * 10) / 10.0),
+                        event -> ScreenPreferences.sensitivity(player, Math.round((speed + 0.1) * 10) / 10.0))));
+
+        CursorLead.Mode cursor = ScreenPreferences.cursorMode(id);
+        panel.add(row("Cursor", button("cursor", "{info}" + Phrases.tr(cursor.label),
+                event -> ScreenPreferences.cursorMode(player, cursor.next())).width(70)
+                .tooltip("{letters}" + Phrases.tr(cursor.about))));
+
+        boolean assist = ScreenPreferences.cursorAssist(id);
+        panel.add(row("Cursor assist", button("assist", (assist ? "{success}" : "{letters_black}")
+                        + Phrases.tr(assist ? "On" : "Off"), event -> ScreenPreferences.cursorAssist(player, !assist)).width(70)
+                .tooltip("{letters}" + Phrases.tr("Makes buttons easier to hit, never on a game board"))));
     }
 
     /** The small button at a screen's bottom right. */
@@ -100,6 +106,8 @@ final class SettingsPanel {
             // No item registry outside a server (a unit test).
             icon = words("{letters}*");
         }
+        // In the world there is no backdrop behind it.
+        if (live.board()) icon.background("{primary}20");
         return icon.id("~gear").padding(3)
                 .hover("{primary}40").outline("{primary}30", 1).tooltip("{letters}" + Phrases.tr("Screen settings"))
                 .onClick(event -> live.settings(true));
@@ -107,7 +115,9 @@ final class SettingsPanel {
 
     /** The small button at a screen's top right: closes it, as Shift does. */
     static Node closeButton(LiveScreen live) {
-        return words("{letters}✕").textAlign(Node.Align.CENTER).id("~close").padding(3)
+        Node close = words("{letters}✕").textAlign(Node.Align.CENTER);
+        if (live.board()) close.background("{error}20");
+        return close.id("~close").padding(3)
                 .hover("{error}50").outline("{error}30", 1).tooltip("{letters}" + Phrases.tr("Close"))
                 .onClick(event -> {
                     if (live.open()) live.close();
@@ -125,7 +135,7 @@ final class SettingsPanel {
         return Phrases.tr(switch (style) {
             case CLASSIC -> "Chest windows";
             case SCREEN -> "Screens";
-            case BOARD -> "Floating board";
+            case BOARD -> "3D screens";
         });
     }
 
