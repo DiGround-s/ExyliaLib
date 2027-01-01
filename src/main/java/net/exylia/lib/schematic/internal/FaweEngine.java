@@ -38,6 +38,8 @@ import java.util.UUID;
  */
 final class FaweEngine implements SchematicEngine {
 
+    private static final Object SAVING = new Object();
+
     /**
      * Clipboards held in memory, by absolute file path.
      *
@@ -83,23 +85,28 @@ final class FaweEngine implements SchematicEngine {
                 BlockVector3.at(bounds.maxX(), bounds.maxY(), bounds.maxZ()));
         BlockArrayClipboard clipboard = inMemory(region);
 
+        // One save at a time: two reading the same chunks (an arena's bounds and
+        // its copy bounds) deadlock inside FAWE, each holding the lock the other
+        // waits for, and neither future ever completes.
         // changeSetNull, not the deprecated disableHistory: FAWE 2.8.4
         // deprecates the latter and the build carries zero warnings. History is
         // off either way — an arena regenerated between matches is not
         // something anyone will undo, and recording it would be a second copy
         // of every block.
-        try (EditSession session = WorldEdit.getInstance().newEditSessionBuilder()
-                .world(target)
-                .changeSetNull()
-                .limitUnlimited()
-                .build()) {
-            ForwardExtentCopy copy = new ForwardExtentCopy(session, region, clipboard,
-                    region.getMinimumPoint());
-            copy.setCopyingEntities(copyEntities);
-            // Biomes belong to the world, not to the build: a schematic pasted
-            // elsewhere should not drag its climate along.
-            copy.setCopyingBiomes(false);
-            Operations.complete(copy);
+        synchronized (SAVING) {
+            try (EditSession session = WorldEdit.getInstance().newEditSessionBuilder()
+                    .world(target)
+                    .changeSetNull()
+                    .limitUnlimited()
+                    .build()) {
+                ForwardExtentCopy copy = new ForwardExtentCopy(session, region, clipboard,
+                        region.getMinimumPoint());
+                copy.setCopyingEntities(copyEntities);
+                // Biomes belong to the world, not to the build: a schematic pasted
+                // elsewhere should not drag its climate along.
+                copy.setCopyingBiomes(false);
+                Operations.complete(copy);
+            }
         }
 
         try (OutputStream out = new FileOutputStream(destination);
