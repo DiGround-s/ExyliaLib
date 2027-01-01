@@ -18,6 +18,7 @@
     ],
     "servicios": [
       "action",
+      "addon",
       "block",
       "chat",
       "command",
@@ -139,6 +140,7 @@
   "owners": {
     "internal/LibrarySettings(\\$.*)?": "soporte",
     "internal/PerPlugin(\\$.*)?": "soporte",
+    "internal/MinimumVersion(\\$.*)?": "soporte",
     "internal/PacketEventsVersion(\\$.*)?": "soporte",
     "internal/PacketEventsPresent(\\$.*)?": "soporte",
     "internal/LibPacketListeners(\\$.*)?": "soporte",
@@ -302,9 +304,6 @@
     ],
     "session -> ui": [
       "session/internal/TransitHolds -> ui/Menus"
-    ],
-    "soporte -> internal": [
-      "internal/PacketEventsVersion -> internal/MinimumVersion"
     ],
     "spatial -> cosmetic": [
       "spatial/SpatialCatalog -> cosmetic/CosmeticPurchases",

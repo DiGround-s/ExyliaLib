@@ -53,6 +53,7 @@ Count an action for Rewards or Journey goals | `Objectives.fire` | [objectives.m
 - [ability](ability.md): Abilities ContextKey AreaBreaks +1
 - [action](actions.md): Actions ActionContext ActionArguments +2
 - [actionbar](actionbars.md): ActionBars
+- [addon](addons.md): Addons
 - [analytics](analytics.md): Analytics
 - [block](blocks.md): Blocks PlacedBlocks BlockFills +3
 - [camera](cameras.md): Cameras WorldShot CameraShot +2

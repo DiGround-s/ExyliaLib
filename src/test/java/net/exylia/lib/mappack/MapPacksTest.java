@@ -15,12 +15,17 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -135,5 +140,61 @@ class MapPacksTest {
         assertEquals(Cuboid.blocks(1026, 65, 1, 1027, 66, 5),
                 map.box(JsonParser.parseString("[2, 1, 1, 3, 2, 5]").getAsJsonArray()));
         assertTrue(map.json().has("size"));
+    }
+
+    private void zip(String name, Map<String, String> entries) throws IOException {
+        File file = new File(folder, "addons/" + name);
+        file.getParentFile().mkdirs();
+        try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(file))) {
+            for (Map.Entry<String, String> entry : entries.entrySet()) {
+                out.putNextEntry(new ZipEntry(entry.getKey()));
+                out.write(entry.getValue().getBytes(StandardCharsets.UTF_8));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("an add-on zip is a pack, after the jars, without repeating their maps")
+    void archives() throws IOException {
+        Plugin own = plugin("Own", folder, Map.of("test-pack/pack.yml", "maps: [a]"));
+        FakeServer.plugins(own);
+        zip("extra.zip", Map.of("addon.yml", "plugin: own", "pack.yml", "id: extra\nmaps: [a, b]", "maps/b.json", "{\"type\": \"x\"}"));
+        zip("other.zip", Map.of("addon.yml", "plugin: Another", "pack.yml", "maps: [c]"));
+        zip("empty.zip", Map.of("readme.txt", "nothing"));
+        MapPacks packs = builder(own).archives("addons").build();
+
+        assertEquals(List.of("a", "b"), packs.ids());
+        assertEquals(List.of("a", "b"), packs.pending(null, false));
+        MapPack extra = packs.packs().get(1);
+        assertEquals("extra", extra.id());
+        assertEquals("x", extra.meta("b").get("type").getAsString());
+        org.junit.jupiter.api.Assertions.assertThrows(IOException.class, () -> extra.schematic("b"));
+        assertEquals(List.of("a"), builder(own).build().ids());
+    }
+
+    @Test
+    @DisplayName("maps an add-on gains later wait for an admin; its first ones do not")
+    void added() throws IOException {
+        Plugin own = plugin("Own", folder, Map.of());
+        FakeServer.plugins(own);
+        zip("extra.zip", Map.of("addon.yml", "plugin: Own", "pack.yml", "id: extra\nmaps: [a]"));
+        MapPacks packs = builder(own).archives("addons").build();
+        assertEquals(List.of(), packs.added());
+
+        packs.installNew();
+        zip("extra.zip", Map.of("addon.yml", "plugin: Own", "pack.yml", "id: extra\nmaps: [a, b]"));
+        assertEquals(List.of("b"), packs.added());
+        assertEquals(List.of("b"), builder(own).archives("addons").build().added());
+        assertEquals(List.of("a", "b"), packs.pending(null, false));
+    }
+
+    @Test
+    @DisplayName("who had the maps from a jar is asked about the new ones too")
+    void addedAfterJar() throws IOException {
+        Files.writeString(new File(folder, "map-packs.yml").toPath(), "installed:\n  a: {slot: 0, pack: extra, map: a}\n");
+        Plugin own = plugin("Own", folder, Map.of());
+        FakeServer.plugins(own);
+        zip("extra.zip", Map.of("addon.yml", "plugin: Own", "pack.yml", "id: extra\nmaps: [a, b]"));
+        assertEquals(List.of("b"), builder(own).archives("addons").build().added());
     }
 }

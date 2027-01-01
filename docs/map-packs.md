@@ -45,6 +45,18 @@ packs.world().thenAccept(world -> packs.installed().forEach(map -> arenas.regist
 - `pending(only, replace)` lists what an install with the same arguments would do: use it for "nothing new" and "installing N maps" messages. `ids()` feeds a command's suggestions. `anyInstalled()` says whether the world is worth loading when every pack is gone.
 - The world is `Worlds.persistentVoid` with quiet rules (`MapPacks.quietRules(world)`: no mobs, weather, daylight, fire or random ticks).
 
+## Add-on zips
+
+`archives("addons")` also reads the zips in that folder of the plugin's data folder (since 1.814.0). [`Addons`](addons.md) leaves there what the license owns; an admin may put one by hand. A zip is read in place, never extracted:
+
+```
+addon.yml                 # plugin: ExyliaEvents, min-version: 1.15.0 (optional), id, name, version
+pack.yml, maps/...        # the same as in a jar, at the top level
+README.txt
+```
+
+Jars come first: a map carried by both is installed once. Use `installNew()` on each start instead of `install(null, false)`: it installs the whole add-on the first time, and leaves the maps a **later version** brought for an admin. `added()` lists those, to tell them; `install(null, false)` from a command installs them. Nothing installed is ever replaced without `replace`.
+
 ## Threads
 
 Installs run one at a time, queued: two installs asked back to back never paste the same map twice. Reading the jar and pasting happen off the server threads; the installer runs on the global thread (the main thread on Paper). Every future completes; a failing map is logged and reported, and the next one still runs.
@@ -55,4 +67,4 @@ It does not turn, recolour or randomise a map (paste a template with `PasteOptio
 
 ## Source and tests
 
-`src/main/java/net/exylia/lib/mappack/`; `MapPacksTest` covers discovery, pending ids, slot persistence and `PackedMap` coordinates.
+`src/main/java/net/exylia/lib/mappack/`; `MapPacksTest` covers discovery, add-on zips, pending ids, slot persistence and `PackedMap` coordinates.

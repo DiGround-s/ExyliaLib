@@ -57,7 +57,7 @@ public final class MinimumVersion {
      * A suffix such as {@code -rc1} is ignored; an unreadable version is never
      * reported as older.
      */
-    static boolean olderThan(String version, String minimum) {
+    public static boolean olderThan(String version, String minimum) {
         int[] a = parse(version);
         int[] b = parse(minimum);
         if (a == null || b == null) return false;

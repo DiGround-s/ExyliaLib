@@ -1,6 +1,8 @@
 package net.exylia.lib.mappack;
 
 import com.google.gson.JsonObject;
+import net.exylia.lib.addon.Addons;
+import net.exylia.lib.internal.MinimumVersion;
 import net.exylia.lib.schematic.PluginSchematics;
 import net.exylia.lib.schematic.SchematicResult;
 import net.exylia.lib.schematic.Schematics;
@@ -12,6 +14,7 @@ import org.bukkit.Difficulty;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -26,11 +29,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -74,6 +83,8 @@ public final class MapPacks {
     private final Plugin plugin;
     private final String root;
     private final boolean ownJarOnly;
+    private final @Nullable File archives;
+    private final Set<String> warned = ConcurrentHashMap.newKeySet();
     private final File stateFile;
     private final String worldName;
     private final Key worldKey;
@@ -90,6 +101,7 @@ public final class MapPacks {
         this.plugin = builder.plugin;
         this.root = builder.root;
         this.ownJarOnly = builder.ownJarOnly;
+        this.archives = builder.archives == null ? null : new File(plugin.getDataFolder(), builder.archives);
         this.stateFile = new File(plugin.getDataFolder(), builder.stateFile);
         this.worldName = builder.worldName;
         this.worldKey = builder.worldKey;
@@ -125,7 +137,7 @@ public final class MapPacks {
     // Reading
     // ------------------------------------------------------------------
 
-    /** Every pack found: this plugin's own, or every enabled plugin's, per the builder. */
+    /** Every pack found: this plugin's own, or every enabled plugin's, per the builder, then those in {@link Builder#archives}. */
     public @NotNull List<MapPack> packs() {
         List<MapPack> found = new ArrayList<>();
         for (Plugin candidate : ownJarOnly ? List.of(plugin) : List.of(Bukkit.getPluginManager().getPlugins())) {
@@ -141,18 +153,56 @@ public final class MapPacks {
                 plugin.getLogger().log(Level.WARNING, "Map pack in " + candidate.getName() + " could not be read", failure);
             }
         }
+        File[] zips = archives == null ? null
+                : archives.listFiles((dir, name) -> name.toLowerCase(Locale.ROOT).endsWith(".zip"));
+        if (zips != null) {
+            Arrays.sort(zips);
+            for (File zip : zips) {
+                MapPack pack = archive(zip);
+                if (pack != null) {
+                    found.add(pack);
+                }
+            }
+        }
         return found;
+    }
+
+    /** The pack in a zip, or {@code null} when it has none this plugin can use; why is said once. */
+    private @Nullable MapPack archive(File zip) {
+        try {
+            YamlConfiguration addon = yaml(zip, "addon.yml");
+            String target = addon.getString("plugin", plugin.getName());
+            if (!target.equalsIgnoreCase(plugin.getName())) {
+                throw new IOException("it is an add-on for " + target);
+            }
+            String minimum = addon.getString("min-version");
+            if (minimum != null && MinimumVersion.olderThan(Addons.versionOf(plugin), minimum)) {
+                throw new IOException("it needs " + plugin.getName() + " " + minimum + " or newer");
+            }
+            return new MapPack(plugin, "", yaml(zip, "pack.yml"), zip);
+        } catch (IOException | RuntimeException failure) {
+            if (warned.add(zip.getName() + zip.lastModified())) {
+                plugin.getLogger().warning("Add-on " + zip.getName() + " was not read: " + failure.getMessage());
+            }
+            return null;
+        }
+    }
+
+    private static YamlConfiguration yaml(File zip, String name) throws IOException {
+        try (InputStream in = MapPack.entry(zip, name)) {
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        }
     }
 
     /** The install ids every pack offers, in install order. */
     public @NotNull List<String> ids() {
-        List<String> all = new ArrayList<>();
+        Set<String> all = new LinkedHashSet<>();
         for (MapPack pack : packs()) {
             for (String map : pack.maps()) {
                 all.addAll(ids.apply(pack, map));
             }
         }
-        return all;
+        return List.copyOf(all);
     }
 
     /**
@@ -168,6 +218,58 @@ public final class MapPacks {
             out.add(job.id);
         }
         return out;
+    }
+
+    /**
+     * The ids a newer version of an add-on brought to a server that already had
+     * it: {@link #installNew} leaves them for an admin to ask for.
+     *
+     * @return the ids, in install order
+     * @since 1.814.0
+     */
+    public @NotNull List<String> added() {
+        return added(packs());
+    }
+
+    private synchronized List<String> added(List<MapPack> packs) {
+        Set<String> had = new HashSet<>();
+        ConfigurationSection installed = state.getConfigurationSection("installed");
+        if (installed != null) {
+            for (String id : installed.getKeys(false)) {
+                had.add(installed.getString(id + ".pack", ""));
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (Job job : jobs(packs, null, false)) {
+            String pack = job.pack.id();
+            boolean known = state.contains("offered." + pack);
+            if (job.pack.archive() != null && (known || had.contains(pack))
+                    && !state.getStringList("offered." + pack).contains(job.id)) {
+                out.add(job.id);
+            }
+        }
+        return out;
+    }
+
+    /** What the first install of each add-on covers: later ids are {@link #added()}. */
+    private synchronized void offer(List<MapPack> packs) {
+        List<String> added = added(packs);
+        boolean changed = false;
+        for (MapPack pack : packs) {
+            if (pack.archive() == null || state.contains("offered." + pack.id())) {
+                continue;
+            }
+            List<String> first = new ArrayList<>();
+            for (String map : pack.maps()) {
+                first.addAll(ids.apply(pack, map));
+            }
+            first.removeAll(added);
+            state.set("offered." + pack.id(), first);
+            changed = true;
+        }
+        if (changed) {
+            save();
+        }
     }
 
     /** Whether an id was installed and recorded. */
@@ -191,10 +293,11 @@ public final class MapPacks {
             return List.of();
         }
         List<PackedMap> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
         for (MapPack pack : packs()) {
             for (String map : pack.maps()) {
                 for (String id : ids.apply(pack, map)) {
-                    if (!isInstalled(id)) {
+                    if (!isInstalled(id) || !seen.add(id)) {
                         continue;
                     }
                     try {
@@ -236,14 +339,33 @@ public final class MapPacks {
      * @param replace whether ids installed before (or that {@code exists} knows) are pasted and handed over again
      * @return what was installed and what failed, with the reason
      */
-    public synchronized @NotNull CompletableFuture<Report> install(@Nullable String only, boolean replace) {
+    public @NotNull CompletableFuture<Report> install(@Nullable String only, boolean replace) {
+        return run(packs -> jobs(packs, only, replace));
+    }
+
+    /**
+     * Installs what nobody has to ask for: every map not installed before,
+     * except those an add-on gained after its first install ({@link #added()}).
+     *
+     * @return what was installed and what failed, with the reason
+     * @since 1.814.0
+     */
+    public @NotNull CompletableFuture<Report> installNew() {
+        return run(packs -> {
+            offer(packs);
+            Set<String> added = Set.copyOf(added(packs));
+            return jobs(packs, null, false).stream().filter(job -> !added.contains(job.id)).toList();
+        });
+    }
+
+    private synchronized CompletableFuture<Report> run(Function<List<MapPack>, List<Job>> choose) {
         List<String> installed = new ArrayList<>();
         Map<String, String> failed = new LinkedHashMap<>();
         CompletableFuture<Report> report = new CompletableFuture<>();
         // The jobs are worked out once the run before has finished, so two
         // runs queued back to back never install the same map twice.
         queue = queue.handle((ignored, failure) -> null).thenCompose(ignored -> {
-            List<Job> jobs = jobs(packs(), only, replace);
+            List<Job> jobs = choose.apply(packs());
             if (jobs.isEmpty()) {
                 return CompletableFuture.completedFuture(null);
             }
@@ -322,6 +444,8 @@ public final class MapPacks {
 
     List<Job> jobs(List<MapPack> packs, @Nullable String only, boolean replace) {
         List<Job> jobs = new ArrayList<>();
+        // A jar and an add-on zip may carry the same map: the first one wins.
+        Set<String> seen = new HashSet<>();
         for (MapPack pack : packs) {
             for (String map : pack.maps()) {
                 for (String id : ids.apply(pack, map)) {
@@ -331,7 +455,9 @@ public final class MapPacks {
                     if (!replace && (isInstalled(id) || exists.test(id))) {
                         continue;
                     }
-                    jobs.add(new Job(pack, map, id));
+                    if (seen.add(id)) {
+                        jobs.add(new Job(pack, map, id));
+                    }
                 }
             }
         }
@@ -419,6 +545,7 @@ public final class MapPacks {
         private final Plugin plugin;
         private String root;
         private boolean ownJarOnly;
+        private String archives;
         private String stateFile = "map-packs.yml";
         private String worldName;
         private Key worldKey;
@@ -441,6 +568,19 @@ public final class MapPacks {
         /** Read packs from this plugin's own jar only, not from every enabled plugin (the default). */
         public @NotNull Builder ownJarOnly() {
             this.ownJarOnly = true;
+            return this;
+        }
+
+        /**
+         * Also read packs from the zips in this folder of the plugin's data
+         * folder ({@code addons}, where {@link Addons} leaves what the license
+         * owns). A zip has {@code addon.yml} ({@code plugin}, and
+         * {@code min-version} of that plugin), {@code pack.yml} and {@code maps/}.
+         *
+         * @since 1.814.0
+         */
+        public @NotNull Builder archives(@NotNull String folder) {
+            this.archives = Objects.requireNonNull(folder, "folder");
             return this;
         }
 
